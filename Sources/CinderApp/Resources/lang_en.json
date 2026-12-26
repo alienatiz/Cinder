@@ -201,7 +201,7 @@
   "Checks passed": "Checks passed",
   "Technical details": "Technical details",
   "Music verification help": "Full decoding will be processed at Start. This check covers the file information and the first audio segment; later sections have not yet been checked.",
-  "Gain preset help": "Save a name for each earphone and output combination. Apply changes only app gain and its Reset target. Save in the gain row keeps the current gain for the next launch. Selecting a preset alone changes nothing.",
+  "Gain preset help": "Save a gain level for each earphone and output combination. Apply changes the app gain and reset level. To keep the gain for the next launch, click Save under Digital output.",
   "My music": "My music",
   "Preset Music": "Preset Music",
   "Music source": "Music source",

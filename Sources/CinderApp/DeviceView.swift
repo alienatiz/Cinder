@@ -11,20 +11,28 @@ import CinderPlatform
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 12) {
                     Panel(title: model.t("Output device"), compact: true) {
-                        DevicePicker(model: model).labelsHidden()
+                        HStack(spacing: 12) {
+                            if model.isLocked, let device = model.device {
+                                Label(device.name, systemImage: "speaker.wave.2")
+                                    .font(.headline).lineLimit(1).truncationMode(.middle)
+                                    .textSelection(.enabled).help(device.name)
+                            } else {
+                                DevicePicker(model: model).labelsHidden()
+                            }
+                            Spacer(minLength: 0)
+                            if model.device != nil {
+                                Button(model.t("Device details…")) { deviceDetails = true }
+                                    .fixedSize()
+                            }
+                        }
                         if let device = model.device {
-                            Text(device.name).font(.headline).textSelection(.enabled)
+                            Divider()
                             OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))
                             OutputInfoRow(model: model, title: "Manufacturer", value: model.outputDetails?.manufacturer)
                             OutputInfoRow(model: model, title: "Current sample rate", value: model.outputDetails?.sampleRate.map(OutputDeviceInfoView.rate))
                             OutputInfoRow(model: model, title: "Device output channels", value: model.outputDetails?.outputChannels.map(String.init))
                             if model.audiophile {
                                 OutputInfoRow(model: model, title: "Device identifier", value: device.uid)
-                            }
-                            HStack {
-                                Text(model.t("Selected for Cinder playback")).font(.caption).foregroundStyle(.secondary)
-                                Spacer()
-                                Button(model.t("Device details…")) { deviceDetails = true }
                             }
                         } else {
                             Text(model.t("Choose an output to see its connection and audio format.")).foregroundStyle(.secondary)
@@ -33,7 +41,9 @@ import CinderPlatform
                         Text(model.t("Output selection is shared with Quick Play and the menu bar.")).font(.caption).foregroundStyle(.secondary)
                     }
                     Panel(title: model.t("Mac information"), compact: true) {
-                        Text(model.macProfile?.name ?? model.modelIdentifier).font(.headline)
+                        let name = model.macProfile?.name ?? model.modelIdentifier
+                        Label(name, systemImage: name.hasPrefix("MacBook") ? "laptopcomputer" : "desktopcomputer")
+                            .font(.headline)
                         if model.audiophile { Text(model.modelIdentifier).font(.caption).textSelection(.enabled) }
                         Text(PlatformCompatibility.osDescription).foregroundStyle(.secondary)
                     }
