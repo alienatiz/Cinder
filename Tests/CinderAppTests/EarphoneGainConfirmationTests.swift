@@ -18,7 +18,7 @@ final class EarphoneGainConfirmationTests: XCTestCase {
         model.saveGainDefault()
         model.gainPresetSelection = ""
         let created = try model.saveEarphone(id: nil, name: "IEM", targetMinutes: 60,
-                                             captureSetup: true, gainPresetID: preset.id)
+                                             captureSetup: true, gain: .link(preset.id))
         XCTAssertEqual(created?.preset, preset)
         XCTAssertEqual(model.settings.gainDB, -42)
         return model
@@ -62,7 +62,7 @@ final class EarphoneGainConfirmationTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
         let profile = try XCTUnwrap(model.activeEarphone)
         XCTAssertNil(try model.saveEarphone(id: profile.id, name: "Renamed", targetMinutes: 90,
-                                            captureSetup: true, gainPresetID: profile.gainPresetID))
+                                            captureSetup: true, gain: .link(profile.gainPresetID)))
         model.selectedUID = "other"
         model.setGain(-55)
         XCTAssertTrue(model.saveGainPreset(name: "Quiet"))
@@ -70,7 +70,7 @@ final class EarphoneGainConfirmationTests: XCTestCase {
         model.selectedUID = "usb"
         model.setGain(-42)
         let changed = try XCTUnwrap(model.saveEarphone(id: profile.id, name: "Renamed", targetMinutes: 90,
-                                                       captureSetup: false, gainPresetID: quiet.id))
+                                                       captureSetup: false, gain: .link(quiet.id)))
         let warning = model.t("Saved with a different output. Check the volume before applying.")
         XCTAssertTrue(model.gainConfirmationMessage(for: changed).contains(warning))
         XCTAssertEqual(model.settings.gainDB, -42)
@@ -88,7 +88,7 @@ final class EarphoneGainConfirmationTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
         let first = try XCTUnwrap(model.earphoneGainConfirmation)
         let second = try XCTUnwrap(model.saveEarphone(id: nil, name: "Second", targetMinutes: 90,
-                                                      captureSetup: true, gainPresetID: first.preset.id))
+                                                      captureSetup: true, gain: .link(first.preset.id)))
         model.confirmGainPreset(first)
         XCTAssertEqual(model.settings.gainDB, -42)
         model.selectedUID = "other"

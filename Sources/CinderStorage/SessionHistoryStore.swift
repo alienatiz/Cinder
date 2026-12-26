@@ -33,5 +33,21 @@ public final class SessionHistoryWriter: Sendable {
             catch { completion(false) }
         }
     }
+    /// A profile edit must follow queued history writes and finish before the editor closes.
+    public func save(_ history: SessionHistory, adding preset: GainPreset,
+                     to library: GainPresetLibrary) throws -> GainPresetLibrary {
+        let updated = try library.adding(preset)
+        try queue.sync {
+            let presets = GainPresetStore(directory: store.file.deletingLastPathComponent())
+            guard try presets.load() == library else { throw CinderError.audio("Gain presets changed on disk.") }
+            try presets.save(updated)
+            do { try store.save(history) }
+            catch {
+                try presets.save(library)
+                throw error
+            }
+        }
+        return updated
+    }
     public func flush() { queue.sync {} }
 }

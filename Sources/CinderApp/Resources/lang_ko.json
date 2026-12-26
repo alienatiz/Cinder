@@ -1,4 +1,9 @@
 {
+  "Use earphone name": "이어폰 이름 사용",
+  "Choose a different preset name.": "이미 있는 프리셋 이름입니다. 다른 이름을 입력하거나 이름을 비워 두세요.",
+  "Gain preset limit reached.": "프리셋 100개를 모두 사용 중입니다. 기존 프리셋을 선택하거나 출력 탭에서 하나를 삭제하세요.",
+  "Save current gain as a new preset": "현재 게인을 새 프리셋으로 저장",
+  "Gain presets changed on disk.": "다른 곳에서 게인 프리셋을 변경했습니다. Cinder를 다시 열고 저장하세요.",
   "Apply linked gain preset?": "연결한 게인 프리셋을 적용할까요?",
   "Keep current gain": "현재 게인 유지",
   "Apply gain": "게인 적용",
@@ -8,7 +13,6 @@
   "No gain preset": "연결 안 함",
   "Missing preset": "사용할 수 없는 프리셋",
   "Linked gain preset unavailable": "연결한 프리셋을 찾을 수 없습니다. 프로필을 편집해 다른 프리셋을 선택하세요.",
-  "Create a gain preset in Output to link it here.": "출력 탭에서 게인 프리셋을 저장하면 여기에 연결할 수 있습니다.",
   "Tracks · %d": "%d곡",
   "%d-bit": "%d비트",
   "Resample to %@": "%@로 변환",

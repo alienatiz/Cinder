@@ -44,6 +44,8 @@ struct EarphoneProfilesView: View {
     @State private var minutes = PlaybackPlan.targetMinutes
     @State private var capture = false
     @State private var gainPresetID: String?
+    @State private var saveCurrentGain = false
+    @State private var presetName = ""
     @State private var pending: GainPresetConfirmation?
     @State private var issue: String?
     @Environment(\.colorScheme) private var scheme
@@ -166,17 +168,33 @@ struct EarphoneProfilesView: View {
         name = profile?.name ?? ""
         minutes = profile?.targetMinutes ?? PlaybackPlan.targetMinutes
         gainPresetID = profile?.gainPresetID
+        saveCurrentGain = false
+        presetName = ""
         capture = profile == nil
         issue = nil
         editing = true
     }
 
-    private var editor: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TextField(model.t("Earphone name"), text: $name)
-            Text(model.t("Signal time target")).font(.headline)
-            DurationFields(minutes: $minutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
-            if !model.gainPresetLibrary.presets.isEmpty || gainPresetID != nil {
+    private var gainEditor: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $saveCurrentGain) {
+                Text(model.t("Save current gain as a new preset") + " · " + GainPolicy.display(model.settings.gainDB))
+                    .monospacedDigit()
+            }
+            .disabled(!saveCurrentGain && model.gainControlsDisabled)
+            if saveCurrentGain {
+                let base = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                let suggested = base.isEmpty ? model.t("Use earphone name") : model.gainPresetLibrary.availableName(forEarphone: base)
+                LabeledContent(model.t("Preset name")) {
+                    TextField(model.t("Preset name"), text: $presetName, prompt: Text(verbatim: suggested))
+                        .labelsHidden()
+                }
+                if let output = model.device {
+                    Label { Text(verbatim: output.name) } icon: { Image(systemName: "speaker.wave.2") }
+                        .font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        .help(output.name)
+                }
+            } else if !model.gainPresetLibrary.presets.isEmpty || gainPresetID != nil {
                 Picker(model.t("Gain preset"), selection: $gainPresetID) {
                     Text(model.t("No gain preset")).tag(String?.none)
                     ForEach(model.gainPresetLibrary.presets) { preset in
@@ -190,10 +208,22 @@ struct EarphoneProfilesView: View {
                     Text(model.t("Linked gain help")).font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-            } else {
-                Text(model.t("Create a gain preset in Output to link it here."))
+            }
+            if model.device == nil {
+                Text(model.t("Select an output device first."))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField(model.t("Earphone name"), text: $name)
+            Text(model.t("Signal time target")).font(.headline)
+            DurationFields(minutes: $minutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
+            gainEditor
+                .onChange(of: saveCurrentGain) { _, _ in issue = nil }
+                .onChange(of: presetName) { _, _ in issue = nil }
             if editingID != nil {
                 Toggle(model.t("Replace saved setup with current settings"), isOn: $capture)
             }
@@ -207,11 +237,13 @@ struct EarphoneProfilesView: View {
                 Spacer()
                 Button(model.t("Save")) {
                     do {
+                        let gain: EarphoneGainChoice = saveCurrentGain ? .saveCurrent(name: presetName) : .link(gainPresetID)
                         pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
-                                                         captureSetup: capture, gainPresetID: gainPresetID)
+                                                         captureSetup: capture, gain: gain)
                         editing = false
                     } catch { issue = model.t(error.localizedDescription) }
-                }.disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || minutes < 1)
+                }.disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                           || minutes < 1 || (saveCurrentGain && model.gainControlsDisabled))
             }
         }
     }

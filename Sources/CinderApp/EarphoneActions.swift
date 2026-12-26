@@ -1,6 +1,11 @@
 import Foundation
 import CinderCore
 
+enum EarphoneGainChoice {
+    case link(String?)
+    case saveCurrent(name: String)
+}
+
 extension AppModel {
     var earphones: EarphoneLibrary { sessionHistory.earphones ?? EarphoneLibrary() }
     var activeEarphone: EarphoneProfile? { earphones.selected }
@@ -18,13 +23,23 @@ extension AppModel {
         return GainPresetConfirmation(preset: preset, output: output, currentGain: settings.gainDB, earphone: profile)
     }
 
-    private func changeEarphones(_ edit: (inout EarphoneLibrary) throws -> Void) throws {
+    private func changeEarphones(adding preset: GainPreset? = nil,
+                                 _ edit: (inout EarphoneLibrary) throws -> Void) throws {
         guard canChangeEarphones else { throw CinderError.audio("Earphone profiles are unavailable right now.") }
         var library = earphones
         try edit(&library)
         try library.validate()
-        sessionHistory.earphones = library
-        saveSessionHistory()
+        if let preset {
+            var history = sessionHistory
+            history.earphones = library
+            gainPresetLibrary = try historyWriter.save(history, adding: preset, to: gainPresetLibrary)
+            sessionHistory = history
+            gainPresetSelection = preset.id
+            historyError = nil
+        } else {
+            sessionHistory.earphones = library
+            saveSessionHistory()
+        }
     }
 
     @discardableResult
@@ -37,7 +52,7 @@ extension AppModel {
 
     @discardableResult
     func saveEarphone(id: UUID?, name: String, targetMinutes: Int, captureSetup: Bool,
-                      gainPresetID: String? = nil) throws -> GainPresetConfirmation? {
+                      gain: EarphoneGainChoice = .link(nil)) throws -> GainPresetConfirmation? {
         let previous = activeEarphone
         var profile: EarphoneProfile
         if let id {
@@ -50,14 +65,26 @@ extension AppModel {
         }
         profile.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.targetMinutes = targetMinutes
-        if let gainPresetID, gainPresetID != profile.gainPresetID,
-           !gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
-            throw CinderError.audio("Linked gain preset unavailable")
+        var newPreset: GainPreset?
+        switch gain {
+        case .link(let presetID):
+            if let presetID, presetID != profile.gainPresetID,
+               !gainPresetLibrary.presets.contains(where: { $0.id == presetID }) {
+                throw CinderError.audio("Linked gain preset unavailable")
+            }
+            profile.gainPresetID = presetID
+        case .saveCurrent(let name):
+            guard let output = device else { throw CinderError.noDevice }
+            let customName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let presetName = customName.isEmpty ? gainPresetLibrary.availableName(forEarphone: profile.name) : customName
+            let preset = GainPreset(name: presetName, gainDB: settings.gainDB,
+                                    outputUID: output.uid, outputName: output.name)
+            newPreset = preset
+            profile.gainPresetID = preset.id
         }
-        profile.gainPresetID = gainPresetID
         if captureSetup { profile.setup = EarphoneSetup(settings) }
-        try changeEarphones { try $0.save(profile) }
-        guard previous?.id != profile.id || previous?.gainPresetID != gainPresetID else { return nil }
+        try changeEarphones(adding: newPreset) { try $0.save(profile) }
+        guard previous?.id != profile.id || previous?.gainPresetID != profile.gainPresetID else { return nil }
         return earphoneGainConfirmation
     }
 

@@ -1,4 +1,9 @@
 {
+  "Use earphone name": "イヤホン名を使用",
+  "Choose a different preset name.": "このプリセット名は使用中です。別の名前を入力するか、空欄にしてください。",
+  "Gain preset limit reached.": "プリセットが上限の100件に達しました。既存のプリセットを選ぶか、出力タブで1件削除してください。",
+  "Save current gain as a new preset": "現在のゲインを新しいプリセットとして保存",
+  "Gain presets changed on disk.": "ゲインプリセットが変更されました。Cinderを開き直してから保存してください。",
   "Apply linked gain preset?": "リンクしたゲインプリセットを適用しますか？",
   "Keep current gain": "現在のゲインを維持",
   "Apply gain": "ゲインを適用",
@@ -8,7 +13,6 @@
   "No gain preset": "リンクなし",
   "Missing preset": "利用できないプリセット",
   "Linked gain preset unavailable": "リンクしたプリセットが見つかりません。プロファイルを編集して別のプリセットを選択してください。",
-  "Create a gain preset in Output to link it here.": "出力タブでゲインプリセットを保存すると、ここで選択できます。",
   "Tracks · %d": "%d曲",
   "%d-bit": "%dビット",
   "Resample to %@": "%@に変換",
