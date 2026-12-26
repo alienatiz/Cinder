@@ -42,6 +42,11 @@ Built-in signals and music work without an account or internet connection.
 - **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Dev/Stable update channel preference.
 - **Session history (Settings):** Review the latest 500 runs, including time, rests, gain, and completion or interruption results. Search records, copy summaries, or export them.
 
+During playback or a pause, open **Quick Play** or **Output** and choose a band
+under **Band boost**. Raise bass (100 Hz), mids (1 kHz), or treble (8 kHz) by
+1 to 6 dB. Start at +1 dB and check the meters. You can turn the boost off
+from the menu bar. Each session starts with boost off, including split sessions.
+
 App gain starts at −30 dB and can be adjusted manually from −60 to 0 dB.
 Choosing a device or reference profile does not change gain automatically.
 Digital gain and meters do not represent actual sound pressure. Opening the app

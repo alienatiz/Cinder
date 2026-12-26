@@ -112,6 +112,9 @@ final class RenderKernel: @unchecked Sendable {
         guard (try? GainPolicy.validate(db)) != nil else { return }
         if let kernel { cinder_gain(kernel.pointer, db) }
     }
+    public func setBoost(_ boost: BandBoost) {
+        if let kernel { cinder_boost(kernel.pointer, boost.band.rawValue, Int32(boost.db)) }
+    }
     public func pause() { if let kernel { cinder_pause(kernel.pointer, 1) } }
     /// Called only after the DSP fade has acknowledged pause.
     public func suspendAfterPause() { engine?.pause() }

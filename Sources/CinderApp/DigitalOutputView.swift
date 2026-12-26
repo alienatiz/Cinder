@@ -10,6 +10,9 @@ import CinderCore
     var body: some View {
         Panel(title: model.t("Digital Output"), compact: true) {
             DigitalMeter(display: model.playbackDisplay, needle: model.needle)
+            Divider()
+            BandBoostControl(model: model)
+            Divider()
             if detailed {
                 HStack {
                     Slider(value: gain, in: GainPolicy.minimum...GainPolicy.maximum, step: 1)
@@ -36,7 +39,47 @@ import CinderCore
                     InfoHint(text: model.t("Manual app gain: −60 to 0 dB. New settings start at −30 dB; this is not an SPL calibration.") + "\n" + model.t("Digital amplitude relative to unity. DAC hardware gain and filters are controlled on the device or in its manufacturer app."))
                 }.font(.caption).foregroundStyle(.secondary)
             }
-            Text(model.t("Digital level before system volume; not measured sound pressure.")).foregroundStyle(.secondary)
+            Text(model.t("Digital level before system volume; not measured sound pressure."))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct BandBoostControl: View {
+    @ObservedObject var model: AppModel
+    private var boost: BandBoost { model.boost }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(model.t("Band boost")).font(.headline)
+                Picker(model.t("Band boost"), selection: Binding(
+                    get: { boost.band },
+                    set: { model.setBoost(BandBoost($0, db: boost.db)) }
+                )) {
+                    ForEach(BandBoost.Band.allCases, id: \.self) { band in
+                        Text(model.t(band.label)).tag(band)
+                    }
+                }.pickerStyle(.segmented).labelsHidden().disabled(!model.canAdjustBoost)
+                Spacer(minLength: 0)
+                InfoHint(text: model.t("Band boost help"))
+            }
+            if boost.band == .off {
+                Text(model.t(model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band."))
+                    .font(.callout).foregroundStyle(.secondary)
+            } else {
+                HStack {
+                    Text(boost.band.frequency).monospacedDigit()
+                    Slider(value: Binding(
+                        get: { Double(max(1, boost.db)) },
+                        set: { model.setBoost(BandBoost(boost.band, db: Int($0.rounded()))) }
+                    ), in: Double(BandBoost.levels.lowerBound)...Double(BandBoost.levels.upperBound), step: 1)
+                        .accessibilityLabel(model.t("Band boost"))
+                        .accessibilityValue("+\(boost.db) dB")
+                        .disabled(!model.canAdjustBoost)
+                    Text("+\(boost.db) dB").monospacedDigit()
+                }
+            }
         }
     }
 }

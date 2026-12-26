@@ -7,7 +7,12 @@ import CinderStorage
 
 @MainActor final class AppModel: ObservableObject {
     @Published var settings = SessionSettings()
-    @Published var state: PlaybackState = .idle
+    @Published var state: PlaybackState = .idle {
+        didSet {
+            if !state.locksSettings && boost.band != .off { boost = BandBoost() }
+        }
+    }
+    @Published private(set) var boost = BandBoost()
     @Published var planRun: PlaybackPlanRun?
     let playbackDisplay = PlaybackDisplay()
     var snapshot: AudioSnapshot {
@@ -263,6 +268,12 @@ import CinderStorage
         audio.stop(); state = .stopping; armTimer()
     }
     var gainControlsDisabled: Bool { device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
+    var canAdjustBoost: Bool { state == .playing || state == .paused }
+    func setBoost(_ value: BandBoost) {
+        guard canAdjustBoost, value != boost else { return }
+        audio.setBoost(value)
+        boost = value
+    }
     var resetGain: Double { settings.resetGainDB ?? 0 }
     var resetGainDescription: String {
         t(settings.resetGainDB == nil ? "Reset to unity gain" : "Reset to default gain") + " · " + GainPolicy.display(resetGain)

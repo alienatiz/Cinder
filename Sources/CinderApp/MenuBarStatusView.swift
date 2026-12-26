@@ -61,6 +61,13 @@ import CinderCore
             }
             Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB))
                 .font(.callout).foregroundStyle(.secondary)
+            if model.boost.band != .off {
+                HStack {
+                    Text(model.t("Band boost") + " · " + model.t(model.boost.band.label) + " +\(model.boost.db) dB")
+                    Spacer()
+                    Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
+                }.font(.callout)
+            }
             if !model.state.locksSettings, model.settings.selectedProgram.usesMusic {
                 Text(model.musicSummary).font(.caption).foregroundStyle(.secondary).lineLimit(2).help(model.musicSummary)
             }

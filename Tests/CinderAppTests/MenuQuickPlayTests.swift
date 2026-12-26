@@ -22,6 +22,36 @@ final class MenuQuickPlayTests: XCTestCase {
         try? FileManager.default.removeItem(at: store.directory)
     }
 
+    @MainActor func testBoostIsLiveOnlyAndResetsForEachSession() throws {
+        let (model, store) = try fixture()
+        defer { cleanup(model, store) }
+        let initial = model.settings
+        let bass = BandBoost(.bass, db: 7)
+        XCTAssertEqual(bass.db, 6)
+        XCTAssertEqual(BandBoost(.off, db: 6).db, 0)
+        for state in [PlaybackState.idle, .preparing, .stopping, .failed, .completed] {
+            model.state = state
+            model.setBoost(bass)
+            XCTAssertEqual(model.boost, BandBoost())
+        }
+        for end in [PlaybackState.completed, .idle, .failed] {
+            model.state = .playing
+            model.setBoost(bass)
+            XCTAssertEqual(model.boost, bass)
+            model.state = .pausing
+            model.setBoost(BandBoost())
+            XCTAssertEqual(model.boost, bass)
+            model.state = .paused
+            model.setBoost(BandBoost(.treble, db: 0))
+            model.state = .playing
+            XCTAssertEqual(model.boost, BandBoost(.treble, db: 1))
+            model.state = end
+            XCTAssertEqual(model.boost, BandBoost())
+        }
+        XCTAssertEqual(model.settings, initial)
+        XCTAssertEqual(try store.load(), initial)
+    }
+
     @MainActor func testOutputSelectionPersistsWithoutAnyWindow() async throws {
         let (model, store) = try fixture(); defer { cleanup(model, store) }
         model.outputRate = 192000

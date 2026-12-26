@@ -116,7 +116,7 @@ struct Panel<Content: View>: View {
     @ObservedObject var model: AppModel
     @State private var scheduling = false
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             HStack {
                 DevicePicker(model: model)
                 Button(model.t("Output details")) { model.tab = 2 }

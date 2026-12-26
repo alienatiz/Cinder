@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 24,
+      "change_count": 25,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "빠른 시작과 출력에서 재생 중 저음(100Hz), 중음(1kHz), 고음(8kHz) 중 한 대역을 +1~+6dB로 강조할 수 있습니다. 메뉴 막대에서도 끌 수 있으며, 매 회차는 강조가 꺼진 상태로 시작합니다."
+          },
           {
             "type": "New",
             "text": "Cinder는 이어폰·헤드폰의 번인 세션과 오디오 출력 점검을 위한 macOS 앱입니다. Apple Silicon에서 macOS 14 이상을 대상으로 하며, 1.0.0-dev에서 첫 정식 출시를 준비합니다."
@@ -106,6 +110,10 @@
         "en": [
           {
             "type": "New",
+            "text": "Boost bass (100 Hz), mids (1 kHz), or treble (8 kHz) by 1 to 6 dB during playback in Quick Play or Output. You can turn boost off from the menu bar. Each session starts with boost off."
+          },
+          {
+            "type": "New",
             "text": "Cinder is a macOS app for running earphone and headphone burn-in sessions and checking audio output. It targets macOS 14 or later on Apple Silicon; 1.0.0-dev prepares for the first stable release."
           },
           {
@@ -202,6 +210,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "クイック再生と出力で、再生中に低音（100 Hz）、中音（1 kHz）、高音（8 kHz）のいずれかを+1〜+6 dBの範囲で強調できます。メニューバーからもオフにできます。各セッションはオフの状態で始まります。"
+          },
           {
             "type": "New",
             "text": "Cinder は、イヤホン・ヘッドホンのバーンインセッションと音声出力の確認を行う macOS アプリです。Apple Silicon 搭載 Mac の macOS 14 以降を対象とし、1.0.0-dev で初の正式リリースを準備しています。"

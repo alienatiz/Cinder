@@ -4,7 +4,23 @@
 #include <stdatomic.h>
 #include <string.h>
 
+static const int centers[] = {100, 1000, 8000};
+enum { band_count = sizeof(centers) / sizeof(*centers), max_boost = 6 };
+
+typedef struct { double b0, a1, a2; } BandPass;
+typedef struct { double z1, z2; } Delay;
+typedef struct {
+    BandPass filters[band_count];
+    double weights[max_boost + 1];
+    _Atomic int request;
+    // Only the render thread changes the active filter and its history.
+    int active, ramp_frames, remaining;
+    double mix, target, increment;
+    Delay left, right;
+} Boost;
+
 struct CinderKernel {
+    Boost boost;
     double rate, gain, smoothing;
     uint64_t frame, sound, total, lengths[6], cycle;
     size_t noise_count, sweep_count;
@@ -21,6 +37,69 @@ struct CinderKernel {
     _Atomic int requested, paused, finished;
 };
 static const double pi = 3.14159265358979323846;
+
+static void prepare_boost(Boost *b, double rate) {
+    atomic_init(&b->request, 0);
+    b->ramp_frames = (int)round(rate * .02);
+    for (int i = 0; i < band_count; i++) {
+        // Unity peak band-pass, Q = 1. Add only the requested gain above unity.
+        const double w = 2 * pi * centers[i] / rate;
+        const double alpha = sin(w) * .5;
+        b->filters[i] = (BandPass){alpha / (1 + alpha), -2 * cos(w) / (1 + alpha),
+                                   (1 - alpha) / (1 + alpha)};
+    }
+    for (int db = 1; db <= max_boost; db++) b->weights[db] = pow(10, db / 20.) - 1;
+}
+
+int cinder_boost(CinderKernel *k, int center_hz, int db) {
+    if (!k) return 0;
+    if (center_hz == 0 && db == 0) {
+        atomic_store(&k->boost.request, 0);
+        return 1;
+    }
+    if (db < 1 || db > max_boost) return 0;
+    for (int i = 0; i < band_count; i++) {
+        if (centers[i] == center_hz) {
+            // One atomic update keeps the band and gain together.
+            atomic_store(&k->boost.request, i * max_boost + db);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline double band_sample(BandPass f, Delay *d, double x) {
+    const double input = f.b0 * x;
+    const double y = input + d->z1;
+    d->z1 = d->z2 - f.a1 * y;
+    d->z2 = -input - f.a2 * y;
+    return y;
+}
+
+static inline void apply_boost(Boost *b, int band, double weight, float *left, float *right) {
+    // Leave the dry path running. Change filters only when the old mix reaches zero.
+    if (b->mix == 0) {
+        b->active = band;
+        b->left = b->right = (Delay){0};
+    }
+    const double target = band == b->active ? weight : 0;
+    if (target != b->target) {
+        b->target = target;
+        b->remaining = b->ramp_frames;
+        b->increment = (target - b->mix) / b->remaining;
+    }
+    if (b->remaining) b->mix = --b->remaining ? b->mix + b->increment : target;
+    const BandPass filter = b->filters[b->active];
+    *left += (float)(b->mix * band_sample(filter, &b->left, *left));
+    *right += (float)(b->mix * band_sample(filter, &b->right, *right));
+}
+
+// Leave normal levels untouched and round exceptional boosted peaks below full scale.
+static inline float limit_peak(float x) {
+    const float excess = fabsf(x) - .98f;
+    return excess <= 0 ? x : copysignf(.98f + .02f * excess / (.02f + excess), x);
+}
+
 static double noise(uint32_t *seed) {
     *seed ^= *seed << 13; *seed ^= *seed >> 17; *seed ^= *seed << 5;
     return (double)(*seed) / 2147483648.0 - 1.0;
@@ -80,7 +159,9 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     atomic_init(&k->target,(float)pow(10,db/20));atomic_init(&k->peak,0);atomic_init(&k->rms,0);
     atomic_init(&k->published_frames,0);atomic_init(&k->published_sound,0);
     atomic_init(&k->requested,0);atomic_init(&k->paused,0);atomic_init(&k->finished,0);
-    if(!atomic_is_lock_free(&k->target)||!atomic_is_lock_free(&k->published_frames)||!atomic_is_lock_free(&k->rms)) {
+    prepare_boost(&k->boost, rate);
+    if(!atomic_is_lock_free(&k->boost.request)||!atomic_is_lock_free(&k->target)||
+       !atomic_is_lock_free(&k->published_frames)||!atomic_is_lock_free(&k->rms)) {
         cinder_destroy(k); return NULL;
     }
     return k;
@@ -135,6 +216,9 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float peak=0;
     const int mode=atomic_load(&k->requested);
     const double target=mode?0:atomic_load(&k->target);
+    const int request = atomic_load(&k->boost.request);
+    const int band = request ? (request - 1) / max_boost : 0;
+    const double weight = k->boost.weights[request - band * max_boost];
     int paused = atomic_load(&k->paused), finished = atomic_load(&k->finished);
     for(uint32_t i=0;i<count;i++) {
         float value=0,other=0;
@@ -165,8 +249,21 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             uint64_t duration=k->program>=0?k->total:k->lengths[step];
             double edge=fmin(1.,fmin((double)position,(double)(duration-1-position))/(k->rate*.75));
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
-            value*=(float)(k->gain*edge*ending);
-            other*=(float)(k->gain*edge*ending);
+            const float scale = (float)(k->gain * edge * ending);
+            if (step == 1 || step == 5) {
+                // Rest stays silent. The next signal starts with a fresh filter.
+                if (position == 0) {
+                    k->boost.mix = k->boost.target = 0;
+                    k->boost.remaining = 0;
+                }
+            } else if (request || k->boost.mix != 0) {
+                apply_boost(&k->boost, band, weight, &value, &other);
+                value = limit_peak(value * scale);
+                other = limit_peak(other * scale);
+            } else {
+                value *= scale;
+                other *= scale;
+            }
             k->frame++;if(step!=1&&step!=5)k->sound++;
             if(k->frame>=k->total)finished=1;
         }

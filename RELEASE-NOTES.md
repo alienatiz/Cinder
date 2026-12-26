@@ -34,6 +34,7 @@ first stable release.
 
 ## Output, schedules, and preferences
 
+- Boost bass (100 Hz), mids (1 kHz), or treble (8 kHz) by 1 to 6 dB in Quick Play or Output. Switch bands while playing or paused. Meters reflect the boost. Each session starts with it off.
 - Select and save Dev/Stable under Updates in Settings. Installed version/channel remain visible separately. No stable release exists yet, and update download/installation are not implemented. Selection does not alter playback, schedules, or the installed app.
 - Manually adjust gain from −60 to 0 dB and save named gain presets. Reset restores the saved default or the gain in the applied playback preset.
 - View connected outputs, app PCM information, and Mac/DAC reference specifications in Output. Selecting a device or reference profile does not automatically change gain.

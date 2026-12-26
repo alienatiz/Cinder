@@ -17,6 +17,14 @@ Prepared PCM ownership transfers to the C engine. The playback callback performs
 no music generation, file access, or dynamic allocation. The engine stops after
 the pause fade completes, and meters aggregate audio blocks between UI updates.
 
+Each session starts with band boost off. The control thread publishes a single
+atomic request for the band and gain. The renderer mixes a stereo band-pass
+signal into the original audio, ramping the mix over 20 ms. Switching bands
+fades the old mix to zero before changing filters. The original signal continues.
+Boosted peaks above 0.98 are rounded toward full scale after app gain and
+fades, before metering. Bypass skips the filter and peak processing. Cycle
+rests clear the mix so the next signal starts with fresh filter state.
+
 The deployment target is macOS 14 on arm64. `AudioEngineCompatibility` isolates
 setup-time device selection and node connections: macOS 27 uses scoped AudioUnit
 access and throwing connections; earlier target systems use the existing

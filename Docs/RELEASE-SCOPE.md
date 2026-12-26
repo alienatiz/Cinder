@@ -115,7 +115,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | Item | Reason |
 |---|---|
 | Streaming services, accounts, cloud libraries, lyrics, tag editing, large album libraries | Separate product scope with authentication, networking, and library maintenance |
-| EQ, AutoEQ, upsampling, DSD, exclusive/bit-perfect modes, plugins | Need different output and processing policies and can obscure the current gain/processing path |
+| Multiband EQ, AutoEQ, upsampling, DSD, exclusive/bit-perfect modes, plugins | Cinder limits manual band boost to one fixed band at a time and starts each session with boost off |
 | Frequency-response/SPL/hearing diagnosis without measurement hardware; burn-in scores or sound-improvement guarantees | Cannot be inferred from digital signals and elapsed time |
 | Forced volume increases, automatic sound-pressure compensation, guaranteed device-specific durations, unlimited default loops | Preserve explicit duration and manual gain instead of assumptions about devices or surroundings |
 | A helper/daemon surviving actual quit, forced autoplay | Window-close persistence and menu controls cover current needs; relaunch/login alone must not produce sound |

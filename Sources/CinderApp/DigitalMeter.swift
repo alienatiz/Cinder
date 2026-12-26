@@ -10,7 +10,7 @@ struct DigitalMeter: View {
         HStack(alignment: .top, spacing: 20) {
             channel("Peak", db: display.snapshot.peakDB)
             channel("RMS", db: display.snapshot.rmsDB)
-        }.padding(theme == nil ? 0 : 10)
+        }.padding(.horizontal, theme == nil ? 0 : 10).padding(.vertical, theme == nil ? 0 : 6)
             .background(theme.map { Color(hex: $0.colors["meter.background"]!) } ?? .clear, in: RoundedRectangle(cornerRadius: 12))
             .foregroundStyle(theme.map { Color(hex: $0.colors["meter.text"]!) } ?? .primary)
     }
@@ -28,7 +28,7 @@ struct DigitalMeter: View {
                     var hand = Path(); hand.move(to: center)
                     hand.addLine(to: CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle)))
                     context.stroke(hand, with: .color(theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .accentColor), lineWidth: 2)
-                }.frame(height: 48)
+                }.frame(height: 42)
             } else {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
