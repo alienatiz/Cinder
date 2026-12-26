@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 28,
+      "change_count": 29,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "빠른 시작과 메뉴 막대에서 다음 신호, 휴식 또는 세션 종료까지 남은 시간을 확인할 수 있습니다."
+          },
           {
             "type": "New",
             "text": "번인 전에 선택한 출력 장치에서 핑크 계열 노이즈를 5초간 재생해 볼 수 있습니다."
@@ -122,6 +126,10 @@
         "en": [
           {
             "type": "New",
+            "text": "See the next signal, rest or session end as a countdown in Quick Play and the menu bar."
+          },
+          {
+            "type": "New",
             "text": "Check the selected output with five seconds of pink noise before starting a session."
           },
           {
@@ -234,6 +242,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "クイック再生とメニューバーに、次の信号、休憩、またはセッション終了までの時間を表示します。"
+          },
           {
             "type": "New",
             "text": "バーンイン前に、選択した出力先でピンクノイズを5秒間再生できます。"

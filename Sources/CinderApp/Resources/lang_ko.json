@@ -1,4 +1,6 @@
 {
+  "%@ in %@": "%@까지 %@",
+  "End of session": "세션 종료",
   "Output check": "출력 점검",
   "Play for 5 seconds": "5초간 재생",
   "This check ends automatically and stays out of session history.": "점검은 자동으로 끝나며 실행 기록에 남지 않습니다.",

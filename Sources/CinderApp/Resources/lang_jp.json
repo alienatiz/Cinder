@@ -1,4 +1,6 @@
 {
+  "%@ in %@": "%@まで %@",
+  "End of session": "セッション終了",
   "Output check": "出力確認",
   "Play for 5 seconds": "5秒間再生",
   "This check ends automatically and stays out of session history.": "確認は自動で終了し、実行履歴には残りません。",

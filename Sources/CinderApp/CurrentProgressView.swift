@@ -46,12 +46,12 @@ import CinderCore
 
             VStack(spacing: 8) {
                 if fullCycle {
-                    Text(model.t(Cycle.names[step])).font(.title2.weight(.semibold))
+                    Text(model.stageName(step)).font(.title2.weight(.semibold))
                     Text("\(model.t("Cycle")) \(Int(position / 3600) + 1) · \(step + 1)/6")
                         .foregroundStyle(.secondary).monospacedDigit()
                     HStack(spacing: 5) {
                         ForEach(Cycle.seconds.indices, id: \.self) { index in
-                            let description = model.t(Cycle.names[index]) + " · " + Cycle.time(Double(Cycle.seconds[index]))
+                            let description = model.stageName(index) + " · " + Cycle.time(Double(Cycle.seconds[index]))
                             Capsule().fill(index == step ? ember : Color.secondary.opacity(0.25))
                                 .frame(height: index == step ? 8 : 4)
                                 .frame(height: 18).contentShape(Rectangle())
@@ -63,6 +63,7 @@ import CinderCore
                 } else {
                     Text(model.t(model.settings.selectedProgram.label)).font(.title2.weight(.semibold))
                 }
+                UpcomingStageView(model: model, elapsed: elapsed)
             }
             HStack {
                 metric("Elapsed", Cycle.time(elapsed))

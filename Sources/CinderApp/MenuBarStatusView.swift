@@ -38,10 +38,11 @@ import CinderCore
                 timeRow("Remaining", seconds: max(0, model.sessionDurationSeconds - display.snapshot.elapsed))
                 ProgressView(value: min(1, max(0, display.snapshot.elapsed / model.sessionDurationSeconds)))
                     .accessibilityLabel(Text(model.t("Current Progress")))
-                Text(model.t(model.settings.selectedProgram == .fullCycle
-                    ? Cycle.names[Cycle.step(at: max(0, display.snapshot.elapsed - (model.state == .completed ? 0.001 : 0)))]
-                    : model.settings.selectedProgram.label))
+                let position = max(0, display.snapshot.elapsed - (model.state == .completed ? 0.001 : 0))
+                Text(model.settings.selectedProgram == .fullCycle
+                    ? model.stageName(Cycle.step(at: position)) : model.t(model.settings.selectedProgram.label))
                     .foregroundStyle(.secondary)
+                UpcomingStageView(model: model, elapsed: display.snapshot.elapsed)
             }
             if let run = model.planRun, run.isActive || run.phase == .completed {
                 Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))

@@ -1,4 +1,6 @@
 {
+  "%@ in %@": "%@ in %@",
+  "End of session": "Session end",
   "Output check": "Output check",
   "Play for 5 seconds": "Play for 5 seconds",
   "This check ends automatically and stays out of session history.": "The check stops automatically and won’t appear in session history.",
