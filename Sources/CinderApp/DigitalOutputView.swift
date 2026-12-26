@@ -4,14 +4,14 @@ import CinderCore
 @MainActor struct DigitalOutputView: View {
     @ObservedObject var model: AppModel
     var detailed = false
+    @State private var showPresets = false
     private var gain: Binding<Double> {
         Binding(get: { model.settings.gainDB }, set: { model.setGain($0) })
     }
     var body: some View {
         Panel(title: model.t("Digital Output"), compact: true) {
             DigitalMeter(display: model.playbackDisplay, needle: model.needle)
-            Divider()
-            BandBoostControl(model: model)
+                .help(model.t("Digital level before system volume; not measured sound pressure."))
             Divider()
             if detailed {
                 HStack {
@@ -21,26 +21,42 @@ import CinderCore
                         .frame(width: 70)
                     Text("dB")
                 }.disabled(model.gainControlsDisabled)
-            }
-            HStack(spacing: 6) {
-                Text(model.t("App gain") + " " + GainPolicy.display(model.settings.gainDB)).monospacedDigit().fixedSize()
-                Spacer(minLength: 0)
-                ForEach([-2, -1, 1, 2], id: \.self) { step in
-                    Button("\(step > 0 ? "+" : "−")\(abs(step)) dB") { model.adjustGain(Double(step)) }
-                        .disabled(step < 0 ? model.settings.gainDB <= GainPolicy.minimum : model.settings.gainDB >= GainPolicy.maximum)
+                HStack(spacing: 6) {
+                    Text(model.t("App gain") + " " + GainPolicy.display(model.settings.gainDB)).monospacedDigit().fixedSize()
+                    Spacer(minLength: 0)
+                    ForEach([-2, -1, 1, 2], id: \.self) { step in
+                        Button("\(step > 0 ? "+" : "−")\(abs(step)) dB") { model.adjustGain(Double(step)) }
+                            .disabled(step < 0 ? model.settings.gainDB <= GainPolicy.minimum : model.settings.gainDB >= GainPolicy.maximum)
+                    }
+                    Button(model.t("Save"), action: model.saveGainDefault).help(model.t("Save current gain as the default for Reset and the next launch."))
+                    Button(model.t("Reset"), action: model.resetAppGain).help(model.resetGainDescription)
+                }.controlSize(.small).disabled(model.gainControlsDisabled)
+                Text(model.resetGainDescription).font(.caption).foregroundStyle(.secondary)
+            } else {
+                HStack(spacing: 10) {
+                    Text(model.t("App gain")).font(.headline)
+                    Text(GainPolicy.display(model.settings.gainDB)).monospacedDigit()
+                    Stepper(model.t("App gain"), onIncrement: { model.adjustGain(1) }, onDecrement: { model.adjustGain(-1) })
+                        .labelsHidden().accessibilityValue(GainPolicy.display(model.settings.gainDB))
+                        .disabled(model.gainControlsDisabled)
+                    Spacer()
+                    Button(model.t("Gain Presets")) { showPresets = true }
+                        .disabled(model.gainControlsDisabled)
+                        .popover(isPresented: $showPresets) {
+                            GainPresetView(model: model).frame(width: 470)
+                        }
                 }
-                Button(model.t("Save"), action: model.saveGainDefault).help(model.t("Save current gain as the default for Reset and the next launch."))
-                Button(model.t("Reset"), action: model.resetAppGain).help(model.resetGainDescription)
-            }.controlSize(.small).disabled(model.gainControlsDisabled)
-            Text(model.resetGainDescription).font(.caption).foregroundStyle(.secondary)
+            }
+            Divider()
+            BandBoostControl(model: model)
             if detailed {
                 HStack(spacing: 6) {
                     Text(model.t("Signal amplitude") + String(format: " · %.2f%%", pow(10, model.settings.gainDB / 20) * 100)).monospacedDigit()
                     InfoHint(text: model.t("Manual app gain: −60 to 0 dB. New settings start at −30 dB; this is not an SPL calibration.") + "\n" + model.t("Digital amplitude relative to unity. DAC hardware gain and filters are controlled on the device or in its manufacturer app."))
                 }.font(.caption).foregroundStyle(.secondary)
+                Text(model.t("Digital level before system volume; not measured sound pressure."))
+                    .font(.callout).foregroundStyle(.secondary)
             }
-            Text(model.t("Digital level before system volume; not measured sound pressure."))
-                .font(.callout).foregroundStyle(.secondary)
         }
     }
 }

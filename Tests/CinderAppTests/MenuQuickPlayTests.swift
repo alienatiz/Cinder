@@ -145,6 +145,8 @@ final class MenuQuickPlayTests: XCTestCase {
         XCTAssertTrue(model.canStart)
         model.selectOutput("")
         XCTAssertFalse(model.canStart)
+        XCTAssertEqual(model.playbackStatus, model.t("Select an output device first."))
+        XCTAssertEqual(model.playbackSymbol, "speaker.slash")
         model.start()
         XCTAssertEqual(model.state, .idle)
         XCTAssertNotNil(model.error)
@@ -154,21 +156,22 @@ final class MenuQuickPlayTests: XCTestCase {
         let (model, store) = try fixture(); defer { cleanup(model, store) }
         model.selectOutput("test-output")
         let cases: [(PlaybackState, String, Bool, Bool, Bool, Bool)] = [
-            // State, primary title, primary enabled, play enabled, pause/resume enabled, stop enabled.
+            // State, primary title, primary enabled, start enabled, pause/resume enabled, stop enabled.
             (.idle, "Start", true, true, false, false),
             (.preparing, "Start", false, false, false, true),
             (.playing, "Pause", true, false, true, true),
             (.pausing, "Start", false, false, false, true),
-            (.paused, "Resume", true, true, true, true),
+            (.paused, "Resume", true, false, true, true),
             (.stopping, "Start", false, false, false, false),
             (.completed, "Start", true, true, false, false),
             (.failed, "Start", true, true, false, false)
         ]
-        for (state, title, primary, play, pause, stop) in cases {
+        for (state, title, primary, start, pause, stop) in cases {
             model.state = state
             XCTAssertEqual(model.primaryPlaybackTitle, title, state.rawValue)
             XCTAssertEqual(model.canPerformPrimaryPlaybackAction, primary, state.rawValue)
-            XCTAssertEqual(model.canStartOrResume, play, state.rawValue)
+            XCTAssertEqual(model.canStart, start, state.rawValue)
+            XCTAssertEqual(model.playbackStatus, model.t(state.rawValue))
             XCTAssertEqual(model.canTogglePause, pause, state.rawValue)
             XCTAssertEqual(model.canStop, stop, state.rawValue)
         }
@@ -181,7 +184,9 @@ final class MenuQuickPlayTests: XCTestCase {
         let target = Date().addingTimeInterval(600)
         model.armed = target
         XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
-        XCTAssertFalse(model.canStartOrResume)
+        XCTAssertFalse(model.canStart)
+        XCTAssertEqual(model.playbackStatus, model.t("Waiting for scheduled start — no sound"))
+        XCTAssertEqual(model.playbackSymbol, "clock")
         XCTAssertTrue(model.canStop)
         model.performPrimaryPlaybackAction()
         XCTAssertEqual(model.armed, target)
@@ -217,13 +222,16 @@ final class MenuQuickPlayTests: XCTestCase {
         model.planRun = run; model.armed = run.nextStart; model.state = .completed
         XCTAssertFalse(model.canStart)
         XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
-        XCTAssertFalse(model.canStartOrResume)
+        XCTAssertEqual(model.playbackStatus, model.t("Resting between sessions"))
+        XCTAssertEqual(model.playbackSymbol, "clock")
         XCTAssertTrue(model.canStop)
         model.start()
         XCTAssertEqual(model.planRun, run)
         XCTAssertEqual(model.armed, run.nextStart)
         model.stop()
         XCTAssertEqual(model.planRun?.phase, .cancelled)
+        XCTAssertEqual(model.playbackStatus, model.t("idle"))
+        XCTAssertEqual(model.playbackSymbol, "flame.fill")
         XCTAssertNil(model.armed)
         XCTAssertFalse(model.isLocked)
         XCTAssertTrue(model.canStart)

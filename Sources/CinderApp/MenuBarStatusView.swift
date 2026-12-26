@@ -11,38 +11,28 @@ import CinderCore
 
     init(model: AppModel) { self.model = model; self.display = model.playbackDisplay }
 
-    private var status: String {
-        if model.planRun?.nextStart != nil { return model.t("Resting between sessions") }
-        if model.armed != nil { return model.t("Waiting for scheduled start — no sound") }
-        if model.state == .completed, model.planRun?.phase == .cancelled { return model.t("idle") }
-        return model.t(model.state.rawValue)
-    }
-    private var symbol: String {
-        if model.armed != nil { return "clock" }
-        switch model.state {
-        case .playing: return "waveform"
-        case .paused, .pausing: return "pause.fill"
-        case .failed: return "exclamationmark.triangle"
-        case .completed: return model.planRun?.phase == .cancelled ? "flame.fill" : "checkmark.circle"
-        default: return "flame.fill"
-        }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: symbol).font(.title2).frame(width: 28)
+                Image(systemName: model.playbackSymbol).font(.title2).frame(width: 28)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Cinder · " + model.t("Quick Play Lite")).font(.headline)
-                    Text(status).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(model.playbackStatus).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
+            Divider()
+            if model.state.locksSettings || model.armed != nil {
+                Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
+                    .lineLimit(1).truncationMode(.middle)
+            } else {
+                MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
+            }
             if let target = model.armed {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))
                 }
-                Text(target.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
+                Text(target.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened)
+                    .locale(Locale(identifier: model.language)))).foregroundStyle(.secondary)
             } else if model.state.locksSettings || (model.state == .completed && display.snapshot.finished) {
                 timeRow("Remaining", seconds: max(0, model.sessionDurationSeconds - display.snapshot.elapsed))
                 ProgressView(value: min(1, max(0, display.snapshot.elapsed / model.sessionDurationSeconds)))
@@ -55,6 +45,9 @@ import CinderCore
             if let run = model.planRun, run.isActive || run.phase == .completed {
                 Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
                     .font(.callout).foregroundStyle(.secondary)
+            }
+            if model.armed != nil {
+                Text(model.planSummary).font(.callout).foregroundStyle(.secondary)
             }
             if !model.state.locksSettings {
                 Text(model.t(model.settings.selectedProgram.label)).font(.callout).foregroundStyle(.secondary)
@@ -77,7 +70,8 @@ import CinderCore
             if let error = model.error {
                 Text(model.t(error)).font(.callout).foregroundStyle(.red).lineLimit(3)
             }
-            playbackControls
+            PlaybackButtons(model: model, editing: editingDuration)
+                .frame(maxWidth: .infinity)
             Divider()
             HStack {
                 Button(model.t("Open Cinder")) {
@@ -93,35 +87,8 @@ import CinderCore
         }
         .padding(18)
         .frame(width: 340)
+        .onChange(of: model.isLocked) { _, locked in if locked { editingDuration = false } }
         .onDisappear { editingDuration = false }
-    }
-
-    private var playbackControls: some View {
-        HStack(spacing: 12) {
-            Spacer()
-            Button {
-                if model.state == .paused { model.togglePause() }
-                else { model.start() }
-            } label: {
-                Label(model.t(model.state == .paused ? "Resume" : "Start"), systemImage: "play.fill")
-                    .frame(width: 42, height: 24)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(editingDuration || !model.canStartOrResume)
-            .help(model.t(model.state == .paused ? "Resume" : "Start"))
-            Button(action: model.togglePause) {
-                Label(model.t("Pause"), systemImage: "pause.fill").frame(width: 42, height: 24)
-            }
-            .disabled(model.state != .playing)
-            .help(model.t("Pause"))
-            Button(action: model.stop) {
-                Label(model.t("Stop"), systemImage: "stop.fill").frame(width: 42, height: 24)
-            }
-            .disabled(!model.canStop)
-            .help(model.t(model.armed != nil ? "Cancel Schedule" : "Stop"))
-            Spacer()
-        }
-        .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.large)
     }
 
     private func timeRow(_ title: String, seconds: Double) -> some View {

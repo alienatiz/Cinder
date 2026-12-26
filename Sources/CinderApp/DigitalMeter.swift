@@ -3,6 +3,8 @@ import CinderCore
 
 struct DigitalMeter: View {
     @Environment(\.cinderTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    private var fill: Color { theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .ember(for: scheme) }
     @ObservedObject var display: PlaybackDisplay
     let needle: Bool
     private func normalized(_ db: Double) -> Double { (max(-90, min(0, db)) + 90) / 90 }
@@ -27,13 +29,13 @@ struct DigitalMeter: View {
                     let angle = (210 + normalized(db) * 120) * .pi / 180
                     var hand = Path(); hand.move(to: center)
                     hand.addLine(to: CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle)))
-                    context.stroke(hand, with: .color(theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .accentColor), lineWidth: 2)
+                    context.stroke(hand, with: .color(fill), lineWidth: 2)
                 }.frame(height: 42)
             } else {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
                         Capsule().fill(theme.map { Color(hex: $0.colors["meter.track"]!) } ?? .secondary.opacity(0.2))
-                        Capsule().fill(theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .accentColor).frame(width: geometry.size.width * normalized(db))
+                        Capsule().fill(fill).frame(width: geometry.size.width * normalized(db))
                     }
                 }.frame(height: 8)
             }

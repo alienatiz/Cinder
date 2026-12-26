@@ -1,9 +1,27 @@
 import CinderCore
 
 extension AppModel {
+    var playbackStatus: String {
+        if planRun?.nextStart != nil { return t("Resting between sessions") }
+        if armed != nil { return t("Waiting for scheduled start — no sound") }
+        if state == .idle && device == nil { return t("Select an output device first.") }
+        if state == .completed, planRun?.phase == .cancelled { return t("idle") }
+        return t(state.rawValue)
+    }
+    var playbackSymbol: String {
+        if armed != nil { return "clock" }
+        if state == .idle && device == nil { return "speaker.slash" }
+        switch state {
+        case .playing: return "waveform"
+        case .paused, .pausing: return "pause.fill"
+        case .failed: return "exclamationmark.triangle"
+        case .completed: return planRun?.phase == .cancelled ? "flame.fill" : "checkmark.circle"
+        default: return "flame.fill"
+        }
+    }
+
     var canStart: Bool { !isLocked && device != nil && musicProblem == nil }
     var canTogglePause: Bool { state == .playing || state == .paused }
-    var canStartOrResume: Bool { state == .paused || canStart }
     var canStop: Bool { (state.locksSettings || armed != nil) && state != .stopping }
 
     var primaryPlaybackTitle: String {

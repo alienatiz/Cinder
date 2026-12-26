@@ -4,23 +4,37 @@ import CinderPlatform
 
 struct RootView: View {
     @ObservedObject var model: AppModel
+    @State private var scheduling = false
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     private let tabs = [("Quick Play", "play.circle"), ("Music", "music.note"),
                         ("Output", "speaker.wave.2"), ("Settings", "gearshape")]
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             ZStack {
                 HStack(spacing: 4) {
-                    Label(Identity.name, systemImage: "flame.fill").font(.title3.weight(.semibold))
+                    Image(nsImage: NSApplication.shared.applicationIconImage)
+                        .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
+                    Text(Identity.name).font(.title2.weight(.semibold))
                     Spacer()
-                    Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
-                    InfoHint(text: model.t("Development help"))
+                    if model.tab == 0 {
+                        Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
+                    } else {
+                        Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
+                        InfoHint(text: model.t("Development help"))
+                    }
                 }
-                Picker(model.t("Navigation"), selection: $model.tab) {
+                let navigation = Picker(model.t("Navigation"), selection: $model.tab) {
                     ForEach(tabs.indices, id: \.self) { index in
                         Label(model.t(tabs[index].0), systemImage: tabs[index].1).tag(index)
                     }
                 }.pickerStyle(.segmented).labelsHidden().controlSize(.large)
+                if #available(macOS 26, *), model.customTheme == nil, !reduceTransparency, contrast == .standard {
+                    navigation.padding(4).glassEffect(.regular, in: Capsule())
+                } else {
+                    navigation
+                }
             }
             Divider()
             Group {
@@ -38,7 +52,10 @@ struct RootView: View {
             Divider()
             PlaybackBar(model: model)
         }
-        .padding(.horizontal, 24).padding(.vertical, 16)
+        .sheet(isPresented: $scheduling) {
+            DetailSheet(title: model.t("Schedule"), done: model.t("Done")) { ScheduleView(model: model) }
+        }
+        .padding(.horizontal, 28).padding(.vertical, 16)
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
         .tint(model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? Color.accentColor)
@@ -51,24 +68,10 @@ struct RootView: View {
 private struct PlaybackBar: View {
     @ObservedObject var model: AppModel
 
-    private var status: String {
-        if model.planRun?.nextStart != nil { return model.t("Resting between sessions") }
-        if model.armed != nil { return model.t("Waiting for scheduled start — no sound") }
-        return model.t(model.state.rawValue)
-    }
-
     var body: some View {
         HStack(spacing: 12) {
-            Text(status).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: model.performPrimaryPlaybackAction) {
-                Label(model.t(model.primaryPlaybackTitle), systemImage: model.state == .playing ? "pause.fill" : "play.fill")
-                    .frame(minWidth: 92)
-            }
-            .buttonStyle(PlaybackButtonStyle(prominent: true))
-            .disabled(!model.canPerformPrimaryPlaybackAction)
-            Button(action: model.stop) {
-                Label(model.t("Stop"), systemImage: "stop.fill").frame(minWidth: 76)
-            }.disabled(!model.canStop)
+            Label(model.playbackStatus, systemImage: model.playbackSymbol).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            PlaybackButtons(model: model)
             Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
                 .lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -93,6 +96,7 @@ struct DevicePicker: View {
 
 struct Panel<Content: View>: View {
     @Environment(\.cinderTheme) private var theme
+    @Environment(\.colorSchemeContrast) private var contrast
     let title: String
     let compact: Bool
     let content: Content
@@ -101,47 +105,62 @@ struct Panel<Content: View>: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 8 : 12) {
-            Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
             content
-        }.padding(compact ? 16 : 22).frame(maxWidth: .infinity, alignment: .topLeading)
+        }.padding(compact ? 18 : 22).frame(maxWidth: .infinity, alignment: .topLeading)
             .background {
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 18)
                     .fill(theme.map { Color(hex: $0.colors["control.background"]!) } ?? Color(nsColor: .controlBackgroundColor))
             }
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(contrast == .increased ? Color.primary : Color(nsColor: .separatorColor), lineWidth: contrast == .increased ? 1 : 0.5))
     }
 }
 
 @MainActor struct QuickPlayView: View {
     @ObservedObject var model: AppModel
-    @State private var scheduling = false
+
     var body: some View {
         VStack(spacing: 12) {
-            HStack {
-                DevicePicker(model: model)
-                Button(model.t("Output details")) { model.tab = 2 }
-                Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
-                if model.armed != nil { Button(model.t("Cancel Schedule"), action: model.cancelSchedule) }
-                Spacer()
-                if model.settings.selectedProgram.usesMusic {
-                    Text(model.musicSummary).foregroundStyle(.secondary).lineLimit(1)
-                    Button(model.t("Music")) { model.tab = 1 }
-                }
-            }
-            PlaybackPlanView(model: model)
-            if let issue = model.musicProblem { Text(issue).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
-            HStack(alignment: .top, spacing: 16) {
+            HStack(spacing: 28) {
                 CurrentProgressView(model: model)
-                VStack(spacing: 12) {
+                VStack(spacing: 14) {
+                    Panel(title: model.t("Burn-in session"), compact: true) {
+                        HStack {
+                            if model.isLocked {
+                                Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
+                                    .lineLimit(1).truncationMode(.middle)
+                            } else {
+                                DevicePicker(model: model)
+                            }
+                            Spacer()
+                            Button(model.t("Output details")) { model.tab = 2 }
+                        }
+                        if model.isLocked {
+                            LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
+                        } else {
+                            ActionPicker(model: model)
+                        }
+                        if model.settings.selectedProgram.usesMusic {
+                            HStack {
+                                if model.musicProblem != model.musicSummary {
+                                    Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
+                                        .lineLimit(2).help(model.musicSummary)
+                                }
+                                Spacer()
+                                Button { model.tab = 1 } label: { Label(model.t("Music"), systemImage: "music.note") }
+                            }
+                        }
+                        Divider()
+                        PlaybackPlanView(model: model)
+                    }
                     DigitalOutputView(model: model)
-                    GainPresetView(model: model)
-                }
+                }.frame(maxWidth: .infinity)
+            }.frame(maxHeight: .infinity)
+            if let issue = model.musicProblem {
+                Label(issue, systemImage: "exclamationmark.triangle").lineLimit(2).help(issue)
             }
             Label(model.t("Run with earphones out of your ears. Start with low system/DAC volume."), systemImage: "earbuds")
                 .font(.callout)
-        }
-        .sheet(isPresented: $scheduling) {
-            DetailSheet(title: model.t("Schedule"), done: model.t("Done")) { ScheduleView(model: model) }
         }
     }
 }

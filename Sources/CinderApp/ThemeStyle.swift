@@ -2,6 +2,10 @@ import SwiftUI
 import CinderCore
 
 extension Color {
+    static func ember(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#FFAC54") : Color(hex: "#B74312")
+    }
+
     init(hex: String) {
         let value = UInt32(hex.dropFirst(), radix: 16) ?? 0xE3AD59
         self.init(.sRGB, red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255, opacity: 1)

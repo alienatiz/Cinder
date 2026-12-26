@@ -12,8 +12,8 @@ import CinderCore
     @ViewBuilder private var time: some View {
         if dial {
             Text(Cycle.time(seconds))
-                .font(.system(size: 32, weight: .medium, design: .rounded)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.7).frame(width: 148)
+                .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 196)
         } else {
             Label(Cycle.time(seconds), systemImage: "clock").monospacedDigit()
         }

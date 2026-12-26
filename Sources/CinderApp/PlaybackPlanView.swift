@@ -3,6 +3,7 @@ import CinderCore
 
 @MainActor struct PlaybackPlanView: View {
     @ObservedObject var model: AppModel
+    @State private var timingVisible = false
     @State private var editingSplit = false
     @State private var sessionMinutes = 240
     @State private var restMinutes = 60
@@ -14,43 +15,69 @@ import CinderCore
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
                 Text(model.t("Session plan")).font(.headline)
+                InfoHint(text: model.t("Playback plan help"))
+                Spacer()
+                Button { timingVisible = true } label: {
+                    Label(model.t("Time breakdown"), systemImage: "clock")
+                }
+                .disabled(model.plannedTiming == nil)
+                .popover(isPresented: $timingVisible) {
+                    if let timing = model.plannedTiming {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(model.t("Time breakdown")).font(.headline)
+                            LabeledContent(model.t("Session time"), value: Cycle.time(timing.sessionSeconds))
+                            LabeledContent(model.t("Signal stages"), value: Cycle.time(timing.signalSeconds))
+                            LabeledContent(model.t("Cycle rests"), value: Cycle.time(timing.cycleRestSeconds))
+                            if model.settings.selectedPlan.mode == .split40 {
+                                LabeledContent(model.t("Between sessions"), value: Cycle.time(timing.betweenSessionRestSeconds))
+                                LabeledContent(model.t("Including rests"), value: Cycle.time(timing.totalSeconds))
+                            }
+                            Text(model.t("Session time includes cycle rests. Signal stages exclude those rests, but may contain silence in music. Pauses and preparation delay the estimated finish."))
+                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }.monospacedDigit().padding(18).frame(width: 340)
+                    }
+                }
+            }
+            if model.isLocked {
+                HStack {
+                    Text(model.t(model.settings.selectedPlan.mode.label))
+                    Spacer()
+                    if model.settings.selectedPlan.mode != .continuous40 {
+                        Text(model.planSummary).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+                if model.settings.selectedPlan.mode == .split40 {
+                    Text(String(format: model.t("Session %@ · rest %@"),
+                                Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
+                                Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            } else {
                 Picker(model.t("Session plan"), selection: Binding(get: { model.settings.selectedPlan.mode }, set: { model.selectPlanMode($0) })) {
                     ForEach(PlaybackPlan.Mode.allCases, id: \.self) { Text(model.t($0.label)).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
-                InfoHint(text: model.t("Playback plan help"))
-                Spacer(minLength: 4)
+                }.pickerStyle(.segmented).labelsHidden()
                 if model.settings.selectedPlan.mode == .split40 {
-                    Button {
-                        sessionMinutes = model.settings.selectedPlan.sessionMinutes
-                        restMinutes = model.settings.selectedPlan.restMinutes
-                        editingSplit = true
-                    } label: {
-                        Label(String(format: model.t("Session %@ · rest %@"),
-                                     Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
-                                     Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))), systemImage: "slider.horizontal.3")
-                    }.disabled(model.isLocked)
-                } else if model.settings.selectedPlan.mode == .custom {
-                    DurationControl(model: model, seconds: model.settings.durationSeconds)
-                }
-                if model.settings.selectedPlan.mode == .split40 {
-                    Text(model.planSummary).foregroundStyle(.secondary)
-                }
-            }
-            if let timing = model.plannedTiming {
-                HStack(spacing: 12) {
-                    Text(model.t("Session time") + " · " + Cycle.time(timing.sessionSeconds))
-                    Text(model.t("Signal stages") + " · " + Cycle.time(timing.signalSeconds))
-                    Text(model.t("Cycle rests") + " · " + Cycle.time(timing.cycleRestSeconds))
-                    if timing.betweenSessionRestSeconds > 0 {
-                        Text(model.t("Between sessions") + " · " + Cycle.time(timing.betweenSessionRestSeconds))
-                        Text(model.t("Including rests") + " · " + Cycle.time(Double(model.settings.planElapsedMinutes * 60)))
+                    HStack {
+                        Button {
+                            sessionMinutes = model.settings.selectedPlan.sessionMinutes
+                            restMinutes = model.settings.selectedPlan.restMinutes
+                            editingSplit = true
+                        } label: {
+                            Label(String(format: model.t("Session %@ · rest %@"),
+                                         Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
+                                         Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))), systemImage: "slider.horizontal.3")
+                        }
+                        Text(model.planSummary).font(.callout).foregroundStyle(.secondary)
                     }
-                    InfoHint(text: model.t("Session time includes cycle rests. Signal stages exclude those rests, but may contain silence in music. Pauses and preparation delay the estimated finish."))
-                }.font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                } else if model.settings.selectedPlan.mode == .custom {
+                    HStack {
+                        DurationControl(model: model, seconds: model.settings.durationSeconds)
+                        Text(model.t("Click the time to set playback duration.")).font(.callout).foregroundStyle(.secondary)
+                    }
+                }
             }
-            if let progress = model.planProgress { Text(progress).font(.system(size: 13)).foregroundStyle(.secondary) }
         }
         .popover(isPresented: $editingSplit) {
             VStack(alignment: .leading, spacing: 14) {

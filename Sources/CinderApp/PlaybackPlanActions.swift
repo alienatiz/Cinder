@@ -45,7 +45,9 @@ extension AppModel {
         guard let run = planRun else { return nil }
         let completed = String(format: t("%d of %d sessions completed"), run.completedSessions, run.sessions.count)
         switch run.phase {
-        case .resting(let until): return completed + " · " + t("Next session") + " " + until.formatted(date: .abbreviated, time: .shortened)
+        case .resting(let until):
+            let date = until.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: language)))
+            return completed + " · " + t("Next session") + " " + date
         case .completed: return completed + " · " + t("Plan completed")
         case .cancelled: return completed + " · " + t("Plan cancelled")
         case .playing: return completed

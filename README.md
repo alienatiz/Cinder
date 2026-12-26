@@ -69,8 +69,8 @@ Cinder does not resume it automatically.
 
 40 hours is an available plan, not a universal burn-in recommendation.
 Session time includes rests within the selected full cycle; rests between sessions
-are added separately. Quick Play shows session time, signal time, cycle rests, and
-rests between sessions separately. The finish estimate covers the entire split
+are added separately. Open **Time breakdown** in Quick Play to compare session
+time, signal time, cycle rests, and rests between sessions. The finish estimate covers the entire split
 plan and moves later during preparation or pauses. With a full cycle, every
 session, including the last, must be at least 60 minutes.
 

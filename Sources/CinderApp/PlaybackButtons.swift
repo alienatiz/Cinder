@@ -1,0 +1,32 @@
+import SwiftUI
+import CinderCore
+
+/// The main window and menu bar share the same transport and command guards.
+struct PlaybackButtons: View {
+    @ObservedObject var model: AppModel
+    var editing = false
+
+    @Environment(\.cinderTheme) private var theme
+
+    private var primary: some View {
+        Button(action: model.performPrimaryPlaybackAction) {
+            Label(model.t(model.primaryPlaybackTitle), systemImage: model.state == .playing ? "pause.fill" : "play.fill")
+                .frame(minWidth: 90, minHeight: 24)
+        }.disabled(editing || !model.canPerformPrimaryPlaybackAction)
+    }
+
+    private var stop: some View {
+        Button(action: model.stop) {
+            Label(model.t(model.armed == nil ? "Stop" : "Cancel Schedule"), systemImage: "stop.fill")
+                .frame(minWidth: 70, minHeight: 24)
+        }.disabled(!model.canStop)
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            primary.buttonStyle(PlaybackButtonStyle(prominent: true))
+                .tint(theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: .light))
+            stop.buttonStyle(PlaybackButtonStyle())
+        }.controlSize(.large).font(.headline)
+    }
+}
