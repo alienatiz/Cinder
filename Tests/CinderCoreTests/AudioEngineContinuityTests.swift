@@ -72,6 +72,11 @@ final class AudioEngineContinuityTests: XCTestCase {
                     XCTAssertLessThan(ratio, 2, "\(context), seam=\(second)")
                 }
                 XCTAssertEqual(cinder_metrics(kernel.pointer).finished, 1, context)
+                var event = CinderRenderEvent()
+                while cinder_next_event(kernel.pointer, &event) != 0 {
+                    // Offline rendering can be descheduled by the test host.
+                    XCTAssertEqual(event.kind, CINDER_DELAY, context)
+                }
                 XCTAssertEqual(try engine.renderOffline(1024, to: buffer), .success)
                 let output = try XCTUnwrap(buffer.floatChannelData)
                 XCTAssertTrue((0..<Int(buffer.frameLength)).allSatisfy { output[0][$0] == 0 && output[1][$0] == 0 })

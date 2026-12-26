@@ -29,10 +29,13 @@ extension AppModel {
         if state == .preparing || state == .idle { return .preparing }
         return .playing
     }
-    func updateSessionRecord(snapshot: AudioSnapshot, now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime, force: Bool = false) {
+    func updateSessionRecord(snapshot: AudioSnapshot, now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime,
+                             force: Bool = false, markGap: Bool = false) {
         guard sessionRecorder != nil else { return }
+        collectDiagnostics()
         sessionRecorder?.update(snapshot: snapshot, phase: recordingPhase, gain: settings.gainDB, now: now, uptime: uptime,
                                 restUntil: planRun?.nextStart)
+        if markGap { sessionRecorder?.markGap() }
         guard force || uptime - lastHistorySave >= 5 else { return }
         lastHistorySave = uptime
         if let record = sessionRecorder?.record { sessionHistory.upsert(record); saveSessionHistory() }
@@ -56,7 +59,7 @@ extension AppModel {
             }
         }
     }
-    func sessionSummary(_ record: SessionRecord) -> String {
+    func sessionSummary(_ record: SessionRecord, includeDiagnostics: Bool = true) -> String {
         var fields = [
             "Cinder · " + t("Session history"),
             t("Started") + ": " + sessionDate(record.startedAt, time: .standard),
@@ -77,6 +80,14 @@ extension AppModel {
         if let name = record.earphoneName { fields.insert(t("Earphones") + ": " + name, at: 4) }
         if let reason = record.previousOutcome {
             fields.append(t("Resumed after") + ": " + t(reason.label) + " · " + (record.previousOutput ?? ""))
+        }
+        if includeDiagnostics, let log = record.diagnostics {
+            fields.append(t("Playback diagnostics"))
+            fields.append(contentsOf: diagnosticSummary(log))
+            fields.append(t("Diagnostic details"))
+            for event in log.recent {
+                fields.append([event.position, t(event.kind.label), event.detail].filter { !$0.isEmpty }.joined(separator: " · "))
+            }
         }
         return fields.joined(separator: "\n") + "\n"
     }

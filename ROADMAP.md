@@ -21,6 +21,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Advanced settings | Theme editor, meter style, DAC reference specs, preset files, update channel, changelog |
 | Plan recovery | Manually continue interrupted sessions and split plans from history after reviewing output and gain |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
+| Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
 | After release | More burn-in signals, longer music queues, media keys, actual automatic updates |
 | Excluded from 1.0 | Streaming/accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 

@@ -29,7 +29,16 @@ void cinder_gain(CinderKernel *kernel, double gain_db);
 int cinder_boost(CinderKernel *kernel, int center_hz, int db);
 void cinder_pause(CinderKernel *kernel, int pause);
 void cinder_stop(CinderKernel *kernel);
-void cinder_render(CinderKernel *kernel, float *left, float *right, uint32_t frames);
+/* Returns the peak of just this block, independent of metering polls. */
+float cinder_render(CinderKernel *kernel, float *left, float *right, uint32_t frames);
+typedef enum { CINDER_JUMP, CINDER_DELAY, CINDER_ZERO } CinderEventKind;
+typedef struct { CinderEventKind kind; double seconds, milliseconds; } CinderRenderEvent;
+/* Single producer immediately after render. NAN means sample time unavailable. */
+void cinder_observe_render(CinderKernel *kernel, double sample_time, uint64_t uptime_ns, uint32_t frames, float peak);
+/* Single consumer on the control thread. */
+#define CINDER_EVENT_CAPACITY 32
+int cinder_next_event(CinderKernel *kernel, CinderRenderEvent *event);
+uint32_t cinder_take_overflow(CinderKernel *kernel);
 CinderMetrics cinder_metrics(CinderKernel *kernel);
 /* Single non-render consumer. Copy a completed stereo window, then request
    the next one. Returns 0 if the first/next window is not ready yet. */

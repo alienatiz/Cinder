@@ -10,6 +10,8 @@ struct OutputCheckButton: View {
             Button(action: model.stop) {
                 Label(model.t("Stop"), systemImage: "stop.fill")
             }.help(model.outputCheckLabel)
+        } else if let record = model.sessionRecorder?.record {
+            DiagnosticsButton(model: model, record: record)
         } else if !model.isLocked {
             Button { confirming = true } label: {
                 Label(model.t("Output check"), systemImage: "speaker.wave.2")

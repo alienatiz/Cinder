@@ -72,6 +72,13 @@ does not start playback. Continue plan asks for confirmation of the current
 output, gain, profile and remaining time. History storage and export
 stay outside the real-time audio path.
 
+Diagnostics flag sample timeline jumps and callbacks at least 50 ms late.
+Pink and band-limited noise also flag consecutive all-zero blocks covering
+at least 50 ms. Pauses and planned rests reset the monitor. A delayed callback
+can still be buffered, and downstream dropouts can go undetected. Compare
+these events with listener marks during device tests. History keeps totals
+and the latest eight events per plan. Audio samples are never logged.
+
 ### Music scope
 
 External music currently has a combined 10-minute limit, mono/stereo input at

@@ -27,6 +27,7 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public fileprivate(set) var previousOutcome: SessionOutcome?
     public fileprivate(set) var previousOutput: String?
     public fileprivate(set) var restUntil: Date?
+    public fileprivate(set) var diagnostics: PlaybackDiagnostics?
     public let earphoneID: UUID?
     public let earphoneName: String?
     public let settings: SessionSettings
@@ -54,6 +55,7 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
         try GainPolicy.validate(minimumGainDB); try GainPolicy.validate(maximumGainDB)
         let times = [elapsedSeconds, signalSeconds, betweenRestSeconds, pausedSeconds, preparingSeconds]
         guard outputName.utf8.count <= 4096,
+              diagnostics?.valid != false,
               (previousOutput?.utf8.count ?? 0) <= 4096,
               restUntil?.timeIntervalSince1970.isFinite != false,
               (earphoneID == nil) == (earphoneName == nil),
@@ -81,11 +83,13 @@ public struct SessionRecorder: Sendable {
 
     public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double, earphone: EarphoneProfile? = nil) {
         record = SessionRecord(startedAt: now, outputName: outputName, settings: settings, earphone: earphone)
+        record.diagnostics = PlaybackDiagnostics(startSeconds: 0)
         sessions = settings.plannedSessions
         lastUptime = uptime
     }
     public init(resuming resume: SessionResume, outputName: String, now: Date, uptime: Double) {
         record = resume.record
+        if record.diagnostics == nil { record.diagnostics = PlaybackDiagnostics(startSeconds: record.elapsedSeconds) }
         record.previousOutcome = record.outcome
         record.previousOutput = String(record.outputName.prefix(128))
         record.outputName = outputName
@@ -121,6 +125,19 @@ public struct SessionRecorder: Sendable {
             record.minimumGainDB = min(record.minimumGainDB, gain)
             record.maximumGainDB = max(record.maximumGainDB, gain)
         }
+    }
+    public mutating func noteRender(_ kind: PlaybackEvent.Kind, at seconds: Double, milliseconds: Double, rate: Double) {
+        guard record.outcome == .active, kind != .listener, seconds >= 0 else { return }
+        record.diagnostics?.add(PlaybackEvent(kind: kind, seconds: completedElapsed + seconds,
+                                              milliseconds: milliseconds, sampleRate: rate))
+    }
+    public mutating func noteOverflow(_ count: UInt32) {
+        if record.outcome == .active { record.diagnostics?.noteOverflow(count) }
+    }
+    public mutating func markGap() {
+        guard record.outcome == .active, phase == .playing else { return }
+        record.diagnostics?.add(PlaybackEvent(kind: .listener, seconds: record.elapsedSeconds,
+                                              milliseconds: 0, sampleRate: nil))
     }
     public mutating func completeSession() {
         guard record.outcome == .active, currentElapsed > 0,

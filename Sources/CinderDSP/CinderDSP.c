@@ -26,7 +26,16 @@ typedef struct {
     float left[CINDER_SPECTRUM_MAX_FRAMES], right[CINDER_SPECTRUM_MAX_FRAMES];
 } SpectrumWindow;
 
+typedef struct {
+    CinderRenderEvent events[CINDER_EVENT_CAPACITY];
+    _Atomic uint32_t read, write, overflow;
+    uint64_t last_ns, silent_frames;
+    double expected_sample;
+    uint32_t last_count;
+} RenderMonitor;
+
 struct CinderKernel {
+    RenderMonitor monitor;
     SpectrumWindow spectrum;
     Boost boost;
     double rate, gain, smoothing;
@@ -219,6 +228,10 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     atomic_init(&k->requested,0);atomic_init(&k->paused,0);atomic_init(&k->finished,0);
     prepare_boost(&k->boost, rate);
     atomic_init(&k->spectrum.filling, 0);
+    atomic_init(&k->monitor.read, 0);
+    atomic_init(&k->monitor.write, 0);
+    atomic_init(&k->monitor.overflow, 0);
+    k->monitor.expected_sample = NAN;
     if(!atomic_is_lock_free(&k->boost.request)||!atomic_is_lock_free(&k->target)||
        !atomic_is_lock_free(&k->published_frames)||!atomic_is_lock_free(&k->rms)) {
         cinder_destroy(k); return NULL;
@@ -316,7 +329,78 @@ static void capture_spectrum(SpectrumWindow *w, const float *left, const float *
     if (w->count == w->length) atomic_store_explicit(&w->filling, 0, memory_order_release);
 }
 
-void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
+static int program_step(const CinderKernel *k, uint64_t *position) {
+    if (k->program >= 0) return k->program;
+    *position %= k->cycle;
+    int step = 0;
+    while (step < 5 && *position >= k->lengths[step]) *position -= k->lengths[step++];
+    return step;
+}
+
+static void report_event(RenderMonitor *m, CinderEventKind kind, double seconds, double ms) {
+    uint32_t write = atomic_load_explicit(&m->write, memory_order_relaxed);
+    if (write - atomic_load_explicit(&m->read, memory_order_acquire) >= CINDER_EVENT_CAPACITY) {
+        atomic_fetch_add_explicit(&m->overflow, 1, memory_order_relaxed);
+        return;
+    }
+    m->events[write % CINDER_EVENT_CAPACITY] = (CinderRenderEvent){kind, seconds, ms};
+    atomic_store_explicit(&m->write, write + 1, memory_order_release);
+}
+
+int cinder_next_event(CinderKernel *k, CinderRenderEvent *event) {
+    RenderMonitor *m = &k->monitor;
+    uint32_t read = atomic_load_explicit(&m->read, memory_order_relaxed);
+    if (read == atomic_load_explicit(&m->write, memory_order_acquire)) return 0;
+    *event = m->events[read % CINDER_EVENT_CAPACITY];
+    atomic_store_explicit(&m->read, read + 1, memory_order_release);
+    return 1;
+}
+
+uint32_t cinder_take_overflow(CinderKernel *k) {
+    return atomic_exchange_explicit(&k->monitor.overflow, 0, memory_order_relaxed);
+}
+
+void cinder_observe_render(CinderKernel *k, double sample_time, uint64_t ns, uint32_t count, float peak) {
+    RenderMonitor *m = &k->monitor;
+    if (!count) return;
+    if (atomic_load(&k->requested) || atomic_load(&k->paused) || atomic_load(&k->finished) || k->frame < count) {
+        m->last_count = 0;
+        m->silent_frames = 0;
+        return;
+    }
+    uint64_t start = k->frame - count, position = start;
+    int step = program_step(k, &position);
+    // Ignore deliberate rests, including blocks that straddle their edges.
+    if (step == 1 || step == 5 || (k->program < 0 && position + count > k->lengths[step])) {
+        m->last_count = 0;
+        m->silent_frames = 0;
+        return;
+    }
+    if (m->last_count) {
+        double delta = sample_time - m->expected_sample;
+        double late = ns > m->last_ns ? (ns - m->last_ns) / 1e6 - 1000. * m->last_count / k->rate : 0;
+        // A timeline jump takes precedence over a delay in the same callback.
+        if (isfinite(delta) && fabs(delta) >= .5)
+            report_event(m, CINDER_JUMP, start / k->rate, delta / k->rate * 1000.);
+        else if (late >= 50.)
+            report_event(m, CINDER_DELAY, start / k->rate, late);
+    }
+    m->last_ns = ns;
+    m->last_count = count;
+    m->expected_sample = sample_time + count;
+    // Only continuously generated noise is expected to have nonzero samples.
+    // Report once per silent stretch, at its onset, without scanning PCM twice.
+    if ((step == 0 || step == 2) && peak == 0) {
+        uint64_t threshold = (uint64_t)ceil(k->rate * .05);
+        if (m->silent_frames < threshold && m->silent_frames + count >= threshold)
+            report_event(m, CINDER_ZERO, (start - m->silent_frames) / k->rate, 50);
+        m->silent_frames += count;
+    } else {
+        m->silent_frames = 0;
+    }
+}
+
+float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float peak=0;
     const int mode=atomic_load(&k->requested);
     const double target=mode?0:atomic_load(&k->target);
@@ -331,12 +415,7 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
         else if(k->frame<k->total&&!finished) {
             paused = 0;
             uint64_t position = k->frame;
-            int step = k->program;
-            if (step < 0) {
-                position %= k->cycle;
-                step = 0;
-                while(step<5&&position>=k->lengths[step])position-=k->lengths[step++];
-            }
+            int step = program_step(k, &position);
             if (step == 3 && k->music_count) {
                 const size_t index = position % k->music_count;
                 value = k->music_left[index];
@@ -389,6 +468,7 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     while(previous<peak&&!atomic_compare_exchange_weak(&k->peak,&previous,peak)) {}
     atomic_store(&k->published_frames,k->frame);atomic_store(&k->published_sound,k->sound);
     atomic_store(&k->paused,paused);atomic_store(&k->finished,finished);
+    return peak;
 }
 CinderMetrics cinder_metrics(CinderKernel *k) {
     return (CinderMetrics){atomic_load(&k->published_frames),atomic_load(&k->published_sound),

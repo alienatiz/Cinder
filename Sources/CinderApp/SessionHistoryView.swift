@@ -63,8 +63,11 @@ struct SessionHistoryView: View {
             }.frame(width: 270)
             if let record = selected {
                 Panel(title: model.t(record.outcome.label), compact: true) {
-                    Text(model.sessionSummary(record)).font(.system(size: 12)).textSelection(.enabled)
-                    ResumeSessionButton(model: model, record: record)
+                    Text(model.sessionSummary(record, includeDiagnostics: false)).font(.system(size: 12)).textSelection(.enabled)
+                    HStack {
+                        ResumeSessionButton(model: model, record: record)
+                        DiagnosticsButton(model: model, record: record)
+                    }
                     HStack {
                         Button(model.t("Copy summary")) { model.copySessionSummary(record) }
                         Button(model.t("Export summary…")) { model.exportSessionSummary(record) }

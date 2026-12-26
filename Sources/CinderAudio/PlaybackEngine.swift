@@ -41,7 +41,8 @@ final class RenderKernel: @unchecked Sendable {
     // Construct outside MainActor so the audio callback never inherits UI actor
     // isolation. Capturing the owner keeps PCM alive until the node is released.
     func makeSourceNode(format: AVAudioFormat) -> AVAudioSourceNode {
-        AVAudioSourceNode(format: format) { @Sendable [self] isSilence, _, count, list in
+        AVAudioSourceNode(format: format) { @Sendable [self] isSilence, timestamp, count, list in
+            let now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
             let buffers = UnsafeMutableAudioBufferListPointer(list)
             guard buffers.count == 2,
                   buffers[0].mNumberChannels == 1, buffers[1].mNumberChannels == 1,
@@ -53,9 +54,27 @@ final class RenderKernel: @unchecked Sendable {
                 return kAudioUnitErr_FormatNotSupported
             }
             isSilence.pointee = false
-            cinder_render(pointer, left.assumingMemoryBound(to: Float.self), right.assumingMemoryBound(to: Float.self), count)
+            let peak = cinder_render(pointer, left.assumingMemoryBound(to: Float.self), right.assumingMemoryBound(to: Float.self), count)
+            let sample = timestamp.pointee.mFlags.contains(.sampleTimeValid) ? timestamp.pointee.mSampleTime : .nan
+            cinder_observe_render(pointer, sample, now, count, peak)
             return noErr
         }
+    }
+    @MainActor func collectDiagnostics(into recorder: inout SessionRecorder, rate: Double) {
+        var event = CinderRenderEvent()
+        for _ in 0..<CINDER_EVENT_CAPACITY {
+            guard cinder_next_event(pointer, &event) != 0 else { break }
+            let kind: PlaybackEvent.Kind
+            switch event.kind {
+            case CINDER_JUMP: kind = .timeline
+            case CINDER_DELAY: kind = .delay
+            case CINDER_ZERO: kind = .silence
+            default: continue
+            }
+            recorder.noteRender(kind, at: event.seconds, milliseconds: event.milliseconds, rate: rate)
+        }
+        let missed = cinder_take_overflow(pointer)
+        if missed != 0 { recorder.noteOverflow(missed) }
     }
     deinit { cinder_destroy(pointer) }
 }
@@ -163,6 +182,9 @@ final class RenderKernel: @unchecked Sendable {
         return analyzer?.read(kernel.pointer)
     }
     public func clearSpectrum() { analyzer = nil }
+    public func collectDiagnostics(into recorder: inout SessionRecorder) {
+        kernel?.collectDiagnostics(into: &recorder, rate: rate)
+    }
     public func snapshot() -> AudioSnapshot {
         guard let kernel else { return AudioSnapshot() }
         let metrics = cinder_metrics(kernel.pointer)

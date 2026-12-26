@@ -14,6 +14,10 @@ import AppKit
                 .disabled(!model.canPerformPrimaryPlaybackAction)
             Button(model.t("Stop"), action: model.stop).keyboardShortcut(".", modifiers: .command)
                 .disabled(!model.canStop)
+            Button(model.t("Mark a gap")) {
+                if let id = model.sessionRecorder?.record.id { model.markPlaybackGap(for: id) }
+            }.keyboardShortcut("g", modifiers: [.command, .option])
+                .disabled(model.state != .playing || model.sessionRecorder == nil)
             Divider()
             Button(model.t("Quick Play")) { show(0) }.keyboardShortcut("1", modifiers: .command)
             Button(model.t("Music")) { show(1) }.keyboardShortcut("2", modifiers: .command)

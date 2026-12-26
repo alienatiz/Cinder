@@ -398,6 +398,21 @@ import CinderStorage
         let interval = state == .stopping || state == .pausing || (foreground && mainWindowIsVisible && [0, 2].contains(tab) && state == .playing) ? 0.1 : 1.0
         ticker.start(interval: interval) { [weak self] in self?.tick() }
     }
+    func collectDiagnostics() {
+        guard var recorder = sessionRecorder else { return }
+        let count = recorder.record.diagnostics?.detected
+        let overflow = recorder.record.diagnostics?.overflow
+        audio.collectDiagnostics(into: &recorder)
+        if count != recorder.record.diagnostics?.detected || overflow != recorder.record.diagnostics?.overflow {
+            // Refresh open diagnostics now, keeping the normal checkpoint write cadence.
+            objectWillChange.send()
+            sessionRecorder = recorder
+        }
+    }
+    func markPlaybackGap(for id: UUID) {
+        guard state == .playing, sessionRecorder?.record.id == id else { return }
+        updateSessionRecord(snapshot: audio.snapshot(), force: true, markGap: true)
+    }
     private func tick() {
         var value = audio.snapshot()
         if value.paused { value.peakDB = -.infinity; value.rmsDB = -.infinity }

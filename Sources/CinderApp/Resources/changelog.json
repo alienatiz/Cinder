@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 35,
+      "change_count": 36,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "재생 진단에서 자동 감지 기록과 ⌥⌘G로 직접 표시한 끊김을 비교할 수 있습니다. 최근 8건은 실행 요약에도 남습니다."
+          },
           {
             "type": "New",
             "text": "출력 점검에서 좌우 채널과 극성을 비교하고 노이즈, 스윕, 저음, 무음을 5초씩 확인할 수 있습니다."
@@ -150,6 +154,10 @@
         "en": [
           {
             "type": "New",
+            "text": "Compare playback diagnostics with gaps you mark using ⌥⌘G. Session summaries include the latest eight events."
+          },
+          {
+            "type": "New",
             "text": "Check left and right channels, compare polarity and audition five-second noise, sweep, bass or silence signals."
           },
           {
@@ -290,6 +298,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "再生診断で自動検出と⌥⌘Gで記録した音切れを比較できます。直近8件は概要にも残ります。"
+          },
           {
             "type": "New",
             "text": "出力確認で左右と極性を比較し、ノイズ、スイープ、低音、無音を5秒ずつ確認できます。"
