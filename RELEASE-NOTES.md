@@ -10,6 +10,33 @@ burn-in history in one place.
 The current version is 1.0.0-dev, targeting macOS 14 or later on Apple Silicon.
 Testing on macOS 14, 15, and 26 is still in progress.
 
+## Changes in build 5.2.0 since 5.1.0
+
+### Gain and earphone profiles
+
+- **Reset now returns to −30 dB when no default is saved.** In build 5.1.0, **Output → Digital output → Reset** could raise the app gain to 0 dB. Check the value shown under Reset before clicking. A value you explicitly saved with **Save as default**, including 0 dB, still takes precedence. Applying a preset leaves that default alone.
+- **Save a gain with the earphones.** Set the app gain, then add or edit an earphone profile. Choose an existing preset or save the current value there. Leave the name blank to use the earphone name. Adjusting gain during playback creates no presets.
+- **Overwrite or Save as new.** Overwrite updates the linked preset for every profile that uses it. Cinder asks first if another profile shares it or if the saved output would change. Save as new links a separate preset to the profile you’re editing and leaves the original intact.
+- **Switch earphones on the same DAC.** If the linked gain differs, Cinder shows both values. Choose **Apply gain** to use the saved value or **Keep current gain** to switch profiles without changing the level.
+- **Check the output before applying a preset.** If a preset was saved on another device or has no device ID, review the output and gain before applying it. If the output changes during confirmation, the pending change is discarded.
+
+### Output and music
+
+- **Click the device name in the playback bar** to open Output. See the connection type, device sample rate and channel count beside the current signal and the selected earphones’ recorded signal time and goal. Published Mac and DAC specifications are listed separately.
+- **Compare device and app formats.** Enable **Show audio details** in Settings to see Cinder’s 32-bit floating-point stereo PCM format and the active render rate when available. Output now refreshes when playback starts and when you return to Cinder.
+- **Check sample rate conversion in Music.** Tracks show the format, sample rate, channel count and available bit depth. For example, a 96 kHz file playing at 44.1 kHz shows the conversion target. Matching rates need no arrow. The original file stays unchanged.
+
+### Trackpad controls
+
+- **Set a duration.** In **Quick Play → Custom duration**, click the time or the pencil. Type a value or hold − or + to change it repeatedly. Quick Play gain buttons move 1 dB per click. Output also offers 2 dB steps. Holding a gain button does not repeat.
+- **Turn pages locally.** Swipe left or right with two fingers over the music library, playlist, session history or changelog. Each list has its own position and arrow buttons. In Music, click a filename or the space beside it to toggle selection. The playlist’s reorder buttons are larger.
+- **Open help on demand.** Moving across an info icon no longer opens a large popover. Pause for a tooltip or click for details. The compact player, refresh, earphone and schedule controls are easier to click.
+
+### Window layout fixes
+
+- Fixed the main tabs overlapping the app name when switching themes. The tabs stay centered.
+- Fixed playback controls crowding the bottom edge at the minimum window size with needle meters and custom themes. Playback notices now appear below the timer.
+
 ## Highlights in build 5.1.0
 
 - **Burn-in history** — Track goals and playback time for each pair of earphones. Review completed or interrupted sessions and pick up from the last checkpoint.

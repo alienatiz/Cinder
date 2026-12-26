@@ -3,9 +3,41 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 30,
+      "change_count": 38,
       "changes": {
         "ko": [
+          {
+            "type": "게인 초기화",
+            "text": "출력 → 디지털 출력에서 기본값을 저장하지 않은 경우 초기화를 누르면 0 dB로 돌아가던 문제를 수정했습니다. 이제 −30 dB로 돌아갑니다. 0 dB를 포함해 직접 저장한 기본값은 그대로 유지됩니다."
+          },
+          {
+            "type": "이어폰 프로필",
+            "text": "프로필을 추가하거나 편집할 때 기존 프리셋을 연결하거나 현재 게인을 바로 저장할 수 있습니다. 덮어쓰기는 연결된 프리셋을 갱신하고, 새로 저장은 기존 프리셋을 남겨 둡니다."
+          },
+          {
+            "type": "이어폰 교체",
+            "text": "같은 DAC에서도 프로필을 바꿀 때 저장된 게인이 현재 값과 다르면 게인 적용과 현재 게인 유지 중에서 선택합니다. 현재 게인 유지를 눌러도 프로필은 바뀝니다."
+          },
+          {
+            "type": "프리셋 확인",
+            "text": "다른 장치에서 저장했거나 장치 정보가 없는 프리셋은 적용 전에 확인합니다. 여러 프로필이 공유하는 프리셋을 덮어쓰거나 저장된 출력 장치가 바뀔 때도 미리 알려 줍니다."
+          },
+          {
+            "type": "출력",
+            "text": "하단 장치 이름을 누르면 연결 방식, 장치 샘플레이트, 출력 채널 수와 현재 신호를 확인할 수 있습니다. 선택한 이어폰의 누적 신호 재생 시간과 목표 시간도 함께 표시합니다."
+          },
+          {
+            "type": "음악",
+            "text": "곡마다 형식, 샘플레이트, 채널 수를 표시하고 비트 깊이를 알 수 있으면 함께 보여 줍니다. 재생 샘플레이트가 다르면 화살표로 변환할 값을 표시합니다. 원본 파일은 그대로 유지됩니다."
+          },
+          {
+            "type": "트랙패드",
+            "text": "빠른 시작에서 직접 시간 설정을 선택하고 타이머나 연필을 누르세요. −와 ＋를 길게 누르면 시간이 연속으로 바뀝니다. 게인은 한 번씩만 조절됩니다. 두 손가락으로 목록을 좌우로 쓸어넘기면 페이지가 바뀝니다."
+          },
+          {
+            "type": "화면 배치",
+            "text": "테마를 바꿀 때 상단 탭과 앱 이름이 겹치던 문제를 수정했습니다. 최소 창에서 바늘형 미터를 써도 재생 버튼이 창 안에 표시됩니다. 자세한 도움말은 정보 아이콘을 눌러 엽니다."
+          },
           {
             "type": "번인 기록",
             "text": "이어폰별로 목표와 누적 재생 시간을 관리하세요. 완료·중단 요약에서 결과를 확인하고 마지막 저장 위치부터 이어서 실행할 수 있습니다."
@@ -129,6 +161,38 @@
         ],
         "en": [
           {
+            "type": "Gain reset",
+            "text": "In Output → Digital output, Reset now returns to −30 dB instead of 0 dB if you haven’t saved a default. Save as default still takes precedence, even for 0 dB."
+          },
+          {
+            "type": "Earphone profiles",
+            "text": "When adding or editing a profile, link an existing gain preset or save the current gain directly. Use Overwrite to update the linked preset or Save as new to keep the original."
+          },
+          {
+            "type": "Switching earphones",
+            "text": "If the linked gain differs from the current gain, choose Apply gain or Keep current gain, even on the same DAC. Keeping the current gain still switches profiles."
+          },
+          {
+            "type": "Preset checks",
+            "text": "Cinder asks before applying a preset from a different or unidentified output. It also warns before overwriting a shared preset or changing its saved output."
+          },
+          {
+            "type": "Output",
+            "text": "Click the device name in the playback bar to see connection type, device sample rate, output channels, current signal and progress toward the selected earphone’s target."
+          },
+          {
+            "type": "Music",
+            "text": "Each track shows its format, sample rate, channel count and bit depth when available. If the playback rate differs, the arrow shows the conversion target. The original file stays unchanged."
+          },
+          {
+            "type": "Trackpad",
+            "text": "In Quick Play → Custom duration, click the timer or pencil. Hold − or + to adjust time repeatedly. Gain changes once per click. Swipe left or right with two fingers on a list to turn pages."
+          },
+          {
+            "type": "Window layout",
+            "text": "Fixed the tabs overlapping the app name when switching themes. The playback controls stay inside the minimum window with needle meters. Click an info icon to open its full explanation."
+          },
+          {
             "type": "Burn-in history",
             "text": "Track goals and playback time for each pair of earphones. Review completed or interrupted sessions and pick up from the last checkpoint."
           },
@@ -250,6 +314,38 @@
           }
         ],
         "ja": [
+          {
+            "type": "ゲインのリセット",
+            "text": "出力 → デジタル出力で、デフォルトを保存していないときにリセットすると 0 dB に戻る問題を修正しました。今後は −30 dB に戻ります。0 dB を含め、保存済みのデフォルトは維持されます。"
+          },
+          {
+            "type": "イヤホンのプロファイル",
+            "text": "追加・編集時に既存のプリセットを選ぶか、現在のゲインを直接保存できます。上書きでリンク先を更新し、新規保存で元のプリセットを残せます。"
+          },
+          {
+            "type": "イヤホンの切り替え",
+            "text": "同じ DAC でも、選んだプロファイルのゲインが現在値と異なる場合は、適用するか確認します。「現在のゲインを維持」を選んでもプロファイルは切り替わります。"
+          },
+          {
+            "type": "プリセットの確認",
+            "text": "別の出力で保存したプリセットや出力情報のないプリセットは適用前に確認します。共有プリセットを上書きする場合や保存先の出力が変わる場合も確認します。"
+          },
+          {
+            "type": "出力",
+            "text": "画面下部のデバイス名をクリックすると、接続方式、サンプルレート、出力チャンネル数、再生中の信号、イヤホンごとの累積信号再生時間と目標を確認できます。"
+          },
+          {
+            "type": "音楽",
+            "text": "曲ごとに形式、サンプルレート、チャンネル数と、取得できる場合はビット深度を表示します。再生レートが異なる場合は変換先を矢印で示します。元のファイルは変更しません。"
+          },
+          {
+            "type": "トラックパッド",
+            "text": "クイック再生で「時間を指定」を選び、タイマーか鉛筆をクリックします。時間は − と ＋ の長押しで連続調整できます。ゲインはクリックごとに変わります。リスト上で2本指で左右にスワイプするとページが切り替わります。"
+          },
+          {
+            "type": "画面レイアウト",
+            "text": "テーマ変更時にタブとアプリ名が重なる問題を修正しました。針式メーターでも最小サイズのウインドウに再生ボタンが収まります。詳しい説明は情報アイコンをクリックすると開きます。"
+          },
           {
             "type": "バーンイン履歴",
             "text": "イヤホンごとに目標と累積再生時間を管理できます。完了・中断時の概要を確認し、最後に保存した位置から再開できます。"
