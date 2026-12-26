@@ -12,13 +12,18 @@ struct RootView: View {
                         ("Output", "speaker.wave.2"), ("Settings", "gearshape")]
     var body: some View {
         VStack(spacing: 16) {
-            ZStack {
+            // Equal side columns reserve space for the controls and keep the tabs centered.
+            HStack(spacing: 12) {
                 HStack(spacing: 4) {
                     Image(nsImage: NSApplication.shared.applicationIconImage)
                         .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
-                    Text(Identity.name).font(.title2.weight(.semibold))
+                    Text(Identity.name).font(.title2.weight(.semibold)).lineLimit(1)
                     CompactPlayerButton(model: model).padding(.leading, 8)
-                    Spacer()
+                }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+
+                navigation
+
+                HStack(spacing: 4) {
                     if model.tab == 0 {
                         EarphoneButton(model: model)
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
@@ -26,17 +31,7 @@ struct RootView: View {
                         Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
                         InfoHint(text: model.t("Development help"))
                     }
-                }
-                let navigation = Picker(model.t("Navigation"), selection: $model.tab) {
-                    ForEach(tabs.indices, id: \.self) { index in
-                        Label(model.t(tabs[index].0), systemImage: tabs[index].1).tag(index)
-                    }
-                }.pickerStyle(.segmented).labelsHidden().controlSize(.large)
-                if #available(macOS 26, *), model.customTheme == nil, !reduceTransparency, contrast == .standard {
-                    navigation.padding(4).glassEffect(.regular, in: Capsule())
-                } else {
-                    navigation
-                }
+                }.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
             }
             Divider()
             Group {
@@ -64,6 +59,21 @@ struct RootView: View {
         .buttonStyle(PlaybackButtonStyle())
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? systemColorScheme)
+    }
+
+    @ViewBuilder private var navigation: some View {
+        let picker = Picker(model.t("Navigation"), selection: $model.tab) {
+            ForEach(tabs.indices, id: \.self) { index in
+                Label(model.t(tabs[index].0), systemImage: tabs[index].1).tag(index)
+            }
+        }.pickerStyle(.segmented).labelsHidden().controlSize(.large).fixedSize().padding(4)
+        if #available(macOS 26, *) {
+            // Change the material without replacing the picker during a theme switch.
+            let useGlass = model.customTheme == nil && !reduceTransparency && contrast == .standard
+            picker.glassEffect(useGlass ? .regular : .identity, in: Capsule())
+        } else {
+            picker
+        }
     }
 }
 
