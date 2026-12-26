@@ -122,7 +122,11 @@ struct Panel<Content: View>: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 28) {
-                CurrentProgressView(model: model)
+                if let result = model.finishedSession, !model.checkingOutput {
+                    SessionResultView(model: model, record: result)
+                } else {
+                    CurrentProgressView(model: model)
+                }
                 VStack(spacing: 14) {
                     Panel(title: model.t("Burn-in session"), compact: true) {
                         HStack {

@@ -29,6 +29,7 @@ import CinderStorage
     @Published var appearance = "system"
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
     @Published var sessionHistory = SessionHistory()
+    @Published var finishedSession: SessionRecord?
     @Published var historyError: String?
     var sessionRecorder: SessionRecorder?
     var historyWritable = true
@@ -208,6 +209,7 @@ import CinderStorage
         catch { self.error = t(error.localizedDescription) }
     }
     func resetProgressForConfiguration() {
+        finishedSession = nil
         planRun = nil
         snapshot = AudioSnapshot()
         if state == .completed { state = .idle }

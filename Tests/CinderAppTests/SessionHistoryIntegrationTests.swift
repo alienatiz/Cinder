@@ -4,6 +4,35 @@ import CinderStorage
 @testable import CinderApp
 
 final class SessionHistoryIntegrationTests: XCTestCase {
+    @MainActor func testResultUsesFinishedRecordAcrossSplitSessionsAndDismissal() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: root))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 1200, restMinutes: 10)
+        model.beginSessionRecord(uptime: 0)
+        var sample = AudioSnapshot()
+        sample.elapsed = 72000; sample.sound = 60000
+        model.state = .playing
+        model.updateSessionRecord(snapshot: sample, uptime: 72000)
+        model.sessionRecorder?.completeSession()
+        XCTAssertNil(model.finishedSession)
+        model.updateSessionRecord(snapshot: sample, uptime: 144000)
+        model.sessionRecorder?.completeSession()
+        model.finishSessionRecord(.completed, uptime: 144001)
+        let result = try XCTUnwrap(model.finishedSession)
+        XCTAssertEqual(result.outcome, .completed)
+        XCTAssertEqual(result.completedSessions, 2)
+        XCTAssertEqual(result.signalSeconds, 120000)
+        XCTAssertEqual(result.cycleRestSeconds, 24000)
+        model.finishedSession = nil
+        XCTAssertEqual(model.sessionHistory.records.first, result)
+        model.beginSessionRecord()
+        model.finishSessionRecord(.stopped)
+        XCTAssertEqual(model.finishedSession?.outcome, .stopped)
+        model.beginSessionRecord()
+        XCTAssertNil(model.finishedSession)
+    }
+
     @MainActor func testStopPreparingAndPausedRecordsOutcomeAndPersistsOnQuit() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = SettingsStore(directory: root)
@@ -31,6 +60,7 @@ final class SessionHistoryIntegrationTests: XCTestCase {
         var sample = AudioSnapshot(); sample.elapsed = 200; sample.sound = 150
         model.updateSessionRecord(snapshot: sample)
         model.fail(CinderError.deviceChanged)
+        XCTAssertEqual(model.finishedSession?.outcome, .deviceChanged)
         XCTAssertEqual(model.sessionHistory.records.first?.outcome, .deviceChanged)
         XCTAssertEqual(model.sessionHistory.records.first?.elapsedSeconds, 200)
         model.settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 60, restMinutes: 0)
@@ -52,6 +82,7 @@ final class SessionHistoryIntegrationTests: XCTestCase {
         history.upsert(SessionRecord(startedAt: Date(), outputName: "Old output", settings: SessionSettings()))
         try historyStore.save(history)
         let restored = AppModel(storage: storage)
+        XCTAssertEqual(restored.finishedSession?.outcome, .interrupted)
         XCTAssertEqual(restored.sessionHistory.records.first?.outcome, .interrupted)
         XCTAssertEqual(restored.state, .idle); XCTAssertNil(restored.armed)
         restored.shutdown()

@@ -36,6 +36,7 @@ Built-in signals and music work without an account or internet connection.
 
 - **Quick Play:** Choose noise, music, a frequency sweep, or the 60-minute full cycle. Start, pause, resume, and stop in one view.
 - **Quick Play Lite:** Select an output and duration, control playback, and check status, remaining time, and scheduled starts from the menu bar.
+- **Session summary** shows the outcome, signal time and rests when a run ends. Copy or export the details from Quick Play. Closing the summary keeps the history entry.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
 - **Output check** in Quick Play and Output plays five seconds of pink noise after confirmation. It uses the lower of the current gain and −30 dB, without changing settings or recording a session.
 - **Music:** Select and reorder local music files, check file information and initial read results, or loop one of seven built-in tracks.

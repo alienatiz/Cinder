@@ -1,4 +1,6 @@
 {
+  "Signal time": "신호 재생 시간",
+  "Rest time": "휴식 시간",
   "%@ in %@": "%@까지 %@",
   "End of session": "세션 종료",
   "Output check": "출력 점검",

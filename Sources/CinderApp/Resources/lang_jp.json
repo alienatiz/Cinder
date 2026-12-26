@@ -1,4 +1,6 @@
 {
+  "Signal time": "信号の再生時間",
+  "Rest time": "休憩時間",
   "%@ in %@": "%@まで %@",
   "End of session": "セッション終了",
   "Output check": "出力確認",

@@ -34,7 +34,7 @@ import CinderCore
                     timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))
                 }
                 Text(model.sessionDate(target)).foregroundStyle(.secondary)
-            } else if model.state.locksSettings || (model.state == .completed && display.snapshot.finished) {
+            } else if model.state.locksSettings {
                 timeRow("Remaining", seconds: max(0, model.sessionDurationSeconds - display.snapshot.elapsed))
                 ProgressView(value: min(1, max(0, display.snapshot.elapsed / model.sessionDurationSeconds)))
                     .accessibilityLabel(Text(model.t("Current Progress")))
@@ -44,7 +44,9 @@ import CinderCore
                     .foregroundStyle(.secondary)
                 UpcomingStageView(model: model, elapsed: display.snapshot.elapsed)
             }
-            if let run = model.planRun, run.isActive || run.phase == .completed {
+            if let result = model.finishedSession, !model.checkingOutput {
+                SessionResultView(model: model, record: result, compact: true)
+            } else if let run = model.planRun, run.isActive || run.phase == .completed {
                 Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
                     .font(.callout).foregroundStyle(.secondary)
             }

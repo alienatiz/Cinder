@@ -7,7 +7,10 @@ extension AppModel {
     func loadSessionHistory() {
         do {
             sessionHistory = try SessionHistoryStore(directory: storage.directory).load()
-            if sessionHistory.recoverInterrupted() { saveSessionHistory() }
+            if sessionHistory.recoverInterrupted() {
+                if sessionHistory.records.first?.outcome == .interrupted { finishedSession = sessionHistory.records.first }
+                saveSessionHistory()
+            }
         } catch {
             historyWritable = false
             historyError = t("Session history could not be loaded. The existing file has been preserved.")
@@ -15,6 +18,7 @@ extension AppModel {
     }
     func beginSessionRecord(now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime) {
         guard sessionRecorder == nil else { return }
+        finishedSession = nil
         sessionRecorder = SessionRecorder(settings: settings, outputName: device?.name ?? t("Unknown output"), now: now, uptime: uptime)
         updateSessionRecord(snapshot: AudioSnapshot(), now: now, uptime: uptime, force: true)
     }
@@ -37,6 +41,7 @@ extension AppModel {
         sessionRecorder?.finish(outcome, at: now)
         if let record = sessionRecorder?.record {
             sessionHistory.upsert(record)
+            if outcome != .appQuit { finishedSession = record }
             notificationTask = Task { [weak self] in await self?.deliverSessionNotification(record) }
         }
         sessionRecorder = nil; saveSessionHistory()
