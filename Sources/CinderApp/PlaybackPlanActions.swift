@@ -2,6 +2,10 @@ import Foundation
 import CinderCore
 
 extension AppModel {
+    func sessionDate(_ date: Date, time: Date.FormatStyle.TimeStyle = .shortened) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: time).locale(Locale(identifier: language)))
+    }
+
     var plannedTiming: PlaybackTiming? {
         try? PlaybackTiming(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)
     }
@@ -46,8 +50,7 @@ extension AppModel {
         let completed = String(format: t("%d of %d sessions completed"), run.completedSessions, run.sessions.count)
         switch run.phase {
         case .resting(let until):
-            let date = until.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: language)))
-            return completed + " · " + t("Next session") + " " + date
+            return completed + " · " + t("Next session") + " " + sessionDate(until)
         case .completed: return completed + " · " + t("Plan completed")
         case .cancelled: return completed + " · " + t("Plan cancelled")
         case .playing: return completed

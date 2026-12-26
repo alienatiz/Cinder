@@ -78,8 +78,7 @@ import CinderCore
                         Text(model.t("Signal stages") + " · " + Cycle.time(display.snapshot.sound)).monospacedDigit()
                     }
                     if let end = model.estimatedPlanEnd(at: Date()) {
-                        Text(model.t("Estimated plan finish") + " · " + end.formatted(
-                            Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: model.language))))
+                        Text(model.t("Estimated plan finish") + " · " + model.sessionDate(end))
                     }
                 }.font(.callout).foregroundStyle(.secondary)
             }

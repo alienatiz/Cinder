@@ -52,8 +52,8 @@ extension AppModel {
     func sessionSummary(_ record: SessionRecord) -> String {
         let fields = [
             "Cinder · " + t("Session history"),
-            t("Started") + ": " + record.startedAt.formatted(date: .abbreviated, time: .standard),
-            t("Last recorded") + ": " + record.updatedAt.formatted(date: .abbreviated, time: .standard),
+            t("Started") + ": " + sessionDate(record.startedAt, time: .standard),
+            t("Last recorded") + ": " + sessionDate(record.updatedAt, time: .standard),
             t("Result") + ": " + t(record.outcome.label),
             t("Output device") + ": " + record.outputName,
             t("Action") + ": " + t(record.settings.selectedProgram.label),

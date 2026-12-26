@@ -45,7 +45,7 @@ struct SessionHistoryView: View {
                     Button { selectedID = record.id } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(record.outputName).font(.headline).lineLimit(1)
-                            Text(record.startedAt.formatted(date: .abbreviated, time: .shortened))
+                            Text(model.sessionDate(record.startedAt))
                             Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
                             .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))

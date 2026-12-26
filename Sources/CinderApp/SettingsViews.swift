@@ -166,7 +166,7 @@ struct ScheduleView: View {
                         }
                         Text(model.t(model.settings.selectedProgram.label))
                         if let target = model.armed {
-                            Text(model.t("Next scheduled start") + " · " + target.formatted(date: .abbreviated, time: .shortened))
+                            Text(model.t("Next scheduled start") + " · " + model.sessionDate(target))
                         }
                         if !model.scheduleMessage.isEmpty { Text(model.scheduleMessage) }
                         if model.repeatRemaining > 0 { Text(model.t("Remaining sessions") + " · \(model.repeatRemaining)") }

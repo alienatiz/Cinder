@@ -31,8 +31,7 @@ import CinderCore
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))
                 }
-                Text(target.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened)
-                    .locale(Locale(identifier: model.language)))).foregroundStyle(.secondary)
+                Text(model.sessionDate(target)).foregroundStyle(.secondary)
             } else if model.state.locksSettings || (model.state == .completed && display.snapshot.finished) {
                 timeRow("Remaining", seconds: max(0, model.sessionDurationSeconds - display.snapshot.elapsed))
                 ProgressView(value: min(1, max(0, display.snapshot.elapsed / model.sessionDurationSeconds)))

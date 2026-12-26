@@ -62,6 +62,22 @@ final class SessionHistoryIntegrationTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: historyStore.file), bad)
         XCTAssertEqual(model.sessionHistory.records.count, 1)
     }
+    @MainActor func testSessionDatesFollowAppLanguageAndKeepSecondsInSummaries() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: root))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        let date = Date(timeIntervalSince1970: 1_781_234_567)
+        let record = SessionRecord(startedAt: date, outputName: "DAC", settings: SessionSettings())
+        for language in ["ko", "ja", "en"] {
+            model.language = language
+            let locale = Locale(identifier: language)
+            let short = date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale))
+            let precise = date.formatted(Date.FormatStyle(date: .abbreviated, time: .standard).locale(locale))
+            XCTAssertEqual(model.sessionDate(date), short)
+            XCTAssertTrue(model.sessionSummary(record).contains(precise))
+        }
+    }
+
     @MainActor func testSummaryIncludesWaitsAndExcludesMusicPathsAndDeviceUID() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let model = AppModel(storage: SettingsStore(directory: root))
