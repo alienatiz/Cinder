@@ -84,7 +84,7 @@ struct MusicView: View {
                 }.disabled(model.isLocked)
                 PagedRows(page: $playlistPage, count: playlistPages) { page in
                     playlist(on: page)
-                }.frame(height: 180, alignment: .top)
+                }.frame(height: 190, alignment: .top)
                 if playlistPages > 1 { PageControls(model: model, page: $playlistPage, count: playlistPages) }
                 Divider()
                 MusicOutputRate(model: model)
@@ -105,7 +105,7 @@ struct MusicView: View {
     }
 
     private func playlist(on page: Int) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             if model.playbackMusic.isEmpty {
                 ContentUnavailableView(model.t("Select tracks in the library"), systemImage: "waveform")
             }
@@ -113,9 +113,17 @@ struct MusicView: View {
                 HStack {
                     Text("\(index + 1). " + URL(fileURLWithPath: path).lastPathComponent).lineLimit(1).truncationMode(.middle).help(path)
                     Spacer()
-                    Button { model.moveMusic(path, offset: -1) } label: { Image(systemName: "arrow.up").accessibilityLabel(model.t("Move up")) }.disabled(model.isLocked || index == 0)
-                    Button { model.moveMusic(path, offset: 1) } label: { Image(systemName: "arrow.down").accessibilityLabel(model.t("Move down")) }.disabled(model.isLocked || index == model.playbackMusic.count - 1)
-                }
+                    Button { model.moveMusic(path, offset: -1) } label: {
+                        Image(systemName: "arrow.up").accessibilityLabel(model.t("Move up"))
+                    }
+                    .disabled(model.isLocked || index == 0)
+                    .help(model.t("Move up"))
+                    Button { model.moveMusic(path, offset: 1) } label: {
+                        Image(systemName: "arrow.down").accessibilityLabel(model.t("Move down"))
+                    }
+                    .disabled(model.isLocked || index == model.playbackMusic.count - 1)
+                    .help(model.t("Move down"))
+                }.controlSize(.large)
             }
         }
     }

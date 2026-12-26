@@ -53,6 +53,7 @@ struct MusicFileList: View {
     @ObservedObject var model: AppModel
     @State private var query = ""
     @State private var page = 0
+    @State private var hoveredPath: String?
     private var items: [MusicInspection] {
         model.musicInspection.filter { query.isEmpty || URL(fileURLWithPath: $0.path).lastPathComponent.localizedCaseInsensitiveContains(query) }
     }
@@ -72,10 +73,20 @@ struct MusicFileList: View {
             ForEach(Array(items.dropFirst(index * 3).prefix(3))) { item in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Toggle(isOn: Binding(get: { model.selectedMusic.contains(item.path) }, set: { model.selectMusic(item.path, included: $0) })) {
-                            Text(URL(fileURLWithPath: item.path).lastPathComponent).lineLimit(1).help(item.path)
-                        }.disabled(model.isLocked || (item.issue != nil && !model.selectedMusic.contains(item.path)))
-                        Spacer(minLength: 0)
+                        let selectable = !model.isLocked && (item.issue == nil || model.selectedMusic.contains(item.path))
+                        Toggle(isOn: Binding(get: { model.selectedMusic.contains(item.path) },
+                                             set: { model.selectMusic(item.path, included: $0) })) {
+                            Text(URL(fileURLWithPath: item.path).lastPathComponent)
+                                .lineLimit(1).truncationMode(.middle)
+                                .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .disabled(!selectable)
+                        .padding(.horizontal, 4)
+                        .background(Color.primary.opacity(selectable && hoveredPath == item.path ? 0.07 : 0),
+                                    in: RoundedRectangle(cornerRadius: 7))
+                        .onHover { inside in hoveredPath = inside ? item.path : nil }
+                        .help(item.path)
                         if item.issue == nil {
                             let depth = item.bits == 0 ? "\n" + model.t("Bit depth unknown") : ""
                             InfoHint(text: model.t("Music verification help") + depth,
