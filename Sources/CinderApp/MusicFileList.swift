@@ -40,7 +40,7 @@ struct MusicFileList: View {
                 if items.isEmpty { Text(model.t("No matching music.")).foregroundStyle(.secondary) }
                 Spacer(minLength: 0)
             }.frame(height: 250, alignment: .top)
-            PageControls(model: model, page: $page, count: pageCount)
+            if pageCount > 1 { PageControls(model: model, page: $page, count: pageCount) }
         }.onChange(of: pageCount) { _, count in page = min(page, count - 1) }
     }
 }

@@ -20,8 +20,7 @@ import CinderCore
                     ForEach(PlaybackPlan.Mode.allCases, id: \.self) { Text(model.t($0.label)).tag($0) }
                 }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
                 InfoHint(text: model.t("Playback plan help"))
-            }
-            HStack(spacing: 12) {
+                Spacer(minLength: 4)
                 if model.settings.selectedPlan.mode == .split40 {
                     Button {
                         sessionMinutes = model.settings.selectedPlan.sessionMinutes
@@ -35,13 +34,10 @@ import CinderCore
                 } else if model.settings.selectedPlan.mode == .custom {
                     DurationControl(model: model, seconds: model.settings.durationSeconds)
                 }
-                Text(model.planSummary).foregroundStyle(.secondary)
-                Spacer(minLength: 4)
                 if model.settings.selectedPlan.mode == .split40 {
-                    Text(model.t("Including rests") + " · " + Cycle.time(Double(model.settings.planElapsedMinutes * 60)))
-                        .foregroundStyle(.secondary).monospacedDigit()
+                    Text(model.planSummary).foregroundStyle(.secondary)
                 }
-            }.font(.system(size: 13))
+            }
             if let timing = model.plannedTiming {
                 HStack(spacing: 12) {
                     Text(model.t("Session time") + " · " + Cycle.time(timing.sessionSeconds))
@@ -49,9 +45,10 @@ import CinderCore
                     Text(model.t("Cycle rests") + " · " + Cycle.time(timing.cycleRestSeconds))
                     if timing.betweenSessionRestSeconds > 0 {
                         Text(model.t("Between sessions") + " · " + Cycle.time(timing.betweenSessionRestSeconds))
+                        Text(model.t("Including rests") + " · " + Cycle.time(Double(model.settings.planElapsedMinutes * 60)))
                     }
                     InfoHint(text: model.t("Session time includes cycle rests. Signal stages exclude those rests, but may contain silence in music. Pauses and preparation delay the estimated finish."))
-                }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }.font(.callout).foregroundStyle(.secondary).monospacedDigit()
             }
             if let progress = model.planProgress { Text(progress).font(.system(size: 13)).foregroundStyle(.secondary) }
         }

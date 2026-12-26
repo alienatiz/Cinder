@@ -7,11 +7,9 @@ struct MusicView: View {
     private var playlistPages: Int { max(1, (model.playbackMusic.count + 4) / 5) }
     var body: some View {
         VStack(spacing: 12) {
-            Panel(title: model.t("Music source"), compact: true) {
-                Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
-                    ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
-                }.pickerStyle(.segmented).disabled(model.isLocked)
-            }
+            Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
+                ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
+            }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
             if model.settings.selectedMusicSource == .preset { PresetMusicView(model: model) }
             else { library }
         }
@@ -20,23 +18,31 @@ struct MusicView: View {
         HStack(alignment: .top, spacing: 20) {
             Panel(title: model.t("Music library"), compact: true) {
                 HStack {
-                    Button(model.t("Add music…"), action: model.chooseMusic)
-                    Button(model.t("Clear")) { model.replaceMusic([]) }
+                    Button(action: model.chooseMusic) { Label(model.t("Add music…"), systemImage: "plus") }
+                    Button(model.t("Clear")) { model.replaceMusic([]) }.disabled(model.music.isEmpty)
                     Spacer()
                     Text("\(model.music.count) / 100")
                 }.disabled(model.isLocked)
-                Text(model.t("Check the tracks to use for burn-in. New files start unchecked."))
                 if model.libraryBusy { ProgressView(model.t("Checking music…")) }
-                MusicFileList(model: model)
-                if model.music.isEmpty { Text(model.t("Add music to build your library.")) }
+                if model.music.isEmpty {
+                    ContentUnavailableView(model.t("Add music to build your library."), systemImage: "music.note.list",
+                                           description: Text(model.t("Check the tracks to use for burn-in. New files start unchecked.")))
+                        .frame(height: 260)
+                } else {
+                    Text(model.t("Check the tracks to use for burn-in. New files start unchecked."))
+                    MusicFileList(model: model)
+                }
             }
             Panel(title: model.t("Burn-in playlist"), compact: true) {
                 Text("\(model.playbackMusic.count) · \(Cycle.time(model.musicSeconds))").font(.title3).monospacedDigit()
                 HStack {
                     Button(model.t("Select playable")) { model.selectPlayableMusic() }
                     Button(model.t("Deselect all")) { model.selectedMusic = []; model.saveMusicLibrary() }
-                }.disabled(model.isLocked)
+                }.disabled(model.isLocked || model.music.isEmpty)
                 VStack(alignment: .leading, spacing: 10) {
+                        if model.playbackMusic.isEmpty {
+                            ContentUnavailableView(model.t("No tracks selected: step 4 uses pink noise."), systemImage: "waveform")
+                        }
                         ForEach(Array(model.playbackMusic.enumerated()).dropFirst(min(playlistPage, playlistPages - 1) * 5).prefix(5), id: \.offset) { index, path in
                             HStack {
                                 Text("\(index + 1). " + URL(fileURLWithPath: path).lastPathComponent).lineLimit(2)
@@ -46,10 +52,9 @@ struct MusicView: View {
                             }
                         }
                 }.frame(height: 160, alignment: .top)
-                PageControls(model: model, page: $playlistPage, count: playlistPages)
-                    .onChange(of: playlistPages) { _, count in playlistPage = min(playlistPage, count - 1) }
+                .onChange(of: playlistPages) { _, count in playlistPage = min(playlistPage, count - 1) }
+                if playlistPages > 1 { PageControls(model: model, page: $playlistPage, count: playlistPages) }
                 Text(model.t("Selected tracks play in this order and repeat during cycle step 4."))
-                if model.playbackMusic.isEmpty { Text(model.t("No tracks selected: step 4 uses pink noise.")) }
                 if let issue = model.musicProblem { Text(issue).foregroundStyle(.orange) }
                 HStack(spacing: 4) {
                     Text(model.t("Selected music: up to 10 minutes · mono or stereo"))

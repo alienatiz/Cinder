@@ -16,7 +16,7 @@ struct SettingsView: View {
                 Text(model.t("Notifications")).tag(3)
                 Text(model.t("Session history")).tag(4)
                 Text(model.t("About Cinder")).tag(5)
-            }.pickerStyle(.segmented)
+            }.pickerStyle(.segmented).labelsHidden()
             if category == 0 { PlaybackSettingsView(model: model) }
             else if category == 1 {
                 HStack(alignment: .top, spacing: 22) {

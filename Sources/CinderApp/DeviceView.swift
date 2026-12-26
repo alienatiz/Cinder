@@ -11,7 +11,7 @@ import CinderPlatform
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 12) {
                     Panel(title: model.t("Output device"), compact: true) {
-                        DevicePicker(model: model)
+                        DevicePicker(model: model).labelsHidden()
                         if let device = model.device {
                             Text(device.name).font(.headline).textSelection(.enabled)
                             OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))

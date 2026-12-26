@@ -9,21 +9,28 @@ import CinderCore
     @State private var editing = false
     @State private var draftMinutes = 1800
 
-    var body: some View {
-        Button {
-            draftMinutes = model.settings.durationMinutes
-            editing = true
-        } label: {
-            if dial {
-                Text(Cycle.time(seconds))
-                    .font(.system(size: 36, weight: .light, design: .rounded)).monospacedDigit()
-            } else {
-                Label(Cycle.time(seconds), systemImage: "clock").monospacedDigit()
-            }
+    @ViewBuilder private var time: some View {
+        if dial {
+            Text(Cycle.time(seconds))
+                .font(.system(size: 32, weight: .medium, design: .rounded)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7).frame(width: 148)
+        } else {
+            Label(Cycle.time(seconds), systemImage: "clock").monospacedDigit()
         }
-        .buttonStyle(.plain).disabled(model.isLocked || model.settings.selectedPlan.mode != .custom)
-        .help(model.t(model.settings.selectedPlan.mode == .custom ? "Click the time to set playback duration." : "Choose Custom duration in Quick Play to change this time."))
-        .accessibilityLabel(Text(model.t("Playback duration")))
+    }
+
+    var body: some View {
+        Group {
+            if !model.isLocked && model.settings.selectedPlan.mode == .custom {
+                Button {
+                    draftMinutes = model.settings.durationMinutes
+                    editing = true
+                } label: { time }
+                .buttonStyle(.plain)
+                .help(model.t("Click the time to set playback duration."))
+            } else { time }
+        }
+        .accessibilityLabel(Text(model.t(dial && model.state.locksSettings ? "Remaining" : "Playback duration")))
         .accessibilityValue(Text(Cycle.time(seconds)))
         .popover(isPresented: $editing) {
             VStack(alignment: .leading, spacing: 16) {

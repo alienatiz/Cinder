@@ -15,15 +15,30 @@ extension EnvironmentValues {
     }
 }
 
-/// Resolve the entire button palette in SwiftUI, avoiding a second native bezel transition.
-struct CinderButtonStyle: ButtonStyle {
+/// Use the system bezel and keyboard behavior unless the user supplied a button palette.
+struct PlaybackButtonStyle: PrimitiveButtonStyle {
     @Environment(\.cinderTheme) private var theme
+    var prominent = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        if let theme {
+            Button(configuration).buttonStyle(CinderButtonStyle(theme: theme, prominent: prominent))
+        } else if prominent {
+            Button(configuration).buttonStyle(.borderedProminent)
+        } else {
+            Button(configuration).buttonStyle(.bordered)
+        }
+    }
+}
+
+private struct CinderButtonStyle: ButtonStyle {
+    let theme: ThemeDocument
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlSize) private var size
     var prominent = false
     func makeBody(configuration: Configuration) -> some View {
-        let foreground = theme.map { Color(hex: $0.colors[prominent ? "selection.foreground" : "control.foreground"]!) } ?? (prominent ? Color.white : Color.primary)
-        let background = theme.map { Color(hex: $0.colors[prominent ? "selection.background" : "control.background"]!) } ?? (prominent ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
+        let foreground = Color(hex: theme.colors[prominent ? "selection.foreground" : "control.foreground"]!)
+        let background = Color(hex: theme.colors[prominent ? "selection.background" : "control.background"]!)
         return configuration.label
             .padding(.horizontal, size == .small ? 6 : 12)
             .padding(.vertical, size == .large ? 8 : 5)
