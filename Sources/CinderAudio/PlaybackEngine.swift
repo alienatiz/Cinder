@@ -9,6 +9,13 @@ import CinderPlatform
 // that, only the render callback advances DSP state; controls/metrics use C atomics.
 final class RenderKernel: @unchecked Sendable {
     let pointer: OpaquePointer
+    init(checkRate rate: Double, gain: Double) throws {
+        try GainPolicy.validate(gain)
+        guard let pointer = cinder_create_output_check(rate, GainPolicy.outputCheck(gain)) else {
+            throw CinderError.audio("Cannot prepare signal buffers.")
+        }
+        self.pointer = pointer
+    }
     init(rate: Double, hours: Double, gain: Double, program: PlaybackProgram) throws {
         guard let pointer = cinder_create_for_program(rate, hours, gain, program.step) else {
             throw CinderError.audio("Cannot prepare signal buffers.")
@@ -64,9 +71,32 @@ final class RenderKernel: @unchecked Sendable {
     public var configurationChanged: (() -> Void)?
     public init() {}
 
+    public func startOutputCheck(device: OutputDevice, gain: Double) async throws {
+        try await start(device: device) { rate in
+            try RenderKernel(checkRate: rate, gain: gain)
+        }
+    }
+
     public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil) async throws {
+        try settings.validatePlayback()
+        try await start(device: device) { sampleRate in
+            let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
+            try Task.checkCancellation()
+            if settings.selectedProgram.usesMusic {
+                if settings.selectedMusicSource == .preset {
+                    guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }
+                    try result.loadPreset(settings.selectedMusicPreset, rate: sampleRate, url: presetURL)
+                } else {
+                    try result.loadMusic(music, rate: sampleRate)
+                }
+            }
+            return result
+        }
+    }
+
+    private func start(device: OutputDevice, prepare: @Sendable @escaping (Double) throws -> RenderKernel) async throws {
         shutdown()
-        try settings.validatePlayback(); try AudioDevices.validate(device)
+        try AudioDevices.validate(device)
         let ticket = generation
         let candidate = AVAudioEngine()
         try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
@@ -77,15 +107,7 @@ final class RenderKernel: @unchecked Sendable {
         }
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
-            try Task.checkCancellation()
-            if settings.selectedProgram.usesMusic {
-                if settings.selectedMusicSource == .preset {
-                    guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }
-                    try result.loadPreset(settings.selectedMusicPreset, rate: sampleRate, url: presetURL)
-                }
-                else { try result.loadMusic(music, rate: sampleRate) }
-            }
+            let result = try prepare(sampleRate)
             try Task.checkCancellation()
             return result
         }

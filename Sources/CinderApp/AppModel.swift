@@ -81,8 +81,11 @@ import CinderStorage
     var libraryTask: Task<Void, Never>?
     var libraryRevision = 0
     private var sessionGeneration = 0
+    @Published private(set) var outputCheckSeconds: Int?
+    private var outputCheckTask: Task<Void, Never>?
+    var checkingOutput: Bool { outputCheckSeconds != nil }
     let modelIdentifier = AudioDevices.modelIdentifier
-    var isLocked: Bool { state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
+    var isLocked: Bool { checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
     private let audio = PlaybackEngine()
@@ -189,7 +192,7 @@ import CinderStorage
     private func devicesChanged() {
         let previous = device
         refreshDevices()
-        if state.locksSettings || armed != nil, let previous, !devices.contains(previous) { fail(CinderError.deviceChanged) }
+        if state.locksSettings || armed != nil || checkingOutput, let previous, !devices.contains(previous) { fail(CinderError.deviceChanged) }
         if device == nil { selectedUID = ""; saveUI() }
     }
     func applyHours(_ hours: Double) {
@@ -209,6 +212,35 @@ import CinderStorage
         snapshot = AudioSnapshot()
         if state == .completed { state = .idle }
     }
+    func checkOutput() {
+        guard !isLocked, let device else { return }
+        let gain = settings.gainDB
+        error = nil
+        outputCheckSeconds = 5
+        outputCheckTask = Task { [weak self] in
+            guard !Task.isCancelled, let self else { return }
+            do {
+                try await audio.startOutputCheck(device: device, gain: gain)
+                let deadline = ContinuousClock.now + .seconds(8)
+                while !Task.isCancelled {
+                    let sample = audio.snapshot()
+                    if sample.finished { endOutputCheck(); return }
+                    guard ContinuousClock.now < deadline else { throw CinderError.audio("Output check timed out.") }
+                    let seconds = max(1, Int(ceil(5 - sample.elapsed)))
+                    if outputCheckSeconds != seconds { outputCheckSeconds = seconds }
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+            } catch {
+                if !Task.isCancelled { fail(error) }
+            }
+        }
+    }
+    private func endOutputCheck() {
+        outputCheckTask?.cancel()
+        outputCheckTask = nil
+        audio.shutdown()
+        outputCheckSeconds = nil
+    }
     func start() {
         guard !isLocked else { return }
         guard device != nil else { error = t("Select an output device first."); return }
@@ -221,7 +253,7 @@ import CinderStorage
         startCurrentSession()
     }
     func startCurrentSession() {
-        guard !state.locksSettings, armed == nil, !libraryBusy else { return }
+        guard !checkingOutput, !state.locksSettings, armed == nil, !libraryBusy else { return }
         guard let device else { fail(CinderError.noDevice); return }
         var selectedSettings = settings
         selectedSettings.hours = sessionDurationSeconds / 3600
@@ -260,6 +292,7 @@ import CinderStorage
         armTimer()
     }
     func stop() {
+        if checkingOutput { endOutputCheck(); return }
         sessionGeneration += 1
         cancelSchedule()
         if state == .preparing { finishSessionRecord(.stopped); audio.shutdown(); awake.end(); state = .idle; return }
@@ -267,7 +300,7 @@ import CinderStorage
         guard state.locksSettings else { return }
         audio.stop(); state = .stopping; armTimer()
     }
-    var gainControlsDisabled: Bool { device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
+    var gainControlsDisabled: Bool { checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
     var canAdjustBoost: Bool { state == .playing || state == .paused }
     func setBoost(_ value: BandBoost) {
         guard canAdjustBoost, value != boost else { return }
@@ -295,6 +328,7 @@ import CinderStorage
         setGain(resetGain)
     }
     func setGain(_ gain: Double) {
+        guard !checkingOutput else { return }
         do {
             try GainPolicy.validate(gain)
             settings.gainDB = gain
@@ -350,6 +384,11 @@ import CinderStorage
         }
     }
     func fail(_ failure: Error) {
+        if checkingOutput {
+            endOutputCheck()
+            error = t(failure.localizedDescription)
+            return
+        }
         sessionGeneration += 1
         let outcome: SessionOutcome
         if let error = failure as? CinderError, case .deviceChanged = error { outcome = .deviceChanged }
@@ -359,6 +398,7 @@ import CinderStorage
         audio.shutdown(); awake.end(); state = .failed; armTimer(); error = failure.localizedDescription
     }
     func shutdown() {
+        if checkingOutput { endOutputCheck() }
         finishSessionRecord(.appQuit, snapshot: state == .preparing ? nil : audio.snapshot())
         historyWriter.flush()
         libraryRevision += 1; libraryTask?.cancel(); libraryTask = nil

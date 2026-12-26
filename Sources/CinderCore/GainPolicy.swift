@@ -5,6 +5,7 @@ public enum GainPolicy {
     public static let minimum = -60.0
     public static let maximum = 0.0
     public static let initial = -30.0
+    public static func outputCheck(_ gain: Double) -> Double { min(gain, -30) }
     public static func display(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0...2))) + " dB"
     }

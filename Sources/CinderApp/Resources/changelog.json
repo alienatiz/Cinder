@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 27,
+      "change_count": 28,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "번인 전에 선택한 출력 장치에서 핑크 계열 노이즈를 5초간 재생해 볼 수 있습니다."
+          },
           {
             "type": "New",
             "text": "불꽃에 파형을 담은 새 아이콘을 적용했습니다. 빠른 시작에서는 남은 시간과 현재 신호를 한눈에 볼 수 있습니다. 창과 메뉴 막대에서 같은 버튼으로 재생을 제어하고, 설정은 왼쪽 목록에서 찾을 수 있습니다."
@@ -118,6 +122,10 @@
         "en": [
           {
             "type": "New",
+            "text": "Check the selected output with five seconds of pink noise before starting a session."
+          },
+          {
+            "type": "New",
             "text": "Look for the flame and waveform icon. Quick Play puts the remaining time and current signal together. The window and menu bar share playback controls, and Settings now has a sidebar."
           },
           {
@@ -226,6 +234,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "バーンイン前に、選択した出力先でピンクノイズを5秒間再生できます。"
+          },
           {
             "type": "New",
             "text": "炎に波形を重ねた新しいアイコンになりました。クイック再生では残り時間と再生中の信号を一目で確認できます。ウインドウとメニューバーの再生操作を統一し、設定にサイドバーを追加しました。"

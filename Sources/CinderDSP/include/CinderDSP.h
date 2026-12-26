@@ -6,6 +6,8 @@ typedef struct { uint64_t frames, sound_frames; float peak, rms; int paused, fin
 CinderKernel *cinder_create(double rate, double hours, double gain_db);
 /* Prepare only the signal loops needed by this program. */
 CinderKernel *cinder_create_for_program(double rate, double hours, double gain_db, int step);
+/* A short pink noise check, independent of whole-minute burn-in settings. */
+CinderKernel *cinder_create_output_check(double rate, double gain_db);
 void cinder_destroy(CinderKernel *kernel);
 /* Preparation only: -1 full cycle; 0 pink, 2 band, 3 music, 4 sweep. */
 int cinder_program(CinderKernel *kernel, int step);

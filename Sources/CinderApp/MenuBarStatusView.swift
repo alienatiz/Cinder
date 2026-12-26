@@ -21,13 +21,15 @@ import CinderCore
                 }
             }
             Divider()
-            if model.state.locksSettings || model.armed != nil {
+            if model.state.locksSettings || model.armed != nil || model.checkingOutput {
                 Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
                     .lineLimit(1).truncationMode(.middle)
             } else {
                 MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
             }
-            if let target = model.armed {
+            if model.checkingOutput {
+                Text(model.t("Pink-like noise") + " · " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
+            } else if let target = model.armed {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))
                 }
@@ -48,11 +50,13 @@ import CinderCore
             if model.armed != nil {
                 Text(model.planSummary).font(.callout).foregroundStyle(.secondary)
             }
-            if !model.state.locksSettings {
+            if !model.state.locksSettings && !model.checkingOutput {
                 Text(model.t(model.settings.selectedProgram.label)).font(.callout).foregroundStyle(.secondary)
             }
-            Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB))
-                .font(.callout).foregroundStyle(.secondary)
+            if !model.checkingOutput {
+                Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             if model.boost.band != .off {
                 HStack {
                     Text(model.t("Band boost") + " · " + model.t(model.boost.band.label) + " +\(model.boost.db) dB")
@@ -60,10 +64,10 @@ import CinderCore
                     Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
                 }.font(.callout)
             }
-            if !model.state.locksSettings, model.settings.selectedProgram.usesMusic {
+            if !model.state.locksSettings, !model.checkingOutput, model.settings.selectedProgram.usesMusic {
                 Text(model.musicSummary).font(.caption).foregroundStyle(.secondary).lineLimit(2).help(model.musicSummary)
             }
-            if !model.state.locksSettings, let issue = model.musicProblem {
+            if !model.state.locksSettings, !model.checkingOutput, let issue = model.musicProblem {
                 Text(issue).font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
             if let error = model.error {

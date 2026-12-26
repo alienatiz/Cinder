@@ -2,6 +2,7 @@ import CinderCore
 
 extension AppModel {
     var playbackStatus: String {
+        if let seconds = outputCheckSeconds { return t("Output check") + " · 0:0\(seconds)" }
         if planRun?.nextStart != nil { return t("Resting between sessions") }
         if armed != nil { return t("Waiting for scheduled start — no sound") }
         if state == .idle && device == nil { return t("Select an output device first.") }
@@ -9,6 +10,7 @@ extension AppModel {
         return t(state.rawValue)
     }
     var playbackSymbol: String {
+        if checkingOutput { return "speaker.wave.2.fill" }
         if armed != nil { return "clock" }
         if state == .idle && device == nil { return "speaker.slash" }
         switch state {
@@ -22,7 +24,7 @@ extension AppModel {
 
     var canStart: Bool { !isLocked && device != nil && musicProblem == nil }
     var canTogglePause: Bool { state == .playing || state == .paused }
-    var canStop: Bool { (state.locksSettings || armed != nil) && state != .stopping }
+    var canStop: Bool { checkingOutput || ((state.locksSettings || armed != nil) && state != .stopping) }
 
     var primaryPlaybackTitle: String {
         switch state {

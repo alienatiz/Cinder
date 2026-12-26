@@ -1,4 +1,8 @@
 {
+  "Output check": "出力確認",
+  "Play for 5 seconds": "5秒間再生",
+  "This check ends automatically and stays out of session history.": "確認は自動で終了し、実行履歴には残りません。",
+  "Output check timed out.": "出力確認がタイムアウトしました。",
   "No matching sessions.": "一致する履歴がありません。",
   "Choose music for burn-in": "バーンインに使う音楽を選択",
   "Add tracks from your Mac or choose a built-in preset.": "Macにある曲を追加するか、内蔵のプリセットを選んでください。",

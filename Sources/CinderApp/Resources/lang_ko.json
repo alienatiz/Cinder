@@ -1,4 +1,8 @@
 {
+  "Output check": "출력 점검",
+  "Play for 5 seconds": "5초간 재생",
+  "This check ends automatically and stays out of session history.": "점검은 자동으로 끝나며 실행 기록에 남지 않습니다.",
+  "Output check timed out.": "출력 점검 시간이 초과되었습니다.",
   "No matching sessions.": "일치하는 실행 기록이 없습니다.",
   "Choose music for burn-in": "번인에 사용할 음악 선택",
   "Add tracks from your Mac or choose a built-in preset.": "Mac에 있는 음원을 추가하거나 내장 프리셋을 선택하세요.",

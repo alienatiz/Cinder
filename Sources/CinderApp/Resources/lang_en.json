@@ -1,4 +1,8 @@
 {
+  "Output check": "Output check",
+  "Play for 5 seconds": "Play for 5 seconds",
+  "This check ends automatically and stays out of session history.": "The check stops automatically and won’t appear in session history.",
+  "Output check timed out.": "Output check timed out.",
   "No matching sessions.": "No matching sessions.",
   "Choose music for burn-in": "Choose music for burn-in",
   "Add tracks from your Mac or choose a built-in preset.": "Add tracks from your Mac or choose a built-in preset.",

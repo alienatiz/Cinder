@@ -144,6 +144,12 @@ static void make_sweep(float *out, size_t count, double rate) {
 CinderKernel *cinder_create(double rate,double hours,double db) {
     return cinder_create_for_program(rate,hours,db,-1);
 }
+CinderKernel *cinder_create_output_check(double rate, double db) {
+    if (!isfinite(db) || db > -30) return NULL;
+    CinderKernel *k = cinder_create_for_program(rate, 1.0 / 60, db, 0);
+    if (k) k->total = (uint64_t)llround(5 * rate);
+    return k;
+}
 CinderKernel *cinder_create_for_program(double rate,double hours,double db,int step) {
     const double minutes=hours*60;
     if(!isfinite(rate)||rate<32000||rate>192000||!isfinite(minutes)||minutes<1-1e-7||minutes>60000+1e-7||

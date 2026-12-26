@@ -20,6 +20,7 @@ import CinderPlatform
                                 DevicePicker(model: model).labelsHidden()
                             }
                             Spacer(minLength: 0)
+                            OutputCheckButton(model: model)
                             if model.device != nil {
                                 Button(model.t("Device details…")) { deviceDetails = true }
                                     .fixedSize()

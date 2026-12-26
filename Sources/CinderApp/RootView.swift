@@ -133,6 +133,7 @@ struct Panel<Content: View>: View {
                                 DevicePicker(model: model)
                             }
                             Spacer()
+                            OutputCheckButton(model: model)
                             Button(model.t("Output details")) { model.tab = 2 }
                         }
                         if model.isLocked {
