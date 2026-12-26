@@ -1,4 +1,5 @@
 {
+  "No matching sessions.": "No matching sessions.",
   "Choose music for burn-in": "Choose music for burn-in",
   "Add tracks from your Mac or choose a built-in preset.": "Add tracks from your Mac or choose a built-in preset.",
   "Select tracks in the library": "Select tracks in the library",
@@ -330,7 +331,7 @@
   "Output details": "Output details",
   "Done": "Done",
   "About Cinder": "About Cinder",
-  "A timed audio signal player with planned rests and local session history.": "A timed audio signal player with planned rests and local session history.",
+  "Cinder introduction": "Cinder is an audio burn-in app for earphones and headphones. Choose noise, music, or a sweep and follow each session from the menu bar.",
   "Requires Apple Silicon and macOS 14 or later. Core playback works offline.": "Requires Apple Silicon and macOS 14 or later. Core playback works offline.",
   "Closing the window keeps Cinder in the menu bar. Quit Cinder stops playback and cancels pending schedules.": "Closing the window keeps Cinder in the menu bar. Quit Cinder stops playback and cancels pending schedules.",
   "Project and downloads": "Project and downloads",

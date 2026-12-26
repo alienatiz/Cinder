@@ -5,74 +5,124 @@ import CinderPlatform
 
 struct SettingsView: View {
     @ObservedObject var model: AppModel
-    @State private var category = 0
+    @State private var category: Category? = .playback
     @State private var editingTheme = false
+
+    private enum Category: String, CaseIterable {
+        case playback = "Playback & Presets"
+        case appearance = "Language & Appearance"
+        case updates = "Updates"
+        case notifications = "Notifications"
+        case history = "Session history"
+        case about = "About Cinder"
+
+        var symbol: String {
+            switch self {
+            case .playback: "play.circle"
+            case .appearance: "paintpalette"
+            case .updates: "arrow.down.circle"
+            case .notifications: "bell"
+            case .history: "clock.arrow.circlepath"
+            case .about: "info.circle"
+            }
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 20) {
-            Picker(model.t("Settings"), selection: $category) {
-                Text(model.t("Playback & Presets")).tag(0)
-                Text(model.t("Language & Appearance")).tag(1)
-                Text(model.t("Updates")).tag(2)
-                Text(model.t("Notifications")).tag(3)
-                Text(model.t("Session history")).tag(4)
-                Text(model.t("About Cinder")).tag(5)
-            }.pickerStyle(.segmented).labelsHidden()
-            if category == 0 { PlaybackSettingsView(model: model) }
-            else if category == 1 {
-                HStack(alignment: .top, spacing: 22) {
-                    Panel(title: model.t("Language")) {
-                        Picker(model.t("Language"), selection: $model.language) {
-                            Text("English").tag("en"); Text("한국어").tag("ko"); Text("日本語").tag("ja")
-                        }
-                        Text(model.t("UI settings are saved automatically."))
-                    }
-                    Panel(title: model.t("Appearance")) {
-                        Picker(model.t("Theme"), selection: Binding(get: { model.themeChoice }, set: { model.themeChoice = $0; model.chooseTheme() })) {
-                            Text(model.t("System")).tag("system"); Text(model.t("Light")).tag("light"); Text(model.t("Dark")).tag("dark")
-                            ForEach(model.themes) { theme in Text(theme.name).tag(theme.id) }
-                            if model.themeChoice == "custom" { Text(model.t("Custom")).tag("custom") }
-                        }
-                        Button(model.t("Theme Editor")) { editingTheme = true }
-                        Toggle(model.t("Needle meter"), isOn: $model.needle)
-                        Toggle(model.t("Audiophile details"), isOn: $model.audiophile).onChange(of: model.audiophile) { _, _ in model.saveTheme() }
-                        Text(model.t("Meter style changes visualization only. Values remain digital dBFS."))
-                    }
+        HStack(alignment: .top, spacing: 18) {
+            List(Category.allCases, id: \.self, selection: $category) { item in
+                Label(model.t(item.rawValue), systemImage: item.symbol)
+                    .padding(.vertical, 6)
+            }
+            .listStyle(.inset).scrollContentBackground(.hidden)
+            .frame(width: 228).accessibilityLabel(model.t("Settings"))
+            .onChange(of: category) { old, new in
+                if new == nil { category = old ?? .playback }
+            }
+            Divider()
+            Group {
+                switch category ?? .playback {
+                case .playback: PlaybackSettingsView(model: model)
+                case .appearance: appearance
+                case .updates: UpdateSettingsView(model: model)
+                case .notifications: NotificationSettingsView(model: model)
+                case .history: SessionHistoryView(model: model)
+                case .about: AboutView(model: model)
                 }
-            } else if category == 2 { UpdateSettingsView(model: model) }
-            else if category == 3 { NotificationSettingsView(model: model) }
-            else if category == 4 { SessionHistoryView(model: model) }
-            else { AboutView(model: model) }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }.sheet(isPresented: $editingTheme) {
             DetailSheet(title: model.t("Theme Editor"), done: model.t("Done")) { ThemeEditorView(model: model) }
+        }
+    }
+
+    private var appearance: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Panel(title: model.t("Language")) {
+                Picker(model.t("Language"), selection: $model.language) {
+                    Text("English").tag("en")
+                    Text("한국어").tag("ko")
+                    Text("日本語").tag("ja")
+                }.pickerStyle(.radioGroup).labelsHidden()
+                Text(model.t("UI settings are saved automatically.")).font(.callout).foregroundStyle(.secondary)
+            }
+            Panel(title: model.t("Appearance")) {
+                Picker(model.t("Theme"), selection: Binding(get: { model.themeChoice }, set: { model.themeChoice = $0; model.chooseTheme() })) {
+                    Text(model.t("System")).tag("system")
+                    Text(model.t("Light")).tag("light")
+                    Text(model.t("Dark")).tag("dark")
+                    ForEach(model.themes) { theme in Text(theme.name).tag(theme.id) }
+                    if model.themeChoice == "custom" { Text(model.t("Custom")).tag("custom") }
+                }
+                Button(model.t("Theme Editor")) { editingTheme = true }
+                Divider()
+                Toggle(model.t("Needle meter"), isOn: $model.needle)
+                Toggle(model.t("Audiophile details"), isOn: $model.audiophile)
+                    .onChange(of: model.audiophile) { _, _ in model.saveTheme() }
+                Text(model.t("Meter style changes visualization only. Values remain digital dBFS."))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
         }
     }
 }
 
 struct PlaybackSettingsView: View {
     @ObservedObject var model: AppModel
+
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             Panel(title: model.t("Playback")) {
                 DurationPicker(model: model)
-                Text(model.t("Duration includes rest periods."))
-                Toggle(model.t("Keep Mac awake during playback"), isOn: $model.settings.keepAwake)
-                Button(model.t("Save settings"), action: model.save)
+                Divider()
+                HStack {
+                    Toggle(model.t("Keep Mac awake during playback"), isOn: $model.settings.keepAwake)
+                    Spacer()
+                    Button(model.t("Save settings"), action: model.save)
+                }
             }.disabled(model.isLocked)
             Panel(title: model.t("Presets")) {
-                Picker(model.t("Preset"), selection: $model.presetSelection) {
-                    Text(model.t("Select preset")).tag("")
-                    ForEach(model.presets) { preset in Text(preset.id).tag(preset.id) }
+                if !model.presets.isEmpty {
+                    HStack {
+                        Picker(model.t("Preset"), selection: $model.presetSelection) {
+                            Text(model.t("Select preset")).tag("")
+                            ForEach(model.presets) { preset in Text(preset.id).tag(preset.id) }
+                        }.labelsHidden().frame(maxWidth: 310, alignment: .leading)
+                        let selected = model.presets.first { $0.id == model.presetSelection }
+                        Button(model.t("Apply")) {
+                            if let selected { model.applyPreset(selected) }
+                        }.disabled(selected == nil)
+                    }
                 }
                 HStack {
-                    Button(model.t("Apply")) { if let preset = model.presets.first(where: { $0.id == model.presetSelection }) { model.applyPreset(preset) } }
+                    TextField(model.t("Preset name"), text: $model.presetName).frame(maxWidth: 310)
                     Button(model.t("Save As"), action: model.saveNamedPreset)
-                    Button(model.t("Export…"), action: model.exportPreset)
+                    Spacer()
                     Button(model.t("Import…"), action: model.importPreset)
+                    Button(model.t("Export…"), action: model.exportPreset)
                 }
-                TextField(model.t("Preset name"), text: $model.presetName)
-                Text(model.t("Preset applied. Playback and scheduling remain manual."))
-                Text(model.message).foregroundStyle(.secondary).textSelection(.enabled)
             }.disabled(model.isLocked)
+            if !model.message.isEmpty {
+                Text(model.message).foregroundStyle(.secondary).textSelection(.enabled)
+            }
         }
     }
 }

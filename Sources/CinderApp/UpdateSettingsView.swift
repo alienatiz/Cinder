@@ -14,7 +14,7 @@ struct UpdateSettingsView: View {
                     Text(model.t("Dev · Development")).tag(UpdateChannel.dev)
                     Text(model.t("Stable · Official releases")).tag(UpdateChannel.stable)
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.radioGroup).labelsHidden()
                 Text(model.updateChannel == .dev
                      ? model.t("Development versions for trying new features and fixes.")
                      : model.t("Official versions published after release validation."))

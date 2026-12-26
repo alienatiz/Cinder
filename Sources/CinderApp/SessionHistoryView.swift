@@ -25,37 +25,47 @@ struct SessionHistoryView: View {
             Text(model.t("The latest 500 runs stay on this Mac. Interrupted runs keep their last checkpoint; reopening never starts playback."))
                 .font(.callout).foregroundStyle(.secondary)
             if let issue = model.historyError { Text(issue).foregroundStyle(.orange) }
-            TextField(model.t("Search output or result"), text: $query).onChange(of: query) { _, _ in page = 0; selectedID = nil }
-            HStack(alignment: .top, spacing: 18) {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(pageRecords) { record in
-                        Button { selectedID = record.id } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(record.outputName).font(.headline).lineLimit(1)
-                                Text(record.startedAt.formatted(date: .abbreviated, time: .shortened))
-                                Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                                .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
-                        }.buttonStyle(.plain)
-                    }
-                    if records.isEmpty { Text(model.t("No sessions recorded yet.")) }
-                    Spacer(minLength: 0)
-                    HStack {
-                        Button(model.t("Previous")) { page = max(0, page - 1); selectedID = nil }.disabled(page == 0)
-                        Text("\(min(page + 1, pageCount)) / \(pageCount)").monospacedDigit()
-                        Button(model.t("Next")) { page = min(pageCount - 1, page + 1); selectedID = nil }.disabled(page + 1 >= pageCount)
-                    }
-                }.frame(width: 350)
-                if let record = selected {
-                    Panel(title: model.t(record.outcome.label), compact: true) {
-                        Text(model.sessionSummary(record)).font(.system(size: 12)).textSelection(.enabled)
-                        HStack {
-                            Button(model.t("Copy summary")) { model.copySessionSummary(record) }
-                            Button(model.t("Export summary…")) { model.exportSessionSummary(record) }
-                        }
-                    }
-                } else { Spacer() }
-            }.frame(maxHeight: .infinity, alignment: .top)
+            if !model.sessionHistory.records.isEmpty {
+                TextField(model.t("Search output or result"), text: $query)
+                    .onChange(of: query) { _, _ in page = 0; selectedID = nil }
+            }
+            if records.isEmpty {
+                ContentUnavailableView(model.t(query.isEmpty ? "No sessions recorded yet." : "No matching sessions."),
+                                       systemImage: query.isEmpty ? "clock.arrow.circlepath" : "magnifyingglass")
+            } else {
+                recordDetails
+            }
         }
+    }
+
+    private var recordDetails: some View {
+        HStack(alignment: .top, spacing: 18) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(pageRecords) { record in
+                    Button { selectedID = record.id } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(record.outputName).font(.headline).lineLimit(1)
+                            Text(record.startedAt.formatted(date: .abbreviated, time: .shortened))
+                            Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                            .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                    }.buttonStyle(.plain)
+                }
+                Spacer(minLength: 0)
+                if pageCount > 1 {
+                    PageControls(model: model, page: $page, count: pageCount)
+                        .onChange(of: page) { _, _ in selectedID = nil }
+                }
+            }.frame(width: 270)
+            if let record = selected {
+                Panel(title: model.t(record.outcome.label), compact: true) {
+                    Text(model.sessionSummary(record)).font(.system(size: 12)).textSelection(.enabled)
+                    HStack {
+                        Button(model.t("Copy summary")) { model.copySessionSummary(record) }
+                        Button(model.t("Export summary…")) { model.exportSessionSummary(record) }
+                    }
+                }
+            } else { Spacer() }
+        }.frame(maxHeight: .infinity, alignment: .top)
     }
 }
