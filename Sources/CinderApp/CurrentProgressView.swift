@@ -34,12 +34,6 @@ import CinderCore
                         .font(.title).foregroundStyle(ember).accessibilityHidden(true)
                     DurationControl(model: model, seconds: PlaybackDuration.dialSeconds(
                         configuredSeconds: duration, elapsed: elapsed, state: model.state), dial: true)
-                    HStack(spacing: 4) {
-                        Text(model.t(model.state.locksSettings ? "Remaining" : "Playback duration"))
-                        if !model.isLocked && model.settings.selectedPlan.mode == .custom {
-                            Image(systemName: "pencil").accessibilityHidden(true)
-                        }
-                    }.font(.headline).foregroundStyle(.secondary)
                 }
             }
             .frame(minHeight: 236, idealHeight: 284, maxHeight: 314)

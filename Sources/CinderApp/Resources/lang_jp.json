@@ -1,4 +1,6 @@
 {
+  "Decrease %@": "%@を減らす",
+  "Increase %@": "%@を増やす",
   "Choose preset": "プリセットを選択",
   "Overwrite": "上書き",
   "Save as new": "新規保存",

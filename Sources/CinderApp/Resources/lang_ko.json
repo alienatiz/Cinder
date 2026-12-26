@@ -1,4 +1,6 @@
 {
+  "Decrease %@": "%@ 줄이기",
+  "Increase %@": "%@ 늘리기",
   "Choose preset": "프리셋 선택",
   "Overwrite": "덮어쓰기",
   "Save as new": "새로 저장",

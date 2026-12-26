@@ -83,9 +83,9 @@ import CinderCore
             VStack(alignment: .leading, spacing: 14) {
                 Text(model.t("Split 40 hours")).font(.headline)
                 Text(model.t("Session duration"))
-                DurationFields(minutes: $sessionMinutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"), maximumMinutes: PlaybackPlan.targetMinutes)
+                DurationFields(minutes: $sessionMinutes, model: model, maximumMinutes: PlaybackPlan.targetMinutes)
                 Text(model.t("Rest between sessions"))
-                DurationFields(minutes: $restMinutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"), maximumMinutes: PlaybackPlan.maximumRestMinutes)
+                DurationFields(minutes: $restMinutes, model: model, maximumMinutes: PlaybackPlan.maximumRestMinutes)
                 if let runs = try? draft.sessions(customMinutes: model.settings.customDurationMinutes),
                    let elapsed = try? draft.elapsedMinutes(customMinutes: model.settings.customDurationMinutes) {
                     Text(String(format: model.t("%d sessions · last session %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60))))

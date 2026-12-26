@@ -7,38 +7,56 @@ import CinderCore
     var seconds: Double
     var dial = false
     @State private var editing = false
+    @State private var hovering = false
     @State private var draftMinutes = 1800
+
+    private var editable: Bool { !model.isLocked && model.settings.selectedPlan.mode == .custom }
+    private var title: String { model.t(dial && model.state.locksSettings ? "Remaining" : "Playback duration") }
 
     @ViewBuilder private var time: some View {
         if dial {
-            Text(Cycle.time(seconds))
-                .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 196)
+            VStack(spacing: 10) {
+                Text(Cycle.time(seconds))
+                    .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 196)
+                HStack(spacing: 4) {
+                    Text(title)
+                    if editable { Image(systemName: "pencil").accessibilityHidden(true) }
+                }.font(.headline).foregroundStyle(.secondary)
+            }
         } else {
             Label(Cycle.time(seconds), systemImage: "clock").monospacedDigit()
+                .padding(.horizontal, 8).frame(minHeight: 28)
         }
     }
 
     var body: some View {
         Group {
-            if !model.isLocked && model.settings.selectedPlan.mode == .custom {
+            if editable {
                 Button {
                     draftMinutes = model.settings.durationMinutes
                     editing = true
-                } label: { time }
+                } label: {
+                    time
+                        .background(Color.primary.opacity(hovering ? 0.10 : (dial ? 0 : 0.05)),
+                                    in: RoundedRectangle(cornerRadius: 9))
+                        .contentShape(Rectangle())
+                }
                 .buttonStyle(.plain)
+                .onHover { hovering = $0 }
+                .onDisappear { hovering = false }
                 .help(model.t("Click the time to set playback duration."))
             } else { time }
         }
-        .accessibilityLabel(Text(model.t(dial && model.state.locksSettings ? "Remaining" : "Playback duration")))
+        .accessibilityLabel(Text(title))
         .accessibilityValue(Text(Cycle.time(seconds)))
         .popover(isPresented: $editing) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(model.t("Playback duration")).font(.headline)
-                DurationFields(minutes: $draftMinutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
+                DurationFields(minutes: $draftMinutes, model: model)
                 HStack {
                     ForEach([60, 120, 240, 2400], id: \.self) { minutes in
-                        Button("\(minutes / 60) h") { draftMinutes = minutes }
+                        Button("\(minutes / 60) h") { draftMinutes = minutes }.controlSize(.large)
                     }
                 }
                 Text(model.t("Choose 1 minute to 1000 hours in whole minutes.")).foregroundStyle(.secondary)
@@ -57,8 +75,7 @@ import CinderCore
 
 struct DurationFields: View {
     @Binding var minutes: Int
-    let hoursLabel: String
-    let minutesLabel: String
+    let model: AppModel
     var maximumMinutes = PlaybackDuration.maximumMinutes
     private var hours: Binding<Int> {
         Binding(get: { minutes / 60 }, set: { value in
@@ -71,19 +88,20 @@ struct DurationFields: View {
         })
     }
     var body: some View {
-        HStack(spacing: 24) {
-            field(hoursLabel, value: hours, range: 0...(maximumMinutes / 60))
-            field(minutesLabel, value: minutePart, range: 0...59).disabled(minutes >= maximumMinutes && maximumMinutes % 60 == 0)
+        HStack(spacing: 16) {
+            field(model.t("Hours"), value: hours, range: 0...(maximumMinutes / 60))
+            field(model.t("Minutes"), value: minutePart, range: 0...59)
+                .disabled(minutes >= maximumMinutes && maximumMinutes % 60 == 0)
         }
     }
     private func field(_ title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).foregroundStyle(.secondary)
-            HStack(spacing: 6) {
+            NumberControl(model: model, title: title, value: value, range: range) {
                 TextField(title, value: value, format: .number.grouping(.never))
-                    .textFieldStyle(.roundedBorder).frame(width: 72).monospacedDigit()
+                    .textFieldStyle(.roundedBorder).frame(width: 56).monospacedDigit()
+                    .multilineTextAlignment(.center)
                     .accessibilityLabel(Text(title))
-                Stepper(title, value: value, in: range).labelsHidden().accessibilityLabel(Text(title))
             }
         }
     }

@@ -60,7 +60,7 @@ import CinderCore
                 .accessibilityValue(Text(durationLabel))
             }
             if editingDuration {
-                DurationFields(minutes: $draftMinutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
+                DurationFields(minutes: $draftMinutes, model: model)
                 if let issue = draftIssue {
                     Text(issue).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 }

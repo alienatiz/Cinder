@@ -160,11 +160,15 @@ struct ScheduleView: View {
                             Text(model.t("Repeat")).tag(true)
                         }.pickerStyle(.segmented).disabled(model.isLocked)
                         if model.repeatDays > 0 {
-                            Stepper(value: $model.repeatDays, in: 1...365) {
-                                Text(model.t("Interval (days)") + " · \(model.repeatDays)")
+                            LabeledContent(model.t("Interval (days)")) {
+                                NumberControl(model: model, title: model.t("Interval (days)"), value: $model.repeatDays, range: 1...365) {
+                                    Text(model.repeatDays.formatted()).monospacedDigit().frame(width: 34)
+                                }
                             }.disabled(model.isLocked)
-                            Stepper(value: $model.sessionCount, in: 1...365) {
-                                Text(model.t("Total runs") + " · \(model.sessionCount)")
+                            LabeledContent(model.t("Total runs")) {
+                                NumberControl(model: model, title: model.t("Total runs"), value: $model.sessionCount, range: 1...365) {
+                                    Text(model.sessionCount.formatted()).monospacedDigit().frame(width: 34)
+                                }
                             }.disabled(model.isLocked)
                             Text(model.t("Total runs includes the first run. Interval 1 means every day."))
                         }

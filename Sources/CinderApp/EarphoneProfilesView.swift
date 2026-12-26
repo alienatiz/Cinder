@@ -283,7 +283,7 @@ struct EarphoneProfilesView: View {
         VStack(alignment: .leading, spacing: 12) {
             TextField(model.t("Earphone name"), text: $name)
             Text(model.t("Signal time target")).font(.headline)
-            DurationFields(minutes: $minutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
+            DurationFields(minutes: $minutes, model: model)
             gainEditor
                 .onChange(of: gainMode) { _, _ in issue = nil }
                 .onChange(of: presetName) { _, _ in issue = nil }
