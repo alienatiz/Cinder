@@ -10,18 +10,23 @@ import CinderStorage
     @Published var state: PlaybackState = .idle {
         didSet {
             if !state.locksSettings && boost.band != .off { boost = BandBoost() }
+            if state != .playing { resetSpectrum() }
         }
     }
     @Published private(set) var boost = BandBoost()
     @Published var planRun: PlaybackPlanRun?
     let playbackDisplay = PlaybackDisplay()
+    let spectrumDisplay = SpectrumDisplay()
+    @Published var showsSpectrum = false {
+        didSet { if !showsSpectrum { resetSpectrum() } }
+    }
     var snapshot: AudioSnapshot {
         get { playbackDisplay.snapshot }
         set { playbackDisplay.update(newValue) }
     }
     @Published var devices: [OutputDevice] = []
     @Published var selectedUID = ""
-    @Published var tab = 0 { didSet { armTimer() } }
+    @Published var tab = 0 { didSet { armTimer(); if !spectrumVisible { resetSpectrum() } } }
     @Published var needle = false
     @Published var error: String?
     @Published var message = ""
@@ -227,6 +232,7 @@ import CinderStorage
                 while !Task.isCancelled {
                     let sample = audio.snapshot()
                     if sample.finished { endOutputCheck(); return }
+                    updateSpectrum()
                     guard ContinuousClock.now < deadline else { throw CinderError.audio("Output check timed out.") }
                     let seconds = max(1, Int(ceil(5 - sample.elapsed)))
                     if outputCheckSeconds != seconds { outputCheckSeconds = seconds }
@@ -242,6 +248,7 @@ import CinderStorage
         outputCheckTask = nil
         audio.shutdown()
         outputCheckSeconds = nil
+        resetSpectrum()
     }
     func start() {
         guard !isLocked else { return }
@@ -355,7 +362,21 @@ import CinderStorage
         catch { self.error = error.localizedDescription }
     }
     func active(_ value: Bool) { foreground = value; armTimer() }
-    func mainWindowVisible(_ value: Bool) { mainWindowIsVisible = value; armTimer() }
+    func mainWindowVisible(_ value: Bool) {
+        mainWindowIsVisible = value
+        if !value { resetSpectrum() }
+        armTimer()
+    }
+    var spectrumVisible: Bool {
+        showsSpectrum && mainWindowIsVisible && (tab == 0 || tab == 2) && (state == .playing || checkingOutput)
+    }
+    private func updateSpectrum() {
+        if spectrumVisible, let levels = audio.spectrum() { spectrumDisplay.levels = levels }
+    }
+    private func resetSpectrum() {
+        audio.clearSpectrum()
+        if !spectrumDisplay.levels.isEmpty { spectrumDisplay.levels = [] }
+    }
     private func armTimer() {
         guard state.locksSettings, state != .preparing, state != .paused else { ticker.stop(); return }
         let interval = state == .stopping || state == .pausing || (foreground && mainWindowIsVisible && [0, 2].contains(tab) && state == .playing) ? 0.1 : 1.0
@@ -365,6 +386,7 @@ import CinderStorage
         var value = audio.snapshot()
         if value.paused { value.peakDB = -.infinity; value.rmsDB = -.infinity }
         snapshot = value
+        updateSpectrum()
         updateSessionRecord(snapshot: value)
         if snapshot.finished {
             let stopped = state == .stopping

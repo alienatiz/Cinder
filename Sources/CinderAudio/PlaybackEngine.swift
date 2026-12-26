@@ -64,6 +64,7 @@ final class RenderKernel: @unchecked Sendable {
     private var engine: AVAudioEngine?
     private var source: AVAudioSourceNode?
     private var kernel: RenderKernel?
+    private var analyzer: OutputSpectrum?
     private var rate: Double = 48000
     private var generation = 0
     private var preparation: Task<RenderKernel, Error>?
@@ -147,6 +148,12 @@ final class RenderKernel: @unchecked Sendable {
         try engine.start()
     }
     public func stop() { if let kernel { cinder_stop(kernel.pointer) } else { shutdown() } }
+    public func spectrum() -> [Float]? {
+        guard let kernel else { return nil }
+        if analyzer == nil { analyzer = OutputSpectrum(rate: rate) }
+        return analyzer?.read(kernel.pointer)
+    }
+    public func clearSpectrum() { analyzer = nil }
     public func snapshot() -> AudioSnapshot {
         guard let kernel else { return AudioSnapshot() }
         let metrics = cinder_metrics(kernel.pointer)
@@ -158,6 +165,7 @@ final class RenderKernel: @unchecked Sendable {
         return value
     }
     public func shutdown() {
+        clearSpectrum()
         generation += 1
         preparation?.cancel(); preparation = nil
         if let notification { NotificationCenter.default.removeObserver(notification) }

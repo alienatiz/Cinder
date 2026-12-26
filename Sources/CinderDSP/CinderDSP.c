@@ -19,7 +19,15 @@ typedef struct {
     Delay left, right;
 } Boost;
 
+// A single bounded mailbox. A slow or hidden reader never stalls playback.
+typedef struct {
+    _Atomic int filling;
+    uint32_t count, length;
+    float left[CINDER_SPECTRUM_MAX_FRAMES], right[CINDER_SPECTRUM_MAX_FRAMES];
+} SpectrumWindow;
+
 struct CinderKernel {
+    SpectrumWindow spectrum;
     Boost boost;
     double rate, gain, smoothing;
     uint64_t frame, sound, total, lengths[6], cycle;
@@ -166,6 +174,7 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     atomic_init(&k->published_frames,0);atomic_init(&k->published_sound,0);
     atomic_init(&k->requested,0);atomic_init(&k->paused,0);atomic_init(&k->finished,0);
     prepare_boost(&k->boost, rate);
+    atomic_init(&k->spectrum.filling, 0);
     if(!atomic_is_lock_free(&k->boost.request)||!atomic_is_lock_free(&k->target)||
        !atomic_is_lock_free(&k->published_frames)||!atomic_is_lock_free(&k->rms)) {
         cinder_destroy(k); return NULL;
@@ -218,6 +227,31 @@ int cinder_program(CinderKernel *k,int step) {
 }
 void cinder_pause(CinderKernel *k,int pause){if(k&&atomic_load(&k->requested)!=2)atomic_store(&k->requested,pause?1:0);}
 void cinder_stop(CinderKernel *k){if(k)atomic_store(&k->requested,2);}
+int cinder_spectrum_poll(CinderKernel *k, float *left, float *right, uint32_t frames) {
+    if (!k || !left || !right || !frames || frames > CINDER_SPECTRUM_MAX_FRAMES) return 0;
+    SpectrumWindow *w = &k->spectrum;
+    if (atomic_load_explicit(&w->filling, memory_order_acquire)) return 0;
+    int ready = w->count == frames;
+    if (ready) {
+        memcpy(left, w->left, frames * sizeof(float));
+        memcpy(right, w->right, frames * sizeof(float));
+    }
+    w->length = frames;
+    w->count = 0;
+    atomic_store_explicit(&w->filling, 1, memory_order_release);
+    return ready;
+}
+
+static void capture_spectrum(SpectrumWindow *w, const float *left, const float *right, uint32_t count) {
+    if (!atomic_load_explicit(&w->filling, memory_order_acquire)) return;
+    uint32_t n = w->length - w->count;
+    if (n > count) n = count;
+    memcpy(w->left + w->count, left, n * sizeof(float));
+    memcpy(w->right + w->count, right, n * sizeof(float));
+    w->count += n;
+    if (w->count == w->length) atomic_store_explicit(&w->filling, 0, memory_order_release);
+}
+
 void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float peak=0;
     const int mode=atomic_load(&k->requested);
@@ -285,6 +319,7 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
         }
         left[i]=value;right[i]=other;peak=fmaxf(peak,fmaxf(fabsf(value),fabsf(other)));
     }
+    capture_spectrum(&k->spectrum, left, right, count);
     // Retain every block's peak until the UI consumes it.
     float previous=atomic_load(&k->peak);
     while(previous<peak&&!atomic_compare_exchange_weak(&k->peak,&previous,peak)) {}

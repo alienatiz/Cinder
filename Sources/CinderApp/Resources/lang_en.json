@@ -1,4 +1,9 @@
 {
+  "Meter display": "Meter display",
+  "Spectrum": "Spectrum",
+  "No signal": "No signal",
+  "Strongest band: %d Hz, %.1f dBFS": "Strongest band at %d Hz, %.1f dBFS",
+  "Spectrum help": "The bars show the digital signal after gain and boost. The outline marks the boost frequency. Levels are relative to digital full scale, before system volume.",
   "Earphone profiles": "Earphone profiles",
   "No profile": "No profile",
   "Add profile": "Add profile",

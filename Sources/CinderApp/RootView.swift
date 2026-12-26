@@ -95,18 +95,24 @@ struct DevicePicker: View {
     }
 }
 
-struct Panel<Content: View>: View {
+struct Panel<Content: View, Accessory: View>: View {
     @Environment(\.cinderTheme) private var theme
     @Environment(\.colorSchemeContrast) private var contrast
     let title: String
     let compact: Bool
     let content: Content
-    init(title: String, compact: Bool = false, @ViewBuilder content: () -> Content) {
-        self.title = title; self.compact = compact; self.content = content()
+    let accessory: Accessory
+    init(title: String, compact: Bool = false, @ViewBuilder accessory: () -> Accessory = { EmptyView() },
+         @ViewBuilder content: () -> Content) {
+        self.title = title; self.compact = compact; self.accessory = accessory(); self.content = content()
     }
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 8 : 12) {
-            Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+            HStack {
+                Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                accessory
+            }
             content
         }.padding(compact ? 18 : 22).frame(maxWidth: .infinity, alignment: .topLeading)
             .background {

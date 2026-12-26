@@ -24,4 +24,8 @@ void cinder_pause(CinderKernel *kernel, int pause);
 void cinder_stop(CinderKernel *kernel);
 void cinder_render(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 CinderMetrics cinder_metrics(CinderKernel *kernel);
+/* Single non-render consumer. Copy a completed stereo window, then request
+   the next one. Returns 0 if the first/next window is not ready yet. */
+#define CINDER_SPECTRUM_MAX_FRAMES 16384
+int cinder_spectrum_poll(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 #endif

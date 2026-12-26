@@ -1,4 +1,9 @@
 {
+  "Meter display": "メーター表示",
+  "Spectrum": "スペクトラム",
+  "No signal": "信号なし",
+  "Strongest band: %d Hz, %.1f dBFS": "最も強い帯域は%d Hz、%.1f dBFS",
+  "Spectrum help": "アプリのゲインとブーストを適用した信号です。枠はブーストの中心周波数を示します。レベルはシステム音量を適用する前のデジタル最大値を基準に表示します。",
   "Earphone profiles": "イヤホンのプロファイル",
   "No profile": "プロファイルなし",
   "Add profile": "プロファイルを追加",

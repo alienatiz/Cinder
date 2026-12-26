@@ -1,4 +1,9 @@
 {
+  "Meter display": "미터 표시 방식",
+  "Spectrum": "스펙트럼",
+  "No signal": "신호 없음",
+  "Strongest band: %d Hz, %.1f dBFS": "가장 강한 대역 %dHz, %.1fdBFS",
+  "Spectrum help": "앱 게인과 대역 강조를 적용한 디지털 신호입니다. 테두리가 강조 주파수를 나타냅니다. 레벨은 시스템 음량을 적용하기 전의 디지털 최대값을 기준으로 표시합니다.",
   "Earphone profiles": "이어폰 프로필",
   "No profile": "프로필 사용 안 함",
   "Add profile": "프로필 추가",

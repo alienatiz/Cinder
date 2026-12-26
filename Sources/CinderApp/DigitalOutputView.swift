@@ -9,9 +9,18 @@ import CinderCore
         Binding(get: { model.settings.gainDB }, set: { model.setGain($0) })
     }
     var body: some View {
-        Panel(title: model.t("Digital Output"), compact: true) {
-            DigitalMeter(display: model.playbackDisplay, needle: model.needle)
-                .help(model.t("Digital level before system volume; not measured sound pressure."))
+        Panel(title: model.t("Digital Output"), compact: true, accessory: {
+            Picker(model.t("Meter display"), selection: $model.showsSpectrum) {
+                Text("Peak/RMS").tag(false)
+                Text(model.t("Spectrum")).tag(true)
+            }.labelsHidden().pickerStyle(.segmented).fixedSize()
+        }) {
+            if model.showsSpectrum {
+                SpectrumView(model: model)
+            } else {
+                DigitalMeter(display: model.playbackDisplay, needle: model.needle)
+                    .help(model.t("Digital level before system volume; not measured sound pressure."))
+            }
             Divider()
             if detailed {
                 HStack {
