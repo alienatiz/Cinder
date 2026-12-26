@@ -87,7 +87,7 @@ final class GainPresetConfirmationTests: XCTestCase {
         for language in ["ko", "en", "ja"] {
             model.language = language
             let review = try XCTUnwrap(model.applyGainPreset())
-            let message = GainPresetView(model: model).confirmationMessage(for: review)
+            let message = model.gainConfirmationMessage(for: review)
             XCTAssertTrue(message.contains(model.t("Unknown output")))
             XCTAssertTrue(message.contains("USB DAC"))
             XCTAssertTrue(message.contains("Desk"))

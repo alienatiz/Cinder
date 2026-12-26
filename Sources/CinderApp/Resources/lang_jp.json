@@ -1,4 +1,9 @@
 {
+  "Apply linked gain preset?": "リンクしたゲインプリセットを適用しますか？",
+  "Keep current gain": "現在のゲインを維持",
+  "Apply gain": "ゲインを適用",
+  "Apply gain…": "ゲインを適用…",
+  "Linked gain help": "プロファイルを選ぶと、ゲインを変更する前に確認します。",
   "Gain preset": "ゲインプリセット",
   "No gain preset": "リンクなし",
   "Missing preset": "利用できないプリセット",

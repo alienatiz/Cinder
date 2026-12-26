@@ -44,6 +44,7 @@ Testing on macOS 14, 15, and 26 is still in progress.
 - Select and save Dev/Stable under Updates in Settings. Installed version/channel remain visible separately. No stable release exists yet, and update download/installation are not implemented. Selection does not alter playback, schedules, or the installed app.
 - Adjust gain from −60 to 0 dB and save named presets. Reset restores the default saved in Digital Output, or −30 dB if you haven’t saved one. Applying a preset leaves this default unchanged.
 - When a gain preset comes from another output or has no saved device ID, review the output and gain change before applying it.
+- Link a gain preset to each pair of earphones. When you switch profiles, Cinder asks before changing the gain, even on the same DAC.
 - Compare the device sample rate and channels with Cinder’s stereo PCM format in Output. Check the current signal and earphone progress, or click the playback bar’s device name to open Output. Published Mac and DAC specifications stay separate.
 - Set one-time or daily repeating schedules and a total run count. Import/export playback and schedule presets as JSON/YAML. Schedules require explicit activation and are cancelled when the app quits.
 - English, Korean, and Japanese; system/light/dark appearance and custom themes; bar or needle Peak/RMS meters.

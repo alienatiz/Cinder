@@ -8,6 +8,7 @@ struct GainPresetConfirmation: Equatable {
     let preset: GainPreset
     let output: OutputDevice
     let currentGain: Double
+    let earphone: EarphoneProfile?
 }
 
 extension AppModel {
@@ -31,7 +32,7 @@ extension AppModel {
     var gainPresetConfirmation: GainPresetConfirmation? {
         guard !gainControlsDisabled, let output = device, let preset = selectedGainPreset,
               preset.outputUID != output.uid else { return nil }
-        return GainPresetConfirmation(preset: preset, output: output, currentGain: settings.gainDB)
+        return GainPresetConfirmation(preset: preset, output: output, currentGain: settings.gainDB, earphone: nil)
     }
     @discardableResult func applyGainPreset() -> GainPresetConfirmation? {
         guard !gainControlsDisabled, let preset = selectedGainPreset else { return nil }
@@ -40,8 +41,13 @@ extension AppModel {
         setGain(preset.gainDB)
         return nil
     }
+    func isCurrentGainReview(_ confirmation: GainPresetConfirmation) -> Bool {
+        let current = confirmation.earphone == nil ? gainPresetConfirmation : earphoneGainConfirmation
+        return current == confirmation
+    }
     func confirmGainPreset(_ confirmation: GainPresetConfirmation) {
-        guard gainPresetConfirmation == confirmation else { return }
+        guard isCurrentGainReview(confirmation) else { return }
+        if confirmation.earphone != nil { gainPresetSelection = confirmation.preset.id }
         setGain(confirmation.preset.gainDB)
     }
     func deleteGainPreset() {

@@ -1,4 +1,9 @@
 {
+  "Apply linked gain preset?": "Apply the linked gain preset?",
+  "Keep current gain": "Keep current gain",
+  "Apply gain": "Apply gain",
+  "Apply gain…": "Apply gain…",
+  "Linked gain help": "When you select this profile, Cinder asks before changing the gain.",
   "Gain preset": "Gain preset",
   "No gain preset": "None",
   "Missing preset": "Unavailable preset",

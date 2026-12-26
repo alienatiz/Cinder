@@ -1,4 +1,9 @@
 {
+  "Apply linked gain preset?": "연결한 게인 프리셋을 적용할까요?",
+  "Keep current gain": "현재 게인 유지",
+  "Apply gain": "게인 적용",
+  "Apply gain…": "게인 적용…",
+  "Linked gain help": "프로필을 선택하면 게인을 바꾸기 전에 확인합니다.",
   "Gain preset": "게인 프리셋",
   "No gain preset": "연결 안 함",
   "Missing preset": "사용할 수 없는 프리셋",

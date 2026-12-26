@@ -8,6 +8,7 @@ import CinderCore
     @ObservedObject private var display: PlaybackDisplay
     @Environment(\.openWindow) private var openWindow
     @State private var editingDuration = false
+    @State private var pendingGain: GainPresetConfirmation?
 
     init(model: AppModel) { self.model = model; self.display = model.playbackDisplay }
 
@@ -24,7 +25,7 @@ import CinderCore
             if model.isLocked, let earphone = model.activeEarphone {
                 Label(earphone.name, systemImage: "headphones").lineLimit(1).truncationMode(.middle)
             } else if !model.isLocked, !model.earphones.profiles.isEmpty {
-                EarphonePicker(model: model)
+                EarphonePicker(model: model, pending: $pendingGain)
             }
             if model.state.locksSettings || model.armed != nil || model.checkingOutput {
                 Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
@@ -99,8 +100,9 @@ import CinderCore
         }
         .padding(18)
         .frame(width: 340)
+        .modifier(GainPresetPrompt(model: model, pending: $pendingGain))
         .onChange(of: model.isLocked) { _, locked in if locked { editingDuration = false } }
-        .onDisappear { editingDuration = false }
+        .onDisappear { editingDuration = false; pendingGain = nil }
     }
 
     private func timeRow(_ title: String, seconds: Double) -> some View {

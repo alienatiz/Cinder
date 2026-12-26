@@ -41,42 +41,13 @@ import CinderCore
                     Button(model.t("Delete"), role: .destructive, action: model.deleteGainPreset)
                 }.disabled(model.gainControlsDisabled)
                 if let review = model.gainPresetConfirmation {
-                    Label(warning(for: review), systemImage: "exclamationmark.triangle")
+                    Label(model.outputWarning(for: review), systemImage: "exclamationmark.triangle")
                         .font(.callout).lineLimit(2)
                 }
             }
         }
         .onChange(of: model.gainControlsDisabled) { _, disabled in if disabled { naming = false } }
-        .onChange(of: model.gainPresetConfirmation) { _, current in
-            if current != pending { pending = nil }
-        }
-        .alert(model.t("Apply this gain to the current output?"), isPresented: Binding(
-            get: { pending != nil }, set: { if !$0 { pending = nil } }
-        ), presenting: pending) { review in
-            Button(model.t("Cancel"), role: .cancel) { }.keyboardShortcut(.defaultAction)
-            Button(model.t("Apply")) { model.confirmGainPreset(review) }
-        } message: { review in
-            Text(verbatim: confirmationMessage(for: review))
-        }
-    }
-
-    private func warning(for review: GainPresetConfirmation) -> String {
-        if (review.preset.outputUID ?? "").isEmpty {
-            return model.t("The original output is unknown. Check the volume before applying.")
-        }
-        return model.t("Saved with a different output. Check the volume before applying.")
-    }
-
-    func confirmationMessage(for review: GainPresetConfirmation) -> String {
-        let savedName = review.preset.outputName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(review.preset.gainDB)
-        return [
-            warning(for: review), "",
-            model.t("Preset") + " · " + review.preset.name,
-            model.t("Saved output") + " · " + (savedName.isEmpty ? model.t("Unknown output") : savedName),
-            model.t("Current output") + " · " + review.output.name,
-            model.t("App gain") + " · " + gain
-        ].joined(separator: "\n")
+        .modifier(GainPresetPrompt(model: model, pending: $pending))
     }
 
     private var nameEditor: some View {
@@ -93,5 +64,52 @@ import CinderCore
                 }.disabled(model.gainControlsDisabled || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }.padding(20).frame(width: 340)
+    }
+}
+
+struct GainPresetPrompt: ViewModifier {
+    @ObservedObject var model: AppModel
+    @Binding var pending: GainPresetConfirmation?
+
+    func body(content: Content) -> some View {
+        let linked = pending?.earphone != nil
+        content
+            .onChange(of: pending.map { model.isCurrentGainReview($0) }) { _, valid in
+                if valid == false { pending = nil }
+            }
+            .alert(model.t(linked ? "Apply linked gain preset?" : "Apply this gain to the current output?"),
+                   isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+                   presenting: pending) { review in
+                Button(model.t(linked ? "Keep current gain" : "Cancel"), role: .cancel) { }
+                    .keyboardShortcut(.defaultAction)
+                Button(model.t(linked ? "Apply gain" : "Apply")) { model.confirmGainPreset(review) }
+            } message: { review in
+                Text(verbatim: model.gainConfirmationMessage(for: review))
+            }
+    }
+}
+
+extension AppModel {
+    fileprivate func outputWarning(for review: GainPresetConfirmation) -> String {
+        if (review.preset.outputUID ?? "").isEmpty {
+            return t("The original output is unknown. Check the volume before applying.")
+        }
+        return t("Saved with a different output. Check the volume before applying.")
+    }
+
+    func gainConfirmationMessage(for review: GainPresetConfirmation) -> String {
+        var lines: [String] = []
+        let differentOutput = review.preset.outputUID != review.output.uid
+        if differentOutput { lines += [outputWarning(for: review), ""] }
+        if let profile = review.earphone { lines.append(t("Earphone profile") + " · " + profile.name) }
+        lines.append(t("Preset") + " · " + review.preset.name)
+        if differentOutput {
+            let saved = review.preset.outputName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            lines.append(t("Saved output") + " · " + (saved.isEmpty ? t("Unknown output") : saved))
+        }
+        lines.append(t("Current output") + " · " + review.output.name)
+        let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(review.preset.gainDB)
+        lines.append(t("App gain") + " · " + gain)
+        return lines.joined(separator: "\n")
     }
 }

@@ -20,10 +20,11 @@ struct EarphoneButton: View {
 
 struct EarphonePicker: View {
     @ObservedObject var model: AppModel
+    @Binding var pending: GainPresetConfirmation?
 
     var body: some View {
         Picker(model.t("Earphones"), selection: Binding(
-            get: { model.earphones.selectedID }, set: { model.selectEarphone($0) }
+            get: { model.earphones.selectedID }, set: { pending = model.selectEarphone($0) }
         )) {
             Text(model.t("No profile")).tag(UUID?.none)
             ForEach(model.earphones.profiles) { profile in
@@ -43,6 +44,7 @@ struct EarphoneProfilesView: View {
     @State private var minutes = PlaybackPlan.targetMinutes
     @State private var capture = false
     @State private var gainPresetID: String?
+    @State private var pending: GainPresetConfirmation?
     @State private var issue: String?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.cinderTheme) private var theme
@@ -63,16 +65,25 @@ struct EarphoneProfilesView: View {
                 editor
             } else {
                 if !model.earphones.profiles.isEmpty {
-                    EarphonePicker(model: model).labelsHidden()
+                    EarphonePicker(model: model, pending: $pending).labelsHidden()
                 }
                 if let profile = model.activeEarphone {
                     progress(profile)
                     Divider()
                     if profile.gainPresetID != nil {
                         if let preset = model.linkedGainPreset {
-                            LabeledContent(model.t("Gain preset")) {
+                            HStack(spacing: 8) {
+                                Text(model.t("Gain preset")).foregroundStyle(.secondary).fixedSize()
                                 Text(preset.name).lineLimit(1).truncationMode(.middle).help(preset.name)
+                                Spacer(minLength: 0)
                                 Text(GainPolicy.display(preset.gainDB)).monospacedDigit().fixedSize()
+                                if model.earphoneGainConfirmation != nil {
+                                    Button(model.t("Apply gain…")) { pending = model.earphoneGainConfirmation }
+                                        .fixedSize()
+                                }
+                            }
+                            if model.device == nil {
+                                Text(model.t("Select an output device first.")).font(.callout)
                             }
                         } else {
                             Label(model.t("Linked gain preset unavailable"), systemImage: "exclamationmark.triangle")
@@ -95,6 +106,7 @@ struct EarphoneProfilesView: View {
         .onChange(of: model.canChangeEarphones) { _, enabled in
             if !enabled { editing = false; deleting = nil }
         }
+        .modifier(GainPresetPrompt(model: model, pending: $pending))
         .alert(model.t("Delete earphone profile?"), isPresented: Binding(
             get: { deleting != nil }, set: { if !$0 { deleting = nil } }
         ), presenting: deleting) { profile in
@@ -174,6 +186,10 @@ struct EarphoneProfilesView: View {
                         Text(model.t("Missing preset")).tag(Optional(gainPresetID))
                     }
                 }
+                if gainPresetID != nil {
+                    Text(model.t("Linked gain help")).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 Text(model.t("Create a gain preset in Output to link it here."))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
@@ -191,8 +207,8 @@ struct EarphoneProfilesView: View {
                 Spacer()
                 Button(model.t("Save")) {
                     do {
-                        try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
-                                               captureSetup: capture, gainPresetID: gainPresetID)
+                        pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
+                                                         captureSetup: capture, gainPresetID: gainPresetID)
                         editing = false
                     } catch { issue = model.t(error.localizedDescription) }
                 }.disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || minutes < 1)
