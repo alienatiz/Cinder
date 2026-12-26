@@ -31,7 +31,8 @@ extension AppModel {
     }
     func updateSessionRecord(snapshot: AudioSnapshot, now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime, force: Bool = false) {
         guard sessionRecorder != nil else { return }
-        sessionRecorder?.update(snapshot: snapshot, phase: recordingPhase, gain: settings.gainDB, now: now, uptime: uptime)
+        sessionRecorder?.update(snapshot: snapshot, phase: recordingPhase, gain: settings.gainDB, now: now, uptime: uptime,
+                                restUntil: planRun?.nextStart)
         guard force || uptime - lastHistorySave >= 5 else { return }
         lastHistorySave = uptime
         if let record = sessionRecorder?.record { sessionHistory.upsert(record); saveSessionHistory() }
@@ -74,6 +75,9 @@ extension AppModel {
             t("Recorded signal time describes app playback, not measured headphone output.")
         ]
         if let name = record.earphoneName { fields.insert(t("Earphones") + ": " + name, at: 4) }
+        if let reason = record.previousOutcome {
+            fields.append(t("Resumed after") + ": " + t(reason.label) + " · " + (record.previousOutput ?? ""))
+        }
         return fields.joined(separator: "\n") + "\n"
     }
     func copySessionSummary(_ record: SessionRecord) {

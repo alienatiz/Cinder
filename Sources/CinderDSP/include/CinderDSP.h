@@ -11,6 +11,8 @@ CinderKernel *cinder_create_output_check(double rate, double gain_db);
 void cinder_destroy(CinderKernel *kernel);
 /* Preparation only: -1 full cycle; 0 pink, 2 band, 3 music, 4 sweep. */
 int cinder_program(CinderKernel *kernel, int step);
+/* Preparation only, after loading music. Restore the position before starting. */
+int cinder_seek(CinderKernel *kernel, double seconds);
 /* Preparation only, before rendering starts. Copies bounded stereo buffers. */
 int cinder_music(CinderKernel *kernel, const float *left, const float *right, uint32_t frames);
 /* Takes malloc-buffer ownership on success only; preparation thread only. */

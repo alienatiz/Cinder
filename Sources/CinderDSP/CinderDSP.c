@@ -225,6 +225,26 @@ int cinder_program(CinderKernel *k,int step) {
     }
     k->program=step;return 1;
 }
+int cinder_seek(CinderKernel *k, double seconds) {
+    if (!k || k->frame || !isfinite(seconds) || seconds < 0 || seconds >= k->total / k->rate) return 0;
+    uint64_t frame = (uint64_t)llround(seconds * k->rate);
+    if (frame >= k->total) frame = k->total - 1;
+    k->frame = frame;
+    k->sound = frame;
+    if (k->program < 0) {
+        k->sound -= (frame / k->cycle) * (k->lengths[1] + k->lengths[5]);
+        uint64_t within = frame % k->cycle;
+        for (int step = 0; step < 6 && within; step++) {
+            uint64_t n = within < k->lengths[step] ? within : k->lengths[step];
+            if (step == 1 || step == 5) k->sound -= n;
+            within -= n;
+        }
+    }
+    // The new kernel still ramps from zero even when the loop starts mid-signal.
+    atomic_store(&k->published_frames, frame);
+    atomic_store(&k->published_sound, k->sound);
+    return 1;
+}
 void cinder_pause(CinderKernel *k,int pause){if(k&&atomic_load(&k->requested)!=2)atomic_store(&k->requested,pause?1:0);}
 void cinder_stop(CinderKernel *k){if(k)atomic_store(&k->requested,2);}
 int cinder_spectrum_poll(CinderKernel *k, float *left, float *right, uint32_t frames) {

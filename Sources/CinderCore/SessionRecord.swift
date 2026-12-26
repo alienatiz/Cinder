@@ -23,7 +23,10 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public let startedAt: Date
     public var updatedAt: Date
     public var endedAt: Date?
-    public let outputName: String
+    public fileprivate(set) var outputName: String
+    public fileprivate(set) var previousOutcome: SessionOutcome?
+    public fileprivate(set) var previousOutput: String?
+    public fileprivate(set) var restUntil: Date?
     public let earphoneID: UUID?
     public let earphoneName: String?
     public let settings: SessionSettings
@@ -51,6 +54,8 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
         try GainPolicy.validate(minimumGainDB); try GainPolicy.validate(maximumGainDB)
         let times = [elapsedSeconds, signalSeconds, betweenRestSeconds, pausedSeconds, preparingSeconds]
         guard outputName.utf8.count <= 4096,
+              (previousOutput?.utf8.count ?? 0) <= 4096,
+              restUntil?.timeIntervalSince1970.isFinite != false,
               (earphoneID == nil) == (earphoneName == nil),
               earphoneName.map(EarphoneProfile.validName) ?? true,
               [startedAt, updatedAt, endedAt ?? updatedAt].allSatisfy({ $0.timeIntervalSince1970.isFinite }),
@@ -79,8 +84,26 @@ public struct SessionRecorder: Sendable {
         sessions = settings.plannedSessions
         lastUptime = uptime
     }
-    public mutating func update(snapshot: AudioSnapshot, phase: SessionPhase, gain: Double, now: Date, uptime: Double) {
+    public init(resuming resume: SessionResume, outputName: String, now: Date, uptime: Double) {
+        record = resume.record
+        record.previousOutcome = record.outcome
+        record.previousOutput = String(record.outputName.prefix(128))
+        record.outputName = outputName
+        record.outcome = .active
+        record.endedAt = nil
+        record.updatedAt = now
+        record.completedSessions = resume.run.completedSessions
+        sessions = resume.run.sessions
+        lastUptime = uptime
+        currentElapsed = resume.offset
+        currentSignal = min(record.signalSeconds, PlaybackTiming.signalTime(elapsed: currentElapsed, program: record.settings.selectedProgram))
+        completedElapsed = Double(resume.run.completedMinutes * 60)
+        completedSignal = record.signalSeconds - currentSignal
+    }
+    public mutating func update(snapshot: AudioSnapshot, phase: SessionPhase, gain: Double, now: Date, uptime: Double,
+                                restUntil: Date? = nil) {
         guard record.outcome == .active else { return }
+        record.restUntil = restUntil
         let delta = uptime.isFinite && lastUptime.isFinite ? max(0, uptime - lastUptime) : 0
         switch self.phase {
         case .preparing: record.preparingSeconds += delta

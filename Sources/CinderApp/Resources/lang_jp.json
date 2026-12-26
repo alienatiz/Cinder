@@ -1,4 +1,12 @@
 {
+  "Invalid session record.": "実行履歴を確認できません。",
+  "Continue plan…": "プランを再開…",
+  "Continue plan": "プランを再開",
+  "Resume plan help": "出力先と音量を確認してください。残りの休憩を含め、最後に保存した位置から再開します。繰り返し予約は復元しません。",
+  "Continue with the current music selection.": "ミュージックの現在の選択を使います。フルサイクルで曲がない場合はピンクノイズを再生します。",
+  "Resumed after": "前回の中断理由",
+  "Remaining session time": "残りのセッション時間",
+  "Select the original earphone profile first.": "先に次のプロファイルを選択してください。",
   "Compact Player": "コンパクトプレーヤー",
   "Meter display": "メーター表示",
   "Spectrum": "スペクトラム",

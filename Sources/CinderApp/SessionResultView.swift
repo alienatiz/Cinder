@@ -52,6 +52,7 @@ struct SessionResultView: View {
                 Text(String(format: model.t("%d of %d sessions completed"), record.completedSessions, record.plannedSessions))
                     .font(.callout).foregroundStyle(.secondary)
                 Divider()
+                ResumeSessionButton(model: model, record: record)
                 HStack {
                     Button { model.copySessionSummary(record) } label: {
                         Label(model.t("Copy summary"), systemImage: "doc.on.doc")

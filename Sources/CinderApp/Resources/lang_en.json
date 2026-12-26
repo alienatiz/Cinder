@@ -1,4 +1,12 @@
 {
+  "Invalid session record.": "Invalid session record.",
+  "Continue plan…": "Continue plan…",
+  "Continue plan": "Continue plan",
+  "Resume plan help": "Check your output and volume first. Continues from the last saved position, including any remaining rest. Repeat schedules stay off.",
+  "Continue with the current music selection.": "Uses the current selection in Music. An empty full-cycle playlist plays pink noise.",
+  "Resumed after": "Last interruption",
+  "Remaining session time": "Remaining session time",
+  "Select the original earphone profile first.": "Select this profile before continuing.",
   "Compact Player": "Compact Player",
   "Meter display": "Meter display",
   "Spectrum": "Spectrum",

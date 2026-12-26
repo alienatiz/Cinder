@@ -77,6 +77,13 @@ public struct PlaybackPlanRun: Equatable, Sendable {
     }
     public var currentMinutes: Int { sessions[min(completedSessions, sessions.count - 1)] }
     public var nextStart: Date? { if case .resting(let date) = phase { return date }; return nil }
+    init(resuming settings: SessionSettings, completed: Int, restUntil: Date?) throws {
+        try self.init(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)
+        guard sessions.indices.contains(completed) else { throw CinderError.audio("Invalid session record.") }
+        completedSessions = completed
+        completedMinutes = sessions.prefix(completed).reduce(0, +)
+        if let restUntil { phase = .resting(until: restUntil) }
+    }
     public mutating func finishSession(at now: Date) {
         guard phase == .playing else { return }
         completedMinutes += currentMinutes

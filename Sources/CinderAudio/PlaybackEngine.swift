@@ -78,7 +78,8 @@ final class RenderKernel: @unchecked Sendable {
         }
     }
 
-    public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil) async throws {
+    public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil,
+                      offset: Double = 0) async throws {
         try settings.validatePlayback()
         try await start(device: device) { sampleRate in
             let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
@@ -90,6 +91,9 @@ final class RenderKernel: @unchecked Sendable {
                 } else {
                     try result.loadMusic(music, rate: sampleRate)
                 }
+            }
+            if offset != 0, cinder_seek(result.pointer, offset) == 0 {
+                throw CinderError.audio("Invalid session record.")
             }
             return result
         }

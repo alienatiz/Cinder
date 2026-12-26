@@ -1,4 +1,12 @@
 {
+  "Invalid session record.": "실행 기록을 확인할 수 없습니다.",
+  "Continue plan…": "이어서 실행…",
+  "Continue plan": "이어서 실행",
+  "Resume plan help": "출력 장치와 음량을 확인하세요. 남은 휴식을 포함해 마지막 저장 위치부터 이어집니다. 반복 예약은 복원하지 않습니다.",
+  "Continue with the current music selection.": "음악 탭에서 현재 선택한 곡을 사용합니다. 전체 사이클에서 목록이 비어 있으면 핑크 노이즈를 재생합니다.",
+  "Resumed after": "최근 중단 사유",
+  "Remaining session time": "남은 세션 시간",
+  "Select the original earphone profile first.": "다음 프로필을 먼저 선택하세요.",
   "Compact Player": "컴팩트 플레이어",
   "Meter display": "미터 표시 방식",
   "Spectrum": "스펙트럼",

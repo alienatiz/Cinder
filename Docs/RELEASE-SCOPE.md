@@ -63,13 +63,12 @@ plan summaries and history.
 Separate session progress, signal intervals, rests, pauses, and preparation in
 records. App-counted signal time is not a measurement of sound pressure, earphone
 output, or sound-quality change; it also includes any silence inside a music file.
-Analog earphones swapped on the same jack cannot be identified automatically, so
-1.0 records are associated with the selected output. Per-earphone totals may later
-use names supplied by the user.
+Analog earphones swapped on the same jack cannot be identified automatically.
+Profiles associate signal time with the pair selected by the user.
 
 Reading interrupted history is separate from resuming a plan. Restoring history
-in 1.0 does not start playback. Any later resume feature must confirm the current
-output, gain, and remaining time before the user starts. History storage and export
+does not start playback. Continue plan asks for confirmation of the current
+output, gain, profile and remaining time. History storage and export
 stay outside the real-time audio path.
 
 ### Music scope
@@ -104,7 +103,6 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 |---|---|
 | Left/right checks and short output preview | Useful diagnostics, not essential to burn-in. Design a separate short check with automatic stop and preserved gain |
 | White/Brown signals and custom cycles | Validate continuity of current signals first. More noise types do not imply stronger effects |
-| Per-earphone goals and resuming remaining plans | Depend on local history; distinguish user-named devices from selected outputs and keep explicit Start |
 | Long external files, gapless queues, ReplayGain | Require new memory, file I/O, and level policies; assess separately from the current burn-in music path |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
 | Update lookup/download/install and actual channel switching | Require approved distributions, signature checks, and upgrade/downgrade policy; manual distribution can serve the first release |

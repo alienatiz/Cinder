@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 33,
+      "change_count": 34,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "출력과 게인을 확인하고 중단된 번인을 마지막으로 저장한 위치부터 이어서 실행할 수 있습니다."
+          },
           {
             "type": "New",
             "text": "⌘5로 컴팩트 플레이어를 열어 작은 창에서 남은 시간을 확인하고 재생을 제어할 수 있습니다."
@@ -142,6 +146,10 @@
         "en": [
           {
             "type": "New",
+            "text": "Continue interrupted plans from the last saved position after checking output and gain."
+          },
+          {
+            "type": "New",
             "text": "Press ⌘5 to open Compact Player and control the same session from a small window."
           },
           {
@@ -274,6 +282,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "出力とゲインを確認し、中断したプランを最後の保存位置から再開できます。"
+          },
           {
             "type": "New",
             "text": "⌘5 でコンパクトプレーヤーを開き、小さなウインドウで残り時間の確認や再生の操作ができます。"

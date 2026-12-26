@@ -19,7 +19,8 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | 1.0 core | Continuous playback, output control, time/rest plans, Quick Play Lite, seven-track quality, schedules, settings, installation checks |
 | 1.0 priorities | Clear time accounting, local history and interruption reasons, summary export, optional completion/error notifications |
 | Advanced settings | Theme editor, meter style, DAC reference specs, preset files, update channel, changelog |
-| After release | Left/right checks, more signals, resuming plans, longer music queues, media keys, actual automatic updates |
+| Plan recovery | Manually continue interrupted sessions and split plans from history after reviewing output and gain |
+| After release | Left/right checks, more signals, longer music queues, media keys, actual automatic updates |
 | Excluded from 1.0 | Streaming/accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
 ## Implementation and release validation

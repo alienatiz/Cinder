@@ -185,7 +185,8 @@ import CinderStorage
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
     }
-    var musicProblem: String? {
+    var musicProblem: String? { musicProblem(for: settings) }
+    func musicProblem(for settings: SessionSettings) -> String? {
         do { try settings.validatePlayback() } catch { return t(error.localizedDescription) }
         guard settings.selectedProgram.usesMusic else { return nil }
         if settings.selectedMusicSource == .preset { return nil }
@@ -261,14 +262,14 @@ import CinderStorage
         } catch { self.error = t(error.localizedDescription); return }
         startCurrentSession()
     }
-    func startCurrentSession() {
+    func startCurrentSession(from position: AudioSnapshot = AudioSnapshot()) {
         guard !checkingOutput, !state.locksSettings, armed == nil, !libraryBusy else { return }
         guard let device else { fail(CinderError.noDevice); return }
         var selectedSettings = settings
         selectedSettings.hours = sessionDurationSeconds / 3600
         selectedSettings.playbackPlan = nil
         do { try selectedSettings.validatePlayback() } catch { fail(error); return }
-        state = .preparing; snapshot = AudioSnapshot(); error = nil
+        state = .preparing; snapshot = position; error = nil
         if sessionRecorder == nil { beginSessionRecord() }
         let selectedMusic = settings.selectedMusicSource == .preset ? [] : playbackMusic
         sessionGeneration += 1
@@ -280,7 +281,8 @@ import CinderStorage
                 if selectedSettings.selectedProgram.usesMusic && selectedSettings.selectedMusicSource == .preset {
                     presetURL = try resourceFiles.url(filename: selectedSettings.selectedMusicPreset.filename)
                 } else { presetURL = nil }
-                try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL)
+                try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
+                                      offset: position.elapsed)
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 state = .playing
                 updateSessionRecord(snapshot: audio.snapshot(), force: true)
