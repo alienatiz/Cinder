@@ -32,6 +32,13 @@ import CinderCore
         .defaultSize(width: 1280, height: 800)
         .commands { PlaybackCommands(model: model) }
 
+        Window(model.t("Compact Player"), id: "compact") {
+            CompactPlayerView(model: model)
+                .preferredColorScheme(model.appearance == "system" ? nil : (model.appearance == "dark" ? .dark : .light))
+                .onAppear { delegate.model = model }
+        }
+        .windowResizability(.contentSize)
+
         MenuBarExtra {
             MenuBarStatusView(model: model)
         } label: {

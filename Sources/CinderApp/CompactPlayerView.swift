@@ -1,0 +1,131 @@
+import SwiftUI
+import AppKit
+import CinderCore
+
+struct CompactPlayerButton: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button {
+            openWindow(id: "compact")
+            NSApp.activate()
+        } label: {
+            Label(model.t("Compact Player"), systemImage: "pip.enter")
+        }
+        .labelStyle(.iconOnly)
+        .help(model.t("Compact Player") + " (⌘5)")
+    }
+}
+
+/// The compact window is a second view of the same engine and schedule.
+struct CompactClock {
+    let label: String
+    let seconds: Double
+    let progress: Double
+
+    @MainActor init(model: AppModel, now: Date) {
+        if let check = model.outputCheckSeconds {
+            label = model.t("Output check")
+            seconds = Double(check)
+            progress = 1 - seconds / 5
+        } else if let target = model.armed {
+            label = model.t(model.planRun?.nextStart == nil ? "Starts in" : "Next session")
+            seconds = ceil(max(0, target.timeIntervalSince(now)))
+            progress = 0
+        } else if model.state.locksSettings {
+            let stage = model.settings.selectedProgram == .fullCycle
+                ? model.stageName(Cycle.step(at: model.snapshot.elapsed))
+                : model.t(model.settings.selectedProgram.label)
+            label = model.state == .playing ? stage : model.playbackStatus
+            seconds = model.remaining
+            progress = min(1, max(0, model.snapshot.elapsed / model.sessionDurationSeconds))
+        } else if let result = model.finishedSession {
+            label = model.t(result.outcome.label) + " · " + model.t("Signal time")
+            seconds = result.signalSeconds
+            progress = result.outcome == .completed ? 1 : 0
+        } else {
+            label = model.t("Playback duration")
+            seconds = model.settings.durationSeconds
+            progress = 0
+        }
+    }
+}
+
+@MainActor struct CompactPlayerView: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject private var display: PlaybackDisplay
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    init(model: AppModel) {
+        self.model = model
+        self.display = model.playbackDisplay
+    }
+
+    private var accent: Color {
+        model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme)
+    }
+
+    var body: some View {
+        let gain = model.checkingOutput ? GainPolicy.outputCheck(model.settings.gainDB) : model.settings.gainDB
+        let output = model.device?.name ?? model.t("Select an output device first.")
+        VStack(spacing: 12) {
+            HStack(spacing: 14) {
+                if model.armed != nil {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        clock(CompactClock(model: model, now: context.date))
+                    }
+                } else {
+                    clock(CompactClock(model: model, now: .now))
+                }
+                Spacer(minLength: 0)
+                Button {
+                    openWindow(id: "main")
+                    NSApp.activate()
+                } label: {
+                    Label(model.t("Open Cinder"), systemImage: "arrow.up.left.and.arrow.down.right")
+                }.labelStyle(.iconOnly).help(model.t("Open Cinder"))
+            }
+            HStack {
+                Label(output, systemImage: "speaker.wave.2")
+                    .lineLimit(1).truncationMode(.middle).help(output)
+                Spacer(minLength: 0)
+                Text(GainPolicy.display(gain)).monospacedDigit().fixedSize()
+            }.font(.callout).foregroundStyle(.secondary)
+            if let problem = model.error ?? (model.isLocked ? nil : model.musicProblem) {
+                Label(model.t(problem), systemImage: "exclamationmark.triangle")
+                    .font(.callout).lineLimit(2).help(model.t(problem))
+            }
+            PlaybackButtons(model: model)
+        }
+        .padding(18)
+        .frame(width: 356)
+        .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
+        .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
+        .buttonStyle(PlaybackButtonStyle())
+        .environment(\.cinderTheme, model.customTheme)
+        .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
+    }
+
+    private func clock(_ time: CompactClock) -> some View {
+        HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(accent.opacity(contrast == .increased ? 0.45 : 0.17), lineWidth: 4)
+                Circle().trim(from: 0, to: time.progress)
+                    .stroke(accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: model.playbackSymbol).font(.title2).foregroundStyle(accent)
+            }.frame(width: 48, height: 48).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(time.label).font(.callout.weight(.medium)).lineLimit(1).help(time.label)
+                Text(Cycle.time(time.seconds)).font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(time.label)
+        .accessibilityValue(Cycle.time(time.seconds))
+    }
+}

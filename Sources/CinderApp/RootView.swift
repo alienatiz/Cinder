@@ -17,6 +17,7 @@ struct RootView: View {
                     Image(nsImage: NSApplication.shared.applicationIconImage)
                         .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
                     Text(Identity.name).font(.title2.weight(.semibold))
+                    CompactPlayerButton(model: model).padding(.leading, 8)
                     Spacer()
                     if model.tab == 0 {
                         EarphoneButton(model: model)

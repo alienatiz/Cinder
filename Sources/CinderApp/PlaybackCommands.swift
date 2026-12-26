@@ -19,6 +19,10 @@ import AppKit
             Button(model.t("Music")) { show(1) }.keyboardShortcut("2", modifiers: .command)
             Button(model.t("Output")) { show(2) }.keyboardShortcut("3", modifiers: .command)
             Button(model.t("Settings")) { show(3) }.keyboardShortcut("4", modifiers: .command)
+            Button(model.t("Compact Player")) {
+                openWindow(id: "compact")
+                NSApp.activate()
+            }.keyboardShortcut("5", modifiers: .command)
         }
     }
     private func show(_ tab: Int) {

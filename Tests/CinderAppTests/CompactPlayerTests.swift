@@ -1,0 +1,104 @@
+import XCTest
+import AppKit
+import SwiftUI
+import CinderCore
+import CinderStorage
+@testable import CinderPlatform
+@testable import CinderApp
+
+final class CompactPlayerTests: XCTestCase {
+    @MainActor private func fixture() -> AppModel {
+        let storage = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: storage)
+        model.language = "ko"
+        model.settings.hours = 1
+        model.settings.playbackPlan = nil
+        model.devices = [OutputDevice(id: 0, uid: "test", name: "USB DAC", transport: 0)]
+        return model
+    }
+
+    @MainActor func testSharedTransportAndTimeAcrossViews() {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        let now = Date()
+        let idle = CompactClock(model: model, now: now)
+        XCTAssertEqual(idle.seconds, 3600)
+        XCTAssertFalse(model.canStart)
+        model.selectedUID = "test"
+        XCTAssertTrue(model.canStart)
+        model.state = .playing
+        var sample = AudioSnapshot()
+        sample.elapsed = 1200
+        model.snapshot = sample
+        model.mainWindowVisible(false)
+        let playing = CompactClock(model: model, now: now)
+        XCTAssertEqual(playing.label, model.stageName(2))
+        XCTAssertEqual(playing.seconds, 2400)
+        XCTAssertEqual(playing.progress, 1.0 / 3, accuracy: 1e-6)
+        XCTAssertTrue(model.canStop)
+        model.state = .paused
+        XCTAssertEqual(CompactClock(model: model, now: now.addingTimeInterval(300)).seconds, 2400)
+        XCTAssertEqual(model.primaryPlaybackTitle, "Resume")
+        model.mainWindowVisible(true)
+        XCTAssertEqual(model.state, .paused)
+        XCTAssertEqual(model.snapshot, sample)
+        model.stop()
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertEqual(CompactClock(model: model, now: now).seconds, 3600)
+    }
+
+    @MainActor func testWaitsUseTheScheduleAndFinishedRunsShowSignalTime() throws {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        let now = Date()
+        model.armed = now.addingTimeInterval(50.2)
+        XCTAssertEqual(CompactClock(model: model, now: now).seconds, 51)
+        XCTAssertEqual(CompactClock(model: model, now: now).label, model.t("Starts in"))
+        XCTAssertEqual(CompactClock(model: model, now: now.addingTimeInterval(60)).seconds, 0)
+        model.planRun = try PlaybackPlanRun(plan: PlaybackPlan(mode: .split40, sessionMinutes: 120, restMinutes: 15),
+                                           customMinutes: 60, program: .fullCycle)
+        model.planRun?.finishSession(at: now)
+        model.armed = model.planRun?.nextStart
+        model.state = .completed
+        let rest = CompactClock(model: model, now: now.addingTimeInterval(1))
+        XCTAssertEqual(rest.seconds, 899)
+        XCTAssertEqual(rest.label, model.t("Next session"))
+        XCTAssertTrue(model.canStop)
+        XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
+        model.stop()
+        XCTAssertNil(model.armed)
+        var record = SessionRecord(startedAt: now, outputName: "DAC", settings: model.settings)
+        record.signalSeconds = 3000
+        record.elapsedSeconds = 3600
+        record.outcome = .completed
+        model.finishedSession = record
+        let result = CompactClock(model: model, now: now)
+        XCTAssertEqual(result.seconds, 3000)
+        XCTAssertEqual(result.progress, 1)
+        model.selectedUID = "test"
+        model.checkOutput()
+        XCTAssertEqual(CompactClock(model: model, now: now).seconds, 5)
+        model.stop()
+        XCTAssertEqual(CompactClock(model: model, now: now).seconds, 3000)
+    }
+
+    @MainActor func testCompactControlsFitAllLanguagesAndThemes() {
+        _ = NSApplication.shared
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.selectedUID = "test"
+        model.armed = Date().addingTimeInterval(3600)
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            for theme in [nil, model.themes.last] {
+                model.customTheme = theme
+                let host = NSHostingView(rootView: CompactPlayerView(model: model))
+                XCTAssertEqual(host.fittingSize.width, 356, accuracy: 1)
+                XCTAssertLessThan(host.fittingSize.height, 220)
+                XCTAssertFalse(model.t("Compact Player").isEmpty)
+            }
+        }
+        XCTAssertNotNil(model.armed)
+        XCTAssertEqual(model.state, .idle)
+    }
+}

@@ -36,6 +36,7 @@ Built-in signals and music work without an account or internet connection.
 
 - **Quick Play:** Choose noise, music, a frequency sweep, or the 60-minute full cycle. Start, pause, resume, and stop in one view.
 - **Quick Play Lite:** Select an output and duration, control playback, and check status, remaining time, and scheduled starts from the menu bar.
+- **Compact Player** opens with `⌘5` or the small window button in Cinder and Quick Play Lite. Keep the timer and playback controls in a separate window. Closing either window keeps playback and schedules active.
 - **Live spectrum** shows the digital signal after app gain and band boost. In Quick Play or Output, switch from **Peak/RMS** to **Spectrum**. The outlined bar marks the boost frequency.
 - **Earphone profiles** in Quick Play or Settings store a signal, plan, music source and a personal signal time goal. Select a profile before playback. Use **Apply setup** separately to load its settings. Gain, output and the local playlist stay unchanged.
 - **Session summary** shows the outcome, signal time and rests when a run ends. Copy or export the details from Quick Play. Closing the summary keeps the history entry.

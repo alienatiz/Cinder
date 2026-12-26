@@ -89,6 +89,7 @@ import CinderCore
                     openWindow(id: "main")
                     NSApp.activate()
                 }
+                CompactPlayerButton(model: model)
                 Spacer()
                 Button(model.t("Quit Cinder")) { NSApp.terminate(nil) }
                     .help(model.t("Quit stops playback and cancels pending sessions."))
