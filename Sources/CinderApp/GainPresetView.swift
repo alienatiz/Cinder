@@ -12,7 +12,7 @@ import CinderCore
                 if model.gainPresetLibrary.presets.isEmpty {
                     Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB)).monospacedDigit()
                 } else {
-                    Picker(model.t("Earphones"), selection: $model.gainPresetSelection) {
+                    Picker(model.t("Gain Presets"), selection: $model.gainPresetSelection) {
                         Text(model.t("Select preset")).tag("")
                         ForEach(model.gainPresetLibrary.presets) { preset in
                             Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(preset.id)
@@ -31,8 +31,9 @@ import CinderCore
             }
             if let preset = model.selectedGainPreset {
                 HStack(spacing: 10) {
-                    Text(model.t("Preset") + " · " + GainPolicy.display(preset.gainDB))
-                        .monospacedDigit().help(preset.name)
+                    let savedName = preset.outputName ?? model.t("Unknown output")
+                    Text(model.t("Saved output") + " · " + savedName)
+                        .lineLimit(1).truncationMode(.middle).help(savedName)
                     Spacer()
                     Button(model.t("Update")) {
                         model.saveGainPreset(name: preset.name, replacing: preset.id)
@@ -40,8 +41,7 @@ import CinderCore
                     Button(model.t("Delete"), role: .destructive, action: model.deleteGainPreset)
                 }.disabled(model.gainControlsDisabled)
                 if let review = model.gainPresetConfirmation {
-                    let savedName = preset.outputName.map { " · " + $0 } ?? ""
-                    Label(warning(for: review) + savedName, systemImage: "exclamationmark.triangle")
+                    Label(warning(for: review), systemImage: "exclamationmark.triangle")
                         .font(.callout).lineLimit(2)
                 }
             }

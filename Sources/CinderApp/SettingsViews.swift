@@ -82,8 +82,11 @@ struct SettingsView: View {
                 Button(model.t("Theme Editor")) { editingTheme = true }
                 Divider()
                 Toggle(model.t("Needle meter"), isOn: $model.needle)
-                Toggle(model.t("Audiophile details"), isOn: $model.audiophile)
-                    .onChange(of: model.audiophile) { _, _ in model.saveTheme() }
+                HStack(spacing: 4) {
+                    Toggle(model.t("Audiophile details"), isOn: $model.audiophile)
+                        .onChange(of: model.audiophile) { _, _ in model.saveTheme() }
+                    InfoHint(text: model.t("Audio details help"))
+                }
                 Text(model.t("Meter style changes visualization only. Values remain digital dBFS."))
                     .font(.callout).foregroundStyle(.secondary)
             }

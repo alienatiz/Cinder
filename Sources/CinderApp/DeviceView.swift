@@ -1,5 +1,38 @@
 import SwiftUI
+import CinderCore
 import CinderPlatform
+
+extension AppModel {
+    static func sampleRateText(_ rate: Double) -> String {
+        (rate / 1000).formatted(.number.precision(.fractionLength(0...6))) + " kHz"
+    }
+
+    var deviceRateText: String? {
+        guard device != nil, let rate = outputDetails?.sampleRate, rate.isFinite, rate > 0 else { return nil }
+        return Self.sampleRateText(rate)
+    }
+
+    var outputSummary: String? {
+        guard let device else { return nil }
+        let channels = outputDetails?.outputChannels.map { String(format: t("%d ch"), $0) }
+        let parts = [device.connectionLabel == "Not reported" ? nil : t(device.connectionLabel),
+                     deviceRateText, channels].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    func signalName(at elapsed: Double) -> String {
+        if checkingOutput { return outputCheckLabel }
+        if planRun?.nextStart != nil { return t("Between sessions") }
+        let program = settings.selectedProgram
+        if program == .fullCycle, state.locksSettings {
+            return stageName(Cycle.step(at: elapsed))
+        }
+        if program == .music, settings.selectedMusicSource == .preset {
+            return t("Music") + " · " + settings.selectedMusicPreset.label
+        }
+        return t(program.label)
+    }
+}
 
 @MainActor struct DeviceView: View {
     @ObservedObject var model: AppModel
@@ -10,7 +43,11 @@ import CinderPlatform
         VStack(spacing: 12) {
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 12) {
-                    Panel(title: model.t("Output device"), compact: true) {
+                    Panel(title: model.t("Output device"), compact: true, accessory: {
+                        if model.device != nil {
+                            Button(model.t("Device details…")) { deviceDetails = true }
+                        }
+                    }) {
                         HStack(spacing: 12) {
                             if model.isLocked, let device = model.device {
                                 Label(device.name, systemImage: "speaker.wave.2")
@@ -21,41 +58,54 @@ import CinderPlatform
                             }
                             Spacer(minLength: 0)
                             OutputCheckButton(model: model)
-                            if model.device != nil {
-                                Button(model.t("Device details…")) { deviceDetails = true }
-                                    .fixedSize()
-                            }
                         }
                         if let device = model.device {
                             Divider()
-                            OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))
-                            OutputInfoRow(model: model, title: "Manufacturer", value: model.outputDetails?.manufacturer)
-                            OutputInfoRow(model: model, title: "Current sample rate", value: model.outputDetails?.sampleRate.map(OutputDeviceInfoView.rate))
-                            OutputInfoRow(model: model, title: "Device output channels", value: model.outputDetails?.outputChannels.map(String.init))
-                            if model.audiophile {
-                                OutputInfoRow(model: model, title: "Device identifier", value: device.uid)
+                            HStack(alignment: .top, spacing: 12) {
+                                metric("Connection", model.t(device.connectionLabel))
+                                metric("Device rate", model.deviceRateText)
+                                metric("Output channels", model.outputDetails?.outputChannels.map(String.init))
+                            }
+                            if let rate = model.outputDetails?.sampleRate, !(32000...192000).contains(rate),
+                               model.renderSampleRate == nil {
+                                Label(model.t("Unsupported device rate"), systemImage: "exclamationmark.triangle")
+                                    .font(.callout)
                             }
                         } else {
-                            Text(model.t("Choose an output to see its connection and audio format.")).foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
+                            Text(model.t("Choose an output to see its connection and audio format."))
+                                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
                         }
-                        Text(model.t("Output selection is shared with Quick Play and the menu bar.")).font(.caption).foregroundStyle(.secondary)
                     }
-                    Panel(title: model.t("Mac information"), compact: true) {
-                        let name = model.macProfile?.name ?? model.modelIdentifier
-                        Label(name, systemImage: name.hasPrefix("MacBook") ? "laptopcomputer" : "desktopcomputer")
-                            .font(.headline)
-                        if model.audiophile { Text(model.modelIdentifier).font(.caption).textSelection(.enabled) }
-                        Text(PlatformCompatibility.osDescription).foregroundStyle(.secondary)
-                    }
-                    Panel(title: model.t("Reference specifications"), compact: true) {
+                    Panel(title: model.t("Playback details"), compact: true) {
+                        SignalRow(model: model, display: model.playbackDisplay)
+                        if model.audiophile {
+                            OutputInfoRow(model: model, title: "Cinder format", value: model.t("Stereo PCM · 32-bit float"))
+                            if let rate = model.renderSampleRate {
+                                OutputInfoRow(model: model, title: "Render rate", value: AppModel.sampleRateText(rate))
+                            }
+                        }
+                        Divider()
                         HStack {
-                            Text(model.selectedDAC?.name ?? model.t("No reference profile")).lineLimit(2)
+                            Text(model.t("Earphone profile"))
                             Spacer()
-                            Button(model.t("View specifications…")) { references = true }
+                            EarphoneButton(model: model)
                         }
-                        Text(model.t("Reference profiles are selected manually; they are not detected device information."))
-                            .font(.caption).foregroundStyle(.secondary)
+                        if let profile = model.activeEarphone {
+                            let time = Cycle.time(profile.signalSeconds) + " / " + Cycle.time(profile.targetSeconds)
+                            OutputInfoRow(model: model, title: "Signal time", value: time)
+                            ProgressView(value: profile.progress)
+                                .accessibilityLabel(model.t("Signal time target"))
+                                .accessibilityValue(time)
+                        }
+                    }
+                    Panel(title: model.t("Reference specifications"), compact: true, accessory: {
+                        Button(model.t("View specifications…")) { references = true }
+                    }) {
+                        let name = model.macProfile?.name ?? model.t("Mac information")
+                        Label(name, systemImage: name.hasPrefix("MacBook") ? "laptopcomputer" : "desktopcomputer")
+                        if let dac = model.selectedDAC {
+                            OutputInfoRow(model: model, title: "DAC profile", value: dac.name)
+                        }
                     }
                 }.frame(maxWidth: .infinity)
                 VStack(spacing: 12) {
@@ -79,29 +129,50 @@ import CinderPlatform
             }
         }
     }
+
+    private func metric(_ label: String, _ value: String?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(model.t(label)).font(.callout)
+            Text(value ?? model.t("Not reported")).font(.title3.weight(.semibold)).monospacedDigit()
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct SignalRow: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var display: PlaybackDisplay
+
+    var body: some View {
+        OutputInfoRow(model: model, title: model.checkingOutput ? "Output check" : "Action",
+                      value: model.signalName(at: display.snapshot.elapsed))
+    }
 }
 
 @MainActor private struct OutputInfoRow: View {
     @ObservedObject var model: AppModel
+    @Environment(\.cinderTheme) private var theme
     let title: String
     let value: String?
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(model.t(title)).foregroundStyle(.secondary)
+            Text(model.t(title)).foregroundStyle(theme.map { Color(hex: $0.colors["text.secondary"]!) } ?? .primary)
             Spacer(minLength: 12)
-            Text(value ?? model.t("Not reported")).multilineTextAlignment(.trailing)
+            Text(value ?? model.t("Not reported")).monospacedDigit().multilineTextAlignment(.trailing)
                 .lineLimit(2).textSelection(.enabled).help(value ?? model.t("Not reported"))
-        }
+        }.accessibilityElement(children: .combine)
     }
 }
 
 @MainActor private struct OutputDeviceInfoView: View {
     @ObservedObject var model: AppModel
-    static func rate(_ value: Double) -> String { String(format: "%.0f Hz", value) }
     private var availableRates: String {
         guard let ranges = model.outputDetails?.availableSampleRates, !ranges.isEmpty else { return model.t("Not reported") }
         return ranges.map { range in
-            range.lowerBound == range.upperBound ? Self.rate(range.lowerBound) : Self.rate(range.lowerBound) + " – " + Self.rate(range.upperBound)
+            let lower = AppModel.sampleRateText(range.lowerBound)
+            return range.lowerBound == range.upperBound ? lower : lower + " … " + AppModel.sampleRateText(range.upperBound)
         }.joined(separator: " · ")
     }
     var body: some View {
@@ -114,7 +185,7 @@ import CinderPlatform
                 }
                 OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))
                 OutputInfoRow(model: model, title: "Manufacturer", value: model.outputDetails?.manufacturer)
-                OutputInfoRow(model: model, title: "Current sample rate", value: model.outputDetails?.sampleRate.map(Self.rate))
+                OutputInfoRow(model: model, title: "Current sample rate", value: model.deviceRateText)
                 OutputInfoRow(model: model, title: "Device output channels", value: model.outputDetails?.outputChannels.map(String.init))
                 Divider()
                 Text(model.t("Device-supported sample rates")).font(.headline)
@@ -136,17 +207,16 @@ import CinderPlatform
     @ObservedObject var model: AppModel
     var body: some View {
         HStack(alignment: .top, spacing: 22) {
-            Panel(title: model.t("Reference specifications"), compact: true) {
-                Picker(model.t("Reference specifications"), selection: $model.dacSelection) {
+            Panel(title: model.t("DAC profile"), compact: true) {
+                Picker(model.t("DAC profile"), selection: $model.dacSelection) {
                     Text(model.t("No reference profile")).tag("")
                     ForEach(model.dacProfiles) { profile in Text(profile.name).tag(profile.name) }
-                }.disabled(model.isLocked)
+                }.labelsHidden().disabled(model.isLocked)
                 if let profile = model.selectedDAC {
                     Text(profile.specification).textSelection(.enabled)
                     if let url = URL(string: profile.source) { Link(model.t("Specification source"), destination: url) }
                 }
                 Text(model.t("Reference profiles are selected manually; they are not detected device information."))
-                Text(model.t("Profiles show reference specifications only. Selecting a device or profile does not change app gain."))
                 Button(model.t("Save connected device"), action: model.saveConnectedDevice).disabled(model.device == nil)
                 if !model.message.isEmpty { Text(model.message).foregroundStyle(.secondary).textSelection(.enabled) }
             }

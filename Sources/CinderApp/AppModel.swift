@@ -113,6 +113,7 @@ import CinderStorage
     private let resourceFiles: ResourceFiles
     let releases: [Release]
     var device: OutputDevice? { devices.first { $0.uid == selectedUID } }
+    var renderSampleRate: Double? { audio.renderSampleRate }
     var sessionDurationSeconds: Double { Double(planRun?.currentMinutes ?? settings.durationMinutes) * 60 }
     var remaining: Double { max(0, sessionDurationSeconds - snapshot.elapsed) }
 
@@ -240,6 +241,7 @@ import CinderStorage
             guard !Task.isCancelled, let self else { return }
             do {
                 try await audio.startOutputCheck(device: device, gain: gain, check: check)
+                refreshOutputInfo()
                 let deadline = ContinuousClock.now + .seconds(8)
                 while !Task.isCancelled {
                     let sample = audio.snapshot()
@@ -298,6 +300,7 @@ import CinderStorage
                 try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
                                       offset: position.elapsed)
                 guard ticket == sessionGeneration, state == .preparing else { return }
+                refreshOutputInfo()
                 state = .playing
                 updateSessionRecord(snapshot: audio.snapshot(), force: true)
                 if repeatAnchor != nil { scheduleMessage = t("Scheduled session started.") }
@@ -377,7 +380,11 @@ import CinderStorage
         do { try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle, outputUID: selectedUID)) }
         catch { self.error = error.localizedDescription }
     }
-    func active(_ value: Bool) { foreground = value; armTimer() }
+    func active(_ value: Bool) {
+        foreground = value
+        if value { refreshOutputInfo() }
+        armTimer()
+    }
     func mainWindowVisible(_ value: Bool) {
         mainWindowIsVisible = value
         if !value { resetSpectrum() }

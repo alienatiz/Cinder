@@ -68,7 +68,7 @@
           },
           {
             "type": "New",
-            "text": "출력 탭에서 선택한 장치·연결 방식·제조사·현재 샘플레이트·출력 채널 수를 확인하고 세부 정보에서 지원 샘플레이트와 식별자를 볼 수 있습니다. 디지털 미터·게인 조절·게인 프리셋과 Mac 정보를 함께 제공하며, Mac·DAC의 공개 참고 사양은 감지한 장치 정보와 구분합니다."
+            "text": "출력 탭에서 장치 샘플레이트와 채널 수, 재생 신호, 이어폰별 누적 시간을 확인하세요. 오디오 상세 정보를 켜면 앱의 PCM 형식과 재생 중 사용하는 샘플레이트도 보입니다."
           },
           {
             "type": "New",
@@ -190,7 +190,7 @@
           },
           {
             "type": "New",
-            "text": "The Output tab groups the selected device, connection type, manufacturer, current sample rate and output channel count, with device-supported rates and identifiers in details. Digital meters, gain controls, saved gain presets and Mac information are available together. Published Mac/DAC reference specifications are kept separate from detected device information."
+            "text": "Check the device rate, channel count, current signal and earphone progress in Output. Turn on Show audio details to see Cinder’s PCM format and the sample rate it uses during playback."
           },
           {
             "type": "New",
@@ -312,7 +312,7 @@
           },
           {
             "type": "New",
-            "text": "出力タブに選択したデバイス・接続方式・メーカー・現在のサンプルレート・出力チャンネル数をまとめ、詳細で対応サンプルレートと識別子を確認できます。デジタルメーター・ゲイン調整・ゲインプリセット・Mac情報も利用できます。Mac・DACの公開参考仕様は検出したデバイス情報と区別します。"
+            "text": "出力タブで機器のサンプルレートとチャンネル数、再生信号、イヤホンごとの累積時間を確認できます。オーディオの詳細を表示すると、アプリのPCM形式と再生中のサンプルレートもわかります。"
           },
           {
             "type": "New",

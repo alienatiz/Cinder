@@ -84,9 +84,19 @@ private struct PlaybackBar: View {
         HStack(spacing: 12) {
             Label(model.playbackStatus, systemImage: model.playbackSymbol).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             PlaybackButtons(model: model)
-            Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
-                .lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Button { model.tab = 2 } label: {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
+                        .lineLimit(1).truncationMode(.middle)
+                    if model.audiophile, let summary = model.outputSummary {
+                        Text(summary).font(.callout).monospacedDigit().lineLimit(1)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).help(model.t("Output details"))
+            .accessibilityHint(model.t("Output details"))
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }.controlSize(.large).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
     }
 }

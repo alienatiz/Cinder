@@ -45,7 +45,7 @@ Built-in signals and music work without an account or internet connection.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
 - **Output check** in Quick Play and Output offers left, right, alternating channels, mono or stereo noise, reversed polarity, sweep, bass and silence. Compare identical 2.5-second samples on each side. Checks run for five seconds after confirmation at the lower of your current gain and −30 dB. They leave settings and history untouched.
 - **Music:** Select and reorder local music files, check file information and initial read results, or loop one of seven built-in tracks.
-- **Output:** Check the selected device's connection type, manufacturer, current sample rate, channel count, and supported rates. Adjust gain, save gain presets, and monitor Peak/RMS levels. Mac information and published reference specifications are listed separately.
+- **Output** shows the connection, sample rate and channel count alongside the signal and earphone progress. Turn on **Show audio details** in Settings to see the device format in the playback bar and Cinder’s PCM format in Output. Click the device in the playback bar to return to Output.
 - **Schedule:** Set one-time or repeating schedules. Import and export playback and schedule presets as JSON/YAML.
 - **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Dev/Stable update channel preference.
 - **Session history (Settings):** Review the latest 500 runs, including time, rests, gain, and completion or interruption results. Search records, copy summaries, or export them.

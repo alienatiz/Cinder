@@ -85,6 +85,8 @@ final class RenderKernel: @unchecked Sendable {
     private var kernel: RenderKernel?
     private var analyzer: OutputSpectrum?
     private var rate: Double = 48000
+    /// The stereo source format of the running session, independent of the device's nominal rate.
+    public var renderSampleRate: Double? { engine == nil ? nil : rate }
     private var generation = 0
     private var preparation: Task<RenderKernel, Error>?
     private var notification: NSObjectProtocol?
