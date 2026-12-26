@@ -13,7 +13,7 @@ struct CompactPlayerButton: View {
         } label: {
             Label(model.t("Compact Player"), systemImage: "pip.enter")
         }
-        .labelStyle(.iconOnly)
+        .labelStyle(.iconOnly).controlSize(.large)
         .help(model.t("Compact Player") + " (⌘5)")
     }
 }
@@ -86,7 +86,7 @@ struct CompactClock {
                     NSApp.activate()
                 } label: {
                     Label(model.t("Open Cinder"), systemImage: "arrow.up.left.and.arrow.down.right")
-                }.labelStyle(.iconOnly).help(model.t("Open Cinder"))
+                }.labelStyle(.iconOnly).controlSize(.large).help(model.t("Open Cinder"))
             }
             HStack {
                 Label(output, systemImage: "speaker.wave.2")

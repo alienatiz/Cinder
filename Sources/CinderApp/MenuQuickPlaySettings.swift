@@ -31,7 +31,7 @@ import CinderCore
                 }
                 .labelsHidden().frame(maxWidth: .infinity)
                 Button(action: model.refreshDevices) { Label(model.t("Refresh"), systemImage: "arrow.clockwise") }
-                    .labelStyle(.iconOnly).help(model.t("Refresh"))
+                    .labelStyle(.iconOnly).controlSize(.large).help(model.t("Refresh"))
             }
             HStack {
                 Text(model.t("Playback duration")).foregroundStyle(.secondary)

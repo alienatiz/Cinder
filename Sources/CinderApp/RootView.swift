@@ -23,7 +23,7 @@ struct RootView: View {
 
                 navigation
 
-                HStack(spacing: 4) {
+                HStack(spacing: 8) {
                     if model.tab == 0 {
                         EarphoneButton(model: model)
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
@@ -31,7 +31,9 @@ struct RootView: View {
                         Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
                         InfoHint(text: model.t("Development help"))
                     }
-                }.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                }
+                .controlSize(.large)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
             }
             Divider()
             Group {
@@ -79,6 +81,7 @@ struct RootView: View {
 
 private struct PlaybackBar: View {
     @ObservedObject var model: AppModel
+    @State private var hoveringOutput = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -92,9 +95,14 @@ private struct PlaybackBar: View {
                         Text(summary).font(.callout).monospacedDigit().lineLimit(1)
                     }
                 }
+                .frame(minWidth: 108, minHeight: 36, alignment: .trailing)
+                .padding(.horizontal, 8)
+                .background(Color.primary.opacity(hoveringOutput ? 0.09 : 0), in: RoundedRectangle(cornerRadius: 9))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain).help(model.t("Output details"))
+            .buttonStyle(.plain)
+            .onHover { hoveringOutput = $0 }
+            .help(model.t("Output details"))
             .accessibilityHint(model.t("Output details"))
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.controlSize(.large).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
@@ -111,7 +119,7 @@ struct DevicePicker: View {
             }
             Button(action: model.refreshDevices) {
                 Label(model.t("Refresh"), systemImage: "arrow.clockwise")
-            }.labelStyle(.iconOnly).help(model.t("Refresh"))
+            }.labelStyle(.iconOnly).controlSize(.large).help(model.t("Refresh"))
         }.disabled(model.isLocked)
     }
 }

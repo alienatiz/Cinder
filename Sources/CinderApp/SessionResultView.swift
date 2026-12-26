@@ -25,8 +25,9 @@ struct SessionResultView: View {
                 Spacer()
                 Button { model.finishedSession = nil } label: {
                     Label(model.t("Dismiss"), systemImage: "xmark.circle.fill")
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
                 }.labelStyle(.iconOnly).buttonStyle(.plain).help(model.t("Dismiss"))
-                    .frame(width: 24, height: 24)
             }
             if let name = record.earphoneName {
                 Label(name, systemImage: "headphones")
