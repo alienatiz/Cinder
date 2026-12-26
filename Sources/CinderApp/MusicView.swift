@@ -58,7 +58,7 @@ struct MusicView: View {
         HStack(spacing: 4) {
             Text(model.t("Selected music: up to 10 minutes · mono or stereo"))
             InfoHint(text: model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected.") + "\n" + model.t("Limits apply to selected tracks only: 10 minutes and 256 MB decoded PCM.") + "\n" + model.t("Library and selection are saved automatically. Files stay in their original locations."))
-        }.font(.callout).foregroundStyle(.secondary)
+        }.font(.callout)
     }
 
     private var library: some View {
@@ -76,7 +76,8 @@ struct MusicView: View {
             }
             Panel(title: model.t("Burn-in playlist"), compact: true) {
                 HStack {
-                    Text("\(model.playbackMusic.count) · \(Cycle.time(model.musicSeconds))").font(.title3).monospacedDigit()
+                    Text(String(format: model.t("Tracks · %d"), model.playbackMusic.count) + " · " + Cycle.time(model.musicSeconds))
+                        .font(.headline).monospacedDigit().fixedSize()
                     Spacer()
                     Button(model.t("Select playable")) { model.selectPlayableMusic() }
                     Button(model.t("Deselect all")) { model.selectedMusic = []; model.saveMusicLibrary() }
@@ -96,14 +97,20 @@ struct MusicView: View {
                 }.frame(height: 160, alignment: .top)
                 .onChange(of: playlistPages) { _, count in playlistPage = min(playlistPage, count - 1) }
                 if playlistPages > 1 { PageControls(model: model, page: $playlistPage, count: playlistPages) }
+                Divider()
+                MusicOutputRate(model: model)
                 if model.settings.selectedProgram == .fullCycle {
                     Text(model.playbackMusic.isEmpty ? model.musicSummary : model.t("Selected tracks play in this order and repeat during cycle step 4."))
                 }
                 if let issue = model.musicProblem, issue != model.musicSummary {
                     Label(issue, systemImage: "exclamationmark.triangle")
+                } else {
+                    musicLimits
                 }
-                musicLimits
-                Text(model.t("External music is band-limited and faded for this playback path; it is not unprocessed listening playback.")).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(model.t("Music processing"))
+                    InfoHint(text: model.t("Music processing help"))
+                }.font(.callout)
             }
         }
     }
@@ -130,6 +137,8 @@ struct PresetMusicView: View {
             }
             Panel(title: model.t("Playback")) {
                 Label(preset.label, systemImage: "waveform").font(.title2.weight(.semibold))
+                Text(model.musicFormat(codec: "FLAC", bits: 24, rate: 48000, channels: 2)).monospacedDigit()
+                MusicOutputRate(model: model, sourceRate: 48000)
                 LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
                 LabeledContent(model.t("Playback duration"), value: Cycle.time(model.settings.durationSeconds)).monospacedDigit()
                 Divider()

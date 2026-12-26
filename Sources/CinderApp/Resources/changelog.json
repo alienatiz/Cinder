@@ -56,7 +56,7 @@
           },
           {
             "type": "New",
-            "text": "음원 보관함에서 사용할 곡을 선택하고 순서를 바꿀 수 있습니다. 파일 형식·비트 깊이·샘플레이트·길이를 표시하며, 초기 읽기 검사 결과를 녹색 체크 또는 빨간 오류 표시로 안내합니다. 선택한 파일에 문제가 있으면 재생과 예약을 막습니다."
+            "text": "음원마다 형식, 샘플레이트, 채널 수와 길이를 표시합니다. 파일에 비트 깊이 정보가 있으면 함께 표시합니다. 출력 샘플레이트가 다르면 변환할 값도 보입니다."
           },
           {
             "type": "New",
@@ -178,7 +178,7 @@
           },
           {
             "type": "New",
-            "text": "Select and reorder tracks in the music library. View each file’s format, bit depth, sample rate and duration, with a green check or red error indicator for the initial read check. Problems in selected files block playback and scheduling."
+            "text": "See each track’s format, bit depth when available, sample rate, channels and duration. When the output rate differs, the track shows the conversion. Cinder checks the first samples before playback."
           },
           {
             "type": "New",
@@ -300,7 +300,7 @@
           },
           {
             "type": "New",
-            "text": "音楽ライブラリで使用する曲を選択し、順序を変更できます。形式・ビット深度・サンプルレート・長さを表示し、初期読み込みの結果を緑のチェックまたは赤いエラーで案内します。選択したファイルに問題がある場合は再生と予約を開始しません。"
+            "text": "各曲の形式、サンプルレート、チャンネル数、長さと、取得できた場合はビット深度を表示します。出力とサンプルレートが異なる場合は変換先も確認できます。"
           },
           {
             "type": "New",

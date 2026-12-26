@@ -26,7 +26,7 @@ Testing on macOS 14, 15, and 26 is still in progress.
 - Output, plan, progress, gain, and playback controls fit in one Quick Play view without scrolling. Stop, Quit, or an output change cancels remaining split sessions. A start missed by more than one minute does not resume automatically.
 - The macOS menu bar shows status, remaining time, output, and the next schedule, with pause, resume, stop, and schedule cancellation. Closing the window keeps playback running; Open Cinder returns to it. Quit Cinder or ⌘Q ends playback and cancels remaining plans.
 - Quick Play Lite offers output selection, 1/2/4/8/40-hour or custom duration, and player-style start/pause/resume/stop buttons. It shares the existing split plan, signal, music, and gain. Device/time changes are locked during a run or schedule, and windowless device selection uses the same validation and settings storage.
-- Select and reorder library tracks. View format, bit depth, sample rate, duration, and initial read checks. Detected problems in selected files block playback and scheduling.
+- Review the source format and any sample rate conversion before playback. Local tracks use filters and fades. Cinder checks the first audio samples when you add files and reads the selected tracks in full when playback starts.
 - Seven built-in tracks are available: Classic, Balanced, Electronic, Acoustic, POP, Rock, and Metal. Revision 5 revises introductions, bridges, instrument entries, reprises, and endings while preserving BPM and loop length. The chosen track loops until the session ends.
 
 ## Time, history, and controls

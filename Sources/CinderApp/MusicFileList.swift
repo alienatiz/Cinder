@@ -2,6 +2,53 @@ import SwiftUI
 import CinderAudio
 import CinderCore
 
+extension AppModel {
+    func musicFormat(codec: String, bits: UInt32, rate: Double, channels: UInt32) -> String {
+        var parts = [String]()
+        if !codec.isEmpty && codec != "Unknown" { parts.append(codec) }
+        if bits > 0 { parts.append(String(format: t("%d-bit"), Int(bits))) }
+        if rate.isFinite && rate > 0 { parts.append(Self.sampleRateText(rate)) }
+        if channels > 0 { parts.append(String(format: t("%d ch"), Int(channels))) }
+        return parts.joined(separator: " · ")
+    }
+
+    var musicOutputRate: Double? {
+        guard device != nil else { return nil }
+        return renderSampleRate ?? outputDetails?.sampleRate
+    }
+
+    func conversionNote(from source: Double) -> String? {
+        guard source.isFinite, source > 0, let target = musicOutputRate,
+              (32000...192000).contains(target), source != target else { return nil }
+        return String(format: t("Resample to %@"), Self.sampleRateText(target))
+    }
+}
+
+struct MusicOutputRate: View {
+    @ObservedObject var model: AppModel
+    var sourceRate: Double? = nil
+
+    var body: some View {
+        if let sourceRate, let note = model.conversionNote(from: sourceRate) {
+            Label(note, systemImage: "arrow.right").monospacedDigit()
+        } else if let rate = model.musicOutputRate {
+            if (32000...192000).contains(rate) {
+                LabeledContent(model.t("Playback rate"), value: AppModel.sampleRateText(rate))
+                    .monospacedDigit()
+            } else {
+                Label(model.t("Unsupported device rate"), systemImage: "exclamationmark.triangle")
+            }
+        } else {
+            HStack {
+                Text(model.t(model.device == nil ? "Select output to see conversion details." : "Rate unavailable"))
+                    .font(.callout)
+                Spacer()
+                Button(model.t("Output")) { model.tab = 2 }
+            }
+        }
+    }
+}
+
 struct MusicFileList: View {
     @ObservedObject var model: AppModel
     @State private var query = ""
@@ -20,20 +67,31 @@ struct MusicFileList: View {
                             Toggle(isOn: Binding(get: { model.selectedMusic.contains(item.path) }, set: { model.selectMusic(item.path, included: $0) })) {
                                 Text(URL(fileURLWithPath: item.path).lastPathComponent).lineLimit(1).help(item.path)
                             }.disabled(model.isLocked || (item.issue != nil && !model.selectedMusic.contains(item.path)))
-                            Spacer()
+                            Spacer(minLength: 0)
+                            if item.issue == nil {
+                                let depth = item.bits == 0 ? "\n" + model.t("Bit depth unknown") : ""
+                                InfoHint(text: model.t("Music verification help") + depth,
+                                         symbol: "checkmark.circle", label: model.t("Header and initial decode"), tint: .primary)
+                            }
                             Button(model.t("Remove")) { model.replaceMusic(model.music.filter { $0 != item.path }) }.disabled(model.isLocked)
                         }
-                        Text(item.format + String(format: " · %.0f Hz · %d ch · ", item.sampleRate, item.channels) + Cycle.time(item.seconds))
-                            .foregroundStyle(.secondary).lineLimit(1)
-                        HStack(spacing: 4) {
-                            if let issue = item.issue {
-                                Text(model.t(issue)).foregroundStyle(.red).lineLimit(1)
-                                InfoHint(text: model.t(issue) + (item.detail.isEmpty ? "" : "\n" + item.detail), label: model.t("Technical details"), tint: .red)
-                            } else {
-                                Text(model.t("Header and initial decode"))
-                                InfoHint(text: model.t("Music verification help") + "\n" + (item.bits > 0 ? "\(item.bits)-bit" : model.t("Bit depth unknown")) + String(format: " · PCM %.0f → %.0f Hz", item.sampleRate, model.outputRate), symbol: "checkmark.circle.fill", label: model.t("Checks passed"), tint: .green)
+                        if let issue = item.issue {
+                            HStack(spacing: 4) {
+                                Label(model.t(issue), systemImage: "exclamationmark.triangle").lineLimit(1)
+                                InfoHint(text: model.t(issue) + (item.detail.isEmpty ? "" : "\n" + item.detail), label: model.t("Technical details"))
                             }
-                        }.font(.caption)
+                            .font(.callout)
+                        } else {
+                            let format = model.musicFormat(codec: item.format, bits: item.bits, rate: item.sampleRate, channels: item.channels)
+                            let note = model.conversionNote(from: item.sampleRate)
+                            let summary = format + (note.map { "  →  " + $0 } ?? "")
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(summary).lineLimit(2).help(summary)
+                                Spacer()
+                                Text(Cycle.time(item.seconds)).fixedSize()
+                            }
+                            .monospacedDigit().accessibilityElement(children: .combine)
+                        }
                         Divider()
                     }
                 }
