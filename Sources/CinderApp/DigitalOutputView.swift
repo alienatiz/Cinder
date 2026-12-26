@@ -18,11 +18,13 @@ import CinderCore
             if model.showsSpectrum {
                 SpectrumView(model: model)
             } else {
-                DigitalMeter(display: model.playbackDisplay, needle: model.needle)
+                DigitalMeter(display: model.checkingOutput ? model.checkDisplay : model.playbackDisplay, needle: model.needle)
                     .help(model.t("Digital level before system volume; not measured sound pressure."))
             }
             Divider()
-            if detailed {
+            if model.checkingOutput {
+                LabeledContent(model.outputCheckLabel, value: GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
+            } else if detailed {
                 HStack {
                     Slider(value: gain, in: GainPolicy.minimum...GainPolicy.maximum, step: 1)
                         .accessibilityLabel(model.t("App gain"))
@@ -56,9 +58,11 @@ import CinderCore
                         }
                 }
             }
-            Divider()
-            BandBoostControl(model: model)
-            if detailed {
+            if !model.checkingOutput {
+                Divider()
+                BandBoostControl(model: model)
+            }
+            if detailed && !model.checkingOutput {
                 HStack(spacing: 6) {
                     Text(model.t("Signal amplitude") + String(format: " · %.2f%%", pow(10, model.settings.gainDB / 20) * 100)).monospacedDigit()
                     InfoHint(text: model.t("Manual app gain: −60 to 0 dB. New settings start at −30 dB; this is not an SPL calibration.") + "\n" + model.t("Digital amplitude relative to unity. DAC hardware gain and filters are controlled on the device or in its manufacturer app."))

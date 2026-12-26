@@ -9,9 +9,9 @@ import CinderPlatform
 // that, only the render callback advances DSP state; controls/metrics use C atomics.
 final class RenderKernel: @unchecked Sendable {
     let pointer: OpaquePointer
-    init(checkRate rate: Double, gain: Double) throws {
+    init(checkRate rate: Double, gain: Double, check: OutputCheck = .mono) throws {
         try GainPolicy.validate(gain)
-        guard let pointer = cinder_create_output_check(rate, GainPolicy.outputCheck(gain)) else {
+        guard let pointer = cinder_create_check(rate, GainPolicy.outputCheck(gain), check.rawValue) else {
             throw CinderError.audio("Cannot prepare signal buffers.")
         }
         self.pointer = pointer
@@ -72,9 +72,9 @@ final class RenderKernel: @unchecked Sendable {
     public var configurationChanged: (() -> Void)?
     public init() {}
 
-    public func startOutputCheck(device: OutputDevice, gain: Double) async throws {
-        try await start(device: device) { rate in
-            try RenderKernel(checkRate: rate, gain: gain)
+    public func startOutputCheck(device: OutputDevice, gain: Double, check: OutputCheck = .mono) async throws {
+        try await start(device: device, requiresStereo: check.requiresStereo) { rate in
+            try RenderKernel(checkRate: rate, gain: gain, check: check)
         }
     }
 
@@ -99,13 +99,17 @@ final class RenderKernel: @unchecked Sendable {
         }
     }
 
-    private func start(device: OutputDevice, prepare: @Sendable @escaping (Double) throws -> RenderKernel) async throws {
+    private func start(device: OutputDevice, requiresStereo: Bool = false,
+                       prepare: @Sendable @escaping (Double) throws -> RenderKernel) async throws {
         shutdown()
         try AudioDevices.validate(device)
         let ticket = generation
         let candidate = AVAudioEngine()
         try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
         let sampleRate = candidate.outputNode.outputFormat(forBus: 0).sampleRate
+        if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 {
+            throw CinderError.audio("This check requires stereo output.")
+        }
         guard sampleRate >= 32000, sampleRate <= 192000,
               let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
             throw CinderError.audio("Unsupported output format.")
@@ -122,6 +126,7 @@ final class RenderKernel: @unchecked Sendable {
         guard generation == ticket else { throw CancellationError() }
         try AudioDevices.validate(device)
         guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == sampleRate else { throw CinderError.deviceChanged }
+        if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 { throw CinderError.deviceChanged }
         let node = prepared.makeSourceNode(format: format)
         candidate.attach(node)
         try AudioEngineCompatibility.connect(node, to: candidate.mainMixerNode, in: candidate, format: format)

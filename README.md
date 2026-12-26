@@ -42,7 +42,7 @@ Built-in signals and music work without an account or internet connection.
 - **Earphone profiles** in Quick Play or Settings store a signal, plan, music source and a personal signal time goal. Select a profile before playback. Use **Apply setup** separately to load its settings. Gain, output and the local playlist stay unchanged.
 - **Session summary** shows the outcome, signal time and rests when a run ends. Copy or export the details from Quick Play. Closing the summary keeps the history entry.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
-- **Output check** in Quick Play and Output plays five seconds of pink noise after confirmation. It uses the lower of the current gain and −30 dB, without changing settings or recording a session.
+- **Output check** in Quick Play and Output offers left, right, alternating channels, mono or stereo noise, reversed polarity, sweep, bass and silence. Compare identical 2.5-second samples on each side. Checks run for five seconds after confirmation at the lower of your current gain and −30 dB. They leave settings and history untouched.
 - **Music:** Select and reorder local music files, check file information and initial read results, or loop one of seven built-in tracks.
 - **Output:** Check the selected device's connection type, manufacturer, current sample rate, channel count, and supported rates. Adjust gain, save gain presets, and monitor Peak/RMS levels. Mac information and published reference specifications are listed separately.
 - **Schedule:** Set one-time or repeating schedules. Import and export playback and schedule presets as JSON/YAML.

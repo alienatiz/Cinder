@@ -130,7 +130,9 @@ struct Panel<Content: View, Accessory: View>: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 28) {
-                if let result = model.finishedSession, !model.checkingOutput {
+                if let seconds = model.outputCheckSeconds {
+                    OutputCheckProgress(model: model, seconds: seconds)
+                } else if let result = model.finishedSession {
                     SessionResultView(model: model, record: result)
                 } else {
                     CurrentProgressView(model: model)
@@ -148,12 +150,14 @@ struct Panel<Content: View, Accessory: View>: View {
                             OutputCheckButton(model: model)
                             Button(model.t("Output details")) { model.tab = 2 }
                         }
-                        if model.isLocked {
+                        if model.checkingOutput {
+                            LabeledContent(model.t("Output check"), value: model.t(model.outputCheck.label))
+                        } else if model.isLocked {
                             LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
                         } else {
                             ActionPicker(model: model)
                         }
-                        if model.settings.selectedProgram.usesMusic {
+                        if !model.checkingOutput && model.settings.selectedProgram.usesMusic {
                             HStack {
                                 if model.musicProblem != model.musicSummary {
                                     Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
@@ -163,13 +167,15 @@ struct Panel<Content: View, Accessory: View>: View {
                                 Button { model.tab = 1 } label: { Label(model.t("Music"), systemImage: "music.note") }
                             }
                         }
-                        Divider()
-                        PlaybackPlanView(model: model)
+                        if !model.checkingOutput {
+                            Divider()
+                            PlaybackPlanView(model: model)
+                        }
                     }
                     DigitalOutputView(model: model)
                 }.frame(maxWidth: .infinity)
             }.frame(maxHeight: .infinity)
-            if let issue = model.musicProblem {
+            if !model.checkingOutput, let issue = model.musicProblem {
                 Label(issue, systemImage: "exclamationmark.triangle").lineLimit(2).help(issue)
             }
             Label(model.t("Run with earphones out of your ears. Start with low system/DAC volume."), systemImage: "earbuds")

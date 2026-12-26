@@ -26,7 +26,7 @@ struct CompactClock {
 
     @MainActor init(model: AppModel, now: Date) {
         if let check = model.outputCheckSeconds {
-            label = model.t("Output check")
+            label = model.outputCheckLabel
             seconds = Double(check)
             progress = 1 - seconds / 5
         } else if let target = model.armed {

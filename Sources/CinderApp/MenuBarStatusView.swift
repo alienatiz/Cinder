@@ -33,7 +33,7 @@ import CinderCore
                 MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
             }
             if model.checkingOutput {
-                Text(model.t("Pink-like noise") + " · " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
+                Text(model.outputCheckLabel + " · " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
             } else if let target = model.armed {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))

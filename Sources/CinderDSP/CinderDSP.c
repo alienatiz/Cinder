@@ -37,7 +37,7 @@ struct CinderKernel {
     uint32_t music_count;
     float *music_mono;
     uint32_t mono_count;
-    int program;
+    int program, alternate_check;
     _Atomic float target, peak, rms;
     double window_energy;
     uint64_t window_samples, window_size;
@@ -153,9 +153,53 @@ CinderKernel *cinder_create(double rate,double hours,double db) {
     return cinder_create_for_program(rate,hours,db,-1);
 }
 CinderKernel *cinder_create_output_check(double rate, double db) {
-    if (!isfinite(db) || db > -30) return NULL;
-    CinderKernel *k = cinder_create_for_program(rate, 1.0 / 60, db, 0);
-    if (k) k->total = (uint64_t)llround(5 * rate);
+    return cinder_create_check(rate, db, CINDER_MONO);
+}
+CinderKernel *cinder_create_check(double rate, double db, int mode) {
+    if (!isfinite(db) || db > -30 || mode < CINDER_MONO || mode > CINDER_SILENCE) return NULL;
+    CinderKernel *k = cinder_create_for_program(rate, 1.0 / 60, db, 3);
+    if (!k) return NULL;
+    size_t count = (size_t)llround(5 * rate);
+    k->total = count;
+    if (mode == CINDER_MONO) return k;
+    // Prepare checks once. The render callback uses its normal stereo PCM path.
+    float *left = calloc(count, sizeof(float)), *right = calloc(count, sizeof(float));
+    if (!left || !right) { free(left); free(right); cinder_destroy(k); return NULL; }
+    double phase = 0;
+    const size_t half = count / 2;
+    for (size_t i = 0; i < count; i++) {
+        float sample = k->pink[i];
+        switch (mode) {
+            case CINDER_MONO: left[i] = right[i] = sample; break;
+            case CINDER_LEFT: left[i] = sample; break;
+            case CINDER_RIGHT: right[i] = sample; break;
+            case CINDER_STEREO: left[i] = sample; right[i] = k->pink[count + i]; break;
+            case CINDER_INVERTED: left[i] = sample; right[i] = -sample; break;
+            case CINDER_ALTERNATE:
+                if (i < half) {
+                    // Use identical envelopes across both halves, including the switch.
+                    double edge = fmin(1., fmin(i, half - 1 - i) / (rate * .12));
+                    left[i] = right[half + i] = (float)(sample * edge);
+                }
+                break;
+            case CINDER_SWEEP:
+            case CINDER_BASS: {
+                double start = mode == CINDER_BASS ? 50 : 100;
+                double ratio = mode == CINDER_BASS ? 3 : 100;
+                phase += 2 * pi * start * pow(ratio, (double)i / count) / rate;
+                left[i] = right[i] = (float)(.16 * sin(phase));
+                break;
+            }
+            case CINDER_SILENCE: break;
+        }
+    }
+    if (mode == CINDER_ALTERNATE) {
+        // Both halves already have identical fades. Start at the capped gain.
+        k->alternate_check = 1;
+        k->gain = atomic_load(&k->target);
+    }
+    free(k->pink); k->pink = NULL;
+    k->music_left = left; k->music_right = right; k->music_count = (uint32_t)count;
     return k;
 }
 CinderKernel *cinder_create_for_program(double rate,double hours,double db,int step) {
@@ -309,7 +353,7 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             uint64_t duration=k->program>=0?k->total:k->lengths[step];
             double edge=fmin(1.,fmin((double)position,(double)(duration-1-position))/(k->rate*.75));
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
-            const float scale = (float)(k->gain * edge * ending);
+            const float scale = (float)(k->alternate_check ? k->gain : k->gain * edge * ending);
             if (step == 1 || step == 5) {
                 // Rest stays silent. The next signal starts with a fresh filter.
                 if (position == 0) {

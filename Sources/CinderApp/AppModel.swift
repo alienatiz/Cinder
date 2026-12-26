@@ -88,6 +88,14 @@ import CinderStorage
     var libraryRevision = 0
     private var sessionGeneration = 0
     @Published private(set) var outputCheckSeconds: Int?
+    @Published private(set) var outputCheck: OutputCheck = .mono
+    @Published private(set) var checkingRight = false
+    let checkDisplay = PlaybackDisplay()
+    var outputCheckLabel: String {
+        if outputCheck == .alternate { return t(checkingRight ? "Right only" : "Left only") }
+        return t(outputCheck.label)
+    }
+    var stereoAvailable: Bool { (outputDetails?.outputChannels ?? 2) >= 2 }
     private var outputCheckTask: Task<Void, Never>?
     var checkingOutput: Bool { outputCheckSeconds != nil }
     let modelIdentifier = AudioDevices.modelIdentifier
@@ -220,19 +228,24 @@ import CinderStorage
         snapshot = AudioSnapshot()
         if state == .completed { state = .idle }
     }
-    func checkOutput() {
+    func checkOutput(_ check: OutputCheck = .mono) {
         guard !isLocked, let device else { return }
+        guard !check.requiresStereo || stereoAvailable else { error = t("This check requires stereo output."); return }
         let gain = settings.gainDB
         error = nil
+        outputCheck = check
+        checkingRight = false
         outputCheckSeconds = 5
         outputCheckTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
             do {
-                try await audio.startOutputCheck(device: device, gain: gain)
+                try await audio.startOutputCheck(device: device, gain: gain, check: check)
                 let deadline = ContinuousClock.now + .seconds(8)
                 while !Task.isCancelled {
                     let sample = audio.snapshot()
                     if sample.finished { endOutputCheck(); return }
+                    checkDisplay.update(sample)
+                    if check == .alternate, !checkingRight, sample.elapsed >= 2.5 { checkingRight = true }
                     updateSpectrum()
                     guard ContinuousClock.now < deadline else { throw CinderError.audio("Output check timed out.") }
                     let seconds = max(1, Int(ceil(5 - sample.elapsed)))
@@ -249,6 +262,7 @@ import CinderStorage
         outputCheckTask = nil
         audio.shutdown()
         outputCheckSeconds = nil
+        checkDisplay.update(AudioSnapshot())
         resetSpectrum()
     }
     func start() {

@@ -18,7 +18,7 @@ OS compatibility.
 |---|---|---|
 | [JLab Audio Burn-in](https://www.jlab.com/pages/audio-burn-in-app-youtube) | Repeating noise/sweep/rest files, getting-started instructions, suggested 40-hour and split runs | Keep a basic cycle, rests, and simple startup. Do not generalize a manufacturer's duration or effect claims to every device |
 | [1MORE Assistant](https://apps.apple.com/us/app/1more-assistant/id1064417017) | Manufacturer describes Smart Burn-in, music, connectivity, and product features | Use convenient burn-in setup as a reference; exclude shopping, accounts, and earphone firmware management. The listed last update was in 2020, so it is not evidence of current behavior |
-| [Headphone Burn-In web tool](https://burninheadphones.com/) | Pink/Brown/White noise, sweeps, duration, current stage/elapsed time, left/right output | Stage and remaining time are core. Left/right checks are a later candidate; more noise types and unlimited loops are not release requirements |
+| [Headphone Burn-In web tool](https://burninheadphones.com/) | Pink/Brown/White noise, sweeps, duration, current stage/elapsed time, left/right output | Keep stage timing visible and provide short, independent left/right checks. Additional burn-in noise types and unlimited loops are optional |
 | [IINA](https://iina.io/) | Music Mode, system media controls, native macOS appearance | Reference compact playback controls and consistent keyboard access; exclude online streams, plugins, and video |
 | [Cog](https://cog.losno.co/) | Gapless/repeat playback, shortcuts, notifications, automatic updates, EQ, visualization, broad format support | Prioritize loop quality and status notifications. Separate general library/effects/format expansion; consider automatic update installation later |
 
@@ -37,6 +37,7 @@ distribution validation.
 |---|---|---|
 | A1. Continuous playback and transitions | Implemented; automated checks passed; device validation open | Highest reliability priority. Check physical output for unintended gaps or pops at loops, start/pause/resume/stop, and signal changes. Distinguish planned rests from dropouts |
 | A2. Output and gain | Output selection, initial −30 dB, manual −60 to 0 dB gain, meters, stop on device change | Test jack/USB/Bluetooth disconnect/reconnect and format changes without unexpected playback on another output. Show device, signal, duration, and gain before Start. Never present app gain as actual sound pressure |
+| Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks | Confirm stereo routing on physical devices, automatic stop, unchanged burn-in records and gain |
 | A3. Plans and time accounting | Continuous/split 40 hours, custom duration, session/signal/rest breakdown, whole-plan finish estimate | Keep estimates clearly provisional when preparation, pauses, or sleep affect them. Check actual rest/resume behavior and layout |
 | A4. History and interruption reasons | Latest 500 local records, search, summary copy/export | Record time, selected output, signal, gain, and completed sessions for completion/user stop/device change/error. Retain records after relaunch. Provide user-initiated copy/export without automatic file upload |
 | A5. Window closing and menu controls | Quick Play Lite and continued execution after window close; menu UI use unverified | Validate main-window/Lite output, duration, and controls against one shared session. Distinguish closing from quitting; cancel remaining schedules on quit. Respect normal menu icon order |
@@ -101,7 +102,6 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 
 | Candidate | Reason to defer and conditions |
 |---|---|
-| Left/right checks and short output preview | Useful diagnostics, not essential to burn-in. Design a separate short check with automatic stop and preserved gain |
 | White/Brown signals and custom cycles | Validate continuity of current signals first. More noise types do not imply stronger effects |
 | Long external files, gapless queues, ReplayGain | Require new memory, file I/O, and level policies; assess separately from the current burn-in music path |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
