@@ -42,7 +42,7 @@ Testing on macOS 14, 15, and 26 is still in progress.
 
 - Boost bass (100 Hz), mids (1 kHz), or treble (8 kHz) by 1 to 6 dB in Quick Play or Output. Switch bands while playing or paused. Meters reflect the boost. Each session starts with it off.
 - Select and save Dev/Stable under Updates in Settings. Installed version/channel remain visible separately. No stable release exists yet, and update download/installation are not implemented. Selection does not alter playback, schedules, or the installed app.
-- Manually adjust gain from −60 to 0 dB and save named gain presets. Reset restores the saved default or the gain in the applied playback preset.
+- Adjust gain from −60 to 0 dB and save named presets. Reset restores the default saved in Digital Output, or −30 dB if you haven’t saved one. Applying a preset leaves this default unchanged.
 - View connected outputs, app PCM information, and Mac/DAC reference specifications in Output. Selecting a device or reference profile does not automatically change gain.
 - Set one-time or daily repeating schedules and a total run count. Import/export playback and schedule presets as JSON/YAML. Schedules require explicit activation and are cancelled when the app quits.
 - English, Korean, and Japanese; system/light/dark appearance and custom themes; bar or needle Peak/RMS meters.

@@ -24,8 +24,6 @@ extension AppModel {
         guard !gainControlsDisabled, let preset = selectedGainPreset else { return }
         do { try preset.validate() } catch { self.error = t(error.localizedDescription); return }
         setGain(preset.gainDB)
-        settings.resetGainDB = preset.gainDB
-        // Only explicit Save in the gain row changes the startup gain.
     }
     func deleteGainPreset() {
         guard !gainControlsDisabled, let preset = selectedGainPreset else { return }

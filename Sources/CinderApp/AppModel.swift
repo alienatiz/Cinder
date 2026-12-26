@@ -332,9 +332,9 @@ import CinderStorage
         audio.setBoost(value)
         boost = value
     }
-    var resetGain: Double { settings.resetGainDB ?? 0 }
+    var resetGain: Double { settings.resetGainDB ?? GainPolicy.initial }
     var resetGainDescription: String {
-        t(settings.resetGainDB == nil ? "Reset to unity gain" : "Reset to default gain") + " · " + GainPolicy.display(resetGain)
+        t(settings.resetGainDB == nil ? "Reset to initial gain" : "Reset to default gain") + " · " + GainPolicy.display(resetGain)
     }
     func saveGainDefault() {
         guard !gainControlsDisabled else { return }

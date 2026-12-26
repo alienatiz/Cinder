@@ -93,7 +93,6 @@ extension AppModel {
                 settings.musicSource = value.music_source; settings.musicPreset = value.music_preset
                 dacSelection = dacProfiles.contains { $0.name == value.dac_model } ? (value.dac_model ?? "") : ""
                 setGain(Double(value.gain_db))
-                settings.resetGainDB = Double(value.gain_db)
                 if !usingPresetMusic {
                     music = combined.paths; selectedMusic = combined.selected
                     musicInspection = musicInspection.filter { !combined.selected.contains($0.path) } + inspection

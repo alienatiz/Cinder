@@ -64,7 +64,7 @@
           },
           {
             "type": "New",
-            "text": "앱 게인을 −60~0 dB 범위에서 직접 조절하고, 이름을 붙인 게인 프리셋으로 저장·불러오기·수정·삭제할 수 있습니다. Reset은 저장한 기본값이나 적용한 재생 프리셋의 값을 복원합니다."
+            "text": "앱 게인을 −60~0dB 범위에서 조절하고 프리셋으로 저장할 수 있습니다. 초기화를 누르면 저장한 기본값으로 돌아갑니다. 저장한 기본값이 없으면 −30dB로 돌아갑니다."
           },
           {
             "type": "New",
@@ -186,7 +186,7 @@
           },
           {
             "type": "New",
-            "text": "Adjust app gain manually from −60 to 0 dB. Save, load, edit and delete named gain presets. Reset restores the saved default or the gain of the applied playback preset."
+            "text": "Adjust app gain from −60 to 0 dB and save named presets. Reset restores your saved default, or −30 dB if you haven’t saved one."
           },
           {
             "type": "New",
@@ -308,7 +308,7 @@
           },
           {
             "type": "New",
-            "text": "アプリのゲインを −60〜0 dB の範囲で手動調整できます。名前付きゲインプリセットの保存・読み込み・編集・削除に対応し、Reset で保存した既定値または適用した再生プリセットの値に戻せます。"
+            "text": "アプリのゲインを −60〜0 dB の範囲で調整し、プリセットに保存できます。リセットすると保存した既定値に戻ります。既定値がない場合は −30 dB に戻ります。"
           },
           {
             "type": "New",
