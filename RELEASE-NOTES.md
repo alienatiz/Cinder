@@ -8,14 +8,18 @@ Set playback and rest times, follow progress from the menu bar, and keep your
 burn-in history in one place.
 
 The current version is 1.0.0-dev, targeting macOS 14 or later on Apple Silicon.
-Development builds continue to use Xcode 27 and Swift 6.4. Runtime validation on
-macOS 14, 15, and 26 remains pending; see [validation status](VALIDATION.md).
-These are the features and changes in the development build preparing for the
-first stable release.
+Testing on macOS 14, 15, and 26 is still in progress.
+
+## Highlights in build 5.1.0
+
+- **Burn-in history** — Track goals and playback time for each pair of earphones. Review completed or interrupted sessions and pick up from the last checkpoint.
+- **Live audio** — Watch the spectrum as you boost bass, mids or treble. Cinder now prepares only the signals you select to reduce processing and memory use.
+- **Output and diagnostics** — Run nine output checks, including left and right channel tests. Press ⌥⌘G to mark a gap you hear and compare it with automatic diagnostics.
+- **Design** — The app icon and Quick Play have a new Liquid Glass look. Press ⌘5 to control burn-in from the Compact Player.
 
 ## Playback and music
 
-- Look for the new flame and waveform icon in the Dock. Quick Play pairs a larger timer with the current signal. Open **Time breakdown** for signal and rest totals.
+- Quick Play shows the current signal and the time until the next signal, rest or session end. Open **Time breakdown** for signal and rest totals.
 - Choose files from your Mac or a built-in preset when the music library is empty. The pink noise fallback applies only to the music step of the full cycle.
 - Play pink noise, band-limited noise, music, or sweeps individually, or use a full 60-minute cycle with rests. Set sessions from 1 minute to 1000 hours in one-minute increments.
 - Quick Play offers continuous 40 hours, split 40 hours, and custom duration. Set each split session and rest interval; the last session uses the remaining time. The app shows session count, estimated duration including rests, and completed sessions, and starts the next session after its rest.

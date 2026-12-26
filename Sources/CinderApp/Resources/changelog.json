@@ -3,56 +3,32 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 36,
+      "change_count": 30,
       "changes": {
         "ko": [
           {
-            "type": "New",
-            "text": "재생 진단에서 자동 감지 기록과 ⌥⌘G로 직접 표시한 끊김을 비교할 수 있습니다. 최근 8건은 실행 요약에도 남습니다."
+            "type": "번인 기록",
+            "text": "이어폰별로 목표와 누적 재생 시간을 관리하세요. 완료·중단 요약에서 결과를 확인하고 마지막 저장 위치부터 이어서 실행할 수 있습니다."
           },
           {
-            "type": "New",
-            "text": "출력 점검에서 좌우 채널과 극성을 비교하고 노이즈, 스윕, 저음, 무음을 5초씩 확인할 수 있습니다."
+            "type": "실시간 조절",
+            "text": "스펙트럼을 보며 저음·중음·고음 중 한 대역을 강조하세요. 선택한 신호만 준비해 처리 부담과 메모리 사용을 줄였습니다."
           },
           {
-            "type": "New",
-            "text": "출력과 게인을 확인하고 중단된 번인을 마지막으로 저장한 위치부터 이어서 실행할 수 있습니다."
+            "type": "출력과 진단",
+            "text": "좌우 채널을 포함한 9가지 출력 점검을 제공합니다. 끊김이 들리면 ⌥⌘G로 표시하고 자동 진단 기록과 비교하세요."
           },
           {
-            "type": "New",
-            "text": "⌘5로 컴팩트 플레이어를 열어 작은 창에서 남은 시간을 확인하고 재생을 제어할 수 있습니다."
-          },
-          {
-            "type": "New",
-            "text": "빠른 시작과 출력에서 실시간 스펙트럼으로 전환해 재생 신호와 강조한 주파수를 확인할 수 있습니다."
-          },
-          {
-            "type": "New",
-            "text": "이어폰마다 번인 설정과 목표 시간을 저장하세요. 실행 전에 프로필을 선택하면 신호 재생 시간이 누적됩니다."
-          },
-          {
-            "type": "New",
-            "text": "실행이 끝나면 빠른 시작과 메뉴 막대에서 종료 사유, 신호 재생 시간, 휴식 시간을 확인할 수 있습니다."
+            "type": "디자인",
+            "text": "Liquid Glass 스타일로 앱 아이콘과 빠른 시작 화면을 새롭게 다듬었습니다. ⌘5로 컴팩트 플레이어를 열어 번인을 제어하세요."
           },
           {
             "type": "New",
             "text": "빠른 시작과 메뉴 막대에서 다음 신호, 휴식 또는 세션 종료까지 남은 시간을 확인할 수 있습니다."
           },
           {
-            "type": "New",
-            "text": "번인 전에 선택한 출력 장치에서 핑크 계열 노이즈를 5초간 재생해 볼 수 있습니다."
-          },
-          {
-            "type": "New",
-            "text": "불꽃에 파형을 담은 새 아이콘을 적용했습니다. 빠른 시작에서는 남은 시간과 현재 신호를 한눈에 볼 수 있습니다. 창과 메뉴 막대에서 같은 버튼으로 재생을 제어하고, 설정은 왼쪽 목록에서 찾을 수 있습니다."
-          },
-          {
             "type": "Fixed",
             "text": "예약 시각과 실행 기록의 날짜를 앱에서 선택한 언어로 표시합니다. 음악 탭에서는 전체 사이클을 선택했을 때만 4단계의 핑크 노이즈 대체 안내가 나타납니다."
-          },
-          {
-            "type": "New",
-            "text": "빠른 시작과 출력에서 재생 중 저음(100Hz), 중음(1kHz), 고음(8kHz) 중 한 대역을 +1~+6dB로 강조할 수 있습니다. 메뉴 막대에서도 끌 수 있으며, 매 회차는 강조가 꺼진 상태로 시작합니다."
           },
           {
             "type": "New",
@@ -153,52 +129,28 @@
         ],
         "en": [
           {
-            "type": "New",
-            "text": "Compare playback diagnostics with gaps you mark using ⌥⌘G. Session summaries include the latest eight events."
+            "type": "Burn-in history",
+            "text": "Track goals and playback time for each pair of earphones. Review completed or interrupted sessions and pick up from the last checkpoint."
           },
           {
-            "type": "New",
-            "text": "Check left and right channels, compare polarity and audition five-second noise, sweep, bass or silence signals."
+            "type": "Live audio",
+            "text": "Watch the spectrum as you boost bass, mids or treble. Cinder now prepares only the signals you select to reduce processing and memory use."
           },
           {
-            "type": "New",
-            "text": "Continue interrupted plans from the last saved position after checking output and gain."
+            "type": "Output and diagnostics",
+            "text": "Run nine output checks, including left and right channel tests. Press ⌥⌘G to mark a gap you hear and compare it with automatic diagnostics."
           },
           {
-            "type": "New",
-            "text": "Press ⌘5 to open Compact Player and control the same session from a small window."
-          },
-          {
-            "type": "New",
-            "text": "Switch between Peak/RMS and the live spectrum to see the current signal and which band is boosted."
-          },
-          {
-            "type": "New",
-            "text": "Save a plan and signal time goal for each pair of earphones. Choose a profile before starting to keep a running total."
-          },
-          {
-            "type": "New",
-            "text": "Review how a run ended and compare signal and rest time from Quick Play or the menu bar."
+            "type": "Design",
+            "text": "The app icon and Quick Play have a new Liquid Glass look. Press ⌘5 to control burn-in from the Compact Player."
           },
           {
             "type": "New",
             "text": "See the next signal, rest or session end as a countdown in Quick Play and the menu bar."
           },
           {
-            "type": "New",
-            "text": "Check the selected output with five seconds of pink noise before starting a session."
-          },
-          {
-            "type": "New",
-            "text": "Look for the flame and waveform icon. Quick Play puts the remaining time and current signal together. The window and menu bar share playback controls, and Settings now has a sidebar."
-          },
-          {
             "type": "Fixed",
             "text": "Schedule and history dates follow the app language. Music only shows the step 4 pink noise fallback when you select the full cycle."
-          },
-          {
-            "type": "New",
-            "text": "Boost bass (100 Hz), mids (1 kHz), or treble (8 kHz) by 1 to 6 dB during playback in Quick Play or Output. You can turn boost off from the menu bar. Each session starts with boost off."
           },
           {
             "type": "New",
@@ -299,52 +251,28 @@
         ],
         "ja": [
           {
-            "type": "New",
-            "text": "再生診断で自動検出と⌥⌘Gで記録した音切れを比較できます。直近8件は概要にも残ります。"
+            "type": "バーンイン履歴",
+            "text": "イヤホンごとに目標と累積再生時間を管理できます。完了・中断時の概要を確認し、最後に保存した位置から再開できます。"
           },
           {
-            "type": "New",
-            "text": "出力確認で左右と極性を比較し、ノイズ、スイープ、低音、無音を5秒ずつ確認できます。"
+            "type": "リアルタイム調整",
+            "text": "スペクトラムを見ながら低音・中音・高音のいずれかを強調できます。選んだ信号だけを準備し、処理負荷とメモリ使用量を抑えました。"
           },
           {
-            "type": "New",
-            "text": "出力とゲインを確認し、中断したプランを最後の保存位置から再開できます。"
+            "type": "出力と診断",
+            "text": "左右チャンネルを含む9種類の出力チェックができます。音切れに気づいたら ⌥⌘G で記録し、自動診断の結果と比較できます。"
           },
           {
-            "type": "New",
-            "text": "⌘5 でコンパクトプレーヤーを開き、小さなウインドウで残り時間の確認や再生の操作ができます。"
-          },
-          {
-            "type": "New",
-            "text": "クイック再生と出力でスペクトラムに切り替えると、再生信号とブーストした周波数を確認できます。"
-          },
-          {
-            "type": "New",
-            "text": "イヤホンごとに設定と目標時間を保存できます。開始前にプロファイルを選ぶと、信号の再生時間が累計されます。"
-          },
-          {
-            "type": "New",
-            "text": "終了時にクイック再生とメニューバーで結果、信号再生時間、休憩時間を確認できます。"
+            "type": "デザイン",
+            "text": "Liquid Glass を取り入れ、アプリアイコンとクイック再生画面を一新しました。⌘5 でコンパクトプレーヤーを開いて再生を操作できます。"
           },
           {
             "type": "New",
             "text": "クイック再生とメニューバーに、次の信号、休憩、またはセッション終了までの時間を表示します。"
           },
           {
-            "type": "New",
-            "text": "バーンイン前に、選択した出力先でピンクノイズを5秒間再生できます。"
-          },
-          {
-            "type": "New",
-            "text": "炎に波形を重ねた新しいアイコンになりました。クイック再生では残り時間と再生中の信号を一目で確認できます。ウインドウとメニューバーの再生操作を統一し、設定にサイドバーを追加しました。"
-          },
-          {
             "type": "Fixed",
             "text": "予約と実行履歴の日時がアプリの表示言語に合わせて表示されます。音楽タブで第4段階にピンクノイズを使う案内が表示されるのは、フルサイクルを選んだときだけです。"
-          },
-          {
-            "type": "New",
-            "text": "クイック再生と出力で、再生中に低音（100 Hz）、中音（1 kHz）、高音（8 kHz）のいずれかを+1〜+6 dBの範囲で強調できます。メニューバーからもオフにできます。各セッションはオフの状態で始まります。"
           },
           {
             "type": "New",
