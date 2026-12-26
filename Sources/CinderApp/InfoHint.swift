@@ -7,47 +7,27 @@ import CinderCore
     var label: String? = nil
     var tint: Color = .secondary
     @State private var visible = false
-    @State private var iconHovered = false
-    @State private var popupHovered = false
-    @State private var pinned = false
-    @State private var closeTask: Task<Void, Never>?
+    @State private var hovering = false
+
     var body: some View {
-        Button {
-            closeTask?.cancel()
-            pinned.toggle(); visible = pinned || iconHovered
-        } label: {
-            Image(systemName: symbol).font(.system(size: 13)).foregroundStyle(tint)
-                .frame(width: 24, height: 24).contentShape(Rectangle())
-        }.buttonStyle(.plain)
-            .accessibilityLabel(Text(label ?? text))
-            .accessibilityHint(Text(text))
-            .onHover { hovering in
-                iconHovered = hovering
-                if hovering { closeTask?.cancel(); visible = true }
-                else { scheduleClose() }
-            }
-            .popover(isPresented: $visible, arrowEdge: .bottom) {
-                Text(text).font(.system(size: 13)).lineSpacing(3)
-                    .frame(width: 310, alignment: .leading).fixedSize(horizontal: false, vertical: true)
-                    .padding(14)
-                    .onHover { hovering in
-                        popupHovered = hovering
-                        if hovering { closeTask?.cancel() } else { scheduleClose() }
-                    }
-                    .onExitCommand { pinned = false; visible = false }
-            }
-            .onChange(of: visible) { _, shown in
-                if !shown { pinned = false; popupHovered = false; closeTask?.cancel() }
-            }
-            .onDisappear { closeTask?.cancel(); closeTask = nil; visible = false; pinned = false }
-    }
-    private func scheduleClose() {
-        closeTask?.cancel()
-        closeTask = Task { @MainActor in
-            do { try await Task.sleep(nanoseconds: 200_000_000) } catch { return }
-            guard !Task.isCancelled, !iconHovered, !popupHovered, !pinned else { return }
-            visible = false; closeTask = nil
+        Button { visible.toggle() } label: {
+            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(tint)
+                .frame(width: 28, height: 28)
+                .background(Color.primary.opacity(hovering || visible ? 0.09 : 0), in: Circle())
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label ?? text))
+        .accessibilityHint(Text(label == nil ? "" : text))
+        .help(text)
+        .onHover { hovering = $0 }
+        .popover(isPresented: $visible, arrowEdge: .bottom) {
+            Text(text).font(.body).lineSpacing(3)
+                .frame(width: 310, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                .padding(14)
+                .onExitCommand { visible = false }
+        }
+        .onDisappear { visible = false; hovering = false }
     }
 }
 
