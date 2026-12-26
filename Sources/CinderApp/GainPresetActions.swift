@@ -1,6 +1,14 @@
 import Foundation
 import CinderCore
+import CinderPlatform
 import CinderStorage
+
+/// Capture exactly what the user reviews before changing a live output.
+struct GainPresetConfirmation: Equatable {
+    let preset: GainPreset
+    let output: OutputDevice
+    let currentGain: Double
+}
 
 extension AppModel {
     var selectedGainPreset: GainPreset? { gainPresetLibrary.presets.first { $0.id == gainPresetSelection } }
@@ -20,10 +28,21 @@ extension AppModel {
             return true
         } catch { self.error = t(error.localizedDescription); return false }
     }
-    func applyGainPreset() {
-        guard !gainControlsDisabled, let preset = selectedGainPreset else { return }
-        do { try preset.validate() } catch { self.error = t(error.localizedDescription); return }
+    var gainPresetConfirmation: GainPresetConfirmation? {
+        guard !gainControlsDisabled, let output = device, let preset = selectedGainPreset,
+              preset.outputUID != output.uid else { return nil }
+        return GainPresetConfirmation(preset: preset, output: output, currentGain: settings.gainDB)
+    }
+    @discardableResult func applyGainPreset() -> GainPresetConfirmation? {
+        guard !gainControlsDisabled, let preset = selectedGainPreset else { return nil }
+        do { try preset.validate() } catch { self.error = t(error.localizedDescription); return nil }
+        if let confirmation = gainPresetConfirmation { return confirmation }
         setGain(preset.gainDB)
+        return nil
+    }
+    func confirmGainPreset(_ confirmation: GainPresetConfirmation) {
+        guard gainPresetConfirmation == confirmation else { return }
+        setGain(confirmation.preset.gainDB)
     }
     func deleteGainPreset() {
         guard !gainControlsDisabled, let preset = selectedGainPreset else { return }

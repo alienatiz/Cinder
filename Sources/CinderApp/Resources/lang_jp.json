@@ -1,4 +1,8 @@
 {
+  "Apply this gain to the current output?": "現在の出力機器にこのゲインを適用しますか？",
+  "The original output is unknown. Check the volume before applying.": "保存時の出力機器を確認できません。適用前に音量を確認してください。",
+  "Saved output": "保存時の出力機器",
+  "Current output": "現在の出力機器",
   "Playback diagnostics": "再生診断",
   "Mark a gap": "音切れを記録",
   "Timeline jump": "再生位置のずれ",

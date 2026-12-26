@@ -5,6 +5,7 @@ import CinderCore
     @ObservedObject var model: AppModel
     @State private var naming = false
     @State private var name = ""
+    @State private var pending: GainPresetConfirmation?
     var body: some View {
         Panel(title: model.t("Gain Presets"), compact: true) {
             HStack(spacing: 10) {
@@ -18,7 +19,7 @@ import CinderCore
                         }
                     }
                     .labelsHidden().disabled(model.gainControlsDisabled)
-                    Button(model.t("Apply"), action: model.applyGainPreset)
+                    Button(model.t("Apply")) { pending = model.applyGainPreset() }
                         .disabled(model.gainControlsDisabled || model.selectedGainPreset == nil)
                 }
                 Spacer(minLength: 0)
@@ -38,12 +39,44 @@ import CinderCore
                     }
                     Button(model.t("Delete"), role: .destructive, action: model.deleteGainPreset)
                 }.disabled(model.gainControlsDisabled)
-                if let uid = preset.outputUID, uid != model.selectedUID {
-                    Label(model.t("Saved with a different output. Check the volume before applying.") + " · " + (preset.outputName ?? ""), systemImage: "exclamationmark.triangle")
+                if let review = model.gainPresetConfirmation {
+                    let savedName = preset.outputName.map { " · " + $0 } ?? ""
+                    Label(warning(for: review) + savedName, systemImage: "exclamationmark.triangle")
                         .font(.callout).lineLimit(2)
                 }
             }
-        }.onChange(of: model.gainControlsDisabled) { _, disabled in if disabled { naming = false } }
+        }
+        .onChange(of: model.gainControlsDisabled) { _, disabled in if disabled { naming = false } }
+        .onChange(of: model.gainPresetConfirmation) { _, current in
+            if current != pending { pending = nil }
+        }
+        .alert(model.t("Apply this gain to the current output?"), isPresented: Binding(
+            get: { pending != nil }, set: { if !$0 { pending = nil } }
+        ), presenting: pending) { review in
+            Button(model.t("Cancel"), role: .cancel) { }.keyboardShortcut(.defaultAction)
+            Button(model.t("Apply")) { model.confirmGainPreset(review) }
+        } message: { review in
+            Text(verbatim: confirmationMessage(for: review))
+        }
+    }
+
+    private func warning(for review: GainPresetConfirmation) -> String {
+        if (review.preset.outputUID ?? "").isEmpty {
+            return model.t("The original output is unknown. Check the volume before applying.")
+        }
+        return model.t("Saved with a different output. Check the volume before applying.")
+    }
+
+    func confirmationMessage(for review: GainPresetConfirmation) -> String {
+        let savedName = review.preset.outputName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(review.preset.gainDB)
+        return [
+            warning(for: review), "",
+            model.t("Preset") + " · " + review.preset.name,
+            model.t("Saved output") + " · " + (savedName.isEmpty ? model.t("Unknown output") : savedName),
+            model.t("Current output") + " · " + review.output.name,
+            model.t("App gain") + " · " + gain
+        ].joined(separator: "\n")
     }
 
     private var nameEditor: some View {

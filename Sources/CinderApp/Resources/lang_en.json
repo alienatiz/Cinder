@@ -1,4 +1,8 @@
 {
+  "Apply this gain to the current output?": "Apply this gain to the current output?",
+  "The original output is unknown. Check the volume before applying.": "The original output is unknown. Check the volume before applying.",
+  "Saved output": "Saved output",
+  "Current output": "Current output",
   "Playback diagnostics": "Diagnostics",
   "Mark a gap": "Mark a gap",
   "Timeline jump": "Timeline jump",

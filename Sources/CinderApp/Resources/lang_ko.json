@@ -1,4 +1,8 @@
 {
+  "Apply this gain to the current output?": "현재 출력 장치에 이 게인을 적용할까요?",
+  "The original output is unknown. Check the volume before applying.": "프리셋을 저장한 출력 장치를 확인할 수 없습니다. 적용 전에 음량을 확인하세요.",
+  "Saved output": "저장 당시 장치",
+  "Current output": "현재 출력 장치",
   "Playback diagnostics": "재생 진단",
   "Mark a gap": "끊김 표시",
   "Timeline jump": "재생 위치 변동",
