@@ -15,6 +15,8 @@ first stable release.
 
 ## Playback and music
 
+- Look for the new flame and waveform icon in the Dock. Quick Play pairs a larger timer with the current signal. Open **Time breakdown** for signal and rest totals.
+- Choose files from your Mac or a built-in preset when the music library is empty. The pink noise fallback applies only to the music step of the full cycle.
 - Play pink noise, band-limited noise, music, or sweeps individually, or use a full 60-minute cycle with rests. Set sessions from 1 minute to 1000 hours in one-minute increments.
 - Quick Play offers continuous 40 hours, split 40 hours, and custom duration. Set each split session and rest interval; the last session uses the remaining time. The app shows session count, estimated duration including rests, and completed sessions, and starts the next session after its rest.
 - Output, plan, progress, gain, and playback controls fit in one Quick Play view without scrolling. Stop, Quit, or an output change cancels remaining split sessions. A start missed by more than one minute does not resume automatically.
@@ -29,7 +31,7 @@ first stable release.
 - Store the latest 500 runs locally, including completion, user stop, device change, failure, app quit, and missed schedules. Search history and copy or export time, rest, gain-range, and completed-session summaries.
 - Save history about every 5 seconds and on state changes. After an unexpected exit, restore only up to the last checkpoint without starting playback.
 - Optionally enable completion/error notifications in Settings. Permission is requested when enabled, and banners are silent. Denied permission does not remove history.
-- Four main areas: Quick Play, Music, Output, and Settings. Output groups device selection, gain, and Mac information; Quick Play links to it and retains schedule settings. Session history, theme editing, About, and the changelog open from Settings. Music, history, and changelogs use pagination.
+- Open Output to check the device, compare saved gain levels, or view Mac information. The Settings sidebar includes appearance, notifications, session history, and About. Schedule and history dates follow the app language.
 - App-local shortcuts: `⌘Return` starts/pauses/resumes, `⌘.` stops, `⌘1`–`⌘4` switch areas, and `⌘,` opens Settings.
 
 ## Output, schedules, and preferences

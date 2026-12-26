@@ -3,9 +3,17 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 25,
+      "change_count": 27,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "불꽃에 파형을 담은 새 아이콘을 적용했습니다. 빠른 시작에서는 남은 시간과 현재 신호를 한눈에 볼 수 있습니다. 창과 메뉴 막대에서 같은 버튼으로 재생을 제어하고, 설정은 왼쪽 목록에서 찾을 수 있습니다."
+          },
+          {
+            "type": "Fixed",
+            "text": "예약 시각과 실행 기록의 날짜를 앱에서 선택한 언어로 표시합니다. 음악 탭에서는 전체 사이클을 선택했을 때만 4단계의 핑크 노이즈 대체 안내가 나타납니다."
+          },
           {
             "type": "New",
             "text": "빠른 시작과 출력에서 재생 중 저음(100Hz), 중음(1kHz), 고음(8kHz) 중 한 대역을 +1~+6dB로 강조할 수 있습니다. 메뉴 막대에서도 끌 수 있으며, 매 회차는 강조가 꺼진 상태로 시작합니다."
@@ -110,6 +118,14 @@
         "en": [
           {
             "type": "New",
+            "text": "Look for the flame and waveform icon. Quick Play puts the remaining time and current signal together. The window and menu bar share playback controls, and Settings now has a sidebar."
+          },
+          {
+            "type": "Fixed",
+            "text": "Schedule and history dates follow the app language. Music only shows the step 4 pink noise fallback when you select the full cycle."
+          },
+          {
+            "type": "New",
             "text": "Boost bass (100 Hz), mids (1 kHz), or treble (8 kHz) by 1 to 6 dB during playback in Quick Play or Output. You can turn boost off from the menu bar. Each session starts with boost off."
           },
           {
@@ -210,6 +226,14 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "炎に波形を重ねた新しいアイコンになりました。クイック再生では残り時間と再生中の信号を一目で確認できます。ウインドウとメニューバーの再生操作を統一し、設定にサイドバーを追加しました。"
+          },
+          {
+            "type": "Fixed",
+            "text": "予約と実行履歴の日時がアプリの表示言語に合わせて表示されます。音楽タブで第4段階にピンクノイズを使う案内が表示されるのは、フルサイクルを選んだときだけです。"
+          },
           {
             "type": "New",
             "text": "クイック再生と出力で、再生中に低音（100 Hz）、中音（1 kHz）、高音（8 kHz）のいずれかを+1〜+6 dBの範囲で強調できます。メニューバーからもオフにできます。各セッションはオフの状態で始まります。"
