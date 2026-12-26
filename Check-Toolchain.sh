@@ -85,7 +85,7 @@ cinder_check_resources() {
     for candidate in "$1" "$1/Resources" "$1/Contents/Resources"; do
         if [ -f "$candidate/lang_en.json" ]; then directory="$candidate"; break; fi
     done
-    for resource in lang_en.json lang_ko.json lang_jp.json changelog.json preset-music-v2.json preset-music-credits.txt cinder.png; do
+    for resource in lang_en.json lang_ko.json lang_jp.json changelog.json preset-music-v2.json preset-music-credits.txt; do
         if [ ! -s "$directory/$resource" ]; then echo "Missing resource: $resource" >&2; return 1; fi
     done
     manifest="$directory/preset-music-v2.json"

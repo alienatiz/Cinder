@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="glow" x1="0.2" y1="0" x2="0.38" y2="1">
+      <stop stop-color="#FFD952"/>
+      <stop offset="0.58" stop-color="#FF6621"/>
+      <stop offset="1" stop-color="#FD2347"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#glow)" d="M512 849C346 849 226 732 226 572C226 474 279 389 346 337C354 331 363 337 363 347C363 430 401 478 506 491C612 504 706 459 739 390C742 379 752 377 758 388C788 439 805 507 801 584C793 736 674 849 512 849Z"/>
+</svg>

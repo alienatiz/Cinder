@@ -137,6 +137,12 @@ source ZIP under `Cinder-artifacts` beside the project; use `--output` to choose
 another directory outside the source tree. The archive has a `Cinder/` root and
 a checksum. Caches, build products, and private working records are excluded.
 
+## App icon
+
+Open `Assets/Cinder.icon` in Icon Composer to edit the flame and waveform.
+`Build-App.command` uses Xcode’s asset compiler to create the layered icon
+and the `.icns` fallback from the same SVG layers for both build variants.
+
 ## Optional SDK checks
 
 Run `bash Check-LiveActivities.command` to probe Live Activities SDK availability.

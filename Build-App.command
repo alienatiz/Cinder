@@ -59,15 +59,17 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleIconFile</key><string>Cinder</string>
+<key>CFBundleIconName</key><string>Cinder</string>
 </dict></plist>
 PLIST
-mkdir -p "$stage/Cinder.iconset"
-for size in 16 32 128 256 512; do
-    sips -z "$size" "$size" Sources/CinderApp/Resources/cinder.png --out "$stage/Cinder.iconset/icon_${size}x${size}.png" >/dev/null
-    doubled=$((size * 2))
-    sips -z "$doubled" "$doubled" Sources/CinderApp/Resources/cinder.png --out "$stage/Cinder.iconset/icon_${size}x${size}@2x.png" >/dev/null
+# Compile both the layered macOS icon and the fallback used by older systems.
+xcrun actool Assets/Cinder.icon --compile "$app/Contents/Resources" \
+    --platform macosx --target-device mac --minimum-deployment-target "$MINIMUM_MACOS" \
+    --app-icon Cinder --output-partial-info-plist "$stage/icon.plist" \
+    --output-format human-readable-text --warnings --errors
+for file in Assets.car Cinder.icns; do
+    if [ ! -s "$app/Contents/Resources/$file" ]; then echo "Missing compiled icon: $file" >&2; exit 1; fi
 done
-iconutil -c icns "$stage/Cinder.iconset" -o "$app/Contents/Resources/Cinder.icns"
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

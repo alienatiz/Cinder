@@ -33,6 +33,16 @@ def validate(source=ROOT):
     for key,value in [('CFBundleShortVersionString',identity['MARKETING_VERSION']),('CFBundleVersion',identity['BUILD_VERSION']),('CinderPublicVersion',version),('LSMinimumSystemVersion',identity['MINIMUM_MACOS'])]:
         if plist[key]!=value:raise ValueError(f'Bundle metadata mismatch: {key}')
     if plist['LSArchitecturePriority']!=['arm64']:raise ValueError('Bundle architecture mismatch')
+    icon=source/'Assets/Cinder.icon'
+    if plist.get('CFBundleIconName')!=icon.stem or plist.get('CFBundleIconFile')!=icon.stem:
+        raise ValueError('Bundle icon and Icon Composer name disagree')
+    design=json.loads((icon/'icon.json').read_text(encoding='utf-8'))
+    layers=[layer['image-name'] for group in design['groups'] for layer in group['layers']]
+    if not layers or 'macOS' not in design['supported-platforms']['squares']:
+        raise ValueError('Expected a layered macOS app icon')
+    for name in layers:
+        if Path(name).name!=name or not (icon/'Assets'/name).is_file():
+            raise ValueError(f'Missing icon layer: {name}')
     resources=source/'Sources/CinderApp/Resources'
     languages=[json.loads((resources/f'lang_{code}.json').read_text(encoding='utf-8')) for code in ['en','ko','jp']]
     if not all(set(language)==set(languages[0]) for language in languages):raise ValueError('Language key sets differ')
@@ -60,7 +70,7 @@ def validate(source=ROOT):
         if b'\r' in file.read_bytes():raise ValueError(f'Shell script must use LF: {file.name}')
     for file in ['Setup-Mac.command','Check-Xcode.command','Build-App.command','Build-DMG.command','Build-PKG.command','DEVELOPMENT.md']:
         if not (source/file).is_file():raise ValueError(f'Missing development entry point: {file}')
-    return {'version':version,'checks':['identity','deployment','Info.plist','translations','changelog','seven music hashes','portable code paths','shell line endings','development entry points'],
+    return {'version':version,'checks':['identity','deployment','Info.plist','app icon','translations','changelog','seven music hashes','portable code paths','shell line endings','development entry points'],
             'native_build_executed':False}
 
 if __name__=='__main__':
