@@ -60,6 +60,7 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
 /// Updated on the control actor, never from an audio render callback.
 public struct SessionRecorder: Sendable {
     public private(set) var record: SessionRecord
+    private let sessions: [Int]
     private var phase: SessionPhase = .preparing
     private var lastUptime: Double
     private var completedElapsed: Double = 0
@@ -69,6 +70,7 @@ public struct SessionRecorder: Sendable {
 
     public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double) {
         record = SessionRecord(startedAt: now, outputName: outputName, settings: settings)
+        sessions = settings.plannedSessions
         lastUptime = uptime
     }
     public mutating func update(snapshot: AudioSnapshot, phase: SessionPhase, gain: Double, now: Date, uptime: Double) {
@@ -81,7 +83,6 @@ public struct SessionRecorder: Sendable {
         case .playing: break
         }
         lastUptime = uptime; self.phase = phase; record.updatedAt = now
-        let sessions = record.settings.plannedSessions
         let limit = Double(sessions[min(record.completedSessions, sessions.count - 1)] * 60)
         if snapshot.elapsed.isFinite { currentElapsed = min(limit, max(currentElapsed, snapshot.elapsed)) }
         if snapshot.sound.isFinite { currentSignal = min(currentElapsed, max(currentSignal, snapshot.sound)) }
@@ -94,7 +95,7 @@ public struct SessionRecorder: Sendable {
     }
     public mutating func completeSession() {
         guard record.outcome == .active, currentElapsed > 0,
-              record.completedSessions < record.plannedSessions else { return }
+              record.completedSessions < sessions.count else { return }
         completedElapsed = record.elapsedSeconds; completedSignal = record.signalSeconds
         record.completedSessions += 1; currentElapsed = 0; currentSignal = 0
     }

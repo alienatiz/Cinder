@@ -8,15 +8,12 @@ extension AppModel {
     func estimatedPlanEnd(at now: Date) -> Date? {
         guard state == .playing || planRun?.nextStart != nil else { return nil }
         guard let run = planRun else { return now.addingTimeInterval(remaining) }
-        let remainingRuns = run.sessions.dropFirst(run.completedSessions)
-        let restCount = max(0, remainingRuns.count - 1)
-        let seconds: Double
+        let futureRests = max(0, run.sessions.count - run.completedSessions - 1)
+        let minutes = run.totalMinutes - run.completedMinutes + futureRests * run.restMinutes
         if let next = run.nextStart {
-            seconds = max(0, next.timeIntervalSince(now)) + Double(remainingRuns.reduce(0, +) * 60 + restCount * run.restMinutes * 60)
-        } else {
-            seconds = remaining + Double(remainingRuns.dropFirst().reduce(0, +) * 60 + restCount * run.restMinutes * 60)
+            return max(now, next).addingTimeInterval(Double(minutes * 60))
         }
-        return now.addingTimeInterval(seconds)
+        return now.addingTimeInterval(remaining + Double((minutes - run.currentMinutes) * 60))
     }
     func selectPlanMode(_ mode: PlaybackPlan.Mode) {
         guard !isLocked else { return }

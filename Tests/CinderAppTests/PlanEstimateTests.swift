@@ -17,6 +17,19 @@ final class PlanEstimateTests: XCTestCase {
         XCTAssertEqual(model.estimatedPlanEnd(at: now), now.addingTimeInterval(46.5 * 3600 - 600))
         model.planRun?.finishSession(at: now); model.state = .completed; model.snapshot = AudioSnapshot()
         XCTAssertEqual(model.estimatedPlanEnd(at: now), now.addingTimeInterval(43.5 * 3600))
+        // The last session is only an hour. A late start must shift the estimate.
+        for _ in 1..<13 {
+            let due = try XCTUnwrap(model.planRun?.nextStart)
+            XCTAssertEqual(model.planRun?.startNextSession(at: due), true)
+            model.planRun?.finishSession(at: due.addingTimeInterval(180 * 60))
+        }
+        let last = try XCTUnwrap(model.planRun?.nextStart)
+        let late = last.addingTimeInterval(5)
+        XCTAssertEqual(model.estimatedPlanEnd(at: late), late.addingTimeInterval(3600))
+        XCTAssertEqual(model.planRun?.startNextSession(at: late), true)
+        model.state = .playing
+        model.snapshot = snapshot
+        XCTAssertEqual(model.estimatedPlanEnd(at: late), late.addingTimeInterval(3000))
     }
     @MainActor func testNoFinishEstimateWhileIdlePreparingOrPaused() {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

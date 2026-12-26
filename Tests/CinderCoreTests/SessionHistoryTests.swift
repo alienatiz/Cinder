@@ -3,6 +3,23 @@ import CinderCore
 import CinderStorage
 
 final class SessionHistoryTests: XCTestCase {
+    func testRecorderCapsTheLastSplitAtTheRemainder() {
+        var settings = SessionSettings()
+        settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 180, restMinutes: 30)
+        let now = Date()
+        var recorder = SessionRecorder(settings: settings, outputName: "Test", now: now, uptime: 0)
+        var sample = AudioSnapshot()
+        sample.elapsed = 180 * 60
+        sample.sound = sample.elapsed
+        for index in 1...14 {
+            recorder.update(snapshot: sample, phase: .playing, gain: -30, now: now, uptime: Double(index))
+            recorder.completeSession()
+        }
+        XCTAssertEqual(recorder.record.completedSessions, 14)
+        XCTAssertEqual(recorder.record.elapsedSeconds, 40 * 3600)
+        XCTAssertEqual(recorder.record.signalSeconds, 40 * 3600)
+    }
+
     func testSplitSessionsAccumulateWithoutDoubleCountingAndSeparateWaits() throws {
         var settings = SessionSettings()
         settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 60, restMinutes: 30)

@@ -60,6 +60,7 @@ public struct PlaybackPlanRun: Equatable, Sendable {
         case playing, resting(until: Date), completed, cancelled
     }
     public let sessions: [Int]
+    public let totalMinutes: Int
     public let restMinutes: Int
     public private(set) var completedSessions = 0
     public private(set) var completedMinutes = 0
@@ -68,6 +69,7 @@ public struct PlaybackPlanRun: Equatable, Sendable {
     public init(plan: PlaybackPlan, customMinutes: Int, program: PlaybackProgram) throws {
         try plan.validatePlayback(customMinutes: customMinutes, program: program)
         sessions = try plan.sessions(customMinutes: customMinutes)
+        totalMinutes = sessions.reduce(0, +)
         restMinutes = plan.mode == .split40 ? plan.restMinutes : 0
     }
     public var isActive: Bool {
