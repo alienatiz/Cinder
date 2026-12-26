@@ -13,6 +13,30 @@ final class GainResetTests: XCTestCase {
         return model
     }
 
+    @MainActor func testStepButtonsPreserveFractionalGainAndRespectLimitsAndLocks() {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.setGain(-23.75)
+        model.adjustGain(-1)
+        XCTAssertEqual(model.settings.gainDB, -24.75)
+        model.adjustGain(2)
+        XCTAssertEqual(model.settings.gainDB, -22.75)
+        model.armed = Date().addingTimeInterval(60)
+        model.adjustGain(1)
+        XCTAssertEqual(model.settings.gainDB, -22.75)
+        model.armed = nil
+        model.setGain(-0.25)
+        model.adjustGain(1)
+        XCTAssertEqual(model.settings.gainDB, 0)
+        model.setGain(-59.75)
+        model.adjustGain(-2)
+        XCTAssertEqual(model.settings.gainDB, -60)
+        model.selectedUID = ""
+        model.adjustGain(2)
+        XCTAssertEqual(model.settings.gainDB, -60)
+        XCTAssertNil(model.settings.resetGainDB)
+    }
+
     @MainActor func testResetWithNoSavedDefaultUsesInitialGainWithoutSaving() throws {
         let model = fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }

@@ -35,24 +35,22 @@ import CinderCore
                     InfoHint(text: model.t("Gain help") + "\n" + model.t("Signal amplitude") +
                              String(format: " · %.2f%%", pow(10, model.settings.gainDB / 20) * 100))
                 }.disabled(model.gainControlsDisabled)
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach([-2, -1, 1, 2], id: \.self) { step in
-                        Button("\(step > 0 ? "+" : "−")\(abs(step)) dB") { model.adjustGain(Double(step)) }
-                            .disabled(step < 0 ? model.settings.gainDB <= GainPolicy.minimum : model.settings.gainDB >= GainPolicy.maximum)
+                        GainStepButton(model: model, step: step)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
                     Button(model.t("Save as default"), action: model.saveGainDefault).help(model.t("Save current gain as the default for Reset and the next launch."))
                     Button(model.t("Reset"), action: model.resetAppGain).help(model.resetGainDescription)
-                }.controlSize(.small).disabled(model.gainControlsDisabled)
+                }.disabled(model.gainControlsDisabled)
                 Text(model.resetGainDescription).font(.callout).monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 HStack(spacing: 10) {
                     Text(model.t("App gain")).font(.headline)
-                    Text(GainPolicy.display(model.settings.gainDB)).monospacedDigit()
-                    Stepper(model.t("App gain"), onIncrement: { model.adjustGain(1) }, onDecrement: { model.adjustGain(-1) })
-                        .labelsHidden().accessibilityValue(GainPolicy.display(model.settings.gainDB))
-                        .disabled(model.gainControlsDisabled)
+                    GainStepButton(model: model, step: -1, iconOnly: true)
+                    Text(GainPolicy.display(model.settings.gainDB)).monospacedDigit().frame(minWidth: 80)
+                    GainStepButton(model: model, step: 1, iconOnly: true)
                     Spacer()
                     Button(model.t("Gain Presets")) { showPresets = true }
                         .disabled(model.gainControlsDisabled)
@@ -70,6 +68,36 @@ import CinderCore
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+private struct GainStepButton: View {
+    @ObservedObject var model: AppModel
+    let step: Int
+    var iconOnly = false
+
+    var body: some View {
+        let current = model.settings.gainDB
+        let label = (step > 0 ? "+" : "−") + String(abs(step)) + " dB"
+        let action = model.t("App gain") + " " + label
+        Button { model.adjustGain(Double(step)) } label: {
+            Group {
+                if iconOnly {
+                    Image(systemName: step > 0 ? "plus" : "minus").font(.body.weight(.semibold))
+                } else {
+                    Text(label).monospacedDigit().fixedSize()
+                }
+            }
+            .frame(width: iconOnly ? 36 : 56, height: 30)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.disabled)
+        .accessibilityLabel(Text(action))
+        .accessibilityValue(Text(GainPolicy.display(current)))
+        .help(action)
+        .disabled(model.gainControlsDisabled || (step < 0 ? current <= GainPolicy.minimum : current >= GainPolicy.maximum))
     }
 }
 
