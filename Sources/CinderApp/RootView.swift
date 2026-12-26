@@ -11,7 +11,7 @@ struct RootView: View {
     private let tabs = [("Quick Play", "play.circle"), ("Music", "music.note"),
                         ("Output", "speaker.wave.2"), ("Settings", "gearshape")]
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: model.error == nil ? 12 : 8) {
             // Equal side columns reserve space for the controls and keep the tabs centered.
             HStack(spacing: 12) {
                 HStack(spacing: 4) {
@@ -52,7 +52,7 @@ struct RootView: View {
         .sheet(isPresented: $scheduling) {
             DetailSheet(title: model.t("Schedule"), done: model.t("Done")) { ScheduleView(model: model) }
         }
-        .padding(.horizontal, 28).padding(.vertical, 16)
+        .padding(.horizontal, 28).padding(.vertical, model.error == nil ? 16 : 10)
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
         .tint(model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? Color.accentColor)
@@ -135,12 +135,15 @@ struct Panel<Content: View, Accessory: View>: View {
                 accessory
             }
             content
-        }.padding(compact ? 18 : 22).frame(maxWidth: .infinity, alignment: .topLeading)
-            .background {
-                RoundedRectangle(cornerRadius: 18)
-                    .fill(theme.map { Color(hex: $0.colors["control.background"]!) } ?? Color(nsColor: .controlBackgroundColor))
-            }
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(contrast == .increased ? Color.primary : Color(nsColor: .separatorColor), lineWidth: contrast == .increased ? 1 : 0.5))
+        }
+        .padding(.horizontal, compact ? 18 : 22)
+        .padding(.vertical, compact ? 14 : 22)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(theme.map { Color(hex: $0.colors["control.background"]!) } ?? Color(nsColor: .controlBackgroundColor))
+        }
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(contrast == .increased ? Color.primary : Color(nsColor: .separatorColor), lineWidth: contrast == .increased ? 1 : 0.5))
     }
 }
 
@@ -148,8 +151,8 @@ struct Panel<Content: View, Accessory: View>: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 28) {
+        HStack(spacing: 28) {
+            VStack(spacing: 12) {
                 if let seconds = model.outputCheckSeconds {
                     OutputCheckProgress(model: model, seconds: seconds)
                 } else if let result = model.finishedSession {
@@ -157,49 +160,52 @@ struct Panel<Content: View, Accessory: View>: View {
                 } else {
                     CurrentProgressView(model: model)
                 }
-                VStack(spacing: 14) {
-                    Panel(title: model.t("Burn-in session"), compact: true) {
+                if !model.checkingOutput, let issue = model.musicProblem {
+                    Label(issue, systemImage: "exclamationmark.triangle").lineLimit(2).help(issue)
+                }
+                Label(model.t("Run with earphones out of your ears. Start with low system/DAC volume."), systemImage: "earbuds")
+                    .font(.callout)
+            }
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+
+            VStack(spacing: 14) {
+                Panel(title: model.t("Burn-in session"), compact: true) {
+                    HStack {
+                        if model.isLocked {
+                            Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
+                                .lineLimit(1).truncationMode(.middle)
+                        } else {
+                            DevicePicker(model: model)
+                        }
+                        Spacer()
+                        OutputCheckButton(model: model)
+                        Button(model.t("Output details")) { model.tab = 2 }
+                    }
+                    if model.checkingOutput {
+                        LabeledContent(model.t("Output check"), value: model.t(model.outputCheck.label))
+                    } else if model.isLocked {
+                        LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
+                    } else {
+                        ActionPicker(model: model)
+                    }
+                    if !model.checkingOutput && model.settings.selectedProgram.usesMusic {
                         HStack {
-                            if model.isLocked {
-                                Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
-                                    .lineLimit(1).truncationMode(.middle)
-                            } else {
-                                DevicePicker(model: model)
+                            if model.musicProblem != model.musicSummary {
+                                Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
+                                    .lineLimit(2).help(model.musicSummary)
                             }
                             Spacer()
-                            OutputCheckButton(model: model)
-                            Button(model.t("Output details")) { model.tab = 2 }
-                        }
-                        if model.checkingOutput {
-                            LabeledContent(model.t("Output check"), value: model.t(model.outputCheck.label))
-                        } else if model.isLocked {
-                            LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
-                        } else {
-                            ActionPicker(model: model)
-                        }
-                        if !model.checkingOutput && model.settings.selectedProgram.usesMusic {
-                            HStack {
-                                if model.musicProblem != model.musicSummary {
-                                    Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
-                                        .lineLimit(2).help(model.musicSummary)
-                                }
-                                Spacer()
-                                Button { model.tab = 1 } label: { Label(model.t("Music"), systemImage: "music.note") }
-                            }
-                        }
-                        if !model.checkingOutput {
-                            Divider()
-                            PlaybackPlanView(model: model)
+                            Button { model.tab = 1 } label: { Label(model.t("Music"), systemImage: "music.note") }
                         }
                     }
-                    DigitalOutputView(model: model)
-                }.frame(maxWidth: .infinity)
-            }.frame(maxHeight: .infinity)
-            if !model.checkingOutput, let issue = model.musicProblem {
-                Label(issue, systemImage: "exclamationmark.triangle").lineLimit(2).help(issue)
-            }
-            Label(model.t("Run with earphones out of your ears. Start with low system/DAC volume."), systemImage: "earbuds")
-                .font(.callout)
-        }
+                    if !model.checkingOutput {
+                        Divider()
+                        PlaybackPlanView(model: model)
+                    }
+                }
+                DigitalOutputView(model: model)
+            }.frame(maxWidth: .infinity)
+        }.frame(maxHeight: .infinity)
     }
 }

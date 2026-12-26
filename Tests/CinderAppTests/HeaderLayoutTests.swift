@@ -12,6 +12,8 @@ final class HeaderLayoutTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         try model.saveEarphone(id: nil, name: "Long earphone profile for layout checks", targetMinutes: 60, captureSetup: true)
         XCTAssertFalse(model.themes.isEmpty)
+        model.needle = true
+        model.settings.program = .fullCycle
 
         for (width, tab) in [(1180.0, 0), (1280.0, 3)] {
             let rect = CGRect(x: 0, y: 0, width: width, height: 740)
@@ -45,6 +47,13 @@ final class HeaderLayoutTests: XCTestCase {
                     XCTAssertGreaterThan(frame.minX, rect.width / 4, context)
                     XCTAssertLessThan(frame.maxX, rect.width * 3 / 4, context)
                     XCTAssertEqual(control.selectedSegment, tab, context)
+                    XCTAssertEqual(frame.midY, 36, accuracy: 2, context)
+                    if tab == 0 {
+                        model.error = "Output unavailable.\nSelect another device.\nTry again."
+                        host.layoutSubtreeIfNeeded()
+                        XCTAssertGreaterThanOrEqual(control.convert(control.bounds, to: host).minY, 8, context)
+                        model.error = nil
+                    }
                 }
             }
         }
