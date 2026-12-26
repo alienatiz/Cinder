@@ -8,7 +8,11 @@ struct SessionHistoryView: View {
     @State private var selectedID: UUID?
     private let pageSize = 3
     private var records: [SessionRecord] {
-        model.sessionHistory.records.filter { query.isEmpty || $0.outputName.localizedCaseInsensitiveContains(query) || model.t($0.outcome.label).localizedCaseInsensitiveContains(query) }
+        model.sessionHistory.records.filter {
+            query.isEmpty || $0.outputName.localizedCaseInsensitiveContains(query) ||
+            $0.earphoneName?.localizedCaseInsensitiveContains(query) == true ||
+            model.t($0.outcome.label).localizedCaseInsensitiveContains(query)
+        }
     }
     private var pageCount: Int { max(1, (records.count + pageSize - 1) / pageSize) }
     private var pageRecords: [SessionRecord] { Array(records.dropFirst(min(page, pageCount - 1) * pageSize).prefix(pageSize)) }
@@ -44,7 +48,7 @@ struct SessionHistoryView: View {
                 ForEach(pageRecords) { record in
                     Button { selectedID = record.id } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(record.outputName).font(.headline).lineLimit(1)
+                            Text(record.earphoneName ?? record.outputName).font(.headline).lineLimit(1)
                             Text(model.sessionDate(record.startedAt))
                             Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(12)

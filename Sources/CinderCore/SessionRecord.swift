@@ -24,6 +24,8 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public var updatedAt: Date
     public var endedAt: Date?
     public let outputName: String
+    public let earphoneID: UUID?
+    public let earphoneName: String?
     public let settings: SessionSettings
     public var outcome: SessionOutcome = .active
     public var completedSessions = 0
@@ -37,7 +39,9 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public var cycleRestSeconds: Double { max(0, elapsedSeconds - signalSeconds) }
     public var plannedSessions: Int { settings.plannedSessions.count }
 
-    public init(id: UUID = UUID(), startedAt: Date, outputName: String, settings: SessionSettings) {
+    public init(id: UUID = UUID(), startedAt: Date, outputName: String, settings: SessionSettings, earphone: EarphoneProfile? = nil) {
+        earphoneID = earphone?.id
+        earphoneName = earphone?.name
         self.id = id; self.startedAt = startedAt; updatedAt = startedAt
         self.outputName = outputName; self.settings = settings
         minimumGainDB = settings.gainDB; maximumGainDB = settings.gainDB
@@ -47,6 +51,8 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
         try GainPolicy.validate(minimumGainDB); try GainPolicy.validate(maximumGainDB)
         let times = [elapsedSeconds, signalSeconds, betweenRestSeconds, pausedSeconds, preparingSeconds]
         guard outputName.utf8.count <= 4096,
+              (earphoneID == nil) == (earphoneName == nil),
+              earphoneName.map(EarphoneProfile.validName) ?? true,
               [startedAt, updatedAt, endedAt ?? updatedAt].allSatisfy({ $0.timeIntervalSince1970.isFinite }),
               times.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= 1_000_000_000 }),
               signalSeconds <= elapsedSeconds, minimumGainDB <= maximumGainDB,
@@ -68,8 +74,8 @@ public struct SessionRecorder: Sendable {
     private var currentElapsed: Double = 0
     private var currentSignal: Double = 0
 
-    public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double) {
-        record = SessionRecord(startedAt: now, outputName: outputName, settings: settings)
+    public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double, earphone: EarphoneProfile? = nil) {
+        record = SessionRecord(startedAt: now, outputName: outputName, settings: settings, earphone: earphone)
         sessions = settings.plannedSessions
         lastUptime = uptime
     }
@@ -108,13 +114,26 @@ public struct SessionRecorder: Sendable {
 public struct SessionHistory: Codable, Equatable, Sendable {
     public static let limit = 500
     public var schemaVersion = 1
+    // Optional for histories written before profiles. Keep the lifetime totals
+    // and their checkpoints together in a single atomic history write.
+    public var earphones: EarphoneLibrary?
     public private(set) var records: [SessionRecord] = []
     public init() {}
     public mutating func upsert(_ record: SessionRecord) {
+        if let id = record.earphoneID {
+            let previous = records.first { $0.id == record.id }
+            if let previous, previous.earphoneID != id || previous.signalSeconds > record.signalSeconds { return }
+            earphones?.credit(id, seconds: record.signalSeconds - (previous?.signalSeconds ?? 0))
+        }
         records.removeAll { $0.id == record.id }
         records.insert(record, at: 0)
         records.sort { $0.startedAt > $1.startedAt }
-        if records.count > Self.limit { records.removeLast(records.count - Self.limit) }
+        // An adjusted system clock can put the live checkpoint at the end.
+        // Keep it until the final upsert to avoid counting its frames twice.
+        if records.count > Self.limit {
+            let last = records.count - 1
+            records.remove(at: record.outcome == .active && records[last].id == record.id ? last - 1 : last)
+        }
     }
     public mutating func recoverInterrupted() -> Bool {
         var changed = false
@@ -129,5 +148,6 @@ public struct SessionHistory: Codable, Equatable, Sendable {
         guard schemaVersion == 1, records.count <= Self.limit,
               Set(records.map(\.id)).count == records.count else { throw CinderError.audio("Invalid session history.") }
         for record in records { try record.validate() }
+        try earphones?.validate()
     }
 }

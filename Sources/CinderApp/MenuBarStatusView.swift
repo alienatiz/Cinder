@@ -21,6 +21,11 @@ import CinderCore
                 }
             }
             Divider()
+            if model.isLocked, let earphone = model.activeEarphone {
+                Label(earphone.name, systemImage: "headphones").lineLimit(1).truncationMode(.middle)
+            } else if !model.isLocked, !model.earphones.profiles.isEmpty {
+                EarphonePicker(model: model)
+            }
             if model.state.locksSettings || model.armed != nil || model.checkingOutput {
                 Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
                     .lineLimit(1).truncationMode(.middle)

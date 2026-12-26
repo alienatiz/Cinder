@@ -19,6 +19,7 @@ struct RootView: View {
                     Text(Identity.name).font(.title2.weight(.semibold))
                     Spacer()
                     if model.tab == 0 {
+                        EarphoneButton(model: model)
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
                     } else {
                         Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)

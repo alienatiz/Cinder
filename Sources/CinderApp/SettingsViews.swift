@@ -10,6 +10,7 @@ struct SettingsView: View {
 
     private enum Category: String, CaseIterable {
         case playback = "Playback & Presets"
+        case earphones = "Earphone profiles"
         case appearance = "Language & Appearance"
         case updates = "Updates"
         case notifications = "Notifications"
@@ -19,6 +20,7 @@ struct SettingsView: View {
         var symbol: String {
             switch self {
             case .playback: "play.circle"
+            case .earphones: "headphones"
             case .appearance: "paintpalette"
             case .updates: "arrow.down.circle"
             case .notifications: "bell"
@@ -43,6 +45,10 @@ struct SettingsView: View {
             Group {
                 switch category ?? .playback {
                 case .playback: PlaybackSettingsView(model: model)
+                case .earphones:
+                    EarphoneProfilesView(model: model)
+                        .padding(22).frame(maxWidth: 560, alignment: .leading)
+                        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
                 case .appearance: appearance
                 case .updates: UpdateSettingsView(model: model)
                 case .notifications: NotificationSettingsView(model: model)

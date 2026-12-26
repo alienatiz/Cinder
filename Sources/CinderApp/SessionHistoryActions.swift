@@ -19,7 +19,8 @@ extension AppModel {
     func beginSessionRecord(now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime) {
         guard sessionRecorder == nil else { return }
         finishedSession = nil
-        sessionRecorder = SessionRecorder(settings: settings, outputName: device?.name ?? t("Unknown output"), now: now, uptime: uptime)
+        sessionRecorder = SessionRecorder(settings: settings, outputName: device?.name ?? t("Unknown output"),
+                                          now: now, uptime: uptime, earphone: activeEarphone)
         updateSessionRecord(snapshot: AudioSnapshot(), now: now, uptime: uptime, force: true)
     }
     private var recordingPhase: SessionPhase {
@@ -55,7 +56,7 @@ extension AppModel {
         }
     }
     func sessionSummary(_ record: SessionRecord) -> String {
-        let fields = [
+        var fields = [
             "Cinder · " + t("Session history"),
             t("Started") + ": " + sessionDate(record.startedAt, time: .standard),
             t("Last recorded") + ": " + sessionDate(record.updatedAt, time: .standard),
@@ -72,6 +73,7 @@ extension AppModel {
             String(format: t("%d of %d sessions completed"), record.completedSessions, record.plannedSessions),
             t("Recorded signal time describes app playback, not measured headphone output.")
         ]
+        if let name = record.earphoneName { fields.insert(t("Earphones") + ": " + name, at: 4) }
         return fields.joined(separator: "\n") + "\n"
     }
     func copySessionSummary(_ record: SessionRecord) {

@@ -3,9 +3,13 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 30,
+      "change_count": 31,
       "changes": {
         "ko": [
+          {
+            "type": "New",
+            "text": "이어폰마다 번인 설정과 목표 시간을 저장하세요. 실행 전에 프로필을 선택하면 신호 재생 시간이 누적됩니다."
+          },
           {
             "type": "New",
             "text": "실행이 끝나면 빠른 시작과 메뉴 막대에서 종료 사유, 신호 재생 시간, 휴식 시간을 확인할 수 있습니다."
@@ -130,6 +134,10 @@
         "en": [
           {
             "type": "New",
+            "text": "Save a plan and signal time goal for each pair of earphones. Choose a profile before starting to keep a running total."
+          },
+          {
+            "type": "New",
             "text": "Review how a run ended and compare signal and rest time from Quick Play or the menu bar."
           },
           {
@@ -250,6 +258,10 @@
           }
         ],
         "ja": [
+          {
+            "type": "New",
+            "text": "イヤホンごとに設定と目標時間を保存できます。開始前にプロファイルを選ぶと、信号の再生時間が累計されます。"
+          },
           {
             "type": "New",
             "text": "終了時にクイック再生とメニューバーで結果、信号再生時間、休憩時間を確認できます。"

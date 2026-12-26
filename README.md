@@ -36,6 +36,7 @@ Built-in signals and music work without an account or internet connection.
 
 - **Quick Play:** Choose noise, music, a frequency sweep, or the 60-minute full cycle. Start, pause, resume, and stop in one view.
 - **Quick Play Lite:** Select an output and duration, control playback, and check status, remaining time, and scheduled starts from the menu bar.
+- **Earphone profiles** in Quick Play or Settings store a signal, plan, music source and a personal signal time goal. Select a profile before playback. Use **Apply setup** separately to load its settings. Gain, output and the local playlist stay unchanged.
 - **Session summary** shows the outcome, signal time and rests when a run ends. Copy or export the details from Quick Play. Closing the summary keeps the history entry.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
 - **Output check** in Quick Play and Output plays five seconds of pink noise after confirmation. It uses the lower of the current gain and −30 dB, without changing settings or recording a session.
@@ -92,8 +93,10 @@ schedules. Hold ⌘ and drag the Cinder menu bar icon to reposition it. See [App
 
 Session history stays on this Mac. After an unexpected exit, Cinder restores the
 last saved records without restarting playback or schedules; the most recent
-activity may be missing. Totals cover the latest 500 retained records. Records
-and summaries exclude music file paths and device identifiers.
+activity may be missing. History shows the latest 500 records. Each earphone
+profile keeps its signal time beyond that limit, excluding rests, pauses, and
+output checks. The goal tracks time only and never stops playback. Records and
+summaries include the chosen profile name but omit music paths and device identifiers.
 
 This is a development build. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the

@@ -28,6 +28,10 @@ struct SessionResultView: View {
                 }.labelStyle(.iconOnly).buttonStyle(.plain).help(model.t("Dismiss"))
                     .frame(width: 24, height: 24)
             }
+            if let name = record.earphoneName {
+                Label(name, systemImage: "headphones")
+                    .font(.callout).lineLimit(1).truncationMode(.middle).help(name)
+            }
             Text(record.outputName + " · " + model.t(record.settings.selectedProgram.label))
                 .font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 .help(record.outputName)
