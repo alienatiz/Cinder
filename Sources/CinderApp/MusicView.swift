@@ -82,20 +82,9 @@ struct MusicView: View {
                     Button(model.t("Select playable")) { model.selectPlayableMusic() }
                     Button(model.t("Deselect all")) { model.selectedMusic = []; model.saveMusicLibrary() }
                 }.disabled(model.isLocked)
-                VStack(alignment: .leading, spacing: 10) {
-                    if model.playbackMusic.isEmpty {
-                        ContentUnavailableView(model.t("Select tracks in the library"), systemImage: "waveform")
-                    }
-                    ForEach(Array(model.playbackMusic.enumerated()).dropFirst(min(playlistPage, playlistPages - 1) * 5).prefix(5), id: \.offset) { index, path in
-                        HStack {
-                            Text("\(index + 1). " + URL(fileURLWithPath: path).lastPathComponent).lineLimit(1).truncationMode(.middle).help(path)
-                            Spacer()
-                            Button { model.moveMusic(path, offset: -1) } label: { Image(systemName: "arrow.up").accessibilityLabel(model.t("Move up")) }.disabled(model.isLocked || index == 0)
-                            Button { model.moveMusic(path, offset: 1) } label: { Image(systemName: "arrow.down").accessibilityLabel(model.t("Move down")) }.disabled(model.isLocked || index == model.playbackMusic.count - 1)
-                        }
-                    }
-                }.frame(height: 160, alignment: .top)
-                .onChange(of: playlistPages) { _, count in playlistPage = min(playlistPage, count - 1) }
+                PagedRows(page: $playlistPage, count: playlistPages) { page in
+                    playlist(on: page)
+                }.frame(height: 180, alignment: .top)
                 if playlistPages > 1 { PageControls(model: model, page: $playlistPage, count: playlistPages) }
                 Divider()
                 MusicOutputRate(model: model)
@@ -111,6 +100,22 @@ struct MusicView: View {
                     Text(model.t("Music processing"))
                     InfoHint(text: model.t("Music processing help"))
                 }.font(.callout)
+            }
+        }
+    }
+
+    private func playlist(on page: Int) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if model.playbackMusic.isEmpty {
+                ContentUnavailableView(model.t("Select tracks in the library"), systemImage: "waveform")
+            }
+            ForEach(Array(model.playbackMusic.enumerated()).dropFirst(page * 5).prefix(5), id: \.offset) { index, path in
+                HStack {
+                    Text("\(index + 1). " + URL(fileURLWithPath: path).lastPathComponent).lineLimit(1).truncationMode(.middle).help(path)
+                    Spacer()
+                    Button { model.moveMusic(path, offset: -1) } label: { Image(systemName: "arrow.up").accessibilityLabel(model.t("Move up")) }.disabled(model.isLocked || index == 0)
+                    Button { model.moveMusic(path, offset: 1) } label: { Image(systemName: "arrow.down").accessibilityLabel(model.t("Move down")) }.disabled(model.isLocked || index == model.playbackMusic.count - 1)
+                }
             }
         }
     }

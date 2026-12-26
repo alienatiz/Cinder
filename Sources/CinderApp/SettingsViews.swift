@@ -252,11 +252,15 @@ struct HistoryView: View {
             if model.releases.isEmpty { Text(model.t("Version history could not be loaded. Rebuild the app with its resources.")) }
             if let release = model.releases.first(where: { $0.version == selected }) {
                 let entries = release.changes[model.language] ?? release.changes["en"] ?? []
-                ForEach(Array(entries.enumerated()).dropFirst(page * 4).prefix(4), id: \.offset) { _, change in
-                    Text("• \(change.type) — \(change.text)").frame(maxWidth: .infinity, alignment: .leading)
+                let count = (entries.count + 3) / 4
+                PagedRows(page: $page, count: count) { index in
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(Array(entries.enumerated()).dropFirst(index * 4).prefix(4), id: \.offset) { _, change in
+                            Text("• \(change.type) — \(change.text)").frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
-                Spacer(minLength: 0)
-                PageControls(model: model, page: $page, count: (entries.count + 3) / 4)
+                if count > 1 { PageControls(model: model, page: $page, count: count) }
             }
         }.textSelection(.enabled)
     }

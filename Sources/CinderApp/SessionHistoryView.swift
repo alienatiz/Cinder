@@ -45,20 +45,25 @@ struct SessionHistoryView: View {
     private var recordDetails: some View {
         HStack(alignment: .top, spacing: 18) {
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(pageRecords) { record in
-                    Button { selectedID = record.id } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(record.earphoneName ?? record.outputName).font(.headline).lineLimit(1)
-                            Text(model.sessionDate(record.startedAt))
-                            Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
-                        }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                            .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
-                    }.buttonStyle(.plain)
+                PagedRows(page: $page, count: pageCount) { index in
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(records.dropFirst(index * pageSize).prefix(pageSize)) { record in
+                            Button { selectedID = record.id } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(record.earphoneName ?? record.outputName).font(.headline).lineLimit(1)
+                                    Text(model.sessionDate(record.startedAt))
+                                    Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
+                                }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                                    .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                                    .contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                        }
+                        Spacer(minLength: 0)
+                    }
                 }
-                Spacer(minLength: 0)
+                .onChange(of: page) { _, _ in selectedID = nil }
                 if pageCount > 1 {
                     PageControls(model: model, page: $page, count: pageCount)
-                        .onChange(of: page) { _, _ in selectedID = nil }
                 }
             }.frame(width: 270)
             if let record = selected {
