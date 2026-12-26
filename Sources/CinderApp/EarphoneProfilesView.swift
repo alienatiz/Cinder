@@ -42,6 +42,7 @@ struct EarphoneProfilesView: View {
     @State private var name = ""
     @State private var minutes = PlaybackPlan.targetMinutes
     @State private var capture = false
+    @State private var gainPresetID: String?
     @State private var issue: String?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.cinderTheme) private var theme
@@ -67,6 +68,17 @@ struct EarphoneProfilesView: View {
                 if let profile = model.activeEarphone {
                     progress(profile)
                     Divider()
+                    if profile.gainPresetID != nil {
+                        if let preset = model.linkedGainPreset {
+                            LabeledContent(model.t("Gain preset")) {
+                                Text(preset.name).lineLimit(1).truncationMode(.middle).help(preset.name)
+                                Text(GainPolicy.display(preset.gainDB)).monospacedDigit().fixedSize()
+                            }
+                        } else {
+                            Label(model.t("Linked gain preset unavailable"), systemImage: "exclamationmark.triangle")
+                                .font(.callout).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     setup(profile)
                 } else {
                     Text(model.t("Choose a profile to track signal time for one pair of earphones."))
@@ -141,6 +153,7 @@ struct EarphoneProfilesView: View {
         editingID = profile?.id
         name = profile?.name ?? ""
         minutes = profile?.targetMinutes ?? PlaybackPlan.targetMinutes
+        gainPresetID = profile?.gainPresetID
         capture = profile == nil
         issue = nil
         editing = true
@@ -151,6 +164,20 @@ struct EarphoneProfilesView: View {
             TextField(model.t("Earphone name"), text: $name)
             Text(model.t("Signal time target")).font(.headline)
             DurationFields(minutes: $minutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
+            if !model.gainPresetLibrary.presets.isEmpty || gainPresetID != nil {
+                Picker(model.t("Gain preset"), selection: $gainPresetID) {
+                    Text(model.t("No gain preset")).tag(String?.none)
+                    ForEach(model.gainPresetLibrary.presets) { preset in
+                        Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(Optional(preset.id))
+                    }
+                    if let gainPresetID, !model.gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
+                        Text(model.t("Missing preset")).tag(Optional(gainPresetID))
+                    }
+                }
+            } else {
+                Text(model.t("Create a gain preset in Output to link it here."))
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+            }
             if editingID != nil {
                 Toggle(model.t("Replace saved setup with current settings"), isOn: $capture)
             }
@@ -164,7 +191,8 @@ struct EarphoneProfilesView: View {
                 Spacer()
                 Button(model.t("Save")) {
                     do {
-                        try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes, captureSetup: capture)
+                        try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
+                                               captureSetup: capture, gainPresetID: gainPresetID)
                         editing = false
                     } catch { issue = model.t(error.localizedDescription) }
                 }.disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || minutes < 1)

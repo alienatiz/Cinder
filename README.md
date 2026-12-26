@@ -40,7 +40,8 @@ Built-in signals and music work without an account or internet connection.
 - **Continue plan** in the session summary or Settings → Session history resumes from the last checkpoint. Confirm the current output, gain and original profile. Remaining split rests are respected. Local music uses the current selection. Repeating schedules stay off.
 - **Compact Player** opens with `⌘5` or the small window button in Cinder and Quick Play Lite. Keep the timer and playback controls in a separate window. Closing either window keeps playback and schedules active.
 - **Live spectrum** shows the digital signal after app gain and band boost. In Quick Play or Output, switch from **Peak/RMS** to **Spectrum**. The outlined bar marks the boost frequency.
-- **Earphone profiles** in Quick Play or Settings store a signal, plan, music source and a personal signal time goal. Select a profile before playback. Use **Apply setup** separately to load its settings. Gain, output and the local playlist stay unchanged.
+- **Earphone profiles** in Quick Play or Settings track signal time for each pair. Use **Apply setup** to load the signal, plan and music source without changing the gain, output or local playlist.
+- Save a **gain preset** in Output, then link it when you add or edit an earphone profile.
 - **Session summary** shows the outcome, signal time and rests when a run ends. Copy or export the details from Quick Play. Closing the summary keeps the history entry.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
 - **Output check** in Quick Play and Output offers left, right, alternating channels, mono or stereo noise, reversed polarity, sweep, bass and silence. Compare identical 2.5-second samples on each side. Checks run for five seconds after confirmation at the lower of your current gain and −30 dB. They leave settings and history untouched.

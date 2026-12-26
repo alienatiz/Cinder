@@ -1,4 +1,9 @@
 {
+  "Gain preset": "게인 프리셋",
+  "No gain preset": "연결 안 함",
+  "Missing preset": "사용할 수 없는 프리셋",
+  "Linked gain preset unavailable": "연결한 프리셋을 찾을 수 없습니다. 프로필을 편집해 다른 프리셋을 선택하세요.",
+  "Create a gain preset in Output to link it here.": "출력 탭에서 게인 프리셋을 저장하면 여기에 연결할 수 있습니다.",
   "Tracks · %d": "%d곡",
   "%d-bit": "%d비트",
   "Resample to %@": "%@로 변환",
@@ -80,7 +85,7 @@
   "Apply setup": "설정 적용",
   "Current library selection": "현재 보관함에서 선택한 곡",
   "Replace saved setup with current settings": "현재 번인 설정으로 덮어쓰기",
-  "Earphone setup help": "현재 신호, 실행 계획, 음악 소스를 저장합니다. 출력 장치, 게인, 내 음원 목록은 별도로 관리합니다.",
+  "Earphone setup help": "현재 신호와 실행 계획, 음악 소스를 저장합니다. 출력 장치와 내 음원 목록은 그대로 유지됩니다.",
   "Earphone tracking help": "신호 재생 시간만 누적합니다. 휴식, 일시정지, 출력 점검은 제외합니다. 목표에 도달해도 재생은 계속됩니다.",
   "Choose a profile to track signal time for one pair of earphones.": "프로필을 추가하거나 선택하면 이어폰별로 신호 재생 시간을 기록합니다.",
   "Enter a name of 1–64 characters.": "이름은 1~64자로 입력하세요.",

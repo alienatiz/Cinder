@@ -31,6 +31,8 @@ public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
     public var name: String
     public var targetMinutes: Int
     public var setup: EarphoneSetup
+    /// Optional reference to the local preset library. Never copy a gain into the setup.
+    public var gainPresetID: String?
     public private(set) var signalSeconds: Double = 0
     public var targetSeconds: Double { Double(targetMinutes) * 60 }
     public var progress: Double { min(1, signalSeconds / targetSeconds) }
@@ -50,6 +52,9 @@ public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
 
     func validate() throws {
         guard Self.validName(name) else { throw CinderError.audio("Enter a name of 1–64 characters.") }
+        if let gainPresetID, UUID(uuidString: gainPresetID) == nil {
+            throw CinderError.audio("Invalid session record.")
+        }
         _ = try PlaybackDuration.hours(fromMinutes: targetMinutes)
         guard signalSeconds.isFinite, (0...1_000_000_000_000).contains(signalSeconds) else {
             throw CinderError.audio("Invalid session record.")
@@ -72,6 +77,7 @@ public struct EarphoneLibrary: Codable, Equatable, Sendable {
             updated.profiles[index].name = profile.name
             updated.profiles[index].targetMinutes = profile.targetMinutes
             updated.profiles[index].setup = profile.setup
+            updated.profiles[index].gainPresetID = profile.gainPresetID
         } else {
             updated.profiles.append(profile)
         }

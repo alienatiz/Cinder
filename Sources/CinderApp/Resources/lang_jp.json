@@ -1,4 +1,9 @@
 {
+  "Gain preset": "ゲインプリセット",
+  "No gain preset": "リンクなし",
+  "Missing preset": "利用できないプリセット",
+  "Linked gain preset unavailable": "リンクしたプリセットが見つかりません。プロファイルを編集して別のプリセットを選択してください。",
+  "Create a gain preset in Output to link it here.": "出力タブでゲインプリセットを保存すると、ここで選択できます。",
   "Tracks · %d": "%d曲",
   "%d-bit": "%dビット",
   "Resample to %@": "%@に変換",
@@ -80,7 +85,7 @@
   "Apply setup": "設定を適用",
   "Current library selection": "ライブラリで現在選択中の曲",
   "Replace saved setup with current settings": "現在の設定で上書き",
-  "Earphone setup help": "現在の信号、実行プラン、音楽ソースを保存します。出力先、ゲイン、自分の曲のリストは変更しません。",
+  "Earphone setup help": "現在の信号、実行プラン、音楽ソースを保存します。出力先と曲のリストは変わりません。",
   "Earphone tracking help": "信号再生時間のみを集計し、休憩、一時停止、出力確認を除きます。目標達成後も再生は続きます。",
   "Choose a profile to track signal time for one pair of earphones.": "プロファイルを追加または選択すると、イヤホンごとに信号の再生時間を記録できます。",
   "Enter a name of 1–64 characters.": "名前は1〜64文字で入力してください。",

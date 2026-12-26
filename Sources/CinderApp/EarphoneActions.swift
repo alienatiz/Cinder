@@ -4,6 +4,10 @@ import CinderCore
 extension AppModel {
     var earphones: EarphoneLibrary { sessionHistory.earphones ?? EarphoneLibrary() }
     var activeEarphone: EarphoneProfile? { earphones.selected }
+    var linkedGainPreset: GainPreset? {
+        guard let id = activeEarphone?.gainPresetID else { return nil }
+        return gainPresetLibrary.presets.first { $0.id == id }
+    }
     var canChangeEarphones: Bool { historyWritable && !isLocked && sessionRecorder == nil }
 
     private func changeEarphones(_ edit: (inout EarphoneLibrary) throws -> Void) throws {
@@ -21,7 +25,8 @@ extension AppModel {
         catch { self.error = t(error.localizedDescription) }
     }
 
-    func saveEarphone(id: UUID?, name: String, targetMinutes: Int, captureSetup: Bool) throws {
+    func saveEarphone(id: UUID?, name: String, targetMinutes: Int, captureSetup: Bool,
+                      gainPresetID: String? = nil) throws {
         var profile: EarphoneProfile
         if let id {
             guard let existing = earphones.profiles.first(where: { $0.id == id }) else {
@@ -33,6 +38,11 @@ extension AppModel {
         }
         profile.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.targetMinutes = targetMinutes
+        if let gainPresetID, gainPresetID != profile.gainPresetID,
+           !gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
+            throw CinderError.audio("Linked gain preset unavailable")
+        }
+        profile.gainPresetID = gainPresetID
         if captureSetup { profile.setup = EarphoneSetup(settings) }
         try changeEarphones { try $0.save(profile) }
     }

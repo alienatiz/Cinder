@@ -1,4 +1,9 @@
 {
+  "Gain preset": "Gain preset",
+  "No gain preset": "None",
+  "Missing preset": "Unavailable preset",
+  "Linked gain preset unavailable": "The linked preset is missing. Edit the profile to choose another one.",
+  "Create a gain preset in Output to link it here.": "Create a gain preset in Output to link it here.",
   "Tracks · %d": "Tracks · %d",
   "%d-bit": "%d-bit",
   "Resample to %@": "Resamples to %@",
@@ -80,7 +85,7 @@
   "Apply setup": "Apply setup",
   "Current library selection": "Current library selection",
   "Replace saved setup with current settings": "Replace the saved setup with current settings",
-  "Earphone setup help": "Saves the signal, plan and music source. The output, gain and local playlist stay independent.",
+  "Earphone setup help": "Save the signal, plan and music source. The output and local playlist stay unchanged.",
   "Earphone tracking help": "Only signal time counts. Rests, pauses and output checks are excluded. Reaching the goal won’t stop playback.",
   "Choose a profile to track signal time for one pair of earphones.": "Add or choose a profile to track signal time for each pair of earphones.",
   "Enter a name of 1–64 characters.": "Enter a name of 1–64 characters.",
