@@ -1,4 +1,11 @@
 {
+  "Choose preset": "Choose preset",
+  "Overwrite": "Overwrite",
+  "Save as new": "Save as new",
+  "Overwrite the linked preset?": "Overwrite the linked preset?",
+  "Shared gain preset warning": "This changes the saved gain for every profile that uses this preset.",
+  "Replace saved output warning": "This also replaces the saved output with the current one.",
+  "Review the gain preset again.": "The preset or output changed. Reopen the profile editor and review the change.",
   "Use earphone name": "Use earphone name",
   "Choose a different preset name.": "That preset name is taken. Choose another name or leave it blank.",
   "Gain preset limit reached.": "You have 100 presets. Choose an existing one or delete one in Output.",

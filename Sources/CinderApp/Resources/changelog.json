@@ -64,7 +64,7 @@
           },
           {
             "type": "New",
-            "text": "이어폰 프로필에서 현재 앱 게인(−60~0 dB)을 새 프리셋으로 저장하거나 기존 프리셋을 연결할 수 있습니다. 같은 DAC에서도 프로필을 바꿀 때 게인이 달라지면 적용할지 묻습니다. 저장한 장치가 다르거나 불분명하면 적용 전에 확인합니다. 초기화하면 저장한 기본값으로, 기본값이 없으면 −30dB로 돌아갑니다."
+            "text": "이어폰 프로필에서 현재 앱 게인(−60~0 dB)으로 연결된 프리셋을 덮어쓰거나 새 프리셋으로 저장할 수 있습니다. 같은 DAC에서도 프로필을 바꿀 때 게인이 달라지면 적용할지 묻습니다. 저장한 장치가 다르거나 불분명하면 적용 전에 확인합니다. 초기화하면 저장한 기본값으로, 기본값이 없으면 −30dB로 돌아갑니다."
           },
           {
             "type": "New",
@@ -186,7 +186,7 @@
           },
           {
             "type": "New",
-            "text": "In an earphone profile, save the current app gain (−60 to 0 dB) as a new preset or link an existing one. Switching profiles prompts you before the gain changes, even on the same DAC. Cinder asks before applying a preset saved on a different or unknown output. Reset restores your saved default, or −30 dB if you haven’t saved one."
+            "text": "In an earphone profile, save the current app gain (−60 to 0 dB) to the linked preset or a new one. Switching profiles prompts you before the gain changes, even on the same DAC. Cinder asks before applying a preset saved on a different or unknown output. Reset restores your saved default, or −30 dB if you haven’t saved one."
           },
           {
             "type": "New",
@@ -308,7 +308,7 @@
           },
           {
             "type": "New",
-            "text": "イヤホンのプロファイルで、現在のアプリのゲイン（−60〜0 dB）を新しいプリセットとして保存したり、既存のプリセットをリンクしたりできます。同じDACでも、プロファイルの切り替えでゲインが変わる場合は適用前に確認します。保存時の出力機器が異なる場合や不明な場合は適用前に確認します。リセットすると保存した既定値に戻り、未設定の場合は −30 dB に戻ります。"
+            "text": "イヤホンのプロファイルで、現在のアプリのゲイン（−60〜0 dB）をリンク済みのプリセットに上書きするか、新規保存できます。同じDACでも、プロファイルの切り替えでゲインが変わる場合は適用前に確認します。保存時の出力機器が異なる場合や不明な場合は適用前に確認します。リセットすると保存した既定値に戻り、未設定の場合は −30 dB に戻ります。"
           },
           {
             "type": "New",

@@ -78,6 +78,102 @@ final class EarphoneCurrentGainTests: XCTestCase {
         XCTAssertEqual(model.linkedGainPreset?.name, "Quiet")
     }
 
+    @MainActor func testRepeatedOverwriteKeepsOnePresetEvenAtLibraryLimit() throws {
+        let model = fixture()
+        let directory = model.storage.directory
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        let store = GainPresetStore(directory: directory)
+        var library = GainPresetLibrary()
+        library.presets = (1...99).map { GainPreset(name: "Preset \($0)", gainDB: -30) }
+        try store.save(library)
+        model.loadGainPresets()
+        try model.saveEarphone(id: nil, name: "Studio", targetMinutes: 60, captureSetup: true,
+                               gain: .saveCurrent(name: "Desk"))
+        let id = try XCTUnwrap(model.activeEarphone?.id)
+        let preset = try XCTUnwrap(model.linkedGainPreset)
+        let reset = model.resetGain
+        for gain in [-22.5, -49.0] {
+            model.setGain(gain)
+            let review = try XCTUnwrap(model.gainOverwrite(for: id))
+            XCTAssertFalse(review.needsConfirmation)
+            XCTAssertNil(try model.saveEarphone(id: id, name: "Portable", targetMinutes: 90,
+                                                 captureSetup: false, gain: .overwrite(review)))
+            XCTAssertEqual(model.linkedGainPreset?.id, preset.id)
+            XCTAssertEqual(model.linkedGainPreset?.name, preset.name)
+            XCTAssertEqual(model.linkedGainPreset?.gainDB, gain)
+            XCTAssertEqual(model.resetGain, reset)
+            XCTAssertEqual(model.gainPresetLibrary.presets.count, 100)
+            XCTAssertEqual(try store.load(), model.gainPresetLibrary)
+        }
+        XCTAssertEqual(Array(model.gainPresetLibrary.presets.dropLast()), library.presets)
+        XCTAssertEqual(try SessionHistoryStore(directory: directory).load().earphones?.selected?.gainPresetID, preset.id)
+    }
+
+    @MainActor func testSharedAndDifferentOutputOverwritesRequireReviewAndPreserveLinks() throws {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Desk"))
+        let first = try XCTUnwrap(model.activeEarphone)
+        let preset = try XCTUnwrap(model.linkedGainPreset)
+        model.devices.append(OutputDevice(id: 2, uid: "other", name: "Desk DAC", transport: 0))
+        model.selectedUID = "other"
+        model.setGain(-43)
+        let outputOnly = try XCTUnwrap(model.gainOverwrite(for: first.id))
+        XCTAssertTrue(outputOnly.needsConfirmation)
+        XCTAssertTrue(outputOnly.changesOutput)
+        try model.saveEarphone(id: nil, name: "B", targetMinutes: 60, captureSetup: true, gain: .link(preset.id))
+        let second = try XCTUnwrap(model.activeEarphone)
+        let both = try XCTUnwrap(model.gainOverwrite(for: second.id))
+        XCTAssertEqual(both.otherProfileIDs, [first.id])
+        for language in ["ko", "en", "ja"] {
+            model.language = language
+            let message = model.overwriteMessage(for: both)
+            XCTAssertTrue(message.contains(model.t("Shared gain preset warning")))
+            XCTAssertTrue(message.contains(model.t("Replace saved output warning")))
+            XCTAssertTrue(message.contains(GainPolicy.display(-38.25) + " → " + GainPolicy.display(-43)))
+        }
+        model.selectedUID = "usb"
+        XCTAssertTrue(try XCTUnwrap(model.gainOverwrite(for: second.id)).needsConfirmation)
+        model.selectedUID = "other"
+        try model.saveEarphone(id: second.id, name: second.name, targetMinutes: 60,
+                               captureSetup: false, gain: .overwrite(both))
+        XCTAssertEqual(model.gainPresetLibrary.presets, [both.replacement])
+        XCTAssertEqual(model.linkedGainPreset?.outputUID, "other")
+        model.setGain(-55)
+        XCTAssertEqual(model.selectEarphone(first.id)?.preset, both.replacement)
+        XCTAssertEqual(model.settings.gainDB, -55)
+    }
+
+    @MainActor func testStaleOverwriteCannotReplaceOrRecreateAPreset() throws {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        XCTAssertNil(model.gainOverwrite(for: nil))
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Desk"))
+        let id = try XCTUnwrap(model.activeEarphone?.id)
+        model.setGain(-20)
+        let review = try XCTUnwrap(model.gainOverwrite(for: id))
+        func attempt() throws {
+            try model.saveEarphone(id: id, name: "Changed", targetMinutes: 90, captureSetup: false, gain: .overwrite(review))
+        }
+        model.setGain(-40)
+        XCTAssertThrowsError(try attempt())
+        model.setGain(-20)
+        model.selectedUID = ""
+        XCTAssertThrowsError(try attempt())
+        model.selectedUID = "usb"
+        try model.saveEarphone(id: nil, name: "B", targetMinutes: 60, captureSetup: true, gain: .link(review.original.id))
+        XCTAssertThrowsError(try attempt())
+        model.deleteEarphone(try XCTUnwrap(model.activeEarphone?.id))
+        model.selectEarphone(id)
+        XCTAssertTrue(model.saveGainPreset(name: "Updated", replacing: review.original.id))
+        XCTAssertThrowsError(try attempt())
+        model.deleteGainPreset()
+        XCTAssertThrowsError(try attempt())
+        XCTAssertNil(model.gainOverwrite(for: id))
+        XCTAssertEqual(model.activeEarphone?.name, "A")
+        XCTAssertTrue(model.gainPresetLibrary.presets.isEmpty)
+    }
+
     @MainActor func testInvalidEditsDoNotChangeEitherLibrary() throws {
         let model = fixture()
         let directory = model.storage.directory

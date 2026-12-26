@@ -35,6 +35,8 @@ struct EarphonePicker: View {
 }
 
 struct EarphoneProfilesView: View {
+    private enum GainMode { case link, overwrite, create }
+
     @ObservedObject var model: AppModel
     var onApply: () -> Void = {}
     @State private var editing = false
@@ -44,7 +46,9 @@ struct EarphoneProfilesView: View {
     @State private var minutes = PlaybackPlan.targetMinutes
     @State private var capture = false
     @State private var gainPresetID: String?
-    @State private var saveCurrentGain = false
+    @State private var gainMode: GainMode = .link
+    @State private var originalPreset: GainPreset?
+    @State private var pendingOverwrite: EarphoneGainOverwrite?
     @State private var presetName = ""
     @State private var pending: GainPresetConfirmation?
     @State private var issue: String?
@@ -106,7 +110,7 @@ struct EarphoneProfilesView: View {
             }
         }
         .onChange(of: model.canChangeEarphones) { _, enabled in
-            if !enabled { editing = false; deleting = nil }
+            if !enabled { editing = false; deleting = nil; pendingOverwrite = nil }
         }
         .modifier(GainPresetPrompt(model: model, pending: $pending))
         .alert(model.t("Delete earphone profile?"), isPresented: Binding(
@@ -168,51 +172,110 @@ struct EarphoneProfilesView: View {
         name = profile?.name ?? ""
         minutes = profile?.targetMinutes ?? PlaybackPlan.targetMinutes
         gainPresetID = profile?.gainPresetID
-        saveCurrentGain = false
+        originalPreset = model.gainPresetLibrary.presets.first { $0.id == profile?.gainPresetID }
+        gainMode = .link
+        pendingOverwrite = nil
         presetName = ""
         capture = profile == nil
         issue = nil
         editing = true
     }
 
+    private var overwrite: EarphoneGainOverwrite? {
+        guard let review = model.gainOverwrite(for: editingID), review.original == originalPreset else { return nil }
+        return review
+    }
+
     private var gainEditor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: $saveCurrentGain) {
-                Text(model.t("Save current gain as a new preset") + " · " + GainPolicy.display(model.settings.gainDB))
-                    .monospacedDigit()
+            if originalPreset != nil {
+                Picker(model.t("Gain preset"), selection: $gainMode) {
+                    Text(model.t("Choose preset")).tag(GainMode.link)
+                    Text(model.t("Overwrite")).tag(GainMode.overwrite)
+                    Text(model.t("Save as new")).tag(GainMode.create)
+                }.pickerStyle(.segmented).labelsHidden()
+            } else {
+                Toggle(isOn: Binding(get: { gainMode == .create }, set: { gainMode = $0 ? .create : .link })) {
+                    Text(model.t("Save current gain as a new preset") + " · " + GainPolicy.display(model.settings.gainDB))
+                        .monospacedDigit()
+                }
+                .disabled(gainMode != .create && model.gainControlsDisabled)
             }
-            .disabled(!saveCurrentGain && model.gainControlsDisabled)
-            if saveCurrentGain {
+            switch gainMode {
+            case .overwrite:
+                if let review = overwrite {
+                    HStack {
+                        Text(review.original.name).lineLimit(1).truncationMode(.middle).help(review.original.name)
+                        Spacer()
+                        Text(GainPolicy.display(review.original.gainDB) + " → " + GainPolicy.display(review.replacement.gainDB))
+                            .monospacedDigit().fixedSize()
+                    }
+                    if !review.otherProfileIDs.isEmpty {
+                        Label(model.t("Shared gain preset warning"), systemImage: "person.2")
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                } else if model.device != nil {
+                    Text(model.t("Review the gain preset again.")).font(.callout)
+                }
+            case .create:
                 let base = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 let suggested = base.isEmpty ? model.t("Use earphone name") : model.gainPresetLibrary.availableName(forEarphone: base)
                 LabeledContent(model.t("Preset name")) {
                     TextField(model.t("Preset name"), text: $presetName, prompt: Text(verbatim: suggested))
                         .labelsHidden()
                 }
-                if let output = model.device {
-                    Label { Text(verbatim: output.name) } icon: { Image(systemName: "speaker.wave.2") }
-                        .font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                        .help(output.name)
-                }
-            } else if !model.gainPresetLibrary.presets.isEmpty || gainPresetID != nil {
-                Picker(model.t("Gain preset"), selection: $gainPresetID) {
-                    Text(model.t("No gain preset")).tag(String?.none)
-                    ForEach(model.gainPresetLibrary.presets) { preset in
-                        Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(Optional(preset.id))
-                    }
-                    if let gainPresetID, !model.gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
-                        Text(model.t("Missing preset")).tag(Optional(gainPresetID))
-                    }
-                }
-                if gainPresetID != nil {
-                    Text(model.t("Linked gain help")).font(.callout).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            case .link:
+                if !model.gainPresetLibrary.presets.isEmpty || gainPresetID != nil {
+                    presetPicker
                 }
             }
             if model.device == nil {
                 Text(model.t("Select an output device first."))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
+            } else if gainMode != .link, let output = model.device {
+                HStack {
+                    Label { Text(verbatim: output.name) } icon: { Image(systemName: "speaker.wave.2") }
+                        .lineLimit(1).truncationMode(.middle).help(output.name)
+                    if originalPreset != nil && gainMode == .create {
+                        Text(GainPolicy.display(model.settings.gainDB)).monospacedDigit().fixedSize()
+                    }
+                }.font(.callout).foregroundStyle(.secondary)
             }
+        }
+    }
+
+    @ViewBuilder private var presetPicker: some View {
+        Picker(model.t("Gain preset"), selection: $gainPresetID) {
+            Text(model.t("No gain preset")).tag(String?.none)
+            ForEach(model.gainPresetLibrary.presets) { preset in
+                Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(Optional(preset.id))
+            }
+            if let gainPresetID, !model.gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
+                Text(model.t("Missing preset")).tag(Optional(gainPresetID))
+            }
+        }
+        if gainPresetID != nil {
+            Text(model.t("Linked gain help")).font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func save(_ gain: EarphoneGainChoice) {
+        do {
+            pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
+                                             captureSetup: capture, gain: gain)
+            editing = false
+        } catch { issue = model.t(error.localizedDescription) }
+    }
+
+    private func saveProfile() {
+        switch gainMode {
+        case .link: save(.link(gainPresetID))
+        case .create: save(.saveCurrent(name: presetName))
+        case .overwrite:
+            guard let review = overwrite else { return }
+            if review.needsConfirmation { pendingOverwrite = review }
+            else { save(.overwrite(review)) }
         }
     }
 
@@ -222,7 +285,7 @@ struct EarphoneProfilesView: View {
             Text(model.t("Signal time target")).font(.headline)
             DurationFields(minutes: $minutes, hoursLabel: model.t("Hours"), minutesLabel: model.t("Minutes"))
             gainEditor
-                .onChange(of: saveCurrentGain) { _, _ in issue = nil }
+                .onChange(of: gainMode) { _, _ in issue = nil }
                 .onChange(of: presetName) { _, _ in issue = nil }
             if editingID != nil {
                 Toggle(model.t("Replace saved setup with current settings"), isOn: $capture)
@@ -235,16 +298,36 @@ struct EarphoneProfilesView: View {
             HStack {
                 Button(model.t("Cancel")) { editing = false }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(model.t("Save")) {
-                    do {
-                        let gain: EarphoneGainChoice = saveCurrentGain ? .saveCurrent(name: presetName) : .link(gainPresetID)
-                        pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
-                                                         captureSetup: capture, gain: gain)
-                        editing = false
-                    } catch { issue = model.t(error.localizedDescription) }
-                }.disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                           || minutes < 1 || (saveCurrentGain && model.gainControlsDisabled))
+                Button(model.t(gainMode == .overwrite ? "Overwrite" : "Save"), action: saveProfile)
+                    .disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || minutes < 1 || (gainMode != .link && model.gainControlsDisabled)
+                              || (gainMode == .overwrite && overwrite == nil))
             }
         }
+        .alert(model.t("Overwrite the linked preset?"), isPresented: Binding(
+            get: { pendingOverwrite != nil }, set: { if !$0 { pendingOverwrite = nil } }
+        ), presenting: pendingOverwrite) { review in
+            Button(model.t("Cancel"), role: .cancel) { }.keyboardShortcut(.defaultAction)
+            Button(model.t("Overwrite"), role: .destructive) { save(.overwrite(review)) }
+        } message: { review in
+            Text(verbatim: model.overwriteMessage(for: review))
+        }
+    }
+}
+
+extension AppModel {
+    func overwriteMessage(for review: EarphoneGainOverwrite) -> String {
+        let original = review.original
+        let updated = review.replacement
+        var lines = [original.name + " · " + GainPolicy.display(original.gainDB) + " → " + GainPolicy.display(updated.gainDB)]
+        if !review.otherProfileIDs.isEmpty {
+            lines.append(t("Shared gain preset warning"))
+        }
+        if review.changesOutput {
+            lines.append(t("Replace saved output warning"))
+            lines.append(t("Saved output") + " · " + (original.outputName ?? t("Unknown output")))
+            lines.append(t("Current output") + " · " + (updated.outputName ?? t("Unknown output")))
+        }
+        return lines.joined(separator: "\n")
     }
 }
