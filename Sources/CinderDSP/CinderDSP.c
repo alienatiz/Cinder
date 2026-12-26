@@ -53,27 +53,28 @@ static void make_noise(float *out,size_t n,double rate,int pink) {
     }
     normalize(out,n);
 }
+static void make_sweep(float *out, size_t count, double rate) {
+    double phase=0;
+    for(size_t i=0;i<count;i++) {
+        double t=(double)i/rate, f=100*exp(log(100)*fmin(t,30-t)/15);
+        phase+=2*pi*f/rate;
+        double fade=fmin(1.,fmin(t,30-t)/.75);
+        out[i]=(float)(.5*sin(phase)*fade);
+    }
+}
 CinderKernel *cinder_create(double rate,double hours,double db) {
+    return cinder_create_for_program(rate,hours,db,-1);
+}
+CinderKernel *cinder_create_for_program(double rate,double hours,double db,int step) {
     const double minutes=hours*60;
     if(!isfinite(rate)||rate<32000||rate>192000||!isfinite(minutes)||minutes<1-1e-7||minutes>60000+1e-7||
        fabs(minutes-round(minutes))>=1e-7||!isfinite(db)||db < -60||db>0) return NULL;
     CinderKernel *k=calloc(1,sizeof(*k)); if(!k) return NULL;
-    k->program=-1;
     k->rate=rate;k->total=(uint64_t)llround(round(minutes)*60*rate);k->cycle=(uint64_t)(3600*rate);
     int seconds[]={900,300,900,900,300,300};
     for(int i=0;i<6;i++) k->lengths[i]=(uint64_t)(seconds[i]*rate);
     k->noise_count=(size_t)(12*rate);k->sweep_count=(size_t)(30*rate);
-    k->pink=calloc(k->noise_count,sizeof(float));k->band=calloc(k->noise_count,sizeof(float));
-    k->sweep=calloc(k->sweep_count,sizeof(float));
-    if(!k->pink||!k->band||!k->sweep){cinder_destroy(k);return NULL;}
-    make_noise(k->pink,k->noise_count,rate,1);make_noise(k->band,k->noise_count,rate,0);
-    double phase=0;
-    for(size_t i=0;i<k->sweep_count;i++) {
-        double t=(double)i/rate, f=100*exp(log(100)*fmin(t,30-t)/15);
-        phase+=2*pi*f/rate;
-        double fade=fmin(1.,fmin(t,30-t)/.75);
-        k->sweep[i]=(float)(.5*sin(phase)*fade);
-    }
+    if(!cinder_program(k,step)){cinder_destroy(k);return NULL;}
     k->window_size=(uint64_t)(rate*.1);
     k->smoothing=1-exp(-1/(rate*.02));
     atomic_init(&k->target,(float)pow(10,db/20));atomic_init(&k->peak,0);atomic_init(&k->rms,0);
@@ -110,6 +111,22 @@ int cinder_music_mono_take(CinderKernel *k,float *mono,uint32_t n) {
 void cinder_gain(CinderKernel *k,double db){if(k&&isfinite(db)&&db>=-60&&db<=0)atomic_store(&k->target,(float)pow(10,db/20));}
 int cinder_program(CinderKernel *k,int step) {
     if(!k||k->frame||(step!=-1&&step!=0&&step!=2&&step!=3&&step!=4))return 0;
+    // Music without PCM falls back to pink noise. All allocation stays in preparation.
+    if ((step == -1 || step == 0 || step == 3) && !k->pink) {
+        k->pink = malloc(k->noise_count * sizeof(float));
+        if (!k->pink) return 0;
+        make_noise(k->pink, k->noise_count, k->rate, 1);
+    }
+    if ((step == -1 || step == 2) && !k->band) {
+        k->band = malloc(k->noise_count * sizeof(float));
+        if (!k->band) return 0;
+        make_noise(k->band, k->noise_count, k->rate, 0);
+    }
+    if ((step == -1 || step == 4) && !k->sweep) {
+        k->sweep = malloc(k->sweep_count * sizeof(float));
+        if (!k->sweep) return 0;
+        make_sweep(k->sweep, k->sweep_count, k->rate);
+    }
     k->program=step;return 1;
 }
 void cinder_pause(CinderKernel *k,int pause){if(k&&atomic_load(&k->requested)!=2)atomic_store(&k->requested,pause?1:0);}
@@ -118,31 +135,43 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float peak=0;
     const int mode=atomic_load(&k->requested);
     const double target=mode?0:atomic_load(&k->target);
+    int paused = atomic_load(&k->paused), finished = atomic_load(&k->finished);
     for(uint32_t i=0;i<count;i++) {
         float value=0,other=0;
         k->gain+=(target-k->gain)*k->smoothing;
-        if(mode&&k->gain<1e-6){atomic_store(&k->paused,mode==1);if(mode==2)atomic_store(&k->finished,1);}
-        else if(k->frame<k->total&&!atomic_load(&k->finished)) {
-            atomic_store(&k->paused,0);
-            uint64_t position=k->frame%k->cycle;int step=0;
-            while(step<5&&position>=k->lengths[step])position-=k->lengths[step++];
-            if(k->program>=0){step=k->program;position=k->frame;}
-            if(step==0||step==3)value=k->pink[position%k->noise_count];
-            else if(step==2)value=k->band[position%k->noise_count];
-            else if(step==4)value=k->sweep[position%k->sweep_count];
-            other=value;
-            if(step==3&&k->mono_count)value=other=k->music_mono[position%k->mono_count];
-            else if(step==3&&k->music_count){value=k->music_left[position%k->music_count];other=k->music_right[position%k->music_count];}
+        if(mode&&k->gain<1e-6){paused=mode==1;if(mode==2)finished=1;}
+        else if(k->frame<k->total&&!finished) {
+            paused = 0;
+            uint64_t position = k->frame;
+            int step = k->program;
+            if (step < 0) {
+                position %= k->cycle;
+                step = 0;
+                while(step<5&&position>=k->lengths[step])position-=k->lengths[step++];
+            }
+            if (step == 3 && k->music_count) {
+                const size_t index = position % k->music_count;
+                value = k->music_left[index];
+                other = k->music_right[index];
+            } else if (step == 3 && k->mono_count) {
+                value = other = k->music_mono[position % k->mono_count];
+            } else if (step == 0 || step == 3) {
+                value = other = k->pink[position % k->noise_count];
+            } else if (step == 2) {
+                value = other = k->band[position % k->noise_count];
+            } else if (step == 4) {
+                value = other = k->sweep[position % k->sweep_count];
+            }
             uint64_t duration=k->program>=0?k->total:k->lengths[step];
             double edge=fmin(1.,fmin((double)position,(double)(duration-1-position))/(k->rate*.75));
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
             value*=(float)(k->gain*edge*ending);
             other*=(float)(k->gain*edge*ending);
             k->frame++;if(step!=1&&step!=5)k->sound++;
-            if(k->frame>=k->total)atomic_store(&k->finished,1);
+            if(k->frame>=k->total)finished=1;
         }
         // Fixed 100 ms measurement window, independent of UI polling.
-        if(mode && atomic_load(&k->paused)) {
+        if(mode && paused) {
             k->window_energy=0;k->window_samples=0;atomic_store(&k->rms,0);
         } else {
             k->window_energy+=((double)value*value+(double)other*other)*.5;
@@ -157,6 +186,7 @@ void cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float previous=atomic_load(&k->peak);
     while(previous<peak&&!atomic_compare_exchange_weak(&k->peak,&previous,peak)) {}
     atomic_store(&k->published_frames,k->frame);atomic_store(&k->published_sound,k->sound);
+    atomic_store(&k->paused,paused);atomic_store(&k->finished,finished);
 }
 CinderMetrics cinder_metrics(CinderKernel *k) {
     return (CinderMetrics){atomic_load(&k->published_frames),atomic_load(&k->published_sound),

@@ -4,6 +4,8 @@
 typedef struct CinderKernel CinderKernel;
 typedef struct { uint64_t frames, sound_frames; float peak, rms; int paused, finished; } CinderMetrics;
 CinderKernel *cinder_create(double rate, double hours, double gain_db);
+/* Prepare only the signal loops needed by this program. */
+CinderKernel *cinder_create_for_program(double rate, double hours, double gain_db, int step);
 void cinder_destroy(CinderKernel *kernel);
 /* Preparation only: -1 full cycle; 0 pink, 2 band, 3 music, 4 sweep. */
 int cinder_program(CinderKernel *kernel, int step);

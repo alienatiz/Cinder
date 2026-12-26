@@ -10,9 +10,10 @@ import CinderPlatform
 final class RenderKernel: @unchecked Sendable {
     let pointer: OpaquePointer
     init(rate: Double, hours: Double, gain: Double, program: PlaybackProgram) throws {
-        guard let pointer = cinder_create(rate, hours, gain) else { throw CinderError.audio("Cannot prepare signal buffers.") }
+        guard let pointer = cinder_create_for_program(rate, hours, gain, program.step) else {
+            throw CinderError.audio("Cannot prepare signal buffers.")
+        }
         self.pointer = pointer
-        guard cinder_program(pointer, program.step) != 0 else { throw CinderError.audio("Invalid playback program.") }
     }
     func loadMusic(_ music: [String], rate: Double) throws {
         if !music.isEmpty {
