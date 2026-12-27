@@ -21,7 +21,7 @@ final class GoalTimingTests: XCTestCase {
         let check = try XCTUnwrap(cinder_create_output_check(48000, -30))
         defer { cinder_destroy(check) }
         XCTAssertEqual(cinder_end_at(check, 60), 0)
-        for rate in [44100, 48000, 192000] {
+        for rate in [44100, 48000, 192000, 352800, 384000] {
             for endpoint in [0.125, 1200.25, 3300, 4319700] {
                 let k = try XCTUnwrap(cinder_create(Double(rate), 1, -30))
                 defer { cinder_destroy(k) }

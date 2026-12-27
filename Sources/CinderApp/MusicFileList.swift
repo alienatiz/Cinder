@@ -19,7 +19,7 @@ extension AppModel {
 
     func conversionNote(from source: Double) -> String? {
         guard source.isFinite, source > 0, let target = musicOutputRate,
-              (32000...192000).contains(target), source != target else { return nil }
+              PlaybackRate.native.contains(target), source != target else { return nil }
         return String(format: t("Resample to %@"), Self.sampleRateText(target))
     }
 }
@@ -32,7 +32,7 @@ struct MusicOutputRate: View {
         if let sourceRate, let note = model.conversionNote(from: sourceRate) {
             Label(note, systemImage: "arrow.right").monospacedDigit()
         } else if let rate = model.musicOutputRate {
-            if (32000...192000).contains(rate) {
+            if PlaybackRate.native.contains(rate) {
                 LabeledContent(model.t("Playback rate"), value: AppModel.sampleRateText(rate))
                     .monospacedDigit()
             } else {

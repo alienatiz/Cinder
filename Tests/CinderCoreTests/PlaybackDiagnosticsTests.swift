@@ -33,6 +33,20 @@ final class PlaybackDiagnosticsTests: XCTestCase {
         XCTAssertEqual(log.recent.last?.sampleRate, 48000)
     }
 
+    @MainActor func testHighRateGapIsRecordedAndRetainsItsClock() throws {
+        for rate in [352800.0, 384000] {
+            let kernel = try RenderKernel(rate: rate, hours: 1, gain: -30, program: .band)
+            let frames = UInt32(rate / 100)
+            render(kernel.pointer, sample: 0, ms: 1000, frames: frames)
+            render(kernel.pointer, sample: rate / 50, ms: 1010, frames: frames)
+            var recorder = SessionRecorder(settings: SessionSettings(), outputName: "USB", now: .now, uptime: 0)
+            kernel.collectDiagnostics(into: &recorder, rate: rate)
+            let gap = try XCTUnwrap(recorder.record.diagnostics?.recent.first)
+            XCTAssertEqual(gap.sampleRate, rate)
+            XCTAssertEqual(gap.milliseconds, 10)
+        }
+    }
+
     func testSilenceCountsOnceAndIgnoresMusicRestsAndPause() throws {
         var event = CinderRenderEvent()
         for offset in [0.0, 901, 1201, 2101, 3001, 3301] {

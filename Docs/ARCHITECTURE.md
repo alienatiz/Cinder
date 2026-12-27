@@ -77,7 +77,7 @@ shared device and gain controls, live meters, and gain presets. Device details
 are a read-only Core Audio snapshot refreshed on selection, device-list refresh,
 or opening Output; reads stay outside the render callback. Unsupported metadata
 remains unknown. Physical channel counts and supported rate ranges describe the
-driver, while Cinder still renders stereo at 32–192 kHz. Mac/DAC reference profiles
+driver, while Cinder renders stereo at 32–384 kHz. Mac/DAC reference profiles
 are presented separately and are not detected hardware capabilities. Quick Play's Output
 details action and ⌘3 open the same tab. Session history lives inside Settings;
 its storage, capture, search, and export are unchanged. History pages show three

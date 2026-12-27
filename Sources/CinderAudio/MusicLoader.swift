@@ -69,7 +69,7 @@ public enum MusicLoader {
     }
     // Tests and playback use the same owned buffers; no array-copy convenience path.
     static func prepareOwned(_ paths: [String], rate: Double) throws -> (PreparedSamples, PreparedSamples) {
-        guard rate.isFinite, (32000...192000).contains(rate) else { throw CinderError.audio("Unsupported output format.") }
+        guard rate.isFinite, PlaybackRate.native.contains(rate) else { throw CinderError.audio("Unsupported output format.") }
         try Task.checkCancellation()
         let seconds = try duration(paths)
         guard seconds * rate * 8 <= 256_000_000 else { throw CinderError.audio("Music buffers exceed 256 MB. Use shorter music or a lower output sample rate.") }

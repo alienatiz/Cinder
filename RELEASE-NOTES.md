@@ -29,6 +29,7 @@ default of 0 dB remains 0 dB.
 
 ## Output checks and live audio
 
+- **High-rate DACs.** Cinder renders noise, sweeps, music and earphone checks at the selected device rate from 32 to 384 kHz, including 352.8 kHz. It leaves the DAC settings alone.
 - **Check the device.** Click its name in the playback bar to see the connection, device sample rate, channels, active signal and earphone progress. Cinder refreshes device information when playback starts and when you return to the app. Reference specifications for the Mac and DAC are listed separately.
 - **Compare the formats.** Turn on **Settings → Language & Appearance → Show audio details** to see Cinder’s 32-bit floating-point stereo PCM format and the active render rate when available.
 - **Check new earphones.** Open Output check from Quick Play or Output. Play six checks in 30 seconds or replay individual steps. After all six, save your own verdict and an optional note to the selected profile. Each save replaces its previous result. Checks do not count toward burn-in.

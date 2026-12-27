@@ -5,7 +5,7 @@ import CinderCore
 
 final class OutputSpectrumTests: XCTestCase {
     func testSignalLevelStereoPhaseBoostAndPause() throws {
-        for rate in [32000, 44100, 48000, 192000] {
+        for rate in [32000, 44100, 48000, 192000, 352800, 384000] {
             for band in [BandBoost.Band.bass, .mids, .treble] {
                 let k = try XCTUnwrap(cinder_create_for_program(Double(rate), 1, -10, 3))
                 defer { cinder_destroy(k) }

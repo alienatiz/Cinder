@@ -66,7 +66,7 @@ extension AppModel {
                                 metric("Device rate", model.deviceRateText)
                                 metric("Output channels", model.outputDetails?.outputChannels.map(String.init))
                             }
-                            if let rate = model.outputDetails?.sampleRate, !(32000...192000).contains(rate),
+                            if let rate = model.outputDetails?.sampleRate, !PlaybackRate.native.contains(rate),
                                model.renderSampleRate == nil {
                                 Label(model.t("Unsupported device rate"), systemImage: "exclamationmark.triangle")
                                     .font(.callout)
@@ -190,7 +190,7 @@ private struct SignalRow: View {
                 Divider()
                 Text(model.t("Device-supported sample rates")).font(.headline)
                 Text(availableRates).textSelection(.enabled).lineLimit(5).help(availableRates)
-                Text(model.t("Cinder plays stereo PCM at 32–192 kHz. Device-supported rates may extend beyond this range."))
+                Text(model.t("Cinder plays stereo PCM at 32–384 kHz. Device-supported rates may extend beyond this range."))
                     .foregroundStyle(.secondary)
                 Text(model.t("Device identifier")).font(.headline)
                 Text(device.uid).font(.callout.monospaced()).textSelection(.enabled).lineLimit(3).help(device.uid)

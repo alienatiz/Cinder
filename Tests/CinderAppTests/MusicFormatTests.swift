@@ -12,13 +12,13 @@ final class MusicFormatTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         model.devices = [OutputDevice(id: 0, uid: "dac", name: "Test DAC", transport: 0)]
         model.selectedUID = "dac"
-        for rate: Double? in [nil, 0, 8000, 44100, 48000, 192000, 384000] {
+        for rate: Double? in [nil, 0, 8000, 44100, 48000, 192000, 352800, 384000, 768000] {
             model.outputDetails = OutputDeviceDetails(manufacturer: nil, sampleRate: rate, outputChannels: 2,
                                                       availableSampleRates: [44100...384000])
             for lang in ["ko", "en", "ja"] {
                 model.language = lang
                 let note = model.conversionNote(from: 44100)
-                if let rate, rate == 48000 || rate == 192000 {
+                if let rate, [48000, 192000, 352800, 384000].contains(rate) {
                     XCTAssertTrue(note?.contains(AppModel.sampleRateText(rate)) == true)
                     XCTAssertFalse(note?.contains("%@") == true)
                 } else {

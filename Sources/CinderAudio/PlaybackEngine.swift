@@ -143,7 +143,7 @@ final class RenderKernel: @unchecked Sendable {
         if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 {
             throw CinderError.audio("This check requires stereo output.")
         }
-        guard sampleRate >= 32000, sampleRate <= 192000,
+        guard PlaybackRate.native.contains(sampleRate),
               let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
             throw CinderError.audio("Unsupported output format.")
         }

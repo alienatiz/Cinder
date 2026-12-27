@@ -22,7 +22,7 @@ public struct PlaybackEvent: Codable, Equatable, Sendable {
 
     var valid: Bool {
         guard stage.map(Cycle.names.indices.contains) ?? true,
-              sampleRate.map({ (32000...192000).contains($0) }) ?? true,
+              sampleRate.map({ PlaybackRate.native.contains($0) }) ?? true,
               (0...1_000_000_000).contains(seconds), milliseconds.isFinite else { return false }
         if kind == .listener { return milliseconds == 0 }
         guard sampleRate != nil, stage == nil else { return false }

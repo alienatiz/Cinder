@@ -1,5 +1,6 @@
 import Accelerate
 import CinderDSP
+import CinderCore
 import Foundation
 
 /// Third-octave bands from 50 Hz to 20 kHz, clipped at Nyquist.
@@ -19,7 +20,7 @@ public final class OutputSpectrum {
     private var requested = false
 
     init?(rate: Double) {
-        guard (32000...192000).contains(rate) else { return nil }
+        guard PlaybackRate.native.contains(rate) else { return nil }
         // Use the largest power of two that fits in one 100 ms display tick.
         let exponent = vDSP_Length(log2(rate / 10))
         let n = 1 << Int(exponent)

@@ -5,7 +5,7 @@ import CinderCore
 /// 60 Hz high-pass or end fades: both would undo their spectral/loop preparation.
 enum PresetMusicLoader {
     static func prepareOwned(_ url: URL, rate: Double, expectedSeconds: Double) throws -> (PreparedSamples, PreparedSamples) {
-        guard rate.isFinite, (32000...192000).contains(rate), expectedSeconds.isFinite,
+        guard rate.isFinite, PlaybackRate.native.contains(rate), expectedSeconds.isFinite,
               (1...60).contains(expectedSeconds) else { throw CinderError.audio("Cannot prepare preset music.") }
         try Task.checkCancellation()
         let file = try AVAudioFile(forReading: url)

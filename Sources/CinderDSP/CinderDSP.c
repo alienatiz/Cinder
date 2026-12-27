@@ -132,7 +132,7 @@ static inline float limit_peak(float x) {
     return excess <= 0 ? x : copysignf(.98f + .02f * excess / (.02f + excess), x);
 }
 
-// SplitMix64 keeps the stream longer than a maximum-length 192 kHz session.
+// SplitMix64 keeps the stream longer than a maximum-length 384 kHz session.
 // Only the audio thread advances this state after preparation.
 static inline double white_sample(Noise *n) {
     uint64_t z = (n->seed += UINT64_C(0x9e3779b97f4a7c15));
@@ -172,7 +172,10 @@ static Noise prepare_noise(double rate, int pink) {
         double sample = filter_noise(&probe, i == 0 ? 1 : 0);
         energy += sample * sample;
     }
-    source.scale = fmin(source.scale, CINDER_SIGNAL_RMS * sqrt(3 / energy));
+    // At high rates the same low-pass cutoff passes less white-noise energy.
+    // Normalize the generator itself while preserving the legacy trims.
+    const double normalized = CINDER_SIGNAL_RMS * sqrt(3 / energy);
+    source.scale = rate > 192000 ? normalized : fmin(source.scale, normalized);
     return source;
 }
 
@@ -258,7 +261,7 @@ static inline void check_sample(CinderKernel *k, float *left, float *right) {
 }
 CinderKernel *cinder_create_for_program(double rate,double hours,double db,int step) {
     const double minutes=hours*60;
-    if(!isfinite(rate)||rate<32000||rate>192000||!isfinite(minutes)||minutes<1-1e-7||minutes>60000+1e-7||
+    if(!isfinite(rate)||rate<32000||rate>384000||!isfinite(minutes)||minutes<1-1e-7||minutes>60000+1e-7||
        fabs(minutes-round(minutes))>=1e-7||!isfinite(db)||db < -60||db>0) return NULL;
     CinderKernel *k=calloc(1,sizeof(*k)); if(!k) return NULL;
     k->rate=rate;k->total=(uint64_t)llround(round(minutes)*60*rate);k->cycle=(uint64_t)(3600*rate);

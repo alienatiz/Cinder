@@ -4,7 +4,7 @@ import CinderDSP
 
 final class SignalLevelTests: XCTestCase {
     func testGeneratedSignalsShareADigitalReference() throws {
-        for rate in [32000, 44100, 48000, 96000, 192000] {
+        for rate in [32000, 44100, 48000, 96000, 192000, 352800, 384000] {
             for step: Int32 in [0, 2, 3, 4] {
                 let k = try XCTUnwrap(cinder_create_for_program(Double(rate), 1, -30, step))
                 defer { cinder_destroy(k) }

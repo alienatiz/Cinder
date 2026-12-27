@@ -49,6 +49,6 @@ uint32_t cinder_take_overflow(CinderKernel *kernel);
 CinderMetrics cinder_metrics(CinderKernel *kernel);
 /* Single non-render consumer. Copy a completed stereo window, then request
    the next one. Returns 0 if the first/next window is not ready yet. */
-#define CINDER_SPECTRUM_MAX_FRAMES 16384
+#define CINDER_SPECTRUM_MAX_FRAMES 32768
 int cinder_spectrum_poll(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 #endif
