@@ -92,4 +92,19 @@ final class MenuBarLabelTests: XCTestCase {
         model.cancelSchedule()
         XCTAssertNil(MenuBarReading(model: model, elapsed: 0, now: now))
     }
+
+    @MainActor func testCountdownOnlyTicksWhileArmed() {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.scheduleDisplay.now = .distantPast
+        model.checkSchedule()
+        XCTAssertEqual(model.scheduleDisplay.now, .distantPast)
+        model.armed = Date().addingTimeInterval(600)
+        model.checkSchedule()
+        XCTAssertGreaterThan(model.scheduleDisplay.now, .distantPast)
+        let last = model.scheduleDisplay.now
+        model.cancelSchedule()
+        model.checkSchedule()
+        XCTAssertEqual(model.scheduleDisplay.now, last)
+    }
 }

@@ -81,6 +81,7 @@ import CinderStorage
     @Published var hexColor = "#E3AD59"
     @Published var audiophile = false
     let scheduleTicker = MainRunLoopTicker()
+    let scheduleDisplay = ScheduleDisplay()
     var repeatAnchor: Date?
     @Published var repeatRemaining = 0
     var themeSaveTask: Task<Void, Never>?

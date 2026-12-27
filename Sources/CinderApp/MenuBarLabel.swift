@@ -56,9 +56,7 @@ struct MenuBarReading: Equatable {
     var body: some View {
         Group {
             if model.menuBarDisplay != .icon, model.planRun?.nextStart != nil {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    label(at: context.date)
-                }
+                ScheduleCountdown(display: model.scheduleDisplay) { now in label(at: now) }
             } else {
                 label(at: .now)
             }
@@ -82,4 +80,11 @@ struct MenuBarReading: Equatable {
         .accessibilityValue(Text(model.playbackStatus + " · " + detail))
         .help(detail)
     }
+}
+
+struct ScheduleCountdown<Content: View>: View {
+    @ObservedObject var display: ScheduleDisplay
+    @ViewBuilder var content: (Date) -> Content
+
+    var body: some View { content(display.now) }
 }

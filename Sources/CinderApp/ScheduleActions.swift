@@ -1,5 +1,11 @@
 import Foundation
+import Combine
 import CinderCore
+
+/// Only countdown views observe the second hand of the existing schedule timer.
+@MainActor final class ScheduleDisplay: ObservableObject {
+    @Published var now = Date()
+}
 
 extension AppModel {
     func setSchedule() {
@@ -15,11 +21,13 @@ extension AppModel {
         armScheduleTimer()
     }
     func armScheduleTimer() {
+        scheduleDisplay.now = Date()
         if settings.keepAwake { awake.begin() }
         scheduleTicker.start(interval: 1) { [weak self] in self?.checkSchedule() }
     }
     func checkSchedule() {
         guard let target = armed else { return }
+        scheduleDisplay.now = Date()
         updateSessionRecord(snapshot: AudioSnapshot())
         switch ScheduleRules.due(target: target, now: Date()) {
         case "due":
