@@ -82,6 +82,11 @@ struct RootView: View {
                             .foregroundStyle(.primary)
                             .frame(minWidth: 76, minHeight: 36)
                             .padding(.horizontal, 8)
+                            .background {
+                                if selected {
+                                    Capsule().inset(by: 3).fill(Color(white: 0.65, opacity: 0.34))
+                                }
+                            }
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
