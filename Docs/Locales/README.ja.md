@@ -1,8 +1,12 @@
-# Cinder
+<h1 align="center">
+  <img src="../Images/Cinder.png" width="104" height="104" alt=""><br>
+  Cinder
+</h1>
 
-[English](../../README.md) &nbsp; [한국어](README.ko.md) &nbsp; **日本語**
-
-**オーディオのバーンインを、もっと手軽に。**
+<p align="center">
+  <strong>オーディオのバーンインを、もっと手軽に。</strong><br>
+  <a href="../../README.md" lang="en">English</a> &nbsp; <a href="README.ko.md" lang="ko">한국어</a> &nbsp; <strong>日本語</strong>
+</p>
 
 Cinderは、イヤホンとヘッドホンのためのMac用オーディオバーンインアプリです。
 ピンクノイズ、周波数スイープ、手持ちの音楽ファイル、内蔵音楽7曲から

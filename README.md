@@ -1,8 +1,12 @@
-# Cinder
+<h1 align="center">
+  <img src="Docs/Images/Cinder.png" width="104" height="104" alt=""><br>
+  Cinder
+</h1>
 
-**English** &nbsp; [한국어](Docs/Locales/README.ko.md) &nbsp; [日本語](Docs/Locales/README.ja.md)
-
-**Audio burn-in, made simple.**
+<p align="center">
+  <strong>Audio burn-in, made simple.</strong><br>
+  <strong>English</strong> &nbsp; <a href="Docs/Locales/README.ko.md" lang="ko">한국어</a> &nbsp; <a href="Docs/Locales/README.ja.md" lang="ja">日本語</a>
+</p>
 
 Cinder is an audio burn-in app for earphones and headphones on Mac. Play pink
 noise, frequency sweeps, your own music, or one of seven built-in tracks. Set

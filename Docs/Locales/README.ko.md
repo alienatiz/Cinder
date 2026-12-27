@@ -1,8 +1,12 @@
-# Cinder
+<h1 align="center">
+  <img src="../Images/Cinder.png" width="104" height="104" alt=""><br>
+  Cinder
+</h1>
 
-[English](../../README.md) &nbsp; **한국어** &nbsp; [日本語](README.ja.md)
-
-**오디오 번인을 간편하게.**
+<p align="center">
+  <strong>오디오 번인을 간편하게.</strong><br>
+  <a href="../../README.md" lang="en">English</a> &nbsp; <strong>한국어</strong> &nbsp; <a href="README.ja.md" lang="ja">日本語</a>
+</p>
 
 Cinder는 이어폰과 헤드폰을 위한 Mac용 오디오 번인 앱입니다.
 핑크 노이즈, 주파수 스윕, 직접 고른 음악 파일이나 내장 음악 7곡을 재생하세요.
