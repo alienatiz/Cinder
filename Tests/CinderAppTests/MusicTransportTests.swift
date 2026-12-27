@@ -8,6 +8,44 @@ import CinderStorage
 @testable import CinderApp
 
 final class MusicTransportTests: XCTestCase {
+    @MainActor func testPlaylistSourcePickerLeavesRoomForPlayerButton() throws {
+        _ = NSApplication.shared
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.music = (1...4).map { "/test/Track-\($0).flac" }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1124, height: 536),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        defer { window.contentView = nil }
+        func sourcePicker(in view: NSView) -> NSSegmentedControl? {
+            if let picker = view as? NSSegmentedControl { return picker }
+            for child in view.subviews {
+                if let picker = sourcePicker(in: child) { return picker }
+            }
+            return nil
+        }
+        for language in ["ko", "en", "ja"] {
+            model.language = language
+            for source in MusicSource.allCases {
+                model.settings.musicSource = source
+                let host = NSHostingView(rootView: AdvancedMusicView(model: model)
+                    .buttonStyle(PlaybackButtonStyle()).frame(width: 1124, height: 536))
+                window.contentView = host
+                for selection in [Set<String>(), Set(model.music)] {
+                    model.selectedMusic = selection
+                    host.layoutSubtreeIfNeeded()
+                    window.displayIfNeeded()
+                    let picker = try XCTUnwrap(sourcePicker(in: host))
+                    XCTAssertEqual(picker.segmentCount, 2)
+                    XCTAssertGreaterThan(picker.bounds.width, 0)
+                    let frame = picker.convert(picker.bounds, to: host)
+                    XCTAssertEqual(frame.midX, host.bounds.midX, accuracy: 1)
+                    XCTAssertGreaterThan(frame.minX, host.bounds.width / 4)
+                }
+            }
+        }
+    }
+
     @MainActor func testPlayerExcludesBurnInAndRestoresControlsWithoutChangingSettings() async throws {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store)

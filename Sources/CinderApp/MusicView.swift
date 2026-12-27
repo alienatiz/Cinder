@@ -21,20 +21,23 @@ struct AdvancedMusicView: View {
     private var playlistPages: Int { max(1, (model.playbackMusic.count + 4) / 5) }
     var body: some View {
         VStack(spacing: 12) {
-            ZStack {
-                HStack {
-                    Button { model.musicAdvanced = false } label: {
-                        Label(model.t("Music player"), systemImage: "chevron.left")
-                    }.controlSize(.large).help(model.t("Player tooltip"))
-                    Spacer()
+            HStack(spacing: 12) {
+                Button { model.musicAdvanced = false } label: {
+                    Label(model.t("Music player"), systemImage: "chevron.left")
                 }
+                .controlSize(.large).help(model.t("Player tooltip"))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if model.settings.selectedMusicSource == .library && model.music.isEmpty {
                     Text(model.t("Advanced")).font(.headline)
                 } else {
                     Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
                         ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
-                    }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
+                    }
+                    .pickerStyle(.segmented).labelsHidden()
+                    .frame(width: 340).disabled(model.isLocked)
                 }
+                // Match the leading column so the source stays centered without covering Back.
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
             }
             if model.settings.selectedMusicSource == .preset {
                 PresetMusicView(model: model)
