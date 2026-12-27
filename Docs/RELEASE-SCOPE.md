@@ -112,7 +112,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | White/Brown signals and custom cycles | Validate continuity of current signals first. More noise types do not imply stronger effects |
 | Long external files, gapless queues, ReplayGain | Require new memory, file I/O, and level policies; assess separately from the current burn-in music path |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
-| Update lookup/download/install and actual channel switching | Require approved distributions, signature checks, and upgrade/downgrade policy; manual distribution can serve the first release |
+| Automatic installation and restart | Settings checks GitHub and downloads a verified DMG on request. Automatic replacement requires distribution signing and an upgrade policy |
 | Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The compiler is already 6.4; this is unrelated to Dev/Stable |
 
 ## D. Excluded from 1.0

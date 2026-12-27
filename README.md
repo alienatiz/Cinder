@@ -147,10 +147,11 @@ intercept other players' global media keys.
 
 ## Updates
 
-No stable version has been released yet. **Settings → Updates** lets you save a
-Development or Stable channel preference and view the installed version. Selecting a
-channel does not replace the app or change playback. Automatic update downloads
-and installation are not available.
+Open **Settings → Updates** to check GitHub Releases for your Mac. Development
+lists test releases. Stable has no published release yet. Choose **Download DMG**
+to save the disk image to Downloads after Cinder checks its size and SHA-256.
+Choose **Show in Finder**, quit Cinder with **⌘Q**, then replace the app in
+Applications. Cinder never installs updates automatically.
 
 ## Contributing and credits
 

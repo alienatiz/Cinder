@@ -66,14 +66,44 @@ private struct UpdateResultView: View {
                     Text(update.version).monospaced()
                     Text(update.published, style: .date)
                 }
+                download(update)
             }
             Button(model.t("Check for Updates")) { updates.check(model.updateChannel) }
-                .disabled(updates.state == .checking)
+                .disabled(updates.state == .checking || updates.transfer == .downloading)
             Link(available == nil ? model.t("GitHub Releases") : model.t("View release on GitHub"),
                  destination: available?.page ?? ReleaseLookup.releases)
         }
         .onChange(of: model.updateChannel, initial: true) { _, channel in
-            if updates.state != .checking { updates.check(channel) }
+            if updates.state != .checking && updates.transfer == .idle { updates.check(channel) }
+        }
+    }
+
+    @ViewBuilder private func download(_ update: ReleaseUpdate) -> some View {
+        switch updates.transfer {
+        case .downloading:
+            HStack {
+                ProgressView().controlSize(.small)
+                Text(model.t("Downloading and verifying…"))
+                Button(model.t("Cancel"), action: updates.cancelDownload)
+            }
+        case .saved(let file):
+            Label(model.t("Download verified"), systemImage: "checkmark.circle")
+            Button(model.t("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+            Text(model.t("Quit Cinder before replacing the app in Applications."))
+                .font(.callout).foregroundStyle(.secondary)
+        case .idle, .failed, .invalid, .cannotSave:
+            if updates.transfer == .invalid {
+                Text(model.t("Verification failed. The disk image was discarded."))
+            } else if updates.transfer == .cannotSave {
+                Text(model.t("Could not save the disk image. Check access to Downloads and free space."))
+            } else if updates.transfer == .failed {
+                Text(model.t("Download failed. Check your connection and try again."))
+            }
+            HStack {
+                Button(model.t("Download DMG"), action: updates.download)
+                Text(ByteCountFormatter.string(fromByteCount: update.size, countStyle: .file))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
         }
     }
 }

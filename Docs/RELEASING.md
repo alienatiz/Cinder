@@ -126,6 +126,11 @@ releases sharing a public version, the app compares source commit timestamps
 and excludes its own revision. A stable release takes precedence over the same
 development version. A channel change never installs or restarts the app.
 
+**Download DMG** requests the matching release asset only on demand. Cinder checks
+the byte count and GitHub's SHA-256 digest before saving it to Downloads. A missing
+digest or a mismatch stops the transfer. **Show in Finder** reveals the saved file.
+Installation is manual. Integrity checks do not establish developer identity.
+
 ## Automation
 
 The repository uses one workflow, `.github/workflows/build.yml`. Pushes and pull
