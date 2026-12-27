@@ -115,6 +115,27 @@ look for that exact suffix when downloading updates.
    compatible download available for macOS 14–26. Move new development builds
    forward on Apple Silicon. Leave existing installations and settings intact.
 
+## Sign in-app updates before publishing
+
+Use the signing Mac at the exact release commit. Run `bash Build-App.command` to
+resolve the pinned Sparkle tools. Keep the private key for the
+`local.chu.cinder.updates` account in the signing Mac's login keychain. Store
+a protected backup separately. Only the public key belongs in the repository.
+
+1. Check the draft target and Actions run. Download each reviewed app ZIP and
+   its matching `.zip.sha256` into a new folder. Compare the digests with the
+   trusted build artifacts before signing.
+2. Run `python3 Tools/Sign-Updates.py /path/to/reviewed/*.zip`. The tool checks
+   the archive name, checksum, app metadata and key against the checkout. It
+   signs the ZIP and verifies both signatures locally.
+3. Attach each resulting `.xml` to the matching draft alongside its unchanged ZIP.
+   Check the printed tag, filenames and architecture. Changing a signed file
+   requires signing it again. Keep the DMG and its checksum for manual installs.
+
+Increase `CFBundleVersion` for every update, including the first stable build.
+The feed names match the ZIP stems. Each signed feed targets one architecture
+and release. A Sparkle signature does not provide Apple notarization.
+
 ## Channel selection in the app
 
 Choose `dev` or `stable` in Settings → Updates. The choice is saved in

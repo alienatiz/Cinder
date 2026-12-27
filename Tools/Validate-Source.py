@@ -36,6 +36,12 @@ def validate(source=ROOT):
     for key,value in [('CFBundleShortVersionString',identity['MARKETING_VERSION']),('CFBundleVersion',identity['BUILD_VERSION']),('CinderPublicVersion',version),('LSMinimumSystemVersion',identity['MINIMUM_MACOS'])]:
         if plist[key]!=value:raise ValueError(f'Bundle metadata mismatch: {key}')
     if plist['LSArchitecturePriority']!=['arm64']:raise ValueError('Bundle architecture mismatch')
+    if plist.get('SUPublicEDKey') != identity['SPARKLE_PUBLIC_KEY'] or plist.get('SUSignedFeedFailureExpirationInterval') != 0:
+        raise ValueError('Missing update signing key or strict feed verification')
+    for key in ('SURequireSignedFeed','SURequireFeedBundleIdentifier','SUVerifyUpdateBeforeExtraction'):
+        if plist.get(key) is not True:raise ValueError(f'Missing update verification: {key}')
+    for key in ('SUEnableAutomaticChecks','SUAllowsAutomaticUpdates','SUAutomaticallyUpdate','SUAllowsPackageUpdates','SUAllowsKeyRotationBeforeExtraction'):
+        if plist.get(key) is not False:raise ValueError(f'Unexpected update permission: {key}')
     icon=source/'Assets/Cinder.icon'
     if plist.get('CFBundleIconName')!=icon.stem or plist.get('CFBundleIconFile')!=icon.stem:
         raise ValueError('Bundle icon and Icon Composer name disagree')
