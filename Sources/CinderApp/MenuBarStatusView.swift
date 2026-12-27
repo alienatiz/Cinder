@@ -1,89 +1,69 @@
 import SwiftUI
 import AppKit
+import Combine
 import CinderCore
 
 /// Uses the app's existing playback owner; closing either view cannot end a session.
 @MainActor struct MenuBarStatusView: View {
     @ObservedObject var model: AppModel
-    @ObservedObject private var display: PlaybackDisplay
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.colorScheme) private var scheme
     @State private var editingDuration = false
     @State private var pendingGain: GainPresetConfirmation?
+    @State private var elapsed: Int
 
-    init(model: AppModel) { self.model = model; self.display = model.playbackDisplay }
+    init(model: AppModel) {
+        self.model = model
+        _elapsed = State(initialValue: Int(model.snapshot.elapsed))
+    }
+
+    private var accent: Color {
+        model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme)
+    }
+
+    private var secondary: Color {
+        model.customTheme.map { Color(hex: $0.colors["text.secondary"]!) } ?? .primary.opacity(0.76)
+    }
+
+    private var active: Bool { model.state.locksSettings || model.armed != nil || model.checkingOutput }
 
     var body: some View {
+        let status = model.menuBarStatus(elapsed: elapsed)
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: model.playbackSymbol).font(.title2).frame(width: 28)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Cinder · " + model.t("Quick Play Lite")).font(.headline)
-                    Text(model.playbackStatus).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
+            HStack(spacing: 8) {
+                Image(systemName: status.symbol).foregroundStyle(accent).accessibilityHidden(true)
+                Text("Cinder").font(.headline).fixedSize()
+                Spacer()
+                Text(active || model.state == .failed || model.device == nil ? status.label : model.t("Quick Play Lite"))
+                    .font(.callout.weight(.medium)).multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
-            if model.isLocked, let earphone = model.activeEarphone {
-                Label(earphone.name, systemImage: "headphones").lineLimit(1).truncationMode(.middle)
-            } else if !model.isLocked, !model.earphones.profiles.isEmpty {
-                EarphonePicker(model: model, pending: $pendingGain)
-            }
-            if model.state.locksSettings || model.armed != nil || model.checkingOutput {
-                Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
-                    .lineLimit(1).truncationMode(.middle)
+            if active {
+                session
             } else {
-                MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
-            }
-            if model.checkingOutput {
-                Text(model.outputCheckLabel + " · " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
-            } else if let target = model.armed {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    timeRow("Starts in", seconds: max(0, target.timeIntervalSince(context.date)))
+                if !model.earphones.profiles.isEmpty {
+                    HStack {
+                        Text(model.t("Earphones")).foregroundStyle(secondary).fixedSize()
+                        Spacer(minLength: 10)
+                        EarphonePicker(model: model, pending: $pendingGain).labelsHidden()
+                            .help(model.activeEarphone?.name ?? model.t("No profile"))
+                    }
                 }
-                Text(model.sessionDate(target)).foregroundStyle(.secondary)
-            } else if model.state.locksSettings {
-                timeRow("Remaining", seconds: max(0, model.sessionDurationSeconds - display.snapshot.elapsed))
-                ProgressView(value: min(1, max(0, display.snapshot.elapsed / model.sessionDurationSeconds)))
-                    .accessibilityLabel(Text(model.t("Current Progress")))
-                let position = max(0, display.snapshot.elapsed - (model.state == .completed ? 0.001 : 0))
-                Text(model.settings.selectedProgram == .fullCycle
-                    ? model.stageName(Cycle.step(at: position)) : model.t(model.settings.selectedProgram.label))
-                    .foregroundStyle(.secondary)
-                UpcomingStageView(model: model, elapsed: display.snapshot.elapsed)
+                MenuQuickPlaySettings(model: model, editingDuration: $editingDuration, secondary: secondary)
+                signalAndGain(model.t(model.settings.selectedProgram.label))
+                if model.settings.selectedProgram.usesMusic, model.musicProblem != model.musicSummary {
+                    Text(model.musicSummary).font(.callout).foregroundStyle(secondary)
+                        .lineLimit(2).help(model.musicSummary)
+                }
+                if let issue = model.musicProblem { warning(issue) }
             }
-            if let result = model.finishedSession, !model.checkingOutput {
-                SessionResultView(model: model, record: result, compact: true)
-            } else if let run = model.planRun, run.isActive || run.phase == .completed {
-                Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            if model.armed != nil {
-                Text(model.planSummary).font(.callout).foregroundStyle(.secondary)
-            }
-            if !model.state.locksSettings && !model.checkingOutput {
-                Text(model.t(model.settings.selectedProgram.label)).font(.callout).foregroundStyle(.secondary)
-            }
-            if !model.checkingOutput {
-                Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            if model.boost.band != .off {
-                HStack {
-                    Text(model.t("Band boost") + " · " + model.t(model.boost.band.label) + " +\(model.boost.db) dB")
-                    Spacer()
-                    Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
-                }.font(.callout)
-            }
-            if !model.state.locksSettings, !model.checkingOutput, model.settings.selectedProgram.usesMusic {
-                Text(model.musicSummary).font(.caption).foregroundStyle(.secondary).lineLimit(2).help(model.musicSummary)
-            }
-            if !model.state.locksSettings, !model.checkingOutput, let issue = model.musicProblem {
-                Text(issue).font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-            }
-            if let error = model.error {
-                Text(model.t(error)).font(.callout).foregroundStyle(.red).lineLimit(3)
-            }
+            if let error = model.error { warning(model.t(error)) }
             PlaybackButtons(model: model, editing: editingDuration)
                 .frame(maxWidth: .infinity)
+            if let result = model.finishedSession, !active, !editingDuration {
+                SessionResultView(model: model, record: result, compact: true)
+            }
             Divider()
             HStack {
                 Button(model.t("Open Cinder")) {
@@ -95,21 +75,106 @@ import CinderCore
                 Button(model.t("Quit Cinder")) { NSApp.terminate(nil) }
                     .help(model.t("Quit stops playback and cancels pending sessions."))
             }
-            Text(model.t("Closing the window keeps playback and schedules running."))
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if active {
+                Text(model.t("Quit stops playback and cancels pending sessions."))
+                    .font(.callout).foregroundStyle(secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(18)
-        .frame(width: 340)
+        .frame(width: 356)
+        .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? .clear)
+        .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
+        .environment(\.cinderTheme, model.customTheme)
+        .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
         .modifier(GainPresetPrompt(model: model, pending: $pendingGain))
+        .onReceive(model.playbackDisplay.$snapshot.map { Int($0.elapsed) }.removeDuplicates()) { elapsed = $0 }
         .onChange(of: model.isLocked) { _, locked in if locked { editingDuration = false } }
         .onDisappear { editingDuration = false; pendingGain = nil }
     }
 
-    private func timeRow(_ title: String, seconds: Double) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(model.t(title)).foregroundStyle(.secondary)
-            Spacer()
-            Text(Cycle.time(seconds)).font(.title2).monospacedDigit()
+    @ViewBuilder private var session: some View {
+        if let target = model.armed {
+            ScheduleCountdown(display: model.scheduleDisplay) { now in
+                clock(model.t(model.planRun?.nextStart == nil ? "Starts in" : "Next session"),
+                      seconds: ceil(max(0, target.timeIntervalSince(now))))
+            }
+            detail("Start time", model.sessionDate(target))
+        } else if model.state.locksSettings, !model.checkingOutput {
+            let duration = max(1, Int(model.sessionDurationSeconds))
+            let position = min(duration, max(0, elapsed))
+            VStack(spacing: 8) {
+                clock(model.t("Remaining session time"), seconds: Double(duration - position))
+                HStack(spacing: 12) {
+                    ProgressView(value: Double(position) / Double(duration))
+                        .tint(accent).accessibilityLabel(Text(model.t("Session progress")))
+                    Text(verbatim: "\(position * 100 / duration)%")
+                        .monospacedDigit().font(.callout.weight(.semibold)).foregroundStyle(accent)
+                        .accessibilityHidden(true)
+                }
+            }
+            UpcomingStageView(model: model, elapsed: Double(position))
+                .foregroundStyle(secondary)
         }
+        VStack(spacing: 7) {
+            if let earphone = model.activeEarphone { detail("Earphones", earphone.name) }
+            detail("Output device", model.device?.name ?? model.t("Select output"))
+            if model.checkingOutput {
+                detail("Output check", model.outputCheckLabel)
+                detail("App gain", GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
+            } else {
+                let stage = model.state.locksSettings && model.settings.selectedProgram == .fullCycle
+                    ? model.stageName(Cycle.step(at: Double(elapsed))) : model.t(model.settings.selectedProgram.label)
+                signalAndGain(stage)
+                if let end = model.estimatedPlanEnd(at: .now) {
+                    detail("Plan finish time", model.sessionDate(end))
+                }
+            }
+        }
+        if model.boost.band != .off {
+            HStack {
+                Text(model.t("Band boost") + " · " + model.t(model.boost.band.label) + " +\(model.boost.db) dB")
+                Spacer()
+                Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
+            }
+        }
+        if let run = model.planRun, run.isActive {
+            Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
+                .font(.callout).foregroundStyle(secondary)
+        } else if model.armed != nil {
+            Text(model.planSummary).font(.callout).foregroundStyle(secondary)
+        }
+    }
+
+    private func clock(_ title: String, seconds: Double) -> some View {
+        VStack(spacing: 2) {
+            Text(Cycle.time(seconds)).font(.system(size: 38, weight: .semibold, design: .rounded))
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+            Text(title).font(.callout).foregroundStyle(secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(Cycle.time(seconds))
+    }
+
+    private func signalAndGain(_ signal: String) -> some View {
+        VStack(spacing: 7) {
+            detail("Action", signal)
+            detail("App gain", GainPolicy.display(model.settings.gainDB))
+        }
+    }
+
+    private func detail(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(model.t(title)).foregroundStyle(secondary).fixedSize()
+            Spacer(minLength: 0)
+            Text(value).lineLimit(1).truncationMode(.middle).monospacedDigit().help(value)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(.callout).lineLimit(3).help(text)
     }
 }

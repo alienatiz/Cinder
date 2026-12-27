@@ -1,0 +1,55 @@
+import SwiftUI
+import XCTest
+import CinderCore
+import CinderStorage
+@testable import CinderPlatform
+@testable import CinderApp
+
+final class MenuBarPanelTests: XCTestCase {
+    @MainActor func testQuickPlayLiteFitsWithLongNamesAndSplitSessions() throws {
+        _ = NSApplication.shared
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: directory))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        let output = "Reference USB DAC • Audio Interface 384 kHz / Line Out (USB-01)"
+        model.devices = [OutputDevice(id: 0, uid: "test", name: output, transport: 0)]
+        model.selectedUID = "test"
+        try model.saveEarphone(id: nil, name: "Studio in-ear monitors – Balanced", targetMinutes: 2400, captureSetup: true)
+        let plan = PlaybackPlan(mode: .split40, sessionMinutes: 120, restMinutes: 15)
+        model.settings.playbackPlan = plan
+        let settings = model.settings
+        @MainActor func check(_ stage: String) {
+            let host = NSHostingView(rootView: MenuBarStatusView(model: model))
+            let size = host.fittingSize
+            XCTAssertEqual(size.width, 356, accuracy: 1, stage)
+            XCTAssertLessThan(size.height, 600, "\(model.language) \(stage)")
+            XCTAssertEqual(model.settings, settings)
+            XCTAssertEqual(model.selectedUID, "test")
+        }
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            for theme in [nil, model.themes.last] {
+                model.customTheme = theme
+                model.state = .idle
+                model.planRun = nil
+                model.snapshot = AudioSnapshot()
+                check("ready")
+                model.planRun = try PlaybackPlanRun(plan: plan, customMinutes: 60, program: .fullCycle)
+                model.state = .playing
+                model.snapshot.elapsed = 707
+                model.setBoost(BandBoost(.bass, db: 3))
+                check("playing")
+                model.state = .paused
+                check("paused")
+                model.state = .completed
+                model.planRun?.finishSession(at: Date())
+                model.armed = model.planRun?.nextStart
+                check("resting")
+                model.cancelSchedule()
+                model.armed = Date().addingTimeInterval(90000)
+                check("scheduled")
+                model.cancelSchedule()
+            }
+        }
+    }
+}

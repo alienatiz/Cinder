@@ -4,6 +4,7 @@ import CinderCore
 @MainActor struct MenuQuickPlaySettings: View {
     @ObservedObject var model: AppModel
     @Binding var editingDuration: Bool
+    let secondary: Color
     @State private var draftMinutes = 60
 
     private var durationLabel: String {
@@ -25,16 +26,18 @@ import CinderCore
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
+                Text(model.t("Output device")).foregroundStyle(secondary).fixedSize()
+                Spacer(minLength: 10)
                 Picker(model.t("Output device"), selection: Binding(get: { model.selectedUID }, set: { model.selectOutput($0) })) {
                     Text(model.t("Select output")).tag("")
                     ForEach(model.devices) { Text($0.name).tag($0.uid) }
                 }
-                .labelsHidden().frame(maxWidth: .infinity)
+                .labelsHidden().help(model.device?.name ?? model.t("Select output"))
                 Button(action: model.refreshDevices) { Label(model.t("Refresh"), systemImage: "arrow.clockwise") }
                     .labelStyle(.iconOnly).controlSize(.large).help(model.t("Refresh"))
             }
             HStack {
-                Text(model.t("Playback duration")).foregroundStyle(.secondary)
+                Text(model.t("Playback duration")).foregroundStyle(secondary)
                 Spacer()
                 Menu {
                     ForEach([1, 2, 4, 8], id: \.self) { hours in

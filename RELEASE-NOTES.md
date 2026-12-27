@@ -15,7 +15,7 @@ default of 0 dB remains 0 dB.
 - **See when the plan will finish.** Quick Play counts down to the next signal, rest or session end. Open **Time breakdown** to compare signal time and rests. Rests within a cycle count toward session time. Breaks between sessions extend the plan. The last session uses the remaining time.
 - **Schedule a start.** Confirm a one-time start or a repeating schedule with an interval in days and a run count. If a start is missed by more than a minute, playback stays off. Importing a playback or schedule preset in JSON or YAML leaves the schedule inactive.
 - **Follow a session from the menu bar.** A waveform marks playback, a moon marks a rest and a clock marks a scheduled start. Pause, completion and playback errors have separate symbols. In **Settings → Language & Appearance → Menu bar**, choose the icon alone, elapsed or remaining session time, session progress or the estimated finish of the entire plan.
-- **Control playback outside the main window.** Press **⌘5** to open the Compact Player. Quick Play Lite in the menu bar lets you choose an output and duration, use an existing split plan, pause, resume or stop. Closing the window keeps the session and schedule active. **⌘Q** ends playback and cancels pending sessions.
+- **Control playback outside the main window.** Press **⌘5** to open the Compact Player. Click the menu bar icon to choose an output and duration or use a saved split plan. During playback, Quick Play Lite shows the remaining session time, progress, earphones, output, signal, gain and estimated finish. Pause, resume or stop from the same panel. Closing the window keeps the session and schedule active. **⌘Q** ends playback and cancels pending sessions.
 
 ## Earphone profiles and gain
 
