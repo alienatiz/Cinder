@@ -183,11 +183,14 @@ intercept other players' global media keys.
 
 ## Updates
 
-Open **Settings → Updates** to check GitHub Releases for your Mac. Development
-lists test releases. Stable has no published release yet. Choose **Download DMG**
-to save the disk image to Downloads after Cinder checks its size and SHA-256.
-Choose **Show in Finder**, quit Cinder with **⌘Q**, then replace the app in
-Applications. Cinder never installs updates automatically.
+In **Settings → Updates**, choose Development for public test builds or Stable
+for official releases. Stable has no published version yet. For releases with a
+signed update, **Install Now** downloads and verifies the app, replaces it and
+reopens Cinder. Finish playback and cancel pending sessions first.
+
+**Download DMG** saves a disk image after checking its size and SHA-256. For a
+manual update, choose **Show in Finder**, quit Cinder with **⌘Q** and replace
+the app in Applications. Use this method to upgrade from build 5.4.0 or earlier.
 
 ## Contributing and credits
 

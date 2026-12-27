@@ -39,7 +39,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
-| Update channel | Settings checks public GitHub releases for the chosen channel and processor | Verify the first stable release and the manual upgrade path. Automatic installation is deferred |
+| Update channel | Settings checks public GitHub releases for the chosen channel and processor | Verify signed in-app installation and manual upgrades from published packages on supported systems |
 
 Automated signal tests do not establish listening quality on physical outputs.
 Real-device noise continuity and all seven arrangements remain open release items.

@@ -1,4 +1,10 @@
 {
+  "Could not start the update. Try again or download the DMG.": "업데이트를 시작할 수 없습니다. 다시 시도하거나 DMG를 다운로드하세요.",
+  "This update requires a manual install.": "이 업데이트는 DMG를 받아 직접 설치하세요.",
+  "Cinder will download, verify and install the update, then reopen.": "새 버전을 내려받아 검증하고 설치한 뒤 Cinder를 다시 엽니다.",
+  "Finish playback and cancel pending sessions before installing.": "재생과 출력 점검을 마치고 대기 중인 예약을 취소한 뒤 설치하세요.",
+  "Updating Cinder…": "Cinder 업데이트 중…",
+  "Install Now": "지금 설치",
   "Shorten the playlist by %@ to meet the 10-minute limit.": "곡 합계가 10분을 넘었습니다. 번인 플레이리스트에서 %@ 이상 줄이세요.",
   "Choose a new goal or another session plan.": "목표를 달성했습니다. 목표 시간이나 실행 계획을 변경하세요.",
   "Apply the duration to start.": "시간을 적용한 후 시작하세요.",

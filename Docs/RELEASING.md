@@ -155,7 +155,11 @@ development version. A channel change never installs or restarts the app.
 **Download DMG** requests the matching release asset only on demand. Cinder checks
 the byte count and GitHub's SHA-256 digest before saving it to Downloads. A missing
 digest or a mismatch stops the transfer. **Show in Finder** reveals the saved file.
-Installation is manual. Integrity checks do not establish developer identity.
+**Install Now** is available for a matching ZIP and signed feed on standard
+builds. Sparkle verifies both signatures before extracting the app. Widget
+builds keep manual installation to avoid silently losing the extension.
+Playback, output checks and pending schedules block installation. Installing
+locks playback until Cinder reopens or the update ends.
 
 ## Automation
 

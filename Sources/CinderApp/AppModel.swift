@@ -75,7 +75,9 @@ import CinderStorage
         didSet { widgetPublisher?.changed(self) }
     }
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
-    let updates = UpdateCheck()
+    let updates: UpdateCheck
+    @Published private(set) var installingUpdate = false
+    lazy var updateInstaller: any UpdateInstalling = UpdateInstaller()
     @Published var sessionHistory = SessionHistory()
     @Published var finishedSession: SessionRecord?
     @Published var historyError: String?
@@ -217,7 +219,7 @@ import CinderStorage
     var checkingOutput: Bool { outputCheckSeconds != nil }
     let modelIdentifier = AudioDevices.modelIdentifier
     var isLocked: Bool { musicTransport.active || burnInBusy }
-    var burnInBusy: Bool { checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
+    var burnInBusy: Bool { installingUpdate || checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
     private let audio = PlaybackEngine()
@@ -239,7 +241,8 @@ import CinderStorage
     var remaining: Double { max(0, sessionDurationSeconds - snapshot.elapsed) }
 
     init(storage: SettingsStore = SettingsStore(), notifications: (any SessionNotifying)? = nil,
-         musicTransport: MusicTransport? = nil) {
+         musicTransport: MusicTransport? = nil, updates: UpdateCheck? = nil) {
+        self.updates = updates ?? UpdateCheck()
         self.musicTransport = musicTransport ?? MusicTransport()
         self.storage = storage
         self.notifications = notifications ?? SessionNotifications()
@@ -303,7 +306,23 @@ import CinderStorage
         catch { notificationMessage = t("Notification settings could not be loaded.") }
     }
     func t(_ text: String) -> String { catalog[language]?[text] ?? text }
+    var updateBusy: Bool { isLocked || musicTransport.busy }
+
+    func installUpdate(_ release: ReleaseUpdate) {
+        guard !updateBusy, updates.state == .result(.available(release)),
+              updates.transfer != .downloading, release.archiveSize != nil,
+              updateInstaller.supported else { return }
+        installingUpdate = true
+        do {
+            try updateInstaller.install(release) { [weak self] in self?.installingUpdate = false }
+        } catch {
+            installingUpdate = false
+            self.error = t("Could not start the update. Try again or download the DMG.")
+        }
+    }
+
     func selectUpdateChannel(_ channel: UpdateChannel) {
+        guard !installingUpdate else { return }
         do {
             try storage.saveUpdatePreferences(UpdatePreferences(channel: channel))
             if updateChannel != channel { updates.reset() }

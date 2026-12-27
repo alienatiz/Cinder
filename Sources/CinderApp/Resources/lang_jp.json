@@ -1,4 +1,10 @@
 {
+  "Could not start the update. Try again or download the DMG.": "更新を開始できません。再試行するか、DMG をダウンロードしてください。",
+  "This update requires a manual install.": "この更新は DMG から手動でインストールしてください。",
+  "Cinder will download, verify and install the update, then reopen.": "更新をダウンロードして検証し、インストール後に Cinder を再起動します。",
+  "Finish playback and cancel pending sessions before installing.": "再生や出力チェックを終了し、待機中の予約を取り消してからインストールしてください。",
+  "Updating Cinder…": "Cinder を更新中…",
+  "Install Now": "今すぐインストール",
   "Shorten the playlist by %@ to meet the 10-minute limit.": "曲の合計が10分を超えています。プレイリストを%@以上短くしてください。",
   "Choose a new goal or another session plan.": "目標に達しました。目標時間か実行プランを変更してください。",
   "Apply the duration to start.": "時間を適用してから開始してください。",

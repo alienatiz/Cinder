@@ -44,7 +44,7 @@
           },
           {
             "type": "업데이트와 알림",
-            "text": "설정에서 개발판 또는 정식판의 새 버전을 확인하세요. DMG를 받으면 크기와 SHA-256을 확인한 뒤 다운로드 폴더에 저장합니다. 설치는 직접 진행합니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
+            "text": "설정에서 개발판 또는 정식판의 새 버전을 확인하세요. 서명된 업데이트는 지금 설치를 누르면 검증과 설치 후 앱이 다시 열립니다. DMG로 직접 설치할 수도 있습니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
           }
         ],
         "en": [
@@ -86,7 +86,7 @@
           },
           {
             "type": "Updates and notifications",
-            "text": "Check for development or stable releases in Settings. Cinder checks the size and SHA-256 before saving a DMG to Downloads. Install it manually. Silent notifications can report completion and playback errors."
+            "text": "Check for development or stable releases in Settings. Install Now verifies a signed update and reopens Cinder. You can also download a DMG. Silent notifications can report completion and playback errors."
           }
         ],
         "ja": [
@@ -128,7 +128,7 @@
           },
           {
             "type": "更新と通知",
-            "text": "設定で開発版と正式版の更新を確認できます。DMG のサイズと SHA-256 を検証して「ダウンロード」に保存します。インストールは手動です。再生完了やエラーを無音の通知でお知らせします。"
+            "text": "設定で開発版と正式版の更新を確認できます。「今すぐインストール」で署名済みの更新を検証して適用し、再起動します。DMG も選べます。再生完了やエラーを無音の通知でお知らせします。"
           }
         ]
       }

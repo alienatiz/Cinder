@@ -1,4 +1,10 @@
 {
+  "Could not start the update. Try again or download the DMG.": "Could not start the update. Try again or download the DMG.",
+  "This update requires a manual install.": "This update requires a manual install.",
+  "Cinder will download, verify and install the update, then reopen.": "Cinder will download, verify and install the update, then reopen.",
+  "Finish playback and cancel pending sessions before installing.": "Finish playback and cancel any scheduled sessions first.",
+  "Updating Cinder…": "Updating Cinder…",
+  "Install Now": "Install Now",
   "Shorten the playlist by %@ to meet the 10-minute limit.": "Remove at least %@ of music to fit the 10-minute playlist limit.",
   "Choose a new goal or another session plan.": "Goal reached. Change the goal or choose another plan.",
   "Apply the duration to start.": "Apply the duration to start.",

@@ -73,7 +73,7 @@ default of 0 dB remains 0 dB.
 
 - **Check for releases.** Open **Settings → Updates** or click **Check for Updates**. Development checks published test releases. Stable checks public stable releases only. The number in parentheses distinguishes builds of the same version. Changing channels leaves playback and schedules alone.
 - **Download a disk image.** Choose **Download DMG** to get the package for your processor. Cinder checks the size and SHA-256 supplied by GitHub. Failed checks discard the download. Existing files are preserved.
-- **Install when ready.** Choose **Show in Finder** to locate the verified DMG in Downloads. Finish playback, quit with **⌘Q** and replace Cinder in Applications. The app never installs or restarts itself.
+- **Install when ready.** Finish playback and cancel scheduled sessions. For a signed update, **Install Now** downloads and verifies the app, replaces it and reopens Cinder. For a manual update, choose **Show in Finder**, quit with **⌘Q** and replace Cinder in Applications.
 
 ## Availability and testing
 

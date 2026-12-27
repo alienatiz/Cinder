@@ -9,6 +9,16 @@ public struct ReleaseUpdate: Equatable, Sendable {
     public let size: Int64
     public let digest: String?
     public var build: String?
+    public internal(set) var archiveSize: UInt64?
+    public var archive: URL { download.deletingPathExtension().appendingPathExtension("zip") }
+    public var feed: URL { download.deletingPathExtension().appendingPathExtension("xml") }
+
+    /// Tie the signed Sparkle item to the exact GitHub release the user selected.
+    public func matches(archive url: URL?, size: UInt64, version: String, build: String) -> Bool {
+        archiveSize == size && url == archive && self.version == version &&
+            (self.build == nil || self.build == build)
+    }
+
     public var displayVersion: String { build.map { "\(version) (\($0))" } ?? version }
     public var page: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/tag/\(tag)")! }
     public var download: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/download/\(tag)/\(filename)")! }
@@ -124,7 +134,14 @@ public struct ReleaseLookup: Sendable {
             : "Cinder-v\(base)-\(package).dmg"
         guard let asset = entry.assets.first(where: { $0.name == filename && $0.state == "uploaded" && $0.size > 0 })
         else { return .incompatible }
-        return .available(ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
-                                        filename: filename, size: asset.size, digest: asset.digest, build: number))
+        var update = ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
+                                   filename: filename, size: asset.size, digest: asset.digest, build: number)
+        func uploaded(_ url: URL) -> Entry.Asset? {
+            entry.assets.first { $0.name == url.lastPathComponent && $0.state == "uploaded" && $0.size > 0 }
+        }
+        if channel == .stable || number != nil, uploaded(update.feed) != nil, let zip = uploaded(update.archive) {
+            update.archiveSize = UInt64(zip.size)
+        }
+        return .available(update)
     }
 }

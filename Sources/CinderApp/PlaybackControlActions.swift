@@ -3,6 +3,7 @@ import Foundation
 
 extension AppModel {
     var playbackStatus: String {
+        if installingUpdate { return t("Updating Cinder…") }
         if musicTransport.active { return t("Music player") }
         if let seconds = outputCheckSeconds { return t("Output check") + String(format: " 0:%02d", seconds) }
         if planRun?.nextStart != nil { return t("Resting between sessions") }

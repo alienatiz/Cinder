@@ -21,6 +21,29 @@ final class ReleaseLookupTests: XCTestCase {
         return try lookup.status(JSONSerialization.data(withJSONObject: items), channel: channel)
     }
 
+    func testOnlyMatchingUploadedFeedAndArchiveOfferInstallation() throws {
+        for package in ["arm64", "x86_64-experimental"] {
+            var listing = entry(package: package, build: "5.5.0")
+            let stem = "Cinder-staging-1.0.0-dev-bbbbbbb-\(package)"
+            let assets = try XCTUnwrap(listing["assets"] as? [[String: Any]])
+            let zip: [String: Any] = ["name": stem + ".zip", "state": "uploaded", "size": 4200]
+            let feed: [String: Any] = ["name": stem + ".xml", "state": "uploaded", "size": 450]
+            for missing in [[], [zip], [feed], [zip, ["name": "other.xml", "state": "uploaded", "size": 1]],
+                            [feed, ["name": stem + ".zip", "state": "new", "size": 4200]]] {
+                listing["assets"] = assets + missing
+                guard case .available(let update) = try check([listing], package: package) else { return XCTFail() }
+                XCTAssertNil(update.archiveSize)
+            }
+            listing["assets"] = assets + [zip, feed]
+            guard case .available(let update) = try check([listing], package: package) else { return XCTFail() }
+            XCTAssertEqual(update.feed.lastPathComponent, stem + ".xml")
+            XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.0.0-dev", build: "5.5.0"))
+            XCTAssertFalse(update.matches(archive: update.download, size: 4200, version: "1.0.0-dev", build: "5.5.0"))
+            XCTAssertFalse(update.matches(archive: update.archive, size: 4200, version: "1.0.0-dev", build: "5.6.0"))
+            XCTAssertFalse(update.matches(archive: update.archive, size: 1, version: "1.0.0-dev", build: "5.5.0"))
+        }
+    }
+
     func testSamePublicVersionUsesSourceOrderAndExactPackage() throws {
         let result = try check([entry(sha: "ccccccc", date: 11), entry(), entry("2.0.0", draft: true), entry("3.0.0", sha: nil)])
         guard case .available(let update) = result else { return XCTFail() }

@@ -1,9 +1,78 @@
 import XCTest
-import CinderCore
+@testable import CinderCore
 import CinderStorage
+@testable import CinderPlatform
 @testable import CinderApp
 
 final class UpdateChannelTests: XCTestCase {
+    @MainActor private final class Installer: UpdateInstalling {
+        var supported = true
+        var requests = 0
+        var fail = false
+        var finish: (() -> Void)?
+        func install(_ release: ReleaseUpdate, completion: @escaping () -> Void) throws {
+            requests += 1
+            if fail { throw URLError(.badServerResponse) }
+            finish = completion
+        }
+    }
+
+    private func availableUpdate() -> ReleaseUpdate {
+        ReleaseUpdate(version: "1.0.0-dev", published: .now, tag: "test-1.0.0-dev-5.6.0-aaaaaaa",
+                      filename: "Cinder-staging-1.0.0-dev-aaaaaaa-arm64.dmg", size: 123, digest: nil,
+                      build: "5.6.0", archiveSize: 50)
+    }
+
+    @MainActor func testInstallRequiresIdleAndOneCurrentExplicitRequest() async {
+        let release = availableUpdate()
+        let updates = UpdateCheck { _ in .available(release) }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, updates: updates)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let installer = Installer()
+        model.updateInstaller = installer
+        model.installUpdate(release)
+        await updates.check(.dev).value
+        for state in [PlaybackState.playing, .paused, .preparing, .stopping] {
+            model.state = state
+            model.installUpdate(release)
+        }
+        model.state = .idle
+        model.armed = Date().addingTimeInterval(120)
+        model.installUpdate(release)
+        model.armed = nil
+        model.devices = [OutputDevice(id: 0, uid: "test", name: "DAC", transport: 0)]
+        model.selectedUID = "test"
+        model.checkOutput()
+        XCTAssertTrue(model.checkingOutput)
+        model.installUpdate(release)
+        model.stop()
+        installer.supported = false
+        model.installUpdate(release)
+        installer.supported = true
+        XCTAssertEqual(installer.requests, 0)
+        model.installUpdate(release)
+        model.installUpdate(release)
+        XCTAssertEqual(installer.requests, 1)
+        XCTAssertTrue(model.isLocked)
+        model.selectUpdateChannel(.stable)
+        XCTAssertEqual(model.updateChannel, .dev)
+        installer.finish?()
+        XCTAssertFalse(model.isLocked)
+        installer.fail = true
+        model.installUpdate(release)
+        XCTAssertNotNil(model.error)
+        XCTAssertFalse(model.isLocked)
+    }
+
+    @MainActor func testSparkleDelegateHooksAreVisibleToObjectiveC() {
+        let driver = UpdateInstaller()
+        for hook in ["feedURLStringForUpdater:", "updater:shouldProceedWithUpdate:updateCheck:error:",
+                     "updaterShouldRelaunchApplication:", "updater:didFinishUpdateCycleForUpdateCheck:error:"] {
+            XCTAssertTrue(driver.responds(to: NSSelectorFromString(hook)), hook)
+        }
+    }
+
     @MainActor func testPreviousRequestCannotOverwriteNewChannelOrFailure() async {
         let updates = UpdateCheck { channel in channel == .dev ? .current : .noRelease }
         let first = updates.check(.dev)

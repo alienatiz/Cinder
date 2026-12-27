@@ -18,7 +18,7 @@ struct UpdateSettingsView: View {
                         .help(model.t("Official versions published after release validation."))
                         .accessibilityHint(Text(model.t("Official versions published after release validation.")))
                 }
-                .pickerStyle(.radioGroup).labelsHidden()
+                .pickerStyle(.radioGroup).labelsHidden().disabled(model.installingUpdate)
                 Label(model.t("Channel choice is saved automatically."), systemImage: "internaldrive")
                     .font(.callout).foregroundStyle(.secondary)
                     .help(model.t("Changing this choice keeps your installed app and playback unchanged."))
@@ -71,15 +71,33 @@ private struct UpdateResultView: View {
                     Text(update.displayVersion).monospaced()
                     Text(update.published, style: .date)
                 }
-                download(update)
+                if model.installingUpdate {
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Text(model.t("Updating Cinder…"))
+                    }
+                } else {
+                    if update.archiveSize != nil && model.updateInstaller.supported {
+                        Button(model.t("Install Now")) { model.installUpdate(update) }
+                            .buttonStyle(PlaybackButtonStyle(prominent: true))
+                            .disabled(model.updateBusy || updates.transfer == .downloading)
+                        Text(model.t(model.updateBusy ? "Finish playback and cancel pending sessions before installing."
+                                                   : "Cinder will download, verify and install the update, then reopen."))
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(model.t("This update requires a manual install."))
+                            .font(.callout).foregroundStyle(.secondary)
+                    }
+                    download(update)
+                }
             }
             Button(model.t("Check for Updates")) { updates.check(model.updateChannel) }
-                .disabled(updates.state == .checking || updates.transfer == .downloading)
+                .disabled(model.installingUpdate || updates.state == .checking || updates.transfer == .downloading)
             Link(available == nil ? model.t("GitHub Releases") : model.t("View release on GitHub"),
                  destination: available?.page ?? ReleaseLookup.releases)
         }
         .onChange(of: model.updateChannel, initial: true) { _, channel in
-            if updates.state != .checking && updates.transfer == .idle { updates.check(channel) }
+            if !model.installingUpdate && updates.state != .checking && updates.transfer == .idle { updates.check(channel) }
         }
     }
 
