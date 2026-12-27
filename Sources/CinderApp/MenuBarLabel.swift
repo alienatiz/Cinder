@@ -4,16 +4,18 @@ import CinderCore
 
 extension AppModel {
     func menuBarStatus(elapsed: Int) -> (symbol: String, label: String) {
-        if checkingOutput { return (playbackSymbol, playbackStatus) }
-        if planRun?.nextStart != nil { return ("moon.fill", playbackStatus) }
+        if checkingOutput { return ("speaker.wave.2", playbackStatus) }
+        if planRun?.nextStart != nil { return ("moon", playbackStatus) }
         if armed != nil { return ("clock", playbackStatus) }
         switch state {
-        case .idle: return ("flame.fill", playbackStatus)
+        case .idle: return ("flame", playbackStatus)
         case .preparing: return ("hourglass", playbackStatus)
-        case .stopping: return ("stop.fill", playbackStatus)
+        case .stopping: return ("stop", playbackStatus)
+        case .paused, .pausing: return ("pause", playbackStatus)
+        case .completed where planRun?.phase == .cancelled: return ("flame", playbackStatus)
         case .playing where settings.selectedProgram == .fullCycle:
             let step = Cycle.step(at: Double(elapsed))
-            if step == 1 || step == 5 { return ("moon.fill", t("Rest")) }
+            if step == 1 || step == 5 { return ("moon", t("Rest")) }
             return (playbackSymbol, playbackStatus)
         default: return (playbackSymbol, playbackStatus)
         }
@@ -96,11 +98,8 @@ struct MenuBarReading: Equatable {
             ?? reading.map { $0.title + " " + $0.value }
         let detail = status.label + (value.map { ", " + $0 } ?? "")
         return HStack(spacing: 4) {
-            if let ring {
-                Image(nsImage: ring.image).renderingMode(.template)
-            } else {
-                Image(systemName: status.symbol)
-            }
+            Image(nsImage: MenuBarIcon.image(symbol: status.symbol, ring: ring))
+                .renderingMode(.original)
             if let reading { Text(verbatim: reading.value).monospacedDigit() }
         }
         .fixedSize()

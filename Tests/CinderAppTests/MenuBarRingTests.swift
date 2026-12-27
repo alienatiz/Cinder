@@ -18,14 +18,15 @@ final class MenuBarRingTests: XCTestCase {
         for (elapsed, percent) in [(-1, 0), (720, 10), (3600, 50), (7199, 99), (7201, 100)] {
             let ring = try XCTUnwrap(MenuBarRing(model: model, elapsed: elapsed))
             XCTAssertEqual(ring.percent, percent)
-            XCTAssertTrue(ring.image.isTemplate)
-            XCTAssertTrue(ring.image === ring.image)
-            XCTAssertEqual(ring.image.size, NSSize(width: 18, height: 18))
+            let image = MenuBarIcon.image(symbol: ring.symbol, ring: ring)
+            XCTAssertFalse(image.isTemplate)
+            XCTAssertTrue(image === MenuBarIcon.image(symbol: ring.symbol, ring: ring))
+            XCTAssertEqual(image.size, NSSize(width: 20, height: 20))
         }
-        XCTAssertEqual(MenuBarRing(model: model, elapsed: 720)?.symbol, "play.fill")
-        XCTAssertEqual(MenuBarRing(model: model, elapsed: 900)?.symbol, "moon.fill")
+        XCTAssertEqual(MenuBarRing(model: model, elapsed: 720)?.symbol, "play")
+        XCTAssertEqual(MenuBarRing(model: model, elapsed: 900)?.symbol, "moon")
         model.state = .paused
-        XCTAssertEqual(MenuBarRing(model: model, elapsed: 900)?.symbol, "pause.fill")
+        XCTAssertEqual(MenuBarRing(model: model, elapsed: 900)?.symbol, "pause")
         for state in [PlaybackState.idle, .preparing, .stopping, .completed, .failed] {
             model.state = state
             XCTAssertNil(MenuBarRing(model: model, elapsed: 1800))

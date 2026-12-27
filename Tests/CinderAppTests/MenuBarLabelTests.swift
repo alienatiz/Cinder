@@ -58,13 +58,47 @@ final class MenuBarLabelTests: XCTestCase {
         XCTAssertNil(reading())
     }
 
+    @MainActor func testMenuIconUsesWhiteStrokesOnTransparentBackground() throws {
+        for symbol in ["flame", "waveform", "moon", "pause", "stop", "clock", "hourglass",
+                       "checkmark.circle", "exclamationmark.triangle", "speaker.wave.2"] {
+            let icon = MenuBarIcon.image(symbol: symbol, ring: nil)
+            XCTAssertFalse(icon.isTemplate, symbol)
+            XCTAssertEqual(icon.size, NSSize(width: 20, height: 20))
+            XCTAssertTrue(icon === MenuBarIcon.image(symbol: symbol, ring: nil))
+            let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 40, pixelsHigh: 40,
+                                                        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                                        isPlanar: false, colorSpaceName: .deviceRGB,
+                                                        bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = icon.size
+            let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: bitmap))
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = context
+            icon.draw(in: NSRect(origin: .zero, size: icon.size))
+            NSGraphicsContext.restoreGraphicsState()
+            var white = 0
+            for y in 0..<40 {
+                for x in 0..<40 {
+                    let pixel = try XCTUnwrap(bitmap.colorAt(x: x, y: y))
+                    if pixel.alphaComponent > 0.8 && min(pixel.redComponent, pixel.greenComponent, pixel.blueComponent) > 0.9 {
+                        white += 1
+                    }
+                }
+            }
+            XCTAssertGreaterThan(white, 40, symbol)
+            XCTAssertEqual(bitmap.colorAt(x: 0, y: 0)?.alphaComponent, 0, symbol)
+            if symbol == "flame" {
+                XCTAssertLessThan(white, 540, "The flame should stay hollow.")
+            }
+        }
+    }
+
     @MainActor func testStatusSymbolsAreAvailableAndFollowTransportEvenInIconMode() {
         let model = fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
         model.menuBarDisplay = .icon
-        for (state, symbol) in [(PlaybackState.idle, "flame.fill"), (.preparing, "hourglass"),
-                                (.playing, "waveform"), (.pausing, "pause.fill"), (.paused, "pause.fill"),
-                                (.stopping, "stop.fill"), (.completed, "checkmark.circle"),
+        for (state, symbol) in [(PlaybackState.idle, "flame"), (.preparing, "hourglass"),
+                                (.playing, "waveform"), (.pausing, "pause"), (.paused, "pause"),
+                                (.stopping, "stop"), (.completed, "checkmark.circle"),
                                 (.failed, "exclamationmark.triangle")] {
             model.state = state
             let status = model.menuBarStatus(elapsed: 0)
@@ -74,7 +108,7 @@ final class MenuBarLabelTests: XCTestCase {
         }
         model.state = .playing
         for elapsed in [900, 1199, 3300, 3599, 4500] {
-            XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).symbol, "moon.fill")
+            XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).symbol, "moon")
             XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).label, model.t("Rest"))
         }
         for elapsed in [899, 1200, 3299, 3600] {
@@ -117,10 +151,10 @@ final class MenuBarLabelTests: XCTestCase {
         model.planRun?.finishSession(at: now)
         model.armed = model.planRun?.nextStart
         model.state = .completed
-        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "moon.fill")
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "moon")
         XCTAssertEqual(MenuBarReading(model: model, elapsed: 0, now: now.addingTimeInterval(1.2))?.value, "00:14:59")
         model.cancelSchedule()
-        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "flame.fill")
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "flame")
         XCTAssertNil(MenuBarReading(model: model, elapsed: 0, now: now))
     }
 
