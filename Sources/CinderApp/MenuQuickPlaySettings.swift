@@ -13,17 +13,6 @@ import CinderCore
             ? Cycle.time(model.settings.durationSeconds)
             : model.t(model.settings.selectedPlan.mode.label)
     }
-    private var draftIssue: String? {
-        do {
-            let hours = try PlaybackDuration.hours(fromMinutes: draftMinutes)
-            var settings = model.settings
-            settings.hours = hours
-            var plan = settings.selectedPlan; plan.mode = .custom; settings.playbackPlan = plan
-            try settings.validatePlayback()
-            return nil
-        } catch { return model.t(error.localizedDescription) }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -67,6 +56,7 @@ import CinderCore
                 .accessibilityValue(Text(durationLabel))
             }
             if editingDuration {
+                let draftIssue = model.durationIssue(minutes: draftMinutes)
                 DurationFields(minutes: $draftMinutes, model: model)
                 if let issue = draftIssue {
                     Text(issue).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)

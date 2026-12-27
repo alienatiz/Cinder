@@ -144,7 +144,7 @@ struct CompactClock {
             Spacer(minLength: 0)
             Text(GainPolicy.display(gain)).monospacedDigit().fixedSize()
         }.font(.callout).foregroundStyle(.secondary)
-        if let problem = model.error ?? (model.isLocked ? nil : model.musicProblem) {
+        if let problem = model.startIssue ?? model.error {
             Label(model.t(problem), systemImage: "exclamationmark.triangle")
                 .font(.callout).lineLimit(2).help(model.t(problem))
         }

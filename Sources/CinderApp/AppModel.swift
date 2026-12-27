@@ -350,7 +350,7 @@ import CinderStorage
     }
     var canCheckOutput: Bool { !isLocked && device != nil && rateProblem == nil }
     var musicProblem: String? {
-        if goalSelected && goalTiming == nil { return t("Target reached") }
+        if goalSelected && goalTiming == nil { return t("Choose a new goal or another session plan.") }
         return musicProblem(for: runSettings)
     }
     func musicProblem(for settings: SessionSettings) -> String? {
@@ -463,8 +463,7 @@ import CinderStorage
     }
     func start() {
         guard !isLocked else { return }
-        guard device != nil else { error = t("Select an output device first."); return }
-        if let musicProblem { error = musicProblem; return }
+        if let startIssue { error = startIssue; return }
         do {
             planRun = !goalSelected && settings.selectedPlan.mode == .split40
                 ? try PlaybackPlanRun(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)

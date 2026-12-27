@@ -1,6 +1,7 @@
 import XCTest
 import CinderCore
 import CinderStorage
+@testable import CinderAudio
 @testable import CinderPlatform
 @testable import CinderApp
 
@@ -150,6 +151,42 @@ final class MenuQuickPlayTests: XCTestCase {
         model.start()
         XCTAssertEqual(model.state, .idle)
         XCTAssertNotNil(model.error)
+    }
+
+    @MainActor func testStartGuidanceTracksCustomDurationAndPlaylistIndependently() throws {
+        let (model, store) = try fixture()
+        defer { cleanup(model, store) }
+        model.selectOutput("test-output")
+        model.outputRate = 384000
+        let draft = try XCTUnwrap(model.durationIssue(minutes: 30))
+        model.applyMinutes(30)
+        XCTAssertEqual(model.startIssue, draft)
+        XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
+        model.settings.program = .music
+        XCTAssertEqual(model.startIssue, model.t("Choose tracks or Preset Music in Music."))
+        model.musicInspection = [280, 290, 297, 208].enumerated().map { i, seconds in
+            MusicInspection(path: "/test/\(i).flac", format: "FLAC", seconds: Double(seconds),
+                            sampleRate: 96000, channels: 2, bits: 24, issue: nil, detail: "")
+        }
+        model.music = model.musicInspection.map(\.path)
+        model.selectedMusic = Set(model.music)
+        XCTAssertEqual(model.musicSeconds, 1075)
+        XCTAssertEqual(model.startIssue, model.t("Select at most 10 minutes of music in total."))
+        model.start()
+        XCTAssertEqual(model.error, model.startIssue)
+        model.settings.program = .pink
+        XCTAssertNil(model.startIssue)
+        XCTAssertTrue(model.canStart)
+        model.settings.program = .music
+        model.selectedMusic = Set(model.music.prefix(2))
+        XCTAssertNil(model.startIssue)
+        XCTAssertTrue(model.canPerformPrimaryPlaybackAction)
+        XCTAssertEqual(model.settings.durationMinutes, 30)
+        model.libraryBusy = true
+        XCTAssertEqual(model.startIssue, model.t("Checking music…"))
+        model.libraryBusy = false
+        model.selectOutput("")
+        XCTAssertEqual(model.startIssue, model.t("Select an output device first."))
     }
 
     @MainActor func testSharedControlsFollowPlaybackTransitions() throws {

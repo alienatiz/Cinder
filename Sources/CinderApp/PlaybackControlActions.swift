@@ -25,7 +25,15 @@ extension AppModel {
         }
     }
 
-    var canStart: Bool { !isLocked && device != nil && musicProblem == nil }
+    /// When a session owns the controls, its status takes the place of setup guidance.
+    var startIssue: String? {
+        if libraryBusy { return t("Checking music…") }
+        guard !isLocked else { return nil }
+        guard device != nil else { return t("Select an output device first.") }
+        return musicProblem
+    }
+
+    var canStart: Bool { !isLocked && startIssue == nil }
     var canTogglePause: Bool { state == .playing || state == .paused }
     var canStop: Bool { musicTransport.active || checkingOutput || ((state.locksSettings || armed != nil) && state != .stopping) }
 

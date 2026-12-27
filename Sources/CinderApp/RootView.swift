@@ -79,7 +79,16 @@ private struct PlaybackBar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Label(model.playbackStatus, systemImage: model.playbackSymbol).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            Group {
+                if let issue = model.startIssue {
+                    Label(issue, systemImage: "exclamationmark.triangle")
+                        .symbolRenderingMode(.multicolor)
+                        .font(.callout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                        .help(issue)
+                } else {
+                    Label(model.playbackStatus, systemImage: model.playbackSymbol).font(.headline)
+                }
+            }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             PlaybackButtons(model: model)
             Button { model.tab = 2 } label: {
                 VStack(alignment: .trailing, spacing: 2) {
@@ -161,9 +170,6 @@ struct Panel<Content: View, Accessory: View>: View {
                     SessionResultView(model: model, record: result)
                 } else {
                     CurrentProgressView(model: model)
-                }
-                if !model.checkingOutput, let issue = model.musicProblem {
-                    Label(issue, systemImage: "exclamationmark.triangle").lineLimit(2).help(issue)
                 }
                 Label(model.t("Run with earphones out of your ears. Start with low system/DAC volume."), systemImage: "earbuds")
                     .font(.callout)

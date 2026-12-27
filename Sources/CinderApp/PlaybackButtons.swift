@@ -9,10 +9,14 @@ struct PlaybackButtons: View {
     @Environment(\.cinderTheme) private var theme
 
     private var primary: some View {
-        Button(action: model.performPrimaryPlaybackAction) {
+        let hint = editing ? model.t("Apply the duration to start.") : model.startIssue
+        return Button(action: model.performPrimaryPlaybackAction) {
             Label(model.t(model.primaryPlaybackTitle), systemImage: model.state == .playing || model.musicTransport.playing ? "pause.fill" : "play.fill")
                 .frame(minWidth: 90, minHeight: 24)
-        }.disabled(editing || !model.canPerformPrimaryPlaybackAction)
+        }
+        .disabled(editing || !model.canPerformPrimaryPlaybackAction)
+        .accessibilityHint(Text(hint ?? ""))
+        .help(hint ?? model.t(model.primaryPlaybackTitle))
     }
 
     private var stop: some View {

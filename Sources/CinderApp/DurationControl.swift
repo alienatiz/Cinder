@@ -59,7 +59,12 @@ import CinderCore
                         Button("\(minutes / 60) h") { draftMinutes = minutes }.controlSize(.large)
                     }
                 }
-                Text(model.t("Choose 1 minute to 1000 hours in whole minutes.")).foregroundStyle(.secondary)
+                if let issue = model.durationIssue(minutes: draftMinutes) {
+                    Label(issue, systemImage: "exclamationmark.triangle")
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(model.t("Choose 1 minute to 1000 hours in whole minutes.")).foregroundStyle(.secondary)
+                }
                 HStack {
                     Button(model.t("Cancel")) { editing = false }
                     Spacer()

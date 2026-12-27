@@ -2,6 +2,17 @@ import Foundation
 import CinderCore
 
 extension AppModel {
+    func durationIssue(minutes: Int) -> String? {
+        do {
+            let hours = try PlaybackDuration.hours(fromMinutes: minutes)
+            var settings = self.settings
+            settings.hours = hours
+            var plan = settings.selectedPlan; plan.mode = .custom; settings.playbackPlan = plan
+            try settings.validatePlayback()
+            return nil
+        } catch { return t(error.localizedDescription) }
+    }
+
     func sessionDate(_ date: Date, time: Date.FormatStyle.TimeStyle = .shortened) -> String {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: time).locale(Locale(identifier: language)))
     }

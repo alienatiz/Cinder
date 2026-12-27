@@ -66,7 +66,7 @@ import CinderCore
                         .lineLimit(2).help(model.musicSummary)
                         .accessibilityHint(Text(fallback ? model.musicSummary : ""))
                 }
-                if let issue = model.musicProblem { warning(issue) }
+                if !editingDuration, let issue = model.startIssue { warning(issue) }
             }
             if let error = model.error { warning(model.t(error)) }
             if !model.showsMusicControls {
