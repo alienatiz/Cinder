@@ -12,9 +12,12 @@ struct MusicView: View {
             if model.settings.selectedMusicSource == .library && model.music.isEmpty {
                 emptyLibrary
             } else {
-                Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
-                    ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
-                }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
+                HStack {
+                    Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
+                        ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
+                    }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
+                    playerButton
+                }
                 if model.settings.selectedMusicSource == .preset {
                     PresetMusicView(model: model)
                 } else {
@@ -22,6 +25,11 @@ struct MusicView: View {
                 }
             }
         }
+    }
+    private var playerButton: some View {
+        Button { model.openPlayer() } label: {
+            Label(model.t("Music player"), systemImage: "play.circle")
+        }.disabled(model.isLocked).help(model.t("Player tooltip"))
     }
     private var emptyLibrary: some View {
         VStack(spacing: 16) {
@@ -37,6 +45,7 @@ struct MusicView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(model.t("Add tracks from your Mac or choose a built-in preset."))
                 HStack(spacing: 12) {
+                    playerButton
                     Button(action: model.chooseMusic) { Label(model.t("Add music…"), systemImage: "plus") }
                         .buttonStyle(PlaybackButtonStyle(prominent: true))
                     Button { model.selectMusicSource(.preset) } label: {

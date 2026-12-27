@@ -20,6 +20,23 @@ enum AudioEngineCompatibility {
         }
     }
 
+    static func currentOutput(on node: AVAudioOutputNode) -> AudioDeviceID? {
+        func read(_ unit: AudioUnit?) -> AudioDeviceID? {
+            guard let unit else { return nil }
+            var id = AudioDeviceID(kAudioObjectUnknown)
+            var size = UInt32(MemoryLayout.size(ofValue: id))
+            guard AudioUnitGetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global,
+                                       0, &id, &size) == noErr else { return nil }
+            return id
+        }
+        if #available(macOS 27.0, *) {
+            var result: AudioDeviceID?
+            node.withAudioUnit { result = read($0) }
+            return result
+        }
+        return read(node.audioUnit)
+    }
+
     static func connect(_ source: AVAudioNode, to destination: AVAudioNode,
                         in engine: AVAudioEngine, format: AVAudioFormat) throws {
         if #available(macOS 27.0, *) {

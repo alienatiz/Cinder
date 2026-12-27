@@ -34,7 +34,7 @@ public struct MusicInspection: Identifiable, Sendable {
         return Double(rate)
     }
 
-    public static func inspect(_ paths: [String]) -> [MusicInspection] {
+    public static func inspect(_ paths: [String], forPlayer: Bool = false) -> [MusicInspection] {
         paths.compactMap { path -> MusicInspection? in
             guard !Task.isCancelled else { return nil }
             var codec = "Unknown"
@@ -59,8 +59,9 @@ public struct MusicInspection: Identifiable, Sendable {
                 codec = header.prefix(4) == Data("fLaC".utf8) ? "FLAC" : (String(bytes: bytes, encoding: .ascii)?.trimmingCharacters(in: .whitespaces).uppercased() ?? "PCM")
                 let rate = file.processingFormat.sampleRate
                 let channels = file.processingFormat.channelCount
-                guard file.length > 0, (1...2).contains(channels), (8000...96000).contains(rate) else {
-                    return Self(path: path, format: codec, seconds: rate > 0 ? Double(file.length) / rate : 0, sampleRate: rate, channels: channels, bits: source.mBitsPerChannel, issue: "Music must be nonempty mono/stereo, 8–96 kHz.", detail: "")
+                let maximumRate: Double = forPlayer ? 384000 : 96000
+                guard file.length > 0, (1...2).contains(channels), (8000...maximumRate).contains(rate) else {
+                    return Self(path: path, format: codec, seconds: rate > 0 ? Double(file.length) / rate : 0, sampleRate: rate, channels: channels, bits: bitDepth, issue: forPlayer ? "Unsupported player file" : "Music must be nonempty mono/stereo, 8–96 kHz.", detail: "")
                 }
                 guard let probe = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 4096) else { throw CinderError.audio("Cannot allocate music conversion buffers.") }
                 try file.read(into: probe)

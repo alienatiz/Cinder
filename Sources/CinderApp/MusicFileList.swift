@@ -104,6 +104,9 @@ struct MusicFileList: View {
                                     in: RoundedRectangle(cornerRadius: 7))
                         .onHover { inside in hoveredPath = inside ? item.path : nil }
                         .help(item.path)
+                        Button { model.openPlayer(path: item.path) } label: {
+                            Label(model.t("Music player"), systemImage: "play.circle").labelStyle(.iconOnly)
+                        }.disabled(model.isLocked).help(model.t("Player tooltip"))
                         if item.issue == nil {
                             Button { comparing = item } label: {
                                 Label(model.t("Compare formats"), systemImage: "arrow.left.arrow.right").labelStyle(.iconOnly)

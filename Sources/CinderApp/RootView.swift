@@ -49,6 +49,10 @@ struct RootView: View {
             Divider()
             PlaybackBar(model: model)
         }
+        .sheet(isPresented: Binding(get: { model.showingPlayer }, set: { if !$0 { model.closePlayer() } })) {
+            MusicPlayerView(model: model, transport: model.musicTransport)
+                .onDisappear { if model.showingPlayer { model.closePlayer() } }
+        }
         .sheet(isPresented: $model.showingEarphoneCheck) {
             EarphoneCheckView(model: model)
         }

@@ -79,6 +79,38 @@ import CinderStorage
     @Published var notificationMessage = ""
     let notifications: any SessionNotifying
     var notificationTask: Task<Void, Never>?
+    let musicTransport = MusicTransport()
+    @Published private(set) var showingPlayer = false
+    func openPlayer(path: String? = nil) {
+        guard !isLocked else { return }
+        var tracks: [MusicTransport.Track]
+        let selected: Int
+        if settings.selectedMusicSource == .preset {
+            tracks = PresetMusic.allCases.compactMap { item in
+                guard let file = try? resourceFiles.url(filename: item.filename) else { return nil }
+                return MusicTransport.Track(title: item.label, path: file.path)
+            }
+            selected = tracks.firstIndex { $0.title == settings.selectedMusicPreset.label } ?? 0
+        } else {
+            tracks = music.map { MusicTransport.Track(title: URL(fileURLWithPath: $0).lastPathComponent, path: $0) }
+            selected = tracks.firstIndex { $0.path == path } ?? 0
+        }
+        refreshOutputInfo()
+        showingPlayer = true
+        musicTransport.open(self, tracks: tracks, selected: selected)
+    }
+    func closePlayer() {
+        musicTransport.close()
+        showingPlayer = false
+    }
+    func selectPlayerOutput(_ uid: String) {
+        guard showingPlayer, !musicTransport.active, !musicTransport.busy,
+              devices.contains(where: { $0.uid == uid }) else { return }
+        if uid != selectedUID { musicTransport.setGain(min(GainPolicy.initial, settings.gainDB, musicTransport.gain)) }
+        selectedUID = uid
+        refreshOutputInfo()
+        saveUI()
+    }
     @Published var music: [String] = []
     @Published var musicInspection: [MusicInspection] = []
     var verifiedOutputs: [VerifiedOutput] = []
@@ -145,7 +177,7 @@ import CinderStorage
     private var outputCheckTask: Task<Void, Never>?
     var checkingOutput: Bool { outputCheckSeconds != nil }
     let modelIdentifier = AudioDevices.modelIdentifier
-    var isLocked: Bool { checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
+    var isLocked: Bool { showingPlayer || checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
     private let audio = PlaybackEngine()
@@ -252,6 +284,7 @@ import CinderStorage
         physicalOutput = device.flatMap(AudioDevices.physicalOutput)
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
+        if showingPlayer { musicTransport.validate(device, rate: deviceRate) }
         if let temporaryRate, temporaryRate.device != deviceRate {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
             restoreRate()
@@ -459,7 +492,7 @@ import CinderStorage
         guard state.locksSettings else { return }
         audio.stop(); state = .stopping; armTimer()
     }
-    var gainControlsDisabled: Bool { checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
+    var gainControlsDisabled: Bool { showingPlayer || checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
     var maximumAppGain: Double {
         guard let limit = activeEarphone?.maximumGainDB else { return GainPolicy.maximum }
         return max(GainPolicy.minimum, limit - Double(boost.db))
@@ -535,7 +568,7 @@ import CinderStorage
     }
     func mainWindowVisible(_ value: Bool) {
         mainWindowIsVisible = value
-        if !value { resetSpectrum() }
+        if !value { resetSpectrum(); if showingPlayer { closePlayer() } }
         armTimer()
     }
     var spectrumVisible: Bool {
@@ -613,6 +646,7 @@ import CinderStorage
         audio.shutdown(); awake.end(); state = .failed; armTimer(); error = t(failure.localizedDescription)
     }
     func shutdown() {
+        if showingPlayer { closePlayer() }
         updates.reset()
         if checkingOutput { endOutputCheck() }
         finishSessionRecord(.appQuit, snapshot: state == .preparing ? nil : audio.snapshot())

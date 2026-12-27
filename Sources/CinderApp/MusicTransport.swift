@@ -1,0 +1,187 @@
+import AppKit
+import CinderAudio
+import CinderCore
+import CinderPlatform
+import UniformTypeIdentifiers
+
+/// Owned by the player sheet. No playback plan, repeat timer or history writer.
+@MainActor final class MusicTransport: ObservableObject {
+    struct Track {
+        let title: String
+        let path: String
+    }
+    @Published private(set) var queue: [Track] = []
+    @Published private(set) var index = 0
+    @Published private(set) var source: MusicInspection?
+    @Published private(set) var position = 0.0
+    @Published private(set) var playing = false
+    @Published private(set) var busy = false
+    @Published private(set) var issue: String?
+    @Published private(set) var gain = GainPolicy.initial
+    @Published private(set) var outputRate: Double?
+    private var session: MusicPlayer?
+    private var inspection: Task<Void, Never>?
+    private let ticker = MainRunLoopTicker()
+    private var route: OutputDevice?
+    private var lastRefresh = ContinuousClock.now
+    private var generation = 0
+    private weak var owner: AppModel?
+    var active: Bool { session != nil }
+    var duration: Double { session?.duration ?? source?.seconds ?? 0 }
+
+    func open(_ model: AppModel, tracks: [Track], selected: Int) {
+        close()
+        owner = model
+        gain = min(model.settings.gainDB, GainPolicy.initial, model.maximumAppGain)
+        setQueue(tracks, selected: selected)
+    }
+
+    func chooseTracks() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.audio]
+        panel.allowsMultipleSelection = true
+        guard panel.runModal() == .OK, owner != nil else { return }
+        guard panel.urls.count <= 100 else { issue = "Select at most 100 files."; return }
+        setQueue(panel.urls.map { Track(title: $0.lastPathComponent, path: $0.path) }, selected: 0)
+    }
+
+    func setQueue(_ tracks: [Track], selected: Int) {
+        stop()
+        queue = tracks
+        index = tracks.indices.contains(selected) ? selected : 0
+        source = nil
+        issue = nil
+        if !tracks.isEmpty { select(index, autoplay: false) }
+    }
+
+    func select(_ next: Int, autoplay: Bool) {
+        guard queue.indices.contains(next) else { return }
+        stop()
+        index = next
+        source = nil
+        issue = nil
+        busy = true
+        let path = queue[next].path
+        let original = owner?.device
+        let ticket = generation
+        inspection = Task { [weak self] in
+            let work = Task.detached(priority: .userInitiated) { MusicInspection.inspect([path], forPlayer: true).first }
+            let result = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+            guard let self, !Task.isCancelled, ticket == self.generation else { return }
+            self.busy = false
+            self.inspection = nil
+            guard let result, result.issue == nil else {
+                self.issue = result?.issue ?? "Cannot decode this file."
+                return
+            }
+            self.source = result
+            if autoplay {
+                guard original == self.owner?.device, original != nil else { self.deviceChanged(); return }
+                self.toggle()
+            }
+        }
+    }
+
+    func setGain(_ value: Double) {
+        guard value.isFinite, let owner else { return }
+        gain = max(GainPolicy.minimum, min(owner.maximumAppGain, value))
+        session?.setGain(gain)
+    }
+
+    func toggle() {
+        guard let owner, owner.showingPlayer, let device = owner.device, let source, !busy else { return }
+        if playing {
+            session?.pause()
+            ticker.stop()
+            playing = false
+            return
+        }
+        issue = nil
+        do {
+            if let session {
+                try session.play()
+            } else {
+                guard owner.rateProblem == nil else { throw CinderError.audio("Unsupported device rate") }
+                setGain(gain)
+                let player = try MusicPlayer(track: source, output: device, gain: gain)
+                session = player
+                outputRate = player.outputRate
+                route = device
+                player.onDeviceChange = { [weak self] in self?.deviceChanged() }
+                player.onEnd = { [weak self] in
+                    guard let self else { return }
+                    if self.index + 1 < self.queue.count {
+                        self.select(self.index + 1, autoplay: true)
+                    } else { self.stop() }
+                }
+                try player.seek(to: position, playing: true)
+            }
+            playing = true
+            refresh()
+            guard playing else { return }
+            ticker.start(interval: 0.25) { [weak self] in self?.updatePosition() }
+        } catch { fail(error) }
+    }
+
+    func seek(_ seconds: Double) {
+        guard seconds.isFinite, duration > 0 else { return }
+        position = min(max(0, duration - 0.01), max(0, seconds))
+        do { try session?.seek(to: position, playing: playing) } catch { fail(error) }
+    }
+
+    private func updatePosition() {
+        guard let session else { return }
+        let next = session.position
+        if ContinuousClock.now - lastRefresh >= .seconds(2), let owner, let output = owner.device {
+            lastRefresh = .now
+            let rate = AudioDevices.sampleRate(output)
+            validate(output, rate: rate > 0 ? rate : nil)
+            let format = AudioDevices.physicalOutput(output)
+            if owner.physicalOutput != format { owner.physicalOutput = format }
+        }
+        if playing { position = next }
+    }
+
+    func refresh() {
+        guard let owner else { return }
+        owner.refreshOutputInfo()
+    }
+
+    func validate(_ current: OutputDevice?, rate: Double?) {
+        guard let route else { return }
+        if route != current || (rate != nil && rate != outputRate) { deviceChanged() }
+    }
+
+    private func deviceChanged() { fail(CinderError.deviceChanged) }
+    private func fail(_ error: Error) {
+        stop()
+        issue = error.localizedDescription
+    }
+
+    func stopPlayback() {
+        if busy { select(index, autoplay: false) }
+        else { stop() }
+    }
+
+    private func stop() {
+        generation += 1
+        inspection?.cancel()
+        inspection = nil
+        busy = false
+        ticker.stop()
+        session?.stop()
+        session = nil
+        playing = false
+        route = nil
+        outputRate = nil
+        position = 0
+    }
+
+    func close() {
+        stop()
+        owner = nil
+        source = nil
+        queue = []
+        issue = nil
+    }
+}
