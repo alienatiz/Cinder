@@ -36,7 +36,8 @@ bash Build-App.command
 ```
 
 Setup checks the host, versions, and resources, then resolves the pinned Yams
-dependency. Use `bash Setup-Mac.command --check-only` to inspect the environment
+and Sparkle dependencies. Build-App embeds Sparkle and its license in the app.
+Use `bash Setup-Mac.command --check-only` to inspect the environment
 without downloading dependencies. Check-Xcode builds and runs XCTest in the
 default language mode. Build-App runs tests and produces a release-configuration
 app at `dist/Cinder (Dev).app`; this configuration does not make it a stable release.
