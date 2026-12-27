@@ -57,6 +57,7 @@ struct MusicFileList: View {
     @State private var query = ""
     @State private var page = 0
     @State private var hoveredPath: String?
+    @State private var comparing: MusicInspection?
     private var items: [MusicInspection] {
         model.musicInspection.filter { query.isEmpty || URL(fileURLWithPath: $0.path).lastPathComponent.localizedCaseInsensitiveContains(query) }
     }
@@ -68,6 +69,19 @@ struct MusicFileList: View {
                 rows(on: index)
             }.frame(height: 250, alignment: .top)
             if pageCount > 1 { PageControls(model: model, page: $page, count: pageCount) }
+        }
+        .popover(item: $comparing) { track in
+            VStack(alignment: .leading, spacing: 12) {
+                Text(URL(fileURLWithPath: track.path).lastPathComponent).font(.headline).lineLimit(1)
+                if let device = model.device {
+                    Label(device.name, systemImage: "speaker.wave.2").lineLimit(1)
+                } else {
+                    Text(model.t("Select output to see conversion details."))
+                }
+                FormatComparison(model: model, source: track, output: model.physicalOutput)
+            }.padding(20).frame(width: 550)
+                .onAppear { model.refreshOutputInfo() }
+                .onExitCommand { comparing = nil }
         }
     }
 
@@ -91,6 +105,9 @@ struct MusicFileList: View {
                         .onHover { inside in hoveredPath = inside ? item.path : nil }
                         .help(item.path)
                         if item.issue == nil {
+                            Button { comparing = item } label: {
+                                Label(model.t("Compare formats"), systemImage: "arrow.left.arrow.right").labelStyle(.iconOnly)
+                            }.help(model.t("Compare formats"))
                             let depth = item.bits == 0 ? "\n" + model.t("Bit depth unknown") : ""
                             InfoHint(summary: model.t("Music verification tooltip"), text: model.t("Music verification help") + depth,
                                      symbol: "checkmark.circle", label: model.t("Header and initial decode"), tint: .primary)

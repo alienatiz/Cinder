@@ -87,6 +87,7 @@ import CinderStorage
     private var runObservation: OutputObservation?
     @Published var outputRate = 0.0
     @Published var outputDetails: OutputDeviceDetails?
+    @Published var physicalOutput: PhysicalOutput?
     @Published var selectedMusic = Set<String>()
     var playbackMusic: [String] { music.filter { selectedMusic.contains($0) } }
     var musicSeconds: Double { musicInspection.reduce(0) { selectedMusic.contains($1.path) ? $0 + $1.seconds : $0 } }
@@ -248,6 +249,7 @@ import CinderStorage
     }
     func refreshOutputInfo() {
         monitor.watchRate(of: device) { [weak self] in self?.refreshOutputInfo() }
+        physicalOutput = device.flatMap(AudioDevices.physicalOutput)
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
         if let temporaryRate, temporaryRate.device != deviceRate {

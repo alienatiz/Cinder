@@ -1,4 +1,6 @@
 import XCTest
+import CoreAudio
+import SwiftUI
 import CinderAudio
 import CinderCore
 import CinderStorage
@@ -45,6 +47,37 @@ final class MusicFormatTests: XCTestCase {
         XCTAssertEqual(model.musicFormat(codec: "FLAC", bits: 24, rate: 96000, channels: 1), "FLAC  24비트  96 kHz  1채널")
     }
 
+    func testPhysicalPCMUsesValidBitsAndRejectsUnknownFormats() throws {
+        var stream = AudioStreamBasicDescription()
+        XCTAssertNil(PhysicalOutput(stream))
+        stream.mSampleRate = 384000
+        stream.mChannelsPerFrame = 2
+        stream.mBitsPerChannel = 16
+        stream.mBytesPerFrame = 8
+        stream.mFormatID = kAudioFormatLinearPCM
+        XCTAssertEqual(PhysicalOutput(stream)?.pcmBitRate, 12_288_000)
+        stream.mBitsPerChannel = 24
+        XCTAssertEqual(PhysicalOutput(stream)?.pcmBitRate, 18_432_000)
+        stream.mBitsPerChannel = 0
+        XCTAssertNil(PhysicalOutput(stream)?.pcmBitRate)
+        stream.mFormatID = kAudioFormatMPEG4AAC
+        XCTAssertNil(PhysicalOutput(stream))
+    }
+
+    @MainActor func testFormatRowsHandleUnavailableHardware() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Sources/CinderApp/Resources/preset-balanced.flac")
+        let source = try XCTUnwrap(MusicInspection.inspect([file.path]).first)
+        for language in ["ko", "en", "ja"] {
+            model.language = language
+            let view = FormatComparison(model: model, source: source, output: nil).frame(width: 510)
+            XCTAssertLessThanOrEqual(NSHostingView(rootView: view).fittingSize.height, 340)
+        }
+    }
+
     func testEveryBuiltInTrackMatchesTheDisplayedSourceFormat() throws {
         let resources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("Sources/CinderApp/Resources")
@@ -56,6 +89,10 @@ final class MusicFormatTests: XCTestCase {
             XCTAssertEqual(track.bits, 24)
             XCTAssertEqual(track.sampleRate, 48000)
             XCTAssertEqual(track.channels, 2)
+            XCTAssertEqual(track.pcmBitRate, 2_304_000)
+            let encoded = try XCTUnwrap(track.fileBitRate)
+            XCTAssertGreaterThan(encoded, 0)
+            XCTAssertLessThan(encoded, try XCTUnwrap(track.pcmBitRate))
         }
     }
 }
