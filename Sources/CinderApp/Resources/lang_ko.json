@@ -1,4 +1,11 @@
 {
+  "Session progress": "회차 진행률",
+  "Plan finish time": "계획 종료 예상 시각",
+  "Menu bar": "메뉴 막대",
+  "During playback": "재생 중 표시",
+  "Icon only": "아이콘만",
+  "Elapsed time": "경과 시간",
+  "Menu bar timing help": "경과 시간, 남은 시간과 진행률은 이번 회차 기준입니다. 종료 예상 시각에는 남은 회차와 휴식이 모두 포함됩니다.",
   "Swipe between pages": "목록 위에서 두 손가락으로 좌우로 쓸어넘기세요.",
   "Decrease %@": "%@ 줄이기",
   "Increase %@": "%@ 늘리기",

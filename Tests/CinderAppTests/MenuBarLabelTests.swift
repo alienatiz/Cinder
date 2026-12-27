@@ -32,6 +32,49 @@ final class MenuBarLabelTests: XCTestCase {
         XCTAssertEqual(MenuBarReading(model: model, elapsed: 3601, now: now)?.value, "00:00:00")
     }
 
+    @MainActor func testDisplayModesAndPausedFinish() throws {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        model.state = .playing
+        model.planRun = try PlaybackPlanRun(plan: PlaybackPlan(mode: .split40, sessionMinutes: 1200, restMinutes: 15),
+                                           customMinutes: 60, program: .fullCycle)
+        model.snapshot.elapsed = 18000
+        func reading() -> String? { MenuBarReading(model: model, elapsed: 18000, now: now)?.value }
+        XCTAssertEqual(reading(), "15:00:00")
+        model.menuBarDisplay = .elapsed
+        XCTAssertEqual(reading(), "05:00:00")
+        model.menuBarDisplay = .progress
+        XCTAssertEqual(reading(), "25%")
+        XCTAssertEqual(MenuBarReading(model: model, elapsed: 71999, now: now)?.value, "99%")
+        model.menuBarDisplay = .finish
+        let end = now.addingTimeInterval(35 * 3600 + 900)
+        XCTAssertEqual(reading(), end.formatted(date: .omitted, time: .shortened))
+        model.state = .paused
+        XCTAssertNil(reading())
+        model.menuBarDisplay = .icon
+        XCTAssertNil(reading())
+        model.armed = now
+        XCTAssertNil(reading())
+    }
+
+    @MainActor func testOlderPreferencesAndRelaunch() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = SettingsStore(directory: directory)
+        try store.saveUI(UIPreferences(language: "ja", appearance: "dark", needle: true))
+        let model = AppModel(storage: store)
+        XCTAssertEqual(model.menuBarDisplay, .remaining)
+        model.menuBarDisplay = .progress
+        model.shutdown()
+        let restored = AppModel(storage: store)
+        defer { restored.shutdown() }
+        XCTAssertEqual(restored.menuBarDisplay, .progress)
+        XCTAssertEqual(restored.language, "ja")
+        XCTAssertEqual(restored.appearance, "dark")
+        XCTAssertTrue(restored.needle)
+    }
+
     @MainActor func testScheduleUsesStartTimeAndSplitRestCountsDownToNextSession() throws {
         let model = fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }

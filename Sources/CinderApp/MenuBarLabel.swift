@@ -2,12 +2,24 @@ import SwiftUI
 import Combine
 import CinderCore
 
+extension MenuBarDisplay {
+    var label: String {
+        switch self {
+        case .icon: "Icon only"
+        case .elapsed: "Elapsed time"
+        case .remaining: "Remaining session time"
+        case .progress: "Session progress"
+        case .finish: "Plan finish time"
+        }
+    }
+}
+
 struct MenuBarReading: Equatable {
     let title: String
     let value: String
 
     @MainActor init?(model: AppModel, elapsed: Int, now: Date) {
-        guard !model.checkingOutput else { return nil }
+        guard !model.checkingOutput, model.menuBarDisplay != .icon else { return nil }
         if let next = model.planRun?.nextStart {
             title = model.t("Next session")
             value = Cycle.time(ceil(max(0, next.timeIntervalSince(now))))
@@ -16,8 +28,18 @@ struct MenuBarReading: Equatable {
             value = start.formatted(date: .omitted, time: .shortened)
         } else {
             guard [.playing, .pausing, .paused].contains(model.state) else { return nil }
-            title = model.t("Remaining session time")
-            value = Cycle.time(max(0, model.sessionDurationSeconds - Double(elapsed)))
+            title = model.t(model.menuBarDisplay.label)
+            let duration = max(1, Int(model.sessionDurationSeconds))
+            let position = min(duration, max(0, elapsed))
+            switch model.menuBarDisplay {
+            case .icon: return nil
+            case .elapsed: value = Cycle.time(Double(position))
+            case .remaining: value = Cycle.time(Double(duration - position))
+            case .progress: value = "\(position * 100 / duration)%"
+            case .finish:
+                guard let end = model.estimatedPlanEnd(at: now) else { return nil }
+                value = end.formatted(date: .omitted, time: .shortened)
+            }
         }
     }
 }
@@ -33,7 +55,7 @@ struct MenuBarReading: Equatable {
 
     var body: some View {
         Group {
-            if model.planRun?.nextStart != nil {
+            if model.menuBarDisplay != .icon, model.planRun?.nextStart != nil {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     label(at: context.date)
                 }

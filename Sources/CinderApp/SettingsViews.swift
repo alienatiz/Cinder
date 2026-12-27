@@ -63,13 +63,25 @@ struct SettingsView: View {
 
     private var appearance: some View {
         HStack(alignment: .top, spacing: 16) {
-            Panel(title: model.t("Language")) {
-                Picker(model.t("Language"), selection: $model.language) {
-                    Text("English").tag("en")
-                    Text("한국어").tag("ko")
-                    Text("日本語").tag("ja")
-                }.pickerStyle(.radioGroup).labelsHidden()
-                Text(model.t("UI settings are saved automatically.")).font(.callout).foregroundStyle(.secondary)
+            VStack(spacing: 16) {
+                Panel(title: model.t("Language")) {
+                    Picker(model.t("Language"), selection: $model.language) {
+                        Text("English").tag("en")
+                        Text("한국어").tag("ko")
+                        Text("日本語").tag("ja")
+                    }.pickerStyle(.radioGroup).labelsHidden()
+                    Text(model.t("UI settings are saved automatically.")).font(.callout).foregroundStyle(.secondary)
+                }
+                Panel(title: model.t("Menu bar")) {
+                    Picker(model.t("During playback"), selection: $model.menuBarDisplay) {
+                        ForEach(MenuBarDisplay.allCases, id: \.self) { mode in
+                            Text(model.t(mode.label)).tag(mode)
+                        }
+                    }
+                    .onChange(of: model.menuBarDisplay) { _, _ in model.saveUI() }
+                    Text(model.t("Menu bar timing help")).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Panel(title: model.t("Appearance")) {
                 Picker(model.t("Theme"), selection: Binding(get: { model.themeChoice }, set: { model.themeChoice = $0; model.chooseTheme() })) {

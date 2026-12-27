@@ -1,4 +1,11 @@
 {
+  "Session progress": "セッションの進捗率",
+  "Plan finish time": "プラン終了予定時刻",
+  "Menu bar": "メニューバー",
+  "During playback": "再生中の表示",
+  "Icon only": "アイコンのみ",
+  "Elapsed time": "経過時間",
+  "Menu bar timing help": "経過時間、残り時間、進捗率は現在のセッションが対象です。終了予定時刻には残りのセッションと休憩も含まれます。",
   "Swipe between pages": "リスト上で2本指で左右にスワイプします。",
   "Decrease %@": "%@を減らす",
   "Increase %@": "%@を増やす",

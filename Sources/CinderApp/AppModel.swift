@@ -28,6 +28,7 @@ import CinderStorage
     @Published var selectedUID = ""
     @Published var tab = 0 { didSet { armTimer(); if !spectrumVisible { resetSpectrum() } } }
     @Published var needle = false
+    @Published var menuBarDisplay: MenuBarDisplay = .remaining
     @Published var error: String?
     @Published var message = ""
     @Published var language = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko" : (Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "ja" : "en")
@@ -153,6 +154,7 @@ import CinderStorage
         do {
             if let ui = try storage.loadUI() {
                 language = ui.language; appearance = ui.appearance; needle = ui.needle
+                menuBarDisplay = ui.menuBarDisplay ?? .remaining
                 if devices.contains(where: { $0.uid == ui.outputUID }) {
                     selectedUID = ui.outputUID
                 }
@@ -377,7 +379,10 @@ import CinderStorage
         }
     }
     func persistUI() {
-        do { try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle, outputUID: selectedUID)) }
+        do {
+            try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle,
+                                             outputUID: selectedUID, menuBarDisplay: menuBarDisplay))
+        }
         catch { self.error = error.localizedDescription }
     }
     func active(_ value: Bool) {

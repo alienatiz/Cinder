@@ -1,4 +1,11 @@
 {
+  "Session progress": "Session progress",
+  "Plan finish time": "Estimated plan finish",
+  "Menu bar": "Menu bar",
+  "During playback": "During playback",
+  "Icon only": "Icon only",
+  "Elapsed time": "Elapsed time",
+  "Menu bar timing help": "Times and progress refer to this session. The estimated finish includes all sessions and rests.",
   "Swipe between pages": "Swipe left or right with two fingers over the list.",
   "Decrease %@": "Decrease %@",
   "Increase %@": "Increase %@",
