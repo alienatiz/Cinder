@@ -42,9 +42,7 @@ import CinderCore
         MenuBarExtra {
             MenuBarStatusView(model: model)
         } label: {
-            Image(systemName: "flame.fill")
-                .accessibilityLabel(Text("Cinder"))
-                .help(model.t("Cinder status and controls"))
+            MenuBarLabel(model: model)
                 .onAppear { delegate.model = model }
         }
         .menuBarExtraStyle(.window)

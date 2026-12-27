@@ -35,7 +35,7 @@ Built-in signals and music work without an account or internet connection.
 ## Features
 
 - **Quick Play:** Choose noise, music, a frequency sweep, or the 60-minute full cycle. Start, pause, resume, and stop in one view.
-- **Quick Play Lite:** Select an output and duration, control playback, and check status, remaining time, and scheduled starts from the menu bar.
+- **Quick Play Lite:** The menu bar shows the time left in the current session, the countdown between split sessions or the scheduled start time. Click the icon to select an output and duration or control playback.
 - **Diagnostics** in Quick Play and Output shows timing and silence events during burn-in. Press `⌥⌘G` while Cinder is active to mark a gap you hear. Session history and exports keep counts and the latest eight events. Device output is not measured.
 - **Continue plan** in the session summary or Settings → Session history resumes from the last checkpoint. Confirm the current output, gain and original profile. Remaining split rests are respected. Local music uses the current selection. Repeating schedules stay off.
 - **Compact Player** opens with `⌘5` or the small window button in Cinder and Quick Play Lite. Keep the timer and playback controls in a separate window. Closing either window keeps playback and schedules active.
