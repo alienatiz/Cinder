@@ -112,14 +112,14 @@ private struct BandBoostControl: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(model.t("Band boost")).font(.headline)
-                Picker(model.t("Band boost"), selection: Binding(
-                    get: { boost.band },
-                    set: { model.setBoost(BandBoost($0, db: boost.db)) }
-                )) {
-                    ForEach(BandBoost.Band.allCases, id: \.self) { band in
-                        Text(model.t(band.label)).tag(band)
-                    }
-                }.pickerStyle(.segmented).labelsHidden().disabled(!model.canAdjustBoost)
+                GlassSegmentedPicker(
+                    label: model.t("Band boost"), id: "band-boost", values: BandBoost.Band.allCases,
+                    selection: Binding(
+                        get: { boost.band },
+                        set: { model.setBoost(BandBoost($0, db: boost.db)) }
+                    )
+                ) { model.t($0.label) }
+                .disabled(!model.canAdjustBoost)
                 Spacer(minLength: 0)
                 InfoHint(summary: model.t("Band boost tooltip"), text: model.t("Band boost help"))
             }

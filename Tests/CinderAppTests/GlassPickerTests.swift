@@ -1,6 +1,8 @@
 import AppKit
 import SwiftUI
 import XCTest
+import CinderCore
+import CinderStorage
 @testable import CinderApp
 
 final class GlassPickerTests: XCTestCase {
@@ -21,6 +23,27 @@ final class GlassPickerTests: XCTestCase {
             if let width { XCTAssertEqual(glass.bounds.width, width) }
             width = glass.bounds.width
             if #available(macOS 27, *) { XCTAssertFalse(glass.effectIsInteractive) }
+        }
+    }
+
+    @MainActor func testBoostGlassFollowsPlaybackOnBothOutputPanels() throws {
+        guard #available(macOS 27, *) else { return }
+        _ = NSApplication.shared
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let workspace = NSWorkspace.shared
+        let effects = !workspace.accessibilityDisplayShouldReduceMotion &&
+                      !workspace.accessibilityDisplayShouldReduceTransparency
+        for detailed in [false, true] {
+            let host = NSHostingView(rootView: DigitalOutputView(model: model, detailed: detailed).frame(width: 530))
+            host.frame.size = host.fittingSize
+            for state in [PlaybackState.idle, .playing, .paused, .stopping] {
+                model.state = state
+                host.layoutSubtreeIfNeeded()
+                let picker = try XCTUnwrap(glass(in: host, id: "band-boost"))
+                XCTAssertEqual(picker.effectIsInteractive, effects && (state == .playing || state == .paused))
+            }
         }
     }
 
