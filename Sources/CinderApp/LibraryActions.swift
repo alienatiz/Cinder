@@ -142,9 +142,10 @@ extension AppModel {
         let file = storage.directory.appendingPathComponent("swift-theme-v1.json")
         if FileManager.default.fileExists(atPath: file.path) {
             do {
-                let saved = try Documents.read(ThemeState.self, at: file); try saved.theme?.validate()
-                themeChoice = saved.choice; customTheme = saved.theme; audiophile = saved.audiophile
-                if let theme = saved.theme { appearance = theme.prefersDark ? "dark" : "light" }
+                var saved = try Documents.read(ThemeState.self, at: file)
+                try saved.theme?.validate()
+                if saved.theme == nil { saved.choice = appearance }
+                themeState = saved
             } catch { self.error = error.localizedDescription }
         }
     }
@@ -157,8 +158,10 @@ extension AppModel {
         }
     }
     func applyNativeAppearance() {
-        NSApp.appearance = appearance == "system" ? nil : NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
-        for window in NSApp.windows { window.appearance = NSApp.appearance }
+        // All windows inherit the application appearance, including newly opened players.
+        let name: NSAppearance.Name? = appearance == "system" ? nil : (appearance == "dark" ? .darkAqua : .aqua)
+        guard let app = NSApp, app.appearance?.name != name else { return }
+        app.appearance = name.flatMap { NSAppearance(named: $0) }
     }
     var effectiveTheme: ThemeDocument? {
         if let customTheme { return customTheme }
@@ -166,30 +169,33 @@ extension AppModel {
         return themes.first { $0.id == (dark ? "cinder-dark" : "cinder-light") }
     }
     func persistTheme() {
-        do { try Documents.write(ThemeState(choice: themeChoice, theme: customTheme, audiophile: audiophile), to: storage.directory.appendingPathComponent("swift-theme-v1.json")) }
+        do { try Documents.write(themeState, to: storage.directory.appendingPathComponent("swift-theme-v1.json")) }
         catch { self.error = error.localizedDescription }
     }
-    func chooseTheme() {
-        if ["system", "light", "dark"].contains(themeChoice) { applyTheme(nil, mode: themeChoice) }
-        else if let theme = themes.first(where: { $0.id == themeChoice }) { applyTheme(theme, mode: theme.prefersDark ? "dark" : "light") }
+    func chooseTheme(_ choice: String) {
+        guard choice != themeState.choice else { return }
+        let theme = themes.first { $0.id == choice }
+        guard theme != nil || ["system", "light", "dark"].contains(choice) else { return }
+        applyTheme(theme, choice: choice)
     }
-    func applyTheme(_ theme: ThemeDocument?, mode: String) {
+    private func applyTheme(_ theme: ThemeDocument?, choice: String) {
+        let previousAppearance = appearance
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            let changedAppearance = appearance != mode
-            appearance = mode
-            if changedAppearance { applyNativeAppearance() }
-            customTheme = theme
-            hexColor = effectiveTheme?.colors[colorToken] ?? "#E3AD59"
+            themeState = ThemeState(choice: choice, theme: theme, audiophile: audiophile)
+            if previousAppearance != appearance {
+                applyNativeAppearance()
+                saveUI()
+            }
         }
-        saveUI(); saveTheme()
+        saveTheme()
     }
     func importTheme() {
         guard let url = openJSON() else { return }
         do {
             let theme = try Documents.read(ThemeDocument.self, at: url); try theme.validate()
-            themeChoice = "custom"; applyTheme(theme, mode: theme.prefersDark ? "dark" : "light")
+            applyTheme(theme, choice: "custom")
         } catch { self.error = error.localizedDescription }
     }
     func exportTheme() {
@@ -199,7 +205,7 @@ extension AppModel {
     func editColor(_ value: String) {
         guard ThemeDocument.validHex(value), var theme = effectiveTheme else { error = t("Use #RRGGBB."); return }
         theme.colors[colorToken] = value; theme.id = "custom"; theme.name = "Custom"
-        themeChoice = "custom"; applyTheme(theme, mode: theme.prefersDark ? "dark" : "light")
+        applyTheme(theme, choice: "custom")
     }
     func saveConnectedDevice() {
         guard let device else { return }

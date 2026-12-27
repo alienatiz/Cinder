@@ -83,7 +83,9 @@ final class CompactPlayerTests: XCTestCase {
     }
 
     @MainActor func testCompactControlsFitAllLanguagesAndThemes() {
-        _ = NSApplication.shared
+        let app = NSApplication.shared
+        let originalAppearance = app.appearance
+        defer { app.appearance = originalAppearance }
         let model = fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
         model.selectedUID = "test"
@@ -91,7 +93,7 @@ final class CompactPlayerTests: XCTestCase {
         for language in ["en", "ko", "ja"] {
             model.language = language
             for theme in [nil, model.themes.last] {
-                model.customTheme = theme
+                model.chooseTheme(theme?.id ?? "system")
                 let host = NSHostingView(rootView: CompactPlayerView(model: model))
                 XCTAssertEqual(host.fittingSize.width, 356, accuracy: 1)
                 XCTAssertLessThan(host.fittingSize.height, 220)

@@ -36,7 +36,6 @@ import CinderStorage
     @Published var language = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko" : (Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "ja" : "en") {
         didSet { widgetPublisher?.changed(self) }
     }
-    @Published var appearance = "system"
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
     let updates = UpdateCheck()
     @Published var sessionHistory = SessionHistory()
@@ -79,12 +78,15 @@ import CinderStorage
     @Published var dacSelection = ""
     @Published var dacProfiles: [DACProfile] = []
     @Published var macProfiles: [MacProfile] = []
-    @Published var customTheme: ThemeDocument?
-    @Published var themeChoice = "system"
+    @Published var themeState = ThemeState(choice: "system", theme: nil, audiophile: false)
+    var customTheme: ThemeDocument? { themeState.theme }
+    var appearance: String { customTheme.map { $0.prefersDark ? "dark" : "light" } ?? themeState.choice }
+    var audiophile: Bool {
+        get { themeState.audiophile }
+        set { themeState.audiophile = newValue }
+    }
     @Published var themes: [ThemeDocument] = []
     @Published var colorToken = "accent"
-    @Published var hexColor = "#E3AD59"
-    @Published var audiophile = false
     let scheduleTicker = MainRunLoopTicker()
     let scheduleDisplay = ScheduleDisplay()
     var repeatAnchor: Date?
@@ -159,7 +161,7 @@ import CinderStorage
         refreshDevices()
         do {
             if let ui = try storage.loadUI() {
-                language = ui.language; appearance = ui.appearance; needle = ui.needle
+                language = ui.language; themeState.choice = ui.appearance; needle = ui.needle
                 menuBarDisplay = ui.menuBarDisplay ?? .remaining
                 if devices.contains(where: { $0.uid == ui.outputUID }) {
                     selectedUID = ui.outputUID
@@ -171,7 +173,6 @@ import CinderStorage
         monitor.start { [weak self] in self?.devicesChanged() }
         audio.configurationChanged = { [weak self] in self?.fail(CinderError.deviceChanged) }
         loadCustomizations()
-        if customTheme == nil && themeChoice == "system" { themeChoice = appearance }
         loadSchedulingPresets()
         loadGainPresets()
         restoreMusicLibrary()

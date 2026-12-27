@@ -17,7 +17,6 @@ import CinderCore
         Window(Identity.name, id: "main") {
             RootView(model: model)
                 .frame(minWidth: 1180, minHeight: 740)
-                .preferredColorScheme(model.appearance == "system" ? nil : (model.appearance == "dark" ? .dark : .light))
                 .onAppear {
                     delegate.model = model
                     model.mainWindowVisible(true)
@@ -26,7 +25,6 @@ import CinderCore
                 }
                 .onDisappear { model.mainWindowVisible(false) }
                 .onChange(of: model.language) { _, _ in model.saveUI() }
-                .onChange(of: model.appearance) { _, _ in model.saveUI() }
                 .onChange(of: model.needle) { _, _ in model.saveUI() }
         }
         .defaultSize(width: 1280, height: 800)
@@ -34,7 +32,6 @@ import CinderCore
 
         Window(model.t("Compact Player"), id: "compact") {
             CompactPlayerView(model: model)
-                .preferredColorScheme(model.appearance == "system" ? nil : (model.appearance == "dark" ? .dark : .light))
                 .onAppear { delegate.model = model }
         }
         .windowResizability(.contentSize)

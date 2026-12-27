@@ -7,7 +7,9 @@ import CinderStorage
 
 final class MenuBarPanelTests: XCTestCase {
     @MainActor func testQuickPlayLiteFitsWithLongNamesAndSplitSessions() throws {
-        _ = NSApplication.shared
+        let app = NSApplication.shared
+        let originalAppearance = app.appearance
+        defer { app.appearance = originalAppearance }
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let model = AppModel(storage: SettingsStore(directory: directory))
         defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
@@ -29,7 +31,7 @@ final class MenuBarPanelTests: XCTestCase {
         for language in ["en", "ko", "ja"] {
             model.language = language
             for theme in [nil, model.themes.last] {
-                model.customTheme = theme
+                model.chooseTheme(theme?.id ?? "system")
                 model.state = .idle
                 model.planRun = nil
                 model.snapshot = AudioSnapshot()

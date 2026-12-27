@@ -6,7 +6,9 @@ import CinderStorage
 
 final class HeaderLayoutTests: XCTestCase {
     @MainActor func testThemeChangesKeepNavigationCenteredAndMounted() throws {
-        _ = NSApplication.shared
+        let app = NSApplication.shared
+        let originalAppearance = app.appearance
+        defer { app.appearance = originalAppearance }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
@@ -55,7 +57,7 @@ final class HeaderLayoutTests: XCTestCase {
                 host.layoutSubtreeIfNeeded()
                 let initial = try XCTUnwrap(navigation(in: host))
                 for theme in model.themes.map(Optional.some) + [nil] {
-                    model.customTheme = theme
+                    model.chooseTheme(theme?.id ?? "system")
                     host.layoutSubtreeIfNeeded()
                     let control = try XCTUnwrap(navigation(in: host))
                     let frame = control.convert(control.bounds, to: host)

@@ -89,12 +89,12 @@ struct SettingsView: View {
                 }
             }
             Panel(title: model.t("Appearance")) {
-                Picker(model.t("Theme"), selection: Binding(get: { model.themeChoice }, set: { model.themeChoice = $0; model.chooseTheme() })) {
+                Picker(model.t("Theme"), selection: Binding(get: { model.themeState.choice }, set: { model.chooseTheme($0) })) {
                     Text(model.t("System")).tag("system")
                     Text(model.t("Light")).tag("light")
                     Text(model.t("Dark")).tag("dark")
                     ForEach(model.themes) { theme in Text(theme.name).tag(theme.id) }
-                    if model.themeChoice == "custom" { Text(model.t("Custom")).tag("custom") }
+                    if model.themeState.choice == "custom" { Text(model.t("Custom")).tag("custom") }
                 }
                 Button(model.t("Theme Editor")) { editingTheme = true }
                 Divider()
@@ -239,6 +239,7 @@ struct ScheduleView: View {
 
 struct ThemeEditorView: View {
     @ObservedObject var model: AppModel
+    @State private var hexColor = "#E3AD59"
     var body: some View {
         HStack(alignment: .top, spacing: 22) {
             Panel(title: model.t("Theme files")) {
@@ -248,14 +249,18 @@ struct ThemeEditorView: View {
             }
             Panel(title: model.t("Theme Editor")) {
                 Picker(model.t("Color"), selection: $model.colorToken) { ForEach(ThemeDocument.tokens, id: \.self) { Text($0).tag($0) } }
-                    .onChange(of: model.colorToken) { _, token in model.hexColor = model.effectiveTheme?.colors[token] ?? "#E3AD59" }
-                ColorPicker(model.t("Color"), selection: Binding(get: { Color(hex: model.hexColor) }, set: { color in
+                    .onChange(of: model.colorToken) { _, _ in refreshColor() }
+                ColorPicker(model.t("Color"), selection: Binding(get: { Color(hex: hexColor) }, set: { color in
                     guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return }
                     model.editColor(String(format: "#%02X%02X%02X", Int((rgb.redComponent * 255).rounded()), Int((rgb.greenComponent * 255).rounded()), Int((rgb.blueComponent * 255).rounded())))
                 }), supportsOpacity: false)
-                HStack { TextField("#RRGGBB", text: $model.hexColor); Button(model.t("Apply")) { model.editColor(model.hexColor) } }
+                HStack { TextField("#RRGGBB", text: $hexColor); Button(model.t("Apply")) { model.editColor(hexColor) } }
             }
-        }.onAppear { model.hexColor = model.effectiveTheme?.colors[model.colorToken] ?? "#E3AD59" }
+        }
+        .onChange(of: model.effectiveTheme?.colors, initial: true) { _, _ in refreshColor() }
+    }
+    private func refreshColor() {
+        hexColor = model.effectiveTheme?.colors[model.colorToken] ?? "#E3AD59"
     }
 }
 
