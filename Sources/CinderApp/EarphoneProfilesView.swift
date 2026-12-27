@@ -77,6 +77,16 @@ struct EarphoneProfilesView: View {
                 }
                 if let profile = model.activeEarphone {
                     progress(profile)
+                    if let result = profile.lastCheck {
+                        HStack {
+                            Label(model.t(result.verdict.label), systemImage: "ear")
+                            Spacer()
+                            Text(model.sessionDate(result.date)).foregroundStyle(.secondary)
+                        }.font(.callout)
+                        if !result.note.isEmpty {
+                            Text(verbatim: result.note).lineLimit(2).help(result.note).textSelection(.enabled)
+                        }
+                    }
                     if let limit = profile.maximumGainDB {
                         LabeledContent(model.t("Maximum app gain"), value: GainPolicy.display(limit)).monospacedDigit()
                     }

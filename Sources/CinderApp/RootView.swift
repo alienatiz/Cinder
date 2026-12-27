@@ -49,6 +49,9 @@ struct RootView: View {
             Divider()
             PlaybackBar(model: model)
         }
+        .sheet(isPresented: $model.showingEarphoneCheck) {
+            EarphoneCheckView(model: model)
+        }
         .sheet(isPresented: $scheduling) {
             DetailSheet(title: model.t("Schedule"), done: model.t("Done")) { ScheduleView(model: model) }
         }

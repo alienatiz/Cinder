@@ -26,6 +26,22 @@ public struct EarphoneSetup: Codable, Equatable, Sendable {
     }
 }
 
+public struct EarphoneCheckResult: Codable, Equatable, Sendable {
+    public enum Verdict: String, Codable, Sendable, CaseIterable {
+        case clear, recheck
+        public var label: String { self == .clear ? "No issues heard" : "Check again" }
+    }
+    public let verdict: Verdict
+    public let note: String
+    public let date: Date
+
+    public init(verdict: Verdict, note: String, date: Date = Date()) {
+        self.verdict = verdict
+        self.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.date = date
+    }
+}
+
 public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
     public let id: UUID
     public var name: String
@@ -34,6 +50,7 @@ public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
     /// Optional reference to the local preset library. Never copy a gain into the setup.
     public var gainPresetID: String?
     public var maximumGainDB: Double?
+    public var lastCheck: EarphoneCheckResult?
     public private(set) var signalSeconds: Double = 0
     public var targetSeconds: Double { Double(targetMinutes) * 60 }
     public var progress: Double { min(1, signalSeconds / targetSeconds) }
@@ -55,6 +72,12 @@ public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
         guard Self.validName(name) else { throw CinderError.audio("Enter a name of 1–64 characters.") }
         if let gainPresetID, UUID(uuidString: gainPresetID) == nil {
             throw CinderError.audio("Invalid session record.")
+        }
+        if let lastCheck {
+            guard lastCheck.date.timeIntervalSince1970.isFinite,
+                  lastCheck.note.count <= 240, lastCheck.note.utf8.count <= 2048 else {
+                throw CinderError.audio("Invalid session record.")
+            }
         }
         if let maximumGainDB { try GainPolicy.validate(maximumGainDB) }
         _ = try PlaybackDuration.hours(fromMinutes: targetMinutes)
@@ -81,6 +104,7 @@ public struct EarphoneLibrary: Codable, Equatable, Sendable {
             updated.profiles[index].setup = profile.setup
             updated.profiles[index].gainPresetID = profile.gainPresetID
             updated.profiles[index].maximumGainDB = profile.maximumGainDB
+            updated.profiles[index].lastCheck = profile.lastCheck
         } else {
             updated.profiles.append(profile)
         }

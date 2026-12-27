@@ -29,7 +29,7 @@ struct CompactClock {
         if let check = model.outputCheckSeconds {
             label = model.outputCheckLabel
             seconds = Double(check)
-            progress = 1 - seconds / 5
+            progress = 1 - seconds / Double(max(1, model.checkDuration))
         } else if let target = model.armed {
             label = model.t(model.planRun?.nextStart == nil ? "Starts in" : "Next session")
             seconds = ceil(max(0, target.timeIntervalSince(now)))

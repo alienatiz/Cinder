@@ -9,9 +9,14 @@ import CinderPlatform
 // that, only the render callback advances DSP state; controls/metrics use C atomics.
 final class RenderKernel: @unchecked Sendable {
     let pointer: OpaquePointer
-    init(checkRate rate: Double, gain: Double, check: OutputCheck = .mono) throws {
+    convenience init(checkRate rate: Double, gain: Double, check: OutputCheck = .mono) throws {
+        try self.init(checkRate: rate, gain: gain, checks: [check])
+    }
+    init(checkRate rate: Double, gain: Double, checks: [OutputCheck]) throws {
         try GainPolicy.validate(gain)
-        guard let pointer = cinder_create_check(rate, GainPolicy.outputCheck(gain), check.rawValue) else {
+        let modes = checks.map(\.rawValue)
+        guard (1...6).contains(modes.count),
+              let pointer = cinder_create_checks(rate, GainPolicy.outputCheck(gain), modes, UInt32(modes.count)) else {
             throw CinderError.audio("Cannot prepare signal buffers.")
         }
         self.pointer = pointer
@@ -95,8 +100,12 @@ final class RenderKernel: @unchecked Sendable {
     public init() {}
 
     public func startOutputCheck(device: OutputDevice, gain: Double, check: OutputCheck = .mono) async throws {
-        try await start(device: device, requiresStereo: check.requiresStereo) { rate in
-            try RenderKernel(checkRate: rate, gain: gain, check: check)
+        try await startOutputChecks(device: device, gain: gain, checks: [check])
+    }
+
+    public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck]) async throws {
+        try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo)) { rate in
+            try RenderKernel(checkRate: rate, gain: gain, checks: checks)
         }
     }
 

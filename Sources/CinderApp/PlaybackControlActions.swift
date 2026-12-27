@@ -1,8 +1,9 @@
 import CinderCore
+import Foundation
 
 extension AppModel {
     var playbackStatus: String {
-        if let seconds = outputCheckSeconds { return t("Output check") + " 0:0\(seconds)" }
+        if let seconds = outputCheckSeconds { return t("Output check") + String(format: " 0:%02d", seconds) }
         if planRun?.nextStart != nil { return t("Resting between sessions") }
         if armed != nil { return t("Waiting for scheduled start — no sound") }
         if state == .idle && device == nil { return t("Select an output device first.") }

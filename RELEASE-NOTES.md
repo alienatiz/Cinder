@@ -31,6 +31,7 @@ default of 0 dB remains 0 dB.
 
 - **Check the device.** Click its name in the playback bar to see the connection, device sample rate, channels, active signal and earphone progress. Cinder refreshes device information when playback starts and when you return to the app. Reference specifications for the Mac and DAC are listed separately.
 - **Compare the formats.** Turn on **Settings → Language & Appearance → Show audio details** to see Cinder’s 32-bit floating-point stereo PCM format and the active render rate when available.
+- **Check new earphones.** Open Output check from Quick Play or Output. Play six checks in 30 seconds or replay individual steps. After all six, save your own verdict and an optional note to the selected profile. Each save replaces its previous result. Checks do not count toward burn-in.
 - **Run a five-second check.** Choose left, right, alternating channels, mono noise, stereo noise, reversed polarity, sweep, bass or silence. The check uses the lower of your current gain and −30 dB. It leaves your settings and burn-in history unchanged.
 - **Adjust a band during playback or a pause.** Boost bass (100 Hz), mids (1 kHz) or treble (8 kHz) by 1–6 dB. The spectrum highlights the selected band. Each session starts with boost off.
 - **Read the meters.** Peak captures the highest level between updates. RMS uses 100 ms intervals and excludes paused silence on resume. Both meters show digital levels before system volume. They cannot tell you the sound pressure at your ears.

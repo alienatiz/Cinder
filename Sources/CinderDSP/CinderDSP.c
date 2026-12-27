@@ -57,7 +57,11 @@ struct CinderKernel {
     uint32_t music_count;
     float *music_mono;
     uint32_t mono_count;
-    int program, alternate_check, output_check;
+    int program, output_check;
+    int32_t checks[6];
+    uint64_t check_frames;
+    Noise check_start;
+    double check_phase, check_increment, check_ratio[2];
     _Atomic float target, peak, rms;
     double window_energy;
     uint64_t window_samples, window_size;
@@ -199,51 +203,58 @@ CinderKernel *cinder_create_output_check(double rate, double db) {
     return cinder_create_check(rate, db, CINDER_MONO);
 }
 CinderKernel *cinder_create_check(double rate, double db, int mode) {
-    if (!isfinite(db) || db > -30 || mode < CINDER_MONO || mode > CINDER_SILENCE) return NULL;
+    int32_t check = mode;
+    return cinder_create_checks(rate, db, &check, 1);
+}
+
+CinderKernel *cinder_create_checks(double rate, double db, const int32_t *modes, uint32_t count) {
+    if (!modes || count == 0 || count > 6 || !isfinite(db) || db > -30) return NULL;
+    for (uint32_t i = 0; i < count; i++)
+        if (modes[i] < CINDER_MONO || modes[i] > CINDER_SILENCE) return NULL;
     CinderKernel *k = cinder_create_for_program(rate, 1.0 / 60, db, 3);
     if (!k) return NULL;
-    size_t count = (size_t)llround(5 * rate);
-    k->total = count;
+    memcpy(k->checks, modes, count * sizeof(*modes));
     k->output_check = 1;
-    if (mode == CINDER_MONO) return k;
-    // Prepare checks once. The render callback uses its normal stereo PCM path.
-    float *left = calloc(count, sizeof(float)), *right = calloc(count, sizeof(float));
-    if (!left || !right) { free(left); free(right); cinder_destroy(k); return NULL; }
-    double phase = 0;
-    const size_t half = count / 2;
-    for (size_t i = 0; i < count; i++) {
-        float sample = next_noise(&k->pink);
-        switch (mode) {
-            case CINDER_MONO: left[i] = right[i] = sample; break;
-            case CINDER_LEFT: left[i] = sample; break;
-            case CINDER_RIGHT: right[i] = sample; break;
-            case CINDER_STEREO: left[i] = sample; right[i] = next_noise(&k->pink); break;
-            case CINDER_INVERTED: left[i] = sample; right[i] = -sample; break;
-            case CINDER_ALTERNATE:
-                if (i < half) {
-                    // Use identical envelopes across both halves, including the switch.
-                    double edge = fmin(1., fmin(i, half - 1 - i) / (rate * .12));
-                    left[i] = right[half + i] = (float)(sample * edge);
-                }
-                break;
-            case CINDER_SWEEP:
-            case CINDER_BASS: {
-                double start = mode == CINDER_BASS ? 50 : 100;
-                double ratio = mode == CINDER_BASS ? 3 : 100;
-                phase += 2 * pi * start * pow(ratio, (double)i / count) / rate;
-                left[i] = right[i] = (float)(.16 * sin(phase));
-                break;
-            }
-            case CINDER_SILENCE: break;
-        }
-    }
-    if (mode == CINDER_ALTERNATE) {
-        // Both halves already have identical fades. Start at the capped gain.
-        k->alternate_check = 1;
-        k->gain = atomic_load(&k->target);
-    }
-    k->music_left = left; k->music_right = right; k->music_count = (uint32_t)count;
+    k->check_frames = (uint64_t)llround(5 * rate);
+    k->total = count * k->check_frames;
+    k->check_start = k->pink;
+    k->check_ratio[0] = pow(100., 1. / k->check_frames);
+    k->check_ratio[1] = pow(3., 1. / k->check_frames);
+    k->gain = atomic_load(&k->target);
     return k;
+}
+
+// Drive each five-second check from the same frame clock. No engine restart
+// between steps, and no PCM storage proportional to the number of checks.
+static inline void check_sample(CinderKernel *k, float *left, float *right) {
+    const uint64_t count = k->check_frames;
+    const int mode = k->checks[k->frame / count];
+    uint64_t position = k->frame % count;
+    if (mode == CINDER_SILENCE) return;
+    const int alternate = mode == CINDER_ALTERNATE;
+    const uint64_t length = alternate ? count / 2 : count;
+    const int second = alternate && position >= length;
+    if (second) position -= length;
+    if (position >= length) return;
+    if (!position) {
+        k->pink = k->check_start;
+        k->check_phase = 0;
+        k->check_increment = 2 * pi * (mode == CINDER_BASS ? 50 : 100) / k->rate;
+    }
+    const double fade = k->rate * (alternate ? .12 : .75);
+    const double edge = fmin(1., fmin(position, length - 1 - position) / fade);
+    if (mode == CINDER_SWEEP || mode == CINDER_BASS) {
+        k->check_phase += k->check_increment;
+        if (k->check_phase >= 2 * pi) k->check_phase -= 2 * pi;
+        k->check_increment *= k->check_ratio[mode == CINDER_BASS];
+        *left = *right = (float)(.16 * sin(k->check_phase) * edge);
+        return;
+    }
+    const float sample = (float)(next_noise(&k->pink) * edge);
+    if (mode != CINDER_RIGHT && !second) *left = sample;
+    if (mode == CINDER_STEREO) *right = (float)(next_noise(&k->pink) * edge);
+    else if (mode == CINDER_INVERTED) *right = -sample;
+    else if (mode != CINDER_LEFT && (!alternate || second)) *right = sample;
 }
 CinderKernel *cinder_create_for_program(double rate,double hours,double db,int step) {
     const double minutes=hours*60;
@@ -435,7 +446,9 @@ void cinder_observe_render(CinderKernel *k, double sample_time, uint64_t ns, uin
 }
 
 static inline void signal_sample(CinderKernel *k, int step, uint64_t position, float *left, float *right) {
-    if (step == 3 && k->music_count) {
+    if (k->output_check) {
+        check_sample(k, left, right);
+    } else if (step == 3 && k->music_count) {
         const size_t index = position % k->music_count;
         *left = k->music_left[index];
         *right = k->music_right[index];
@@ -485,7 +498,7 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             double release = joins_next ? 1 : fmin(1., (duration - 1 - position) / (k->rate * .75));
             double edge = fmin(attack, release);
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
-            double scale = k->alternate_check ? k->gain : k->gain * edge * ending;
+            double scale = k->output_check ? k->gain : k->gain * edge * ending;
             if (step == 1 || step == 5) {
                 // Rest stays silent. The next signal starts with a fresh filter.
                 if (position == 0) {

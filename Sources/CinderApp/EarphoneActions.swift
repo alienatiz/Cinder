@@ -126,6 +126,17 @@ extension AppModel {
         return earphoneGainConfirmation
     }
 
+    func saveCheckResult(_ result: EarphoneCheckResult, for id: UUID) throws {
+        guard var profile = activeEarphone, profile.id == id, canChangeEarphones else {
+            throw CinderError.audio("Earphone profiles are unavailable right now.")
+        }
+        profile.lastCheck = result
+        var library = earphones
+        try library.save(profile)
+        sessionHistory.earphones = library
+        saveSessionHistory()
+    }
+
     func deleteEarphone(_ id: UUID) {
         guard canChangeEarphones else { return }
         do { try changeEarphones { $0.remove(id) } }

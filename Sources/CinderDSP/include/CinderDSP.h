@@ -14,6 +14,8 @@ typedef enum {
     CINDER_INVERTED, CINDER_SWEEP, CINDER_BASS, CINDER_SILENCE
 } CinderCheckMode;
 CinderKernel *cinder_create_check(double rate, double gain_db, int mode);
+/* One to six five-second checks, prepared together at the same capped gain. */
+CinderKernel *cinder_create_checks(double rate, double gain_db, const int32_t *modes, uint32_t count);
 void cinder_destroy(CinderKernel *kernel);
 /* Preparation only: -1 full cycle; 0 pink, 2 band, 3 music, 4 sweep. */
 int cinder_program(CinderKernel *kernel, int step);

@@ -2,6 +2,8 @@
 public enum OutputCheck: Int32, CaseIterable, Sendable {
     case mono, left, right, alternate, stereo, inverted, sweep, bass, silence
 
+    public static let earphoneChecks: [Self] = [.alternate, .mono, .bass, .sweep, .inverted, .silence]
+
     public var label: String {
         switch self {
         case .mono: "Mono pink noise"

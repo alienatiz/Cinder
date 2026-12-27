@@ -48,6 +48,18 @@ struct OutputCheckOptions: View {
                 Spacer()
                 Text(GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB))).monospacedDigit()
             }
+            Button {
+                close()
+                model.showingEarphoneCheck = true
+            } label: {
+                Label(model.t("New earphone check"), systemImage: "earbuds")
+                Spacer()
+                Text("0:30").monospacedDigit().foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").accessibilityHidden(true)
+            }
+            .controlSize(.large)
+            .disabled(model.isLocked || model.device == nil || !model.stereoAvailable)
+            .help(model.t("Guided check help"))
             Divider()
             Picker(model.t("Output check"), selection: $check) {
                 ForEach(OutputCheck.allCases, id: \.self) { mode in
