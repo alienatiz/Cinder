@@ -6,9 +6,6 @@ struct RootView: View {
     @ObservedObject var model: AppModel
     @State private var scheduling = false
     @Environment(\.colorScheme) private var systemColorScheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
-    @Environment(\.legibilityWeight) private var legibilityWeight
     private let tabs = ["Quick Play", "Music", "Output", "Settings"]
 
     var body: some View {
@@ -64,44 +61,10 @@ struct RootView: View {
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? systemColorScheme)
     }
 
-    @ViewBuilder private var navigation: some View {
-        if #available(macOS 26, *) {
-            let emphasizeSelection = contrast == .increased || differentiateWithoutColor ||
-                legibilityWeight == .bold || model.customTheme?.id == "high-contrast"
-            MainTabs(titles: tabs.map(model.t), selection: $model.tab, emphasizeSelection: emphasizeSelection)
-                .background { NavigationGlass() }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(model.t("Navigation"))
-        } else {
-            Picker(model.t("Navigation"), selection: $model.tab) {
-                ForEach(tabs.indices, id: \.self) { index in
-                    Text(model.t(tabs[index])).tag(index)
-                }
-            }.pickerStyle(.segmented).labelsHidden().controlSize(.large).fixedSize().padding(4)
-        }
-    }
-}
-
-/// Keep the text outside the material so it follows the window appearance.
-@available(macOS 26, *)
-private struct NavigationGlass: NSViewRepresentable {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    func makeNSView(context: Context) -> NSGlassEffectView {
-        let glass = NSGlassEffectView()
-        glass.style = .regular
-        glass.cornerRadius = 18
-        return glass
-    }
-
-    func updateNSView(_ glass: NSGlassEffectView, context: Context) {
-        if #available(macOS 27, *) {
-            let interactive = !reduceMotion && !reduceTransparency
-            if glass.effectIsInteractive != interactive {
-                glass.effectIsInteractive = interactive
-            }
-        }
+    private var navigation: some View {
+        GlassSegmentedPicker(label: model.t("Navigation"), id: "main-tab",
+                             values: Array(tabs.indices), selection: $model.tab) { model.t(tabs[$0]) }
+            .controlSize(.large)
     }
 }
 
