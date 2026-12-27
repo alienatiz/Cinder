@@ -58,6 +58,35 @@ final class MenuBarLabelTests: XCTestCase {
         XCTAssertNil(reading())
     }
 
+    @MainActor func testStatusSymbolsAreAvailableAndFollowTransportEvenInIconMode() {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.menuBarDisplay = .icon
+        for (state, symbol) in [(PlaybackState.idle, "flame.fill"), (.preparing, "hourglass"),
+                                (.playing, "waveform"), (.pausing, "pause.fill"), (.paused, "pause.fill"),
+                                (.stopping, "stop.fill"), (.completed, "checkmark.circle"),
+                                (.failed, "exclamationmark.triangle")] {
+            model.state = state
+            let status = model.menuBarStatus(elapsed: 0)
+            XCTAssertEqual(status.symbol, symbol)
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
+            XCTAssertFalse(status.label.isEmpty)
+        }
+        model.state = .playing
+        for elapsed in [900, 1199, 3300, 3599, 4500] {
+            XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).symbol, "moon.fill")
+            XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).label, model.t("Rest"))
+        }
+        for elapsed in [899, 1200, 3299, 3600] {
+            XCTAssertEqual(model.menuBarStatus(elapsed: elapsed).symbol, "waveform")
+        }
+        model.settings.program = .pink
+        XCTAssertEqual(model.menuBarStatus(elapsed: 900).symbol, "waveform")
+        model.state = .idle
+        model.armed = Date()
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "clock")
+    }
+
     @MainActor func testOlderPreferencesAndRelaunch() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -88,8 +117,10 @@ final class MenuBarLabelTests: XCTestCase {
         model.planRun?.finishSession(at: now)
         model.armed = model.planRun?.nextStart
         model.state = .completed
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "moon.fill")
         XCTAssertEqual(MenuBarReading(model: model, elapsed: 0, now: now.addingTimeInterval(1.2))?.value, "00:14:59")
         model.cancelSchedule()
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).symbol, "flame.fill")
         XCTAssertNil(MenuBarReading(model: model, elapsed: 0, now: now))
     }
 

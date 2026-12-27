@@ -2,6 +2,24 @@ import SwiftUI
 import Combine
 import CinderCore
 
+extension AppModel {
+    func menuBarStatus(elapsed: Int) -> (symbol: String, label: String) {
+        if checkingOutput { return (playbackSymbol, playbackStatus) }
+        if planRun?.nextStart != nil { return ("moon.fill", playbackStatus) }
+        if armed != nil { return ("clock", playbackStatus) }
+        switch state {
+        case .idle: return ("flame.fill", playbackStatus)
+        case .preparing: return ("hourglass", playbackStatus)
+        case .stopping: return ("stop.fill", playbackStatus)
+        case .playing where settings.selectedProgram == .fullCycle:
+            let step = Cycle.step(at: Double(elapsed))
+            if step == 1 || step == 5 { return ("moon.fill", t("Rest")) }
+            return (playbackSymbol, playbackStatus)
+        default: return (playbackSymbol, playbackStatus)
+        }
+    }
+}
+
 extension MenuBarDisplay {
     var label: String {
         switch self {
@@ -68,17 +86,18 @@ struct MenuBarReading: Equatable {
     }
 
     private func label(at now: Date) -> some View {
+        let status = model.menuBarStatus(elapsed: elapsed)
         let reading = MenuBarReading(model: model, elapsed: elapsed, now: now)
-        let detail = reading.map { $0.title + " " + $0.value } ?? model.t("Cinder status and controls")
+        let detail = status.label + (reading.map { " · " + $0.title + " " + $0.value } ?? "")
         return HStack(spacing: 4) {
-            Image(systemName: "flame.fill")
+            Image(systemName: status.symbol)
             if let reading { Text(verbatim: reading.value).monospacedDigit() }
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Cinder")
-        .accessibilityValue(Text(model.playbackStatus + " · " + detail))
-        .help(detail)
+        .accessibilityValue(Text(detail))
+        .help("Cinder · " + detail)
     }
 }
 
