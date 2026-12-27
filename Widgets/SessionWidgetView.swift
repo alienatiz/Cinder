@@ -7,10 +7,7 @@ struct SessionWidgetView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.widgetRenderingMode) private var rendering
 
-    private var accent: Color {
-        guard rendering == .fullColor else { return .primary }
-        return scheme == .dark ? Color(red: 1, green: 0.675, blue: 0.33) : Color(red: 0.718, green: 0.263, blue: 0.07)
-    }
+    private var accent: Color { rendering.cinderAccent(scheme) }
 
     private var status: (String, String) {
         switch value.phase {

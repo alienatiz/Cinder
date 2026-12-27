@@ -64,6 +64,7 @@ extension AppModel {
             sessionHistory.earphones = library
             saveSessionHistory()
         }
+        widgetPublisher?.changed(self)
     }
 
     @discardableResult

@@ -2,6 +2,16 @@ import Foundation
 
 /// The extension reads only this small, replaceable snapshot. No session records or paths.
 struct WidgetSnapshot: Codable, Equatable, Sendable {
+    struct Profile: Codable, Equatable, Sendable, Identifiable {
+        let id: UUID
+        let name: String
+        let signalSeconds: Double
+        let targetSeconds: Double
+
+        var progress: Double { min(1, max(0, signalSeconds / max(1, targetSeconds))) }
+    }
+
+    static let profileKind = "CinderEarphones"
     static let sessionKind = "CinderSession"
     enum Phase: String, Codable, Sendable {
         case idle, preparing, playing, paused, scheduled, resting, completed, failed, stale
@@ -17,6 +27,7 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
     var earphone: String?
     var output: String?
     var signal: String?
+    var profiles: [Profile]?
 
     static var sharedURL: URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "CinderWidgetGroup") as? String else { return nil }

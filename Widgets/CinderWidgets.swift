@@ -4,6 +4,7 @@ import WidgetKit
 @main struct CinderWidgets: WidgetBundle {
     var body: some Widget {
         SessionWidget()
+        EarphoneWidget()
     }
 }
 
@@ -17,7 +18,10 @@ struct CinderProvider: TimelineProvider {
         let now = Date()
         let sample = WidgetSnapshot(date: now, phase: .playing, language: Locale.current.language.languageCode?.identifier ?? "en",
                                     duration: 14400, elapsed: 9000, finish: now.addingTimeInterval(5400),
-                                    earphone: "Studio IEM", output: "USB DAC", signal: "Pink Noise")
+                                    earphone: "Studio IEM", output: "USB DAC", signal: "Pink Noise", profiles: [
+                                        .init(id: UUID(), name: "Studio IEM", signalSeconds: 91500, targetSeconds: 144000),
+                                        .init(id: UUID(), name: "Over-ear", signalSeconds: 32100, targetSeconds: 72000)
+                                    ])
         return CinderEntry(date: now, value: sample)
     }
 
@@ -58,5 +62,12 @@ struct SessionWidget: Widget {
         .configurationDisplayName("Burn-in session")
         .description("Check the remaining time, output and estimated finish.")
         .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+extension WidgetRenderingMode {
+    func cinderAccent(_ scheme: ColorScheme) -> Color {
+        guard self == .fullColor else { return .primary }
+        return scheme == .dark ? Color(red: 1, green: 0.675, blue: 0.33) : Color(red: 0.718, green: 0.263, blue: 0.07)
     }
 }

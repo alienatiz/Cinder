@@ -1,2 +1,4 @@
 "Burn-in session" = "エージングセッション";
 "Check the remaining time, output and estimated finish." = "残り時間、出力先、プラン全体の終了予定時刻を確認できます。";
+"Earphone progress" = "イヤホンの累計時間";
+"Compare signal time with each pair’s burn-in goal." = "イヤホンごとの信号再生時間と目標を確認できます。";

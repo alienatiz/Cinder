@@ -1,2 +1,4 @@
 "Burn-in session" = "번인 세션";
 "Check the remaining time, output and estimated finish." = "이번 회차의 남은 시간과 출력 장치, 전체 계획의 종료 예상 시각을 확인하세요.";
+"Earphone progress" = "이어폰별 누적 시간";
+"Compare signal time with each pair’s burn-in goal." = "이어폰별 신호 재생 시간과 목표를 확인하세요.";

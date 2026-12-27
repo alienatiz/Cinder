@@ -20,6 +20,15 @@ extension AppModel {
             }
         }
         var value = WidgetSnapshot(date: now, phase: phase, language: language)
+        let library = earphones
+        var profiles = library.profiles
+        if let index = profiles.firstIndex(where: { $0.id == library.selectedID }), index != 0 {
+            let selected = profiles.remove(at: index)
+            profiles.insert(selected, at: 0)
+        }
+        value.profiles = profiles.map {
+            WidgetSnapshot.Profile(id: $0.id, name: $0.name, signalSeconds: $0.signalSeconds, targetSeconds: $0.targetSeconds)
+        }
         guard phase != .idle else { return value }
         value.start = planRun?.nextStart ?? armed
         value.duration = sessionDurationSeconds
@@ -42,7 +51,7 @@ extension AppModel {
     private var closed = false
 
     init?(url: URL? = WidgetSnapshot.sharedURL, reload: @escaping () -> Void = {
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.sessionKind)
+        WidgetCenter.shared.reloadAllTimelines()
     }) {
         guard let url else { return nil }
         self.url = url
