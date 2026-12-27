@@ -42,6 +42,14 @@ cp "$bin/Cinder" "$app/Contents/MacOS/$PRODUCT_NAME"
 ditto "$bin/Cinder_CinderApp.bundle" "$app/Contents/Resources/Cinder_CinderApp.bundle"
 resources="$app/Contents/Resources/Cinder_CinderApp.bundle"
 cinder_check_resources "$resources"
+# Several test releases can share one public version. GitHub's release
+# created_at for these tags is the timestamp of the source commit.
+source_revision="$(git rev-parse --verify HEAD 2>/dev/null || true)"
+source_timestamp="$(git log -1 --format=%ct 2>/dev/null || true)"
+if [[ ! "$source_revision" =~ ^[0-9a-f]{40}$ || ! "$source_timestamp" =~ ^[0-9]+$ ]]; then
+    source_revision=""
+    source_timestamp="$(date +%s)"
+fi
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -55,6 +63,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleShortVersionString</key><string>$MARKETING_VERSION</string>
 <key>CinderPublicVersion</key><string>$version</string>
 <key>CinderReleaseChannel</key><string>$RELEASE_CHANNEL</string>
+<key>CinderSourceRevision</key><string>$source_revision</string>
+<key>CinderSourceTimestamp</key><integer>$source_timestamp</integer>
 <key>CFBundleVersion</key><string>$BUILD_VERSION</string>
 <key>LSMinimumSystemVersion</key><string>$MINIMUM_MACOS</string>
 <key>LSArchitecturePriority</key><array><string>$TARGET_ARCH</string></array>

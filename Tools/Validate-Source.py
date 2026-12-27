@@ -29,7 +29,10 @@ def validate(source=ROOT):
     build=(source/'Build-App.command').read_text(encoding='utf-8')
     match=re.search(r'<<PLIST\n(.*?)\nPLIST',build,re.S)
     if not match:raise ValueError('Missing Info.plist template')
-    plist=plistlib.loads(string.Template(match.group(1)).substitute({**identity,'version':version}).encode('utf-8'))
+    fields={**identity,'version':version,'source_revision':'a'*40,'source_timestamp':1700000000}
+    plist=plistlib.loads(string.Template(match.group(1)).substitute(fields).encode('utf-8'))
+    if plist.get('CinderSourceRevision')!=fields['source_revision'] or plist.get('CinderSourceTimestamp')!=fields['source_timestamp']:
+        raise ValueError('Missing source identity for development update checks')
     for key,value in [('CFBundleShortVersionString',identity['MARKETING_VERSION']),('CFBundleVersion',identity['BUILD_VERSION']),('CinderPublicVersion',version),('LSMinimumSystemVersion',identity['MINIMUM_MACOS'])]:
         if plist[key]!=value:raise ValueError(f'Bundle metadata mismatch: {key}')
     if plist['LSArchitecturePriority']!=['arm64']:raise ValueError('Bundle architecture mismatch')
