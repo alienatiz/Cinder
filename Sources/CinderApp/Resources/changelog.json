@@ -3,468 +3,204 @@
   "releases": [
     {
       "version": "1.0.0-dev",
-      "change_count": 38,
+      "change_count": 16,
       "changes": {
         "ko": [
           {
-            "type": "게인 초기화",
-            "text": "출력 → 디지털 출력에서 기본값을 저장하지 않은 경우 초기화를 누르면 0 dB로 돌아가던 문제를 수정했습니다. 이제 −30 dB로 돌아갑니다. 0 dB를 포함해 직접 저장한 기본값은 그대로 유지됩니다."
+            "type": "빠른 시작",
+            "text": "핑크 노이즈, 대역 제한 노이즈, 음악, 스윕을 하나씩 재생하거나 휴식이 포함된 60분 전체 사이클을 선택하세요. 전체 사이클은 마지막 회차도 60분 이상이어야 합니다."
+          },
+          {
+            "type": "실행 계획",
+            "text": "40시간을 한 번에 실행하거나 회당 시간과 휴식을 직접 정해 나눌 수 있습니다. 1분부터 1,000시간까지 직접 지정할 수도 있습니다. 시간 상세에서 신호와 휴식을 구분하고 전체 종료 예정 시각을 확인하세요."
+          },
+          {
+            "type": "메뉴 막대와 예약",
+            "text": "메뉴 막대에서 장치와 시간을 선택하고 재생을 제어하세요. 예약은 한 번 또는 지정한 일수 간격으로 실행합니다. 창을 닫아도 재생과 예약은 유지되며 ⌘Q로 종료하면 취소됩니다."
+          },
+          {
+            "type": "실행 기록과 복구",
+            "text": "설정 → 실행 기록에서 최근 500건을 검색하고 결과를 복사하거나 내보낼 수 있습니다. 중단된 계획은 이어서 실행을 눌러 출력과 게인을 확인한 후 마지막 저장 지점부터 재개하세요. 앱을 다시 열어도 자동 재생되지 않습니다."
           },
           {
             "type": "이어폰 프로필",
-            "text": "프로필을 추가하거나 편집할 때 기존 프리셋을 연결하거나 현재 게인을 바로 저장할 수 있습니다. 덮어쓰기는 연결된 프리셋을 갱신하고, 새로 저장은 기존 프리셋을 남겨 둡니다."
+            "text": "이어폰별로 목표 시간과 재생 설정을 저장하세요. 휴식과 일시정지, 출력 점검을 제외한 신호 재생 시간만 누적합니다. 목표를 달성해도 재생은 계속됩니다."
           },
           {
-            "type": "이어폰 교체",
-            "text": "같은 DAC에서도 프로필을 바꿀 때 저장된 게인이 현재 값과 다르면 게인 적용과 현재 게인 유지 중에서 선택합니다. 현재 게인 유지를 눌러도 프로필은 바뀝니다."
+            "type": "게인 저장",
+            "text": "프로필에서 기존 프리셋을 연결하거나 현재 게인을 저장하세요. 덮어쓰기는 연결된 모든 프로필의 저장값을 바꿉니다. 새로 저장은 이 프로필에만 새 프리셋을 연결합니다. 게인 조절만으로 프리셋이 늘어나지 않습니다."
           },
           {
-            "type": "프리셋 확인",
-            "text": "다른 장치에서 저장했거나 장치 정보가 없는 프리셋은 적용 전에 확인합니다. 여러 프로필이 공유하는 프리셋을 덮어쓰거나 저장된 출력 장치가 바뀔 때도 미리 알려 줍니다."
+            "type": "이어폰과 출력 전환",
+            "text": "같은 DAC에서 프로필을 바꿔도 저장된 게인이 다르면 게인 적용과 현재 게인 유지 중에서 선택합니다. 다른 장치에서 저장했거나 장치 정보가 없는 프리셋도 적용 전에 확인합니다."
           },
           {
-            "type": "출력",
-            "text": "하단 장치 이름을 누르면 연결 방식, 장치 샘플레이트, 출력 채널 수와 현재 신호를 확인할 수 있습니다. 선택한 이어폰의 누적 신호 재생 시간과 목표 시간도 함께 표시합니다."
+            "type": "게인 초기화",
+            "text": "기본값이 없는데 초기화를 누르면 0 dB로 올라가던 문제를 수정했습니다. 이제 −30 dB로 돌아갑니다. 출력 → 디지털 출력에서 직접 저장한 값은 0 dB여도 우선하며 프리셋을 바꿔도 유지됩니다."
           },
           {
-            "type": "음악",
-            "text": "곡마다 형식, 샘플레이트, 채널 수를 표시하고 비트 깊이를 알 수 있으면 함께 보여 줍니다. 재생 샘플레이트가 다르면 화살표로 변환할 값을 표시합니다. 원본 파일은 그대로 유지됩니다."
+            "type": "출력 정보",
+            "text": "하단 장치 이름을 누르면 연결 방식, 장치 샘플레이트, 채널 수, 재생 신호와 이어폰별 진척도를 볼 수 있습니다. 설정에서 오디오 상세 정보 표시를 켜면 앱의 처리 형식과 재생 중 샘플레이트도 확인할 수 있습니다."
+          },
+          {
+            "type": "출력 점검과 진단",
+            "text": "좌우 채널, 극성, 무음 등 9가지 항목을 각각 5초간 점검합니다. 번인 중 끊김이 들리면 Cinder에서 ⌥⌘G를 눌러 시점을 표시하고 실행 요약에서 자동 진단 기록과 비교하세요."
+          },
+          {
+            "type": "대역 강조와 스펙트럼",
+            "text": "재생 중이거나 일시정지한 상태에서 저음·중음·고음 중 한 대역을 1~6 dB 강조할 수 있습니다. 스펙트럼에 선택한 대역이 표시되고 다음 회차는 강조가 꺼진 상태로 시작합니다."
+          },
+          {
+            "type": "음악과 변환",
+            "text": "내장 7곡 또는 Mac에 있는 음원을 선택합니다. 음악 탭에서 형식, 길이, 채널 수와 확인 가능한 비트 깊이를 표시합니다. 원본과 재생 샘플레이트가 다를 때만 화살표로 변환할 값을 표시합니다. 원본 파일은 바뀌지 않습니다."
           },
           {
             "type": "트랙패드",
-            "text": "빠른 시작에서 직접 시간 설정을 선택하고 타이머나 연필을 누르세요. −와 ＋를 길게 누르면 시간이 연속으로 바뀝니다. 게인은 한 번씩만 조절됩니다. 두 손가락으로 목록을 좌우로 쓸어넘기면 페이지가 바뀝니다."
+            "text": "빠른 시작에서 직접 시간 설정을 선택한 뒤 타이머나 연필을 누르세요. −와 ＋를 길게 눌러 시간을 연속 조절할 수 있습니다. 게인 버튼은 한 번에 한 단계씩만 바뀝니다. 목록 위에서는 두 손가락으로 좌우로 쓸어넘겨 페이지를 이동하세요."
           },
           {
-            "type": "화면 배치",
-            "text": "테마를 바꿀 때 상단 탭과 앱 이름이 겹치던 문제를 수정했습니다. 최소 창에서 바늘형 미터를 써도 재생 버튼이 창 안에 표시됩니다. 자세한 도움말은 정보 아이콘을 눌러 엽니다."
+            "type": "디자인과 조작",
+            "text": "앱 아이콘과 빠른 시작에 Liquid Glass 디자인을 적용했습니다. 테마 변경 시 탭과 앱 이름이 겹치고 최소 창에서 재생 버튼이 가장자리에 붙던 문제를 수정했습니다. ⌘5로 컴팩트 플레이어를 열 수 있습니다."
           },
           {
-            "type": "번인 기록",
-            "text": "이어폰별로 목표와 누적 재생 시간을 관리하세요. 완료·중단 요약에서 결과를 확인하고 마지막 저장 위치부터 이어서 실행할 수 있습니다."
+            "type": "재생 안정성",
+            "text": "필요한 신호만 준비하고 음원 변환 중 불필요한 복사를 줄였습니다. 핑크 노이즈와 대역 제한 노이즈의 반복 경계에서 음량이 낮아지는 현상을 줄였습니다. 실제 출력 장치에서의 연속 재생은 계속 확인 중입니다."
           },
           {
-            "type": "실시간 조절",
-            "text": "스펙트럼을 보며 저음·중음·고음 중 한 대역을 강조하세요. 선택한 신호만 준비해 처리 부담과 메모리 사용을 줄였습니다."
-          },
-          {
-            "type": "출력과 진단",
-            "text": "좌우 채널을 포함한 9가지 출력 점검을 제공합니다. 끊김이 들리면 ⌥⌘G로 표시하고 자동 진단 기록과 비교하세요."
-          },
-          {
-            "type": "디자인",
-            "text": "Liquid Glass 스타일로 앱 아이콘과 빠른 시작 화면을 새롭게 다듬었습니다. ⌘5로 컴팩트 플레이어를 열어 번인을 제어하세요."
-          },
-          {
-            "type": "New",
-            "text": "빠른 시작과 메뉴 막대에서 다음 신호, 휴식 또는 세션 종료까지 남은 시간을 확인할 수 있습니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "예약 시각과 실행 기록의 날짜를 앱에서 선택한 언어로 표시합니다. 음악 탭에서는 전체 사이클을 선택했을 때만 4단계의 핑크 노이즈 대체 안내가 나타납니다."
-          },
-          {
-            "type": "New",
-            "text": "Cinder는 이어폰·헤드폰의 번인 세션과 오디오 출력 점검을 위한 macOS 앱입니다. Apple Silicon에서 macOS 14 이상을 대상으로 하며, 1.0.0-dev에서 첫 정식 출시를 준비합니다."
-          },
-          {
-            "type": "New",
-            "text": "핑크 노이즈, 대역 제한 노이즈, 음악, 스윕을 개별 재생하거나 휴식을 포함한 60분 전체 사이클로 실행할 수 있습니다. 재생 시간은 1분부터 1000시간까지 분 단위로 설정합니다."
-          },
-          {
-            "type": "New",
-            "text": "빠른 시작에서 40시간 연속·40시간 분할·직접 시간 설정을 선택합니다. 분할 계획의 회당 시간과 휴식 간격을 직접 지정하며 마지막 회차는 남은 시간으로 조정합니다. 회차 수와 휴식 포함 예상 소요 시간을 표시하고, 휴식 뒤 다음 회차를 자동 시작합니다. 중지하거나 앱을 완전히 종료하면 남은 계획을 취소합니다. 주요 조작은 스크롤 없이 한 화면에 배치했습니다."
-          },
-          {
-            "type": "New",
-            "text": "macOS 메뉴 막대에서 Burn In 상태·남은 시간·출력 장치·다음 예약을 확인하고 일시정지·재개·중지·예약 취소를 제어합니다. 창을 닫아도 재생과 예약은 계속되며, Cinder 열기로 같은 세션에 돌아옵니다. Cinder 종료 또는 ⌘Q는 재생을 끝내고 남은 예약과 실행 계획을 취소합니다."
-          },
-          {
-            "type": "New",
-            "text": "메뉴 막대 팝업을 빠른 시작 간편 모드로 확장했습니다. 출력 장치와 1·2·4·8·40시간 또는 직접 입력 시간을 선택하고 재생·일시정지·재개·정지를 조작합니다. 기존 분할 계획도 실행할 수 있으며, 현재 신호·음악·게인을 확인합니다. 팝업을 여는 것만으로 계획이 바뀌거나 재생이 시작되지 않습니다. 재생·예약 중에는 설정을 잠급니다."
-          },
-          {
-            "type": "New",
-            "text": "설정의 업데이트 탭에서 Dev·Stable 채널을 선택하고 저장합니다. 설치된 앱의 버전·채널을 별도로 표시하며, 채널 선택은 재생이나 설치된 앱을 바꾸지 않습니다. 정식판 미출시 상태를 안내합니다. 업데이트 다운로드·설치는 추후 지원합니다."
-          },
-          {
-            "type": "New",
-            "text": "음원마다 형식, 샘플레이트, 채널 수와 길이를 표시합니다. 파일에 비트 깊이 정보가 있으면 함께 표시합니다. 출력 샘플레이트가 다르면 변환할 값도 보입니다."
-          },
-          {
-            "type": "New",
-            "text": "Classic, Balanced, Electronic, Acoustic, POP, Rock, Metal의 내장 음악 7종을 제공합니다. 선택한 곡은 세션이 끝날 때까지 반복됩니다. 각 곡의 편곡과 강약·전개는 계속 개선하고 있습니다."
-          },
-          {
-            "type": "New",
-            "text": "이어폰 프로필에서 현재 앱 게인(−60~0 dB)으로 연결된 프리셋을 덮어쓰거나 새 프리셋으로 저장할 수 있습니다. 같은 DAC에서도 프로필을 바꿀 때 게인이 달라지면 적용할지 묻습니다. 저장한 장치가 다르거나 불분명하면 적용 전에 확인합니다. 초기화하면 저장한 기본값으로, 기본값이 없으면 −30dB로 돌아갑니다."
-          },
-          {
-            "type": "New",
-            "text": "출력 탭에서 장치 샘플레이트와 채널 수, 재생 신호, 이어폰별 누적 시간을 확인하세요. 오디오 상세 정보를 켜면 앱의 PCM 형식과 재생 중 사용하는 샘플레이트도 보입니다."
-          },
-          {
-            "type": "New",
-            "text": "날짜와 시각을 지정하는 일회성 예약, 일 단위 간격과 총 실행 횟수를 정하는 반복 예약을 지원합니다. 재생·예약 프리셋을 저장하고 JSON/YAML로 가져오거나 내보낼 수 있습니다. 예약은 직접 확정해야 하며 앱 종료 시 해제됩니다."
-          },
-          {
-            "type": "New",
-            "text": "한국어·영어·일본어와 시스템·라이트·다크 외관을 지원합니다. 사용자 테마의 색상을 편집하고 가져오거나 내보낼 수 있으며, Peak/RMS 미터를 막대형 또는 바늘형으로 표시합니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "핑크 노이즈와 대역 제한 노이즈의 반복 경계에서 음량이 내려가던 처리를 보완했습니다. Mac의 자동 신호 검사를 통과했으며, 실제 출력 장치에서의 연속 재생은 추가 검증이 필요합니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "일시정지할 때 페이드가 끝난 뒤 오디오 엔진을 멈추도록 조정했습니다. 재개 실패를 오류로 안내하고, 일시정지 상태에서 중지하면 오디오 자원을 해제합니다. 출력 장치가 바뀌거나 연결이 끊어지면 재생을 중단합니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "음악 준비 중 중지하면 읽기와 변환 작업을 취소하도록 개선했습니다. 불필요한 음악 준비와 전체 음원 복사를 줄이고, 필요한 메모리를 확인해 큰 파일을 처리합니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "Peak는 화면 갱신 사이의 최대 신호를, RMS는 일정한 100ms 구간의 신호를 반영하도록 개선했습니다. 일시정지 중의 무음이 재개 직후 RMS에 섞이지 않도록 했습니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "세션 완료 시 지정 시간을 다시 표시하고, 시간이나 재생 기능을 변경하면 이전 진행 표시를 초기화합니다. 미터 갱신이 다른 화면에 미치는 영향을 줄이고, 테마 변경 시 배경과 글자색이 함께 적용되도록 다듬었습니다."
-          },
-          {
-            "type": "Fixed",
-            "text": "기존 시간·게인·테마·음악 선택과 프리셋을 유지하고, 연결된 출력 장치의 선택을 복원합니다. 앱을 열거나 프리셋을 불러오는 것만으로 재생이나 예약을 시작하지 않습니다."
-          },
-          {
-            "type": "New",
-            "text": "빠른 시작에서 세션 시간·신호 구간·사이클 휴식·회차 사이 휴식을 구분하고 분할 계획 전체의 완료 예상 시각을 표시합니다."
-          },
-          {
-            "type": "New",
-            "text": "최근 500개 실행의 신호·휴식·준비·일시정지 시간과 게인 범위를 로컬에 기록합니다. 완료·중지·실패·중단 결과를 다시 확인하고 요약을 복사·내보낼 수 있으며 자동 재생하지 않습니다."
-          },
-          {
-            "type": "New",
-            "text": "선택적 macOS 무음 알림으로 계획 완료·재생 오류·출력 변경·예약 지연을 알립니다. 기능을 켤 때만 권한을 요청하며 알림 없이도 실행 기록을 확인할 수 있습니다."
-          },
-          {
-            "type": "New",
-            "text": "주 화면을 빠른 시작·음악·출력·설정으로 정리했습니다. 출력 장치·게인·Mac 정보는 출력 탭에서, 실행 기록은 설정에서 확인합니다. 긴 음악 목록과 기록·변경 이력은 페이지로 나누어 표시합니다."
-          },
-          {
-            "type": "New",
-            "text": "주 화면과 같은 실행 제한을 지키는 앱 내부 재생·화면 전환 단축키를 추가했습니다."
-          },
-          {
-            "type": "New",
-            "text": "내장 7곡의 도입·악기 진입·브리지·선율 재현·마무리를 다시 편곡했습니다. 기존 템포와 반복 길이를 유지하며 실제 청취 평가는 계속 진행합니다."
+            "type": "설정과 알림",
+            "text": "언어와 테마, 막대형 또는 바늘형 미터를 선택할 수 있습니다. 완료, 재생 오류, 출력 변경과 놓친 예약을 무음 알림으로 알려 줍니다. 업데이트 채널을 선택해도 앱이 자동으로 교체되지 않습니다."
           }
         ],
         "en": [
           {
-            "type": "Gain reset",
-            "text": "In Output → Digital output, Reset now returns to −30 dB instead of 0 dB if you haven’t saved a default. Save as default still takes precedence, even for 0 dB."
+            "type": "Quick Play",
+            "text": "Choose pink noise, band-limited noise, music or a sweep, or play the 60-minute full cycle with rests. Each full-cycle session needs at least 60 minutes, including the last one."
+          },
+          {
+            "type": "Playback plans",
+            "text": "Run 40 hours continuously or set the length of each session and break. Custom durations range from 1 minute to 1,000 hours. Quick Play shows the estimated finish. Time breakdown separates signal time and rests."
+          },
+          {
+            "type": "Menu bar and schedules",
+            "text": "Choose an output and duration from the menu bar. Schedule one start or repeat it every few days for a set number of runs. Closing the window keeps playback and schedules active. ⌘Q stops both."
+          },
+          {
+            "type": "History and recovery",
+            "text": "Search the last 500 runs in Settings → Session history. Copy or export a summary. For an interrupted plan, choose Continue plan and review the output and gain to resume from the last checkpoint. Reopening Cinder starts no audio."
           },
           {
             "type": "Earphone profiles",
-            "text": "When adding or editing a profile, link an existing gain preset or save the current gain directly. Use Overwrite to update the linked preset or Save as new to keep the original."
+            "text": "Save a goal and playback setup for each pair. Signal time excludes rests, pauses and output checks. Reaching the goal leaves playback running."
           },
           {
-            "type": "Switching earphones",
-            "text": "If the linked gain differs from the current gain, choose Apply gain or Keep current gain, even on the same DAC. Keeping the current gain still switches profiles."
+            "type": "Saving gain",
+            "text": "Link a preset or save the current gain in the profile editor. Overwrite updates the preset for every linked profile. Save as new preserves the original and links a separate preset to this pair. Adjusting gain alone creates no presets."
           },
           {
-            "type": "Preset checks",
-            "text": "Cinder asks before applying a preset from a different or unidentified output. It also warns before overwriting a shared preset or changing its saved output."
+            "type": "Switching outputs",
+            "text": "When switching profiles, choose Apply gain or Keep current gain if levels differ, even on the same DAC. Cinder also asks before applying a preset from a different or unknown output."
           },
           {
-            "type": "Output",
-            "text": "Click the device name in the playback bar to see connection type, device sample rate, output channels, current signal and progress toward the selected earphone’s target."
+            "type": "Resetting gain",
+            "text": "Fixed Reset returning to 0 dB when no default was saved. It now returns to −30 dB in that case. A default saved under Output → Digital output takes precedence, even at 0 dB. Applying a preset leaves it unchanged."
           },
           {
-            "type": "Music",
-            "text": "Each track shows its format, sample rate, channel count and bit depth when available. If the playback rate differs, the arrow shows the conversion target. The original file stays unchanged."
+            "type": "Output details",
+            "text": "Click the device name below the player to see the connection, sample rate, channels, signal and earphone progress. Enable Show audio details in Settings to compare Cinder’s PCM format and active render rate."
+          },
+          {
+            "type": "Output checks and diagnostics",
+            "text": "Run nine five-second checks, including left and right channels, polarity and silence. If you hear a dropout during burn-in, press ⌥⌘G in Cinder and compare the mark with automatic events in the session summary."
+          },
+          {
+            "type": "Band boost and spectrum",
+            "text": "Boost bass, mids or treble by 1–6 dB while playing or paused. The spectrum highlights the selected band. Each session starts with boost off."
+          },
+          {
+            "type": "Music and conversion",
+            "text": "Choose from seven built-in tracks or add local files. Music shows the format, duration, channels and available bit depth. An arrow shows the conversion target only when source and playback rates differ. The original file stays intact."
           },
           {
             "type": "Trackpad",
-            "text": "In Quick Play → Custom duration, click the timer or pencil. Hold − or + to adjust time repeatedly. Gain changes once per click. Swipe left or right with two fingers on a list to turn pages."
+            "text": "Choose Custom duration in Quick Play and click the timer or pencil. Hold − or + to adjust time repeatedly. Gain buttons change one step per click. Swipe horizontally with two fingers over a list to turn its pages."
           },
           {
-            "type": "Window layout",
-            "text": "Fixed the tabs overlapping the app name when switching themes. The playback controls stay inside the minimum window with needle meters. Click an info icon to open its full explanation."
+            "type": "Design and controls",
+            "text": "The app icon and Quick Play use a Liquid Glass design. Fixed overlapping tabs on theme changes and crowded playback controls at the minimum window size. Press ⌘5 to open the Compact Player."
           },
           {
-            "type": "Burn-in history",
-            "text": "Track goals and playback time for each pair of earphones. Review completed or interrupted sessions and pick up from the last checkpoint."
+            "type": "Playback reliability",
+            "text": "Cinder prepares only the signals you select and avoids extra copies during conversion. Adjusted pink and band-limited noise loops to reduce volume dips at repeat boundaries. Continuous output on physical devices still needs testing."
           },
           {
-            "type": "Live audio",
-            "text": "Watch the spectrum as you boost bass, mids or treble. Cinder now prepares only the signals you select to reduce processing and memory use."
-          },
-          {
-            "type": "Output and diagnostics",
-            "text": "Run nine output checks, including left and right channel tests. Press ⌥⌘G to mark a gap you hear and compare it with automatic diagnostics."
-          },
-          {
-            "type": "Design",
-            "text": "The app icon and Quick Play have a new Liquid Glass look. Press ⌘5 to control burn-in from the Compact Player."
-          },
-          {
-            "type": "New",
-            "text": "See the next signal, rest or session end as a countdown in Quick Play and the menu bar."
-          },
-          {
-            "type": "Fixed",
-            "text": "Schedule and history dates follow the app language. Music only shows the step 4 pink noise fallback when you select the full cycle."
-          },
-          {
-            "type": "New",
-            "text": "Cinder is a macOS app for running earphone and headphone burn-in sessions and checking audio output. It targets macOS 14 or later on Apple Silicon; 1.0.0-dev prepares for the first stable release."
-          },
-          {
-            "type": "New",
-            "text": "Play pink noise, band-limited noise, music or a sweep individually, or run a 60-minute cycle with rest periods. Set sessions from 1 minute to 1,000 hours in one-minute increments."
-          },
-          {
-            "type": "New",
-            "text": "Choose continuous 40 hours, split 40 hours or a custom duration in Quick Play. Set each session and the rest interval directly; the final session uses the remaining time. View the session count and estimated duration including rests. The next session starts after the rest; Stop or quitting the app cancels the remaining plan. Main controls fit on one screen without scrolling."
-          },
-          {
-            "type": "New",
-            "text": "Control Burn In from the macOS menu bar: view status, remaining time, output device and upcoming sessions; pause, resume, stop or cancel a schedule. Closing the window keeps playback and schedules running. Open Cinder restores the same session; Quit Cinder or Command-Q ends playback and cancels pending sessions."
-          },
-          {
-            "type": "New",
-            "text": "Quick Play Lite in the menu bar lets you select an output and a 1-, 2-, 4-, 8- or 40-hour session, or enter a custom duration. Start, pause, resume and stop without opening the main window. Existing split plans remain available, with the current signal, music and gain shown. Opening the popup does not change the plan or start playback. Settings stay locked during playback or a pending schedule."
-          },
-          {
-            "type": "New",
-            "text": "Choose and save the Dev or Stable update channel in Settings. Installed app version and channel are shown separately; changing the preference leaves the installed app and playback unchanged. Stable is not released yet. Update downloads and installation will be added later."
-          },
-          {
-            "type": "New",
-            "text": "See each track’s format, bit depth when available, sample rate, channels and duration. When the output rate differs, the track shows the conversion. Cinder checks the first samples before playback."
-          },
-          {
-            "type": "New",
-            "text": "Seven built-in music presets are available: Classic, Balanced, Electronic, Acoustic, POP, Rock and Metal. The selected track repeats until the session ends. Arrangement, dynamics and musical development remain work in progress."
-          },
-          {
-            "type": "New",
-            "text": "In an earphone profile, save the current app gain (−60 to 0 dB) to the linked preset or a new one. Switching profiles prompts you before the gain changes, even on the same DAC. Cinder asks before applying a preset saved on a different or unknown output. Reset restores your saved default, or −30 dB if you haven’t saved one."
-          },
-          {
-            "type": "New",
-            "text": "Check the device rate, channel count, current signal and earphone progress in Output. Turn on Show audio details to see Cinder’s PCM format and the sample rate it uses during playback."
-          },
-          {
-            "type": "New",
-            "text": "Schedule a single session by date and time, or repeat it at a daily interval for a chosen total number of runs. Save playback and scheduling presets and import or export them as JSON/YAML. Schedules require explicit confirmation and are cancelled when the app quits."
-          },
-          {
-            "type": "New",
-            "text": "Use Korean, English or Japanese with system, light or dark appearance. Edit, import and export custom theme colors, and display Peak/RMS levels with bar or needle meters."
-          },
-          {
-            "type": "Fixed",
-            "text": "Adjusted pink and band-limited noise loops to address volume dips at repeat boundaries. Automated signal checks passed on Mac; continuous playback still requires verification on actual output devices."
-          },
-          {
-            "type": "Fixed",
-            "text": "Pause now stops the audio engine after the fade finishes. Resume failures are reported, and stopping while paused releases audio resources. Playback stops if the output changes or disconnects."
-          },
-          {
-            "type": "Fixed",
-            "text": "Stopping during music preparation cancels reading and conversion. Unused music preparation and full-file copies have been reduced, with memory checks before handling large files."
-          },
-          {
-            "type": "Fixed",
-            "text": "Peak captures the highest signal between display updates, while RMS uses fixed 100 ms windows. Silence during a pause is excluded from the RMS shown immediately after resuming."
-          },
-          {
-            "type": "Fixed",
-            "text": "The selected duration returns after a session completes, and changing the duration or playback mode resets prior progress. Meter updates have less impact on other views, and theme changes apply background and text colors together."
-          },
-          {
-            "type": "Fixed",
-            "text": "Preserve existing duration, gain, theme, music selections and presets, and restore the selected output when it is connected. Opening the app or loading a preset does not start playback or arm a schedule."
-          },
-          {
-            "type": "New",
-            "text": "Quick Play separates session time, signal stages, cycle rests and rests between sessions. Estimated finish covers the entire split plan."
-          },
-          {
-            "type": "New",
-            "text": "Session history keeps the latest 500 runs locally with signal, rest, preparation, pause and gain details. Completed, stopped, failed and interrupted outcomes survive reopening; copy or export a summary without auto-resuming playback."
-          },
-          {
-            "type": "New",
-            "text": "Optional silent macOS notifications report plan completion, playback errors, output changes and missed schedules. Permission is requested only when enabled; session history remains available without notifications."
-          },
-          {
-            "type": "New",
-            "text": "Organized the main screens as Quick Play, Music, Output and Settings. Output contains device selection, gain and Mac information; session history is in Settings. Long music lists, records and changelogs use pagination."
-          },
-          {
-            "type": "New",
-            "text": "Added app-local playback and screen-navigation keyboard shortcuts, with the same session locks as the main controls."
-          },
-          {
-            "type": "New",
-            "text": "Reworked all seven built-in arrangements with sparser openings, changing instrumentation, bridges, stronger melodic returns and quieter turnarounds while preserving tempos and loop lengths. Listening review remains open."
+            "type": "Settings and notifications",
+            "text": "Choose a language, theme and bar or needle meters. Enable silent notifications for completion, errors, output changes and missed schedules. Selecting an update channel saves your preference without installing another version."
           }
         ],
         "ja": [
           {
-            "type": "ゲインのリセット",
-            "text": "出力 → デジタル出力で、デフォルトを保存していないときにリセットすると 0 dB に戻る問題を修正しました。今後は −30 dB に戻ります。0 dB を含め、保存済みのデフォルトは維持されます。"
+            "type": "クイック再生",
+            "text": "ピンクノイズ、帯域制限ノイズ、音楽、スイープを単独で再生するか、休憩を含む60分の全サイクルを選べます。全サイクルでは最終回も60分以上必要です。"
+          },
+          {
+            "type": "実行プラン",
+            "text": "40時間連続、各回の長さと休憩を決める分割、1分から1,000時間までの時間指定に対応します。終了予定時刻を確認でき、「時間の内訳」で信号と休憩を区別できます。"
+          },
+          {
+            "type": "メニューバーと予約",
+            "text": "メニューバーで出力と時間を選び、再生を操作できます。1回限りの予約と日数・回数を指定した繰り返しに対応します。ウインドウを閉じても再生と予約は続き、⌘Qで終了します。"
+          },
+          {
+            "type": "実行履歴と再開",
+            "text": "設定 → 実行履歴で直近500件を検索し、結果をコピーまたは書き出せます。中断した場合は「プランを再開」で出力とゲインを確認し、最後の保存位置から再開できます。起動時に自動再生はしません。"
           },
           {
             "type": "イヤホンのプロファイル",
-            "text": "追加・編集時に既存のプリセットを選ぶか、現在のゲインを直接保存できます。上書きでリンク先を更新し、新規保存で元のプリセットを残せます。"
+            "text": "イヤホンごとに目標と再生設定を保存できます。休憩、一時停止、出力確認を除いた信号再生時間を集計します。目標に達しても再生は続きます。"
           },
           {
-            "type": "イヤホンの切り替え",
-            "text": "同じ DAC でも、選んだプロファイルのゲインが現在値と異なる場合は、適用するか確認します。「現在のゲインを維持」を選んでもプロファイルは切り替わります。"
+            "type": "ゲインの保存",
+            "text": "既存のプリセットを選ぶか、現在のゲインをプロファイルから保存できます。上書きは共有する全プロファイルに反映され、新規保存は編集中のプロファイルだけに適用されます。ゲイン調整だけでプリセットは増えません。"
           },
           {
-            "type": "プリセットの確認",
-            "text": "別の出力で保存したプリセットや出力情報のないプリセットは適用前に確認します。共有プリセットを上書きする場合や保存先の出力が変わる場合も確認します。"
+            "type": "イヤホンと出力の切り替え",
+            "text": "同じ DAC でもプロファイルのゲインが異なるときは「ゲインを適用」か「現在のゲインを維持」を選べます。別の出力で保存したプリセットや出力情報のないプリセットも適用前に確認します。"
           },
           {
-            "type": "出力",
-            "text": "画面下部のデバイス名をクリックすると、接続方式、サンプルレート、出力チャンネル数、再生中の信号、イヤホンごとの累積信号再生時間と目標を確認できます。"
+            "type": "ゲインのリセット",
+            "text": "デフォルト未保存時に 0 dB に戻る問題を修正し、−30 dB に戻るようにしました。「出力 → デジタル出力」で保存した値は 0 dB でも優先され、プリセットを適用しても変わりません。"
           },
           {
-            "type": "音楽",
-            "text": "曲ごとに形式、サンプルレート、チャンネル数と、取得できる場合はビット深度を表示します。再生レートが異なる場合は変換先を矢印で示します。元のファイルは変更しません。"
+            "type": "出力情報",
+            "text": "下部のデバイス名をクリックすると接続方式、サンプルレート、チャンネル数、信号、イヤホンごとの進捗を確認できます。設定で「オーディオの詳細を表示」をオンにするとアプリの処理形式と再生レートも表示します。"
+          },
+          {
+            "type": "出力確認と診断",
+            "text": "左右チャンネル、極性、無音など9種類を各5秒間確認できます。音切れに気づいたら Cinder で ⌥⌘G を押し、記録した時点と自動診断の結果を実行結果で比較してください。"
+          },
+          {
+            "type": "帯域ブーストとスペクトラム",
+            "text": "再生中や一時停止中に低音・中音・高音のいずれかを 1〜6 dB 強調できます。選んだ帯域をスペクトラムに表示します。各回の開始時にブーストはオフになります。"
+          },
+          {
+            "type": "音楽と変換",
+            "text": "内蔵7曲または Mac 上の曲を選べます。形式、長さ、チャンネル数、取得可能なビット深度を表示します。音源と再生のサンプルレートが異なるときだけ矢印で変換先を示し、元のファイルは変更しません。"
           },
           {
             "type": "トラックパッド",
-            "text": "クイック再生で「時間を指定」を選び、タイマーか鉛筆をクリックします。時間は − と ＋ の長押しで連続調整できます。ゲインはクリックごとに変わります。リスト上で2本指で左右にスワイプするとページが切り替わります。"
+            "text": "クイック再生で「時間を指定」を選び、タイマーか鉛筆をクリックします。時間は − と ＋ の長押しで連続調整でき、ゲインは1クリックずつ変わります。リスト上で2本指で左右にスワイプするとページが切り替わります。"
           },
           {
-            "type": "画面レイアウト",
-            "text": "テーマ変更時にタブとアプリ名が重なる問題を修正しました。針式メーターでも最小サイズのウインドウに再生ボタンが収まります。詳しい説明は情報アイコンをクリックすると開きます。"
+            "type": "デザインと操作",
+            "text": "アイコンとクイック再生に Liquid Glass を採用しました。テーマ変更時にタブとアプリ名が重なる問題と、最小サイズで再生ボタンが下端に寄る問題を修正しました。⌘5 でコンパクトプレーヤーを開けます。"
           },
           {
-            "type": "バーンイン履歴",
-            "text": "イヤホンごとに目標と累積再生時間を管理できます。完了・中断時の概要を確認し、最後に保存した位置から再開できます。"
+            "type": "再生の安定性",
+            "text": "必要な信号だけを準備し、変換中の余分なコピーを減らしました。ピンクノイズと帯域制限ノイズのループ境界で音量が下がる現象を軽減しました。実機での連続再生は引き続き検証中です。"
           },
           {
-            "type": "リアルタイム調整",
-            "text": "スペクトラムを見ながら低音・中音・高音のいずれかを強調できます。選んだ信号だけを準備し、処理負荷とメモリ使用量を抑えました。"
-          },
-          {
-            "type": "出力と診断",
-            "text": "左右チャンネルを含む9種類の出力チェックができます。音切れに気づいたら ⌥⌘G で記録し、自動診断の結果と比較できます。"
-          },
-          {
-            "type": "デザイン",
-            "text": "Liquid Glass を取り入れ、アプリアイコンとクイック再生画面を一新しました。⌘5 でコンパクトプレーヤーを開いて再生を操作できます。"
-          },
-          {
-            "type": "New",
-            "text": "クイック再生とメニューバーに、次の信号、休憩、またはセッション終了までの時間を表示します。"
-          },
-          {
-            "type": "Fixed",
-            "text": "予約と実行履歴の日時がアプリの表示言語に合わせて表示されます。音楽タブで第4段階にピンクノイズを使う案内が表示されるのは、フルサイクルを選んだときだけです。"
-          },
-          {
-            "type": "New",
-            "text": "Cinder は、イヤホン・ヘッドホンのバーンインセッションと音声出力の確認を行う macOS アプリです。Apple Silicon 搭載 Mac の macOS 14 以降を対象とし、1.0.0-dev で初の正式リリースを準備しています。"
-          },
-          {
-            "type": "New",
-            "text": "ピンクノイズ、帯域制限ノイズ、音楽、スイープを個別に再生するか、休憩を含む60分のフルサイクルを実行できます。再生時間は1分から1000時間まで、1分単位で設定できます。"
-          },
-          {
-            "type": "New",
-            "text": "クイック再生で40時間連続・40時間分割・時間を指定から選べます。1回の時間と休憩間隔を指定し、最終回を残り時間に調整します。回数と休憩を含む予定時間を表示し、休憩後に次の回を自動開始します。停止やアプリの終了で残りの計画を解除します。主な操作をスクロールなしで1画面に配置しました。"
-          },
-          {
-            "type": "New",
-            "text": "macOS のメニューバーでバーンインの状態・残り時間・出力機器・次の予約を確認し、一時停止・再開・停止・予約解除を操作できます。ウインドウを閉じても再生と予約は継続し、Cinder を開くと同じセッションに戻ります。Cinder を終了または ⌘Q で再生を停止し、残りの予約と実行計画を解除します。"
-          },
-          {
-            "type": "New",
-            "text": "メニューバーに「クイック再生 簡易モード」を追加しました。出力機器と1・2・4・8・40時間、または任意の時間を選び、メインウインドウを開かずに再生・一時停止・再開・停止を操作できます。既存の分割計画も実行でき、信号・音楽・ゲインを確認できます。ポップアップを開くだけでは計画の変更や再生は行いません。再生・予約中は設定をロックします。"
-          },
-          {
-            "type": "New",
-            "text": "設定のアップデートタブでDev・Stableチャンネルを選択して保存できます。インストール済みのバージョンとチャンネルを別に表示し、選択を変更してもアプリや再生は変わりません。正式版は未リリースです。アップデートのダウンロードとインストールは今後対応予定です。"
-          },
-          {
-            "type": "New",
-            "text": "各曲の形式、サンプルレート、チャンネル数、長さと、取得できた場合はビット深度を表示します。出力とサンプルレートが異なる場合は変換先も確認できます。"
-          },
-          {
-            "type": "New",
-            "text": "Classic、Balanced、Electronic、Acoustic、POP、Rock、Metal の内蔵音楽7種を用意しました。選択した曲をセッション終了まで繰り返します。各曲の編曲、強弱、展開は引き続き改善中です。"
-          },
-          {
-            "type": "New",
-            "text": "イヤホンのプロファイルで、現在のアプリのゲイン（−60〜0 dB）をリンク済みのプリセットに上書きするか、新規保存できます。同じDACでも、プロファイルの切り替えでゲインが変わる場合は適用前に確認します。保存時の出力機器が異なる場合や不明な場合は適用前に確認します。リセットすると保存した既定値に戻り、未設定の場合は −30 dB に戻ります。"
-          },
-          {
-            "type": "New",
-            "text": "出力タブで機器のサンプルレートとチャンネル数、再生信号、イヤホンごとの累積時間を確認できます。オーディオの詳細を表示すると、アプリのPCM形式と再生中のサンプルレートもわかります。"
-          },
-          {
-            "type": "New",
-            "text": "日時を指定する1回限りの予約と、日単位の間隔・総実行回数を指定する繰り返し予約に対応します。再生・予約プリセットを保存し、JSON/YAML で入出力できます。予約には明示的な確定が必要で、アプリ終了時に解除されます。"
-          },
-          {
-            "type": "New",
-            "text": "韓国語・英語・日本語と、システム連動・ライト・ダークの外観に対応します。カスタムテーマの色を編集・入出力し、Peak/RMS をバー型または針型メーターで表示できます。"
-          },
-          {
-            "type": "Fixed",
-            "text": "ピンクノイズと帯域制限ノイズのループ境界で音量が下がる処理を改善しました。Mac の自動信号検査は通過していますが、実際の出力機器での連続再生は引き続き検証が必要です。"
-          },
-          {
-            "type": "Fixed",
-            "text": "一時停止時はフェード完了後にオーディオエンジンを停止します。再開失敗を通知し、一時停止中の停止操作で音声リソースを解放します。出力機器の変更や切断時は再生を中断します。"
-          },
-          {
-            "type": "Fixed",
-            "text": "音楽準備中に停止すると、読み込みと変換をキャンセルします。不要な音楽準備や音源全体のコピーを減らし、大きなファイルの処理前に必要なメモリを確認します。"
-          },
-          {
-            "type": "Fixed",
-            "text": "Peak は画面更新間の最大信号を、RMS は一定の100ms区間の信号を反映します。一時停止中の無音が、再開直後の RMS に混ざらないようにしました。"
-          },
-          {
-            "type": "Fixed",
-            "text": "セッション完了時に設定時間を再表示し、時間や再生モードを変更すると前回の進捗をリセットします。メーター更新による他の画面への影響を減らし、テーマ変更時は背景と文字色を同時に適用します。"
-          },
-          {
-            "type": "Fixed",
-            "text": "既存の時間・ゲイン・テーマ・音楽選択・プリセットを保持し、接続中であれば出力機器の選択を復元します。アプリの起動やプリセットの読み込みだけで再生や予約が始まることはありません。"
-          },
-          {
-            "type": "New",
-            "text": "クイック再生でセッション時間・信号区間・サイクル内休憩・セッション間休憩を区別し、分割計画全体の終了目安を表示します。"
-          },
-          {
-            "type": "New",
-            "text": "最新500件の信号・休憩・準備・一時停止時間とゲイン範囲をローカルに記録します。完了・停止・失敗・中断結果を再確認し概要をコピー・書き出せます。自動再生はしません。"
-          },
-          {
-            "type": "New",
-            "text": "任意のmacOS無音通知で計画完了・再生エラー・出力変更・予約遅延を知らせます。有効にするときだけ許可を求め、通知がなくても実行履歴を確認できます。"
-          },
-          {
-            "type": "New",
-            "text": "メイン画面をクイック再生・音楽・出力・設定に整理しました。出力タブにデバイス選択・ゲイン・Mac情報をまとめ、実行履歴は設定から確認できます。長い音楽リスト・実行履歴・変更履歴はページ分割で表示します。"
-          },
-          {
-            "type": "New",
-            "text": "主画面と同じ実行制限に従う、アプリ内の再生・画面切り替えショートカットを追加しました。"
-          },
-          {
-            "type": "New",
-            "text": "内蔵7曲の導入・楽器の参加・ブリッジ・旋律の再現・終結を再編曲しました。テンポとループ長を保ち、試聴評価は引き続き行います。"
+            "type": "設定と通知",
+            "text": "言語、テーマ、バー式または針式のメーターを選べます。完了、エラー、出力変更、予約時刻の超過は音のない通知で確認できます。更新チャンネルを選択してもアプリは自動で入れ替わりません。"
           }
         ]
       }

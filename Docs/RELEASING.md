@@ -155,6 +155,19 @@ An image name does not establish real-device compatibility. Check availability
 and run results in Actions. See the [runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 and [Xcode 27 image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md).
 
+## Public change history
+
+Keep one entry per public version in the [release notes](../RELEASE-NOTES.md)
+and the app’s `changelog.json`. Update the relevant topic when a feature changes.
+Write each entry in English, Korean and Japanese in the same order. For the
+first stable release, finalize the development entry as `1.0.0` without listing
+the same changes again. Preserve prior stable entries for later versions.
+
+Keep internal build numbers in the app metadata and validation records.
+Use the public version in release copy. Identify test downloads by their release
+date and link, and keep the commit in the tag and download filenames.
+Describe only the changes available in the attached packages.
+
 ## Promoting a version
 
 Keep development at `1.0.0-dev` without a numeric suffix. Do not bump the version

@@ -38,7 +38,7 @@ resume, stop, and output changes before trying long sessions. Closing the main
 window keeps the app in the menu bar; choosing Quit ends playback.
 
 When [reporting an issue](https://github.com/alienatiz/Cinder/issues), include the
-app version and internal build number from Settings, Mac model and Intel CPU,
+release page link or downloaded filename, Mac model and Intel CPU,
 macOS version, output device and connection, and steps to reproduce it. For audio
 dropouts, include the selected signal or music preset and elapsed playback time.
 The [user guide](https://github.com/alienatiz/Cinder/blob/dev/README.md) describes
