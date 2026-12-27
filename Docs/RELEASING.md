@@ -30,7 +30,7 @@ only; pull requests still receive source checks.
 2. Open **Actions → Build → Run workflow** and select **dev**.
 3. Leave **Prepare a test release draft (dev only)** unchecked for an Actions-only
    build. Check it when preparing files for a test distribution.
-   On `dev`, also select **Include experimental Intel build (macOS 14-26, dev only)**
+   On `dev`, also select **Include Intel Beta build (macOS 14-26, dev only)**
    to add Intel packages alongside Apple Silicon packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
@@ -50,7 +50,7 @@ If GitHub CLI is installed and authenticated with repository write access:
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev
 # Also prepare a test release draft.
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
-# Prepare one test draft containing Apple Silicon and experimental Intel files.
+# Prepare one test draft containing Apple Silicon and Intel Beta files.
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
 ```
 
@@ -90,27 +90,30 @@ limits. Publishing a test pre-release does not satisfy the stable release gates.
 For a local DMG without GitHub Actions, run `bash Build-DMG.command`; see the
 [build guide](BUILDING.md).
 
-### Optional Intel test distribution
+### Intel Beta and Legacy
 
-The official 1.0.0 release targets macOS 14 or later on Apple Silicon. Optional
-`x86_64` development packages support **macOS 14 through 26 only**. **macOS 27 and
-later are not supported for Intel.** There is no 32-bit build or ongoing Intel
-support commitment.
+Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
+on the development channel. Tests run through Rosetta on Apple Silicon. Physical
+Intel Mac compatibility remains unverified.
 
-Select both manual options on `dev` to prepare a single test pre-release draft
-with arm64 and `x86_64-experimental` DMG/ZIP files, checksums, and build details.
-The Intel artifact is named `Cinder-staging-1.0.0-dev-<commit>-x86_64-experimental`.
-The notes include the support range and [Intel installation and testing limits](INSTALLING-INTEL.md).
-With only the Intel option selected, both packages stay in Actions without a release
-draft. Intel is off by default and rejected for automatic runs, `main`, and stable tags.
+For an Intel Beta draft, select both manual options on `dev`. Selecting only
+the Intel option keeps both packages in Actions. Automatic runs, `main` and
+stable tags exclude Intel. A failed Intel build or test blocks the combined draft.
+The workflow input `intel_experimental`, local command
+[`bash Build-DMG.command intel-experimental`](BUILDING.md#intel-beta-package)
+and filename suffix `x86_64-experimental` stay unchanged. Existing installations
+look for that exact suffix when downloading updates.
 
-The Apple Silicon runner cross-compiles Intel and runs its XCTest suite through
-Rosetta, which must already be available on the runner. A failed Intel build or
-test prevents the combined draft from being created. Keep it marked as experimental:
-Rosetta results do not establish physical Intel Mac compatibility. Do not present
-it as a stable release or as physically validated without device evidence.
-Local builds remain available with `bash Build-DMG.command intel-experimental`;
-see the [Intel build instructions](BUILDING.md#experimental-intel-package).
+#### Transition at the public release of macOS 28
+
+1. Confirm general availability in [Apple’s macOS version list](https://support.apple.com/en-us/109033).
+   A preview, release candidate, SDK or build host version does not trigger the change.
+2. Identify the latest published Intel Beta with a complete set of downloads and
+   matching checksums. Link to that build as **Intel Legacy** from the installation
+   guide and all three READMEs. Preserve the published tag, files and checksums.
+3. Retire routine Intel Beta packaging from the release workflow. Keep the last
+   compatible download available for macOS 14–26. Move new development builds
+   forward on Apple Silicon. Leave existing installations and settings intact.
 
 ## Channel selection in the app
 
@@ -149,7 +152,7 @@ within that image. The app itself is built on the `xcode-27` macOS runner.
 2. Prepare dependencies on GitHub's `xcode-27` arm64 runner.
 3. Run the separate Swift 6 check, default-mode XCTest, and release-configuration app build.
 4. Create and verify a DMG; store it alongside an app ZIP preserving executable permissions, checksums, and build identification in Actions.
-   When requested on `dev`, repeat the default-mode tests and packaging for experimental Intel.
+   When requested on `dev`, repeat the default-mode tests and packaging for Intel Beta.
 5. Create a Release draft for a stable version tag, or a pre-release draft when explicitly requested on `dev`. Never publish either automatically.
 
 New push/PR checks cancel older checks of the same event kind and branch. A manual

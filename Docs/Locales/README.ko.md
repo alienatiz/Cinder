@@ -14,11 +14,10 @@ Cinder는 이어폰과 헤드폰을 위한 Mac용 오디오 번인 앱입니다.
 macOS 14, 15, 26에서의 호환성 검증은 진행 중입니다.
 [현재 제한 사항과 검증 범위(영문)](../../VALIDATION.md)를 확인하세요.
 
-선택 제공되는 **Intel(x86_64) 시험본의 지원 범위는 macOS 14~26**이며,
-**Intel용 macOS 27 이상은 지원하지 않습니다**.
-시험본은 [GitHub 사전 릴리스](https://github.com/alienatiz/Cinder/releases)에서 배포합니다.
-[Intel 설치 및 시험 범위(영문)](../INSTALLING-INTEL.md)를 확인하세요.
-실제 Intel Mac에서의 검증은 아직 남아 있습니다.
+**Intel 베타**는 macOS 14~26용입니다. Apple Silicon의 Rosetta에서만 테스트했으며
+실제 Intel Mac에서의 동작은 확인하지 못했습니다. macOS 28이 정식 출시되면 마지막
+Intel 빌드를 **Intel 레거시**로 전환하고 다운로드는 계속 제공합니다.
+[베타 다운로드](https://github.com/alienatiz/Cinder/releases) | [Intel 설치 안내(영문)](../INSTALLING-INTEL.md)
 
 ## 처음 시작하기
 

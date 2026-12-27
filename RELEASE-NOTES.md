@@ -68,7 +68,8 @@ default of 0 dB remains 0 dB.
 ## Availability and testing
 
 This is a development release for Apple Silicon Macs running macOS 14 or later.
-[Experimental Intel packages](Docs/INSTALLING-INTEL.md) target macOS 14–26.
+[Intel Beta](Docs/INSTALLING-INTEL.md) targets macOS 14–26 and has only been tested
+through Rosetta. The last Intel build moves to Legacy when macOS 28 ships publicly.
 See the [installation guide](Docs/INSTALLING.md) for signing and first-launch
 information. Physical output continuity, listening checks for the seven tracks,
 long sessions and compatibility with macOS 14, 15 and 26 remain under review.

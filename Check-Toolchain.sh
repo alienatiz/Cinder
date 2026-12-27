@@ -13,7 +13,7 @@ cinder_configure_app_build() {
         native) ;;
         intel-experimental)
             if [ "$RELEASE_CHANNEL" != dev ]; then
-                echo "Intel experimental packages require the dev channel." >&2; return 1
+                echo "Intel Beta packages require the dev channel." >&2; return 1
             fi
             TARGET_ARCH="x86_64"
             CINDER_APP_OUTPUT="$PWD/dist/intel-experimental"
@@ -60,7 +60,7 @@ cinder_check_toolchain() {
     SDKROOT="$(xcrun --sdk macosx --show-sdk-path)" || return 1
     CINDER_SWIFT_ARGS=(--arch "$TARGET_ARCH" --sdk "$SDKROOT")
     if [ "$TARGET_ARCH" = x86_64 ] && ! arch -x86_64 /usr/bin/true; then
-        echo "Intel experimental builds require Rosetta to run the x86_64 tests on this host." >&2; return 1
+        echo "Intel Beta builds require Rosetta to run the x86_64 tests on this host." >&2; return 1
     fi
     printf '%s\n' "$xcode" "$swift_version" "SDK: $sdk" "SDK path: $SDKROOT" "Host: $host ($architecture)" "Deployment: $MINIMUM_MACOS ($TARGET_ARCH)"
 }

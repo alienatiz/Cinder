@@ -15,7 +15,7 @@ on:
         required: false
         default: false
       intel_experimental:
-        description: Include experimental Intel build (macOS 14-26, dev only)
+        description: Include Intel Beta build (macOS 14-26, dev only)
         type: boolean
         required: false
         default: false
@@ -108,10 +108,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-      - name: Test and build experimental Intel DMG
+      - name: Test and build Intel Beta DMG
         if: needs.source.outputs.intel_artifact != ''
         run: bash Build-DMG.command intel-experimental
-      - name: Archive experimental Intel app
+      - name: Archive Intel Beta app
         if: needs.source.outputs.intel_artifact != ''
         env:
           ARTIFACT_NAME: ${{ needs.source.outputs.intel_artifact }}
@@ -125,9 +125,9 @@ jobs:
           rm "$DMG_NAME.sha256"
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
-          printf 'Channel: %s\nVersion: %s (%s)\nCommit: %s\nArchitecture: x86_64 (experimental)\nSupported macOS: 14 through 26 only; macOS 27 and later are not supported\nValidation: Apple Silicon/Rosetta tests; physical Intel Mac testing pending\nSigning: local ad-hoc; not notarized\n' \
+          printf 'Channel: %s\nVersion: %s (%s)\nCommit: %s\nArchitecture: x86_64 (Intel Beta)\nTarget macOS: 14 through 26 only\nValidation: Rosetta on Apple Silicon only\nSigning: local ad-hoc; not notarized\n' \
             "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$BUILD_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
-      - name: Upload experimental Intel app and DMG
+      - name: Upload Intel Beta app and DMG
         if: needs.source.outputs.intel_artifact != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -172,7 +172,7 @@ jobs:
         with:
           name: ${{ needs.source.outputs.artifact }}
           path: release-assets
-      - name: Download experimental Intel packages
+      - name: Download Intel Beta packages
         if: needs.source.outputs.intel_artifact != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:

@@ -1,21 +1,22 @@
-# Installing Cinder for Intel (experimental)
+# Installing Cinder for Intel Macs
 
-This package is an experimental development build for **64-bit Intel Macs running
-macOS 14 through 26 only**. **macOS 27 and later are not supported for Intel.**
-Your Mac must also support the selected macOS version. It does not support
-32-bit Macs. Cinder 1.0.0's official release target remains Apple Silicon.
-Intel builds are experimental, with no commitment to ongoing Intel releases.
+**Intel Beta** targets 64-bit Intel Macs running macOS 14, 15 or 26. Intel packages
+do not support macOS 27 or later. Apple Silicon is the target for stable releases.
 
-Compilation and automated tests through Rosetta on Apple Silicon do not establish
-physical Intel Mac compatibility. Launch, audio output, sleep/wake, long sessions,
-and runtime compatibility on macOS 14, 15, and 26 still require Intel testing.
-Noise continuity and all seven music arrangements still need listening evaluation.
+We run automated tests through Rosetta on Apple Silicon. Playback, sleep and wake,
+widgets and long sessions have not been verified on a physical Intel Mac.
+Noise continuity and all seven music arrangements still need listening tests.
+
+When Apple releases macOS 28 to the public, the final Intel beta will remain
+available as **Intel Legacy** for the same macOS versions. Existing installations
+will keep their settings. The switch does not require a reinstall.
 
 ## Install and open
 
-1. Download a test pre-release from
+1. Find **Intel Beta** in a pre-release from
    [Cinder Releases](https://github.com/alienatiz/Cinder/releases) and use the DMG
-   whose filename ends in **x86_64-experimental.dmg**. Apple Silicon
+   whose filename ends in **x86_64-experimental.dmg**. Cinder uses this filename
+   to find updates for existing Intel installations. Apple Silicon
    users should use the standard **arm64.dmg** package instead.
 2. Open the DMG and drag **Cinder (Dev)** into Applications. Quit any existing copy
    before replacing it. Eject the disk image, then open the app from Applications.

@@ -97,7 +97,7 @@ mv "$app" "$CINDER_APP_OUTPUT/$APP_NAME.app"
 echo "Built: $CINDER_APP_OUTPUT/$APP_NAME.app"
 echo "Development build: $PUBLIC_VERSION. macOS $MINIMUM_MACOS+, $TARGET_ARCH."
 if [ "$CINDER_BUILD_VARIANT" = intel-experimental ]; then
-    echo "Experimental Intel build. Tests run through Rosetta; physical Intel Mac validation remains pending."
+    echo "Intel Beta for macOS 14–26. Tested through Rosetta only."
 fi
 if [ -n "${CINDER_WIDGET_SIGN_IDENTITY:-}" ]; then
     echo "Widget extension included. Local signing only. Not notarized."

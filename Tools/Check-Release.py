@@ -53,7 +53,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, build, test
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
     if intel_experimental:
         if event != 'workflow_dispatch' or ref != 'refs/heads/dev':
-            raise ValueError('Intel experimental packages require a manual dev build')
+            raise ValueError('Intel Beta packages require a manual dev build')
         result['intel_artifact'] = f'Cinder-staging-{version}-{sha[:7]}-x86_64-experimental'
     if test_release:
         if event != 'workflow_dispatch' or ref != 'refs/heads/dev':

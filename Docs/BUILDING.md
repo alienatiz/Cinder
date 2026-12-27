@@ -70,10 +70,10 @@ require an explicit first-launch exception; see [installation instructions](INST
 Developer ID signing, notarization, and installation checks remain requirements
 for Cinder's stable release.
 
-## Experimental Intel package
+## Intel Beta package
 
 Cinder 1.0.0's official release target remains macOS 14 or later on Apple Silicon.
-To prepare an optional Intel test DMG from the development channel:
+Run this command on the development channel to build the Intel Beta disk image.
 
 ```bash
 bash Build-DMG.command intel-experimental
@@ -93,12 +93,11 @@ Outputs are kept in `dist/intel-experimental/`, including
 the arm64 outputs. Logs use `.build/golden-gate-app-intel-experimental/`.
 The DMG contains the [Intel installation guide](INSTALLING-INTEL.md).
 
-Intel support is limited to **macOS 14 through 26**; macOS 27 and later are not
-supported. This is an experimental compatibility build, not a commitment to
-ongoing Intel releases. Intel hardware playback, long sessions, sleep/wake, and older-OS
-runtime checks remain separate from successful compilation and Rosetta tests.
-GitHub manual builds on `dev` can include Intel packages with the **Include
-experimental Intel build** option; see the [release guide](RELEASING.md).
+Intel Beta targets **macOS 14–26**. Testing uses Rosetta on Apple Silicon only.
+The last Intel beta moves to Legacy at the public release of macOS 28.
+For GitHub builds on `dev`, select **Include Intel Beta build**. The
+[release guide](RELEASING.md#intel-beta-and-legacy) explains the transition.
+
 The default GitHub build and the PKG command remain arm64-only.
 
 ## Project layout

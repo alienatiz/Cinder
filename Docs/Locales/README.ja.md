@@ -15,11 +15,10 @@ Cinderは、イヤホンとヘッドホンのためのMac用オーディオバ�
 macOS 14、15、26での互換性検証は進行中です。
 [現在の制限事項と検証状況（英語）](../../VALIDATION.md)をご覧ください。
 
-任意提供の **Intel（x86_64）試験版の対応範囲はmacOS 14〜26のみ**です。
-**Intel向けのmacOS 27以降には対応しません**。
-試験版は[GitHubのプレリリース](https://github.com/alienatiz/Cinder/releases)で配布します。
-[Intel版のインストールと検証範囲（英語）](../INSTALLING-INTEL.md)をご確認ください。
-実際のIntel Macでの検証はまだ完了していません。
+**Intel ベータ版**の対象は macOS 14〜26 です。Apple Silicon の Rosetta 環境でのみテストしており、
+Intel Mac 実機での動作は未確認です。macOS 28 の正式リリース時に、最後の Intel ビルドを
+**Intel レガシー版**として引き続きダウンロードできるようにします。
+[ベータ版のダウンロード](https://github.com/alienatiz/Cinder/releases) | [Intel 版のインストール手順（英語）](../INSTALLING-INTEL.md)
 
 ## はじめに
 

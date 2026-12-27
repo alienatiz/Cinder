@@ -6,13 +6,13 @@ music through a selected output, with timed sessions and optional rest intervals
 ## Requirements
 
 The standard **arm64** package targets Apple Silicon and macOS 14 or later.
-An optional **x86_64-experimental** package is for Intel Macs on **macOS 14 through
-26 only**; macOS 27 and later are not supported for Intel. See the
-[Intel installation guide](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING-INTEL.md)
-for its testing limits. Runtime checks on macOS 14,
-15, and 26 are still pending. Development builds are intended for testing;
-physical-device playback, long sessions, and the seven music arrangements still
-need evaluation before the first stable release.
+[Intel Beta](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING-INTEL.md)
+targets 64-bit Intel Macs running macOS 14–26. The final Intel build moves to
+Legacy when macOS 28 is released to the public.
+
+Runtime checks on macOS 14, 15 and 26 are still pending. Physical playback,
+long sessions and the seven music arrangements need evaluation before the first
+stable release.
 
 ## Install and open
 

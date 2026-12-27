@@ -31,6 +31,11 @@ class PrereleaseTests(unittest.TestCase):
                 if internal != version.split('-')[0]:
                     self.assertNotIn(internal, re.sub(r'https://[^ )]+', '', body))
                 self.assertEqual('Intel' in body, bool(intel))
+                for label in ('Intel Beta (x86_64)', 'Intel 베타', 'Intel ベータ版',
+                              'Legacy', '레거시', 'レガシー'):
+                    self.assertEqual(label in body, bool(intel), label)
+                self.assertEqual(body.count('macOS 28'), 3 if intel else 0)
+                self.assertNotIn('experimental', re.sub(r'https://[^ )]+', '', body))
                 self.assertEqual(body.count('/releases/download/'), 4 if intel else 2)
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):
                     for suffix in ['zip', 'dmg']:
