@@ -35,7 +35,7 @@ extension AppModel {
         collectDiagnostics()
         sessionRecorder?.update(snapshot: snapshot, phase: recordingPhase, gain: settings.gainDB, now: now, uptime: uptime,
                                 restUntil: planRun?.nextStart)
-        if markGap { sessionRecorder?.markGap() }
+        if markGap { sessionRecorder?.markGap(rate: renderSampleRate) }
         guard force || uptime - lastHistorySave >= 5 else { return }
         lastHistorySave = uptime
         if let record = sessionRecorder?.record { sessionHistory.upsert(record); saveSessionHistory() }
@@ -87,7 +87,7 @@ extension AppModel {
             fields.append(contentsOf: diagnosticSummary(log))
             fields.append(t("Diagnostic details"))
             for event in log.recent {
-                fields.append([event.position, t(event.kind.label), event.detail].filter { !$0.isEmpty }.joined(separator: ", "))
+                fields.append([event.position, t(event.kind.label), diagnosticDetail(event)].filter { !$0.isEmpty }.joined(separator: ", "))
             }
         }
         return fields.joined(separator: "\n") + "\n"

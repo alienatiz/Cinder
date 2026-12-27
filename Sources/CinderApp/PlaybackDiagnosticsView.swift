@@ -18,6 +18,13 @@ extension PlaybackEvent {
 }
 
 extension AppModel {
+    func diagnosticDetail(_ event: PlaybackEvent) -> String {
+        guard event.kind == .listener, let stage = event.stage, Cycle.names.indices.contains(stage) else {
+            return event.detail
+        }
+        return t(Cycle.names[stage]) + event.detail
+    }
+
     func diagnosticSummary(_ log: PlaybackDiagnostics) -> [String] {
         var lines = [t("Detected") + " \(log.detected), " + t("Listener marks") + " \(log.marks)"]
         if log.startSeconds > 0 { lines.append(t("Monitoring from") + " " + Cycle.time(log.startSeconds)) }
@@ -78,7 +85,7 @@ struct PlaybackDiagnosticsView: View {
                             GridRow {
                                 Text(event.position)
                                 Text(model.t(event.kind.label))
-                                Text(event.detail).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
+                                Text(model.diagnosticDetail(event)).foregroundStyle(.secondary).gridColumnAlignment(.trailing)
                             }.accessibilityElement(children: .combine)
                         }
                     }.font(.callout).textSelection(.enabled)

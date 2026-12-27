@@ -62,8 +62,15 @@ import CinderCore
                 if let issue = model.musicProblem { warning(issue) }
             }
             if let error = model.error { warning(model.t(error)) }
-            PlaybackButtons(model: model, editing: editingDuration)
-                .frame(maxWidth: .infinity)
+            HStack {
+                PlaybackButtons(model: model, editing: editingDuration)
+                if model.state == .playing, let id = model.sessionRecorder?.record.id {
+                    Button { model.markPlaybackGap(for: id) } label: {
+                        Label(model.t("Mark a gap"), systemImage: "flag")
+                    }
+                    .labelStyle(.iconOnly).help(model.t("Mark a gap"))
+                }
+            }.frame(maxWidth: .infinity)
             if let result = model.finishedSession, !active, !editingDuration {
                 SessionResultView(model: model, record: result, compact: true)
             }

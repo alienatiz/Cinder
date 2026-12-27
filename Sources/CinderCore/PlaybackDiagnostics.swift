@@ -18,10 +18,14 @@ public struct PlaybackEvent: Codable, Equatable, Sendable {
     public let milliseconds: Double
     public let sampleRate: Double?
 
+    public internal(set) var stage: Int?
+
     var valid: Bool {
-        guard (0...1_000_000_000).contains(seconds), milliseconds.isFinite else { return false }
-        if kind == .listener { return milliseconds == 0 && sampleRate == nil }
-        guard let sampleRate, (32000...192000).contains(sampleRate) else { return false }
+        guard stage.map(Cycle.names.indices.contains) ?? true,
+              sampleRate.map({ (32000...192000).contains($0) }) ?? true,
+              (0...1_000_000_000).contains(seconds), milliseconds.isFinite else { return false }
+        if kind == .listener { return milliseconds == 0 }
+        guard sampleRate != nil, stage == nil else { return false }
         switch kind {
         case .timeline: return milliseconds != 0
         case .delay: return milliseconds >= 50

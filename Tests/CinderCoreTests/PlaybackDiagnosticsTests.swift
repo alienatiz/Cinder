@@ -96,7 +96,7 @@ final class PlaybackDiagnosticsTests: XCTestCase {
         for i in 4...20 { recorder.noteRender(.delay, at: Double(i), milliseconds: 99, rate: 44100) }
         recorder.noteRender(.delay, at: .nan, milliseconds: 99, rate: 44100)
         recorder.noteOverflow(3)
-        recorder.markGap()
+        recorder.markGap(rate: 48000)
         recorder.finish(.appQuit, at: .now)
         recorder.markGap()
         let saved = try JSONDecoder().decode(SessionRecord.self, from: JSONEncoder().encode(recorder.record))
@@ -107,6 +107,8 @@ final class PlaybackDiagnosticsTests: XCTestCase {
         XCTAssertEqual(log.recent.count, 8)
         XCTAssertEqual(log.recent.first?.seconds, 3614)
         XCTAssertEqual(log.recent.last?.seconds, 3623)
+        XCTAssertEqual(log.recent.last?.sampleRate, 48000)
+        XCTAssertEqual(log.recent.last?.stage, 0)
         XCTAssertEqual(log.detected, 17)
         XCTAssertEqual(log.marks, 1)
         XCTAssertEqual(log.overflow, 3)

@@ -134,10 +134,12 @@ public struct SessionRecorder: Sendable {
     public mutating func noteOverflow(_ count: UInt32) {
         if record.outcome == .active { record.diagnostics?.noteOverflow(count) }
     }
-    public mutating func markGap() {
+    public mutating func markGap(rate: Double? = nil) {
         guard record.outcome == .active, phase == .playing else { return }
+        let program = record.settings.selectedProgram
+        let stage = program == .fullCycle ? Cycle.step(at: currentElapsed) : Int(program.step)
         record.diagnostics?.add(PlaybackEvent(kind: .listener, seconds: record.elapsedSeconds,
-                                              milliseconds: 0, sampleRate: nil))
+                                              milliseconds: 0, sampleRate: rate, stage: stage))
     }
     public mutating func completeSession() {
         guard record.outcome == .active, currentElapsed > 0,

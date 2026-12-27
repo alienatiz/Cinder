@@ -40,7 +40,7 @@
           },
           {
             "type": "재생 안정성",
-            "text": "필요한 신호만 준비하고 음원 변환 중 불필요한 복사를 줄였습니다. 핑크 노이즈와 대역 제한 노이즈가 반복될 때 음량이 낮아지는 현상을 줄였습니다. 실제 출력 장치에서의 연속 재생은 계속 확인 중입니다."
+            "text": "핑크 노이즈와 대역 제한 노이즈를 실시간으로 생성합니다. 스윕이 방향을 바꿀 때 소리가 작아지지 않도록 개선했습니다. 실제 출력 장치에서의 연속 재생은 계속 확인 중입니다."
           },
           {
             "type": "업데이트와 알림",
@@ -82,7 +82,7 @@
           },
           {
             "type": "Playback reliability",
-            "text": "Cinder prepares only the signals you select and avoids extra copies during conversion. Adjusted pink and band-limited noise loops to reduce volume dips at repeat boundaries. Continuous output on physical devices still needs testing."
+            "text": "Pink and band-limited noise now stream without repeating a short loop. Sweeps keep their level through each turn. Continuous output on physical devices still needs testing."
           },
           {
             "type": "Updates and notifications",
@@ -124,7 +124,7 @@
           },
           {
             "type": "再生の安定性",
-            "text": "必要な信号だけを準備し、変換中の余分なコピーを減らしました。ピンクノイズと帯域制限ノイズのループ境界で音量が下がる現象を軽減しました。実機での連続再生は引き続き検証中です。"
+            "text": "ピンクノイズと帯域制限ノイズを連続生成します。スイープの折り返しで音量が下がらないようにしました。実機での連続再生は引き続き検証中です。"
           },
           {
             "type": "更新と通知",

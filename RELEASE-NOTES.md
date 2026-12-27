@@ -40,7 +40,7 @@ default of 0 dB remains 0 dB.
 - **Check conversion before playback.** Music shows the format, duration, sample rate, channel count and available bit depth. An arrow shows the conversion target when rates differ, such as 96 kHz → 44.1 kHz. Playback filters and fades leave the original file unchanged.
 - **Prepare only what the session needs.** Cinder checks the opening samples on import and reads selected tracks in full at start. It checks memory before decoding, avoids unnecessary copies and cancels reading and conversion when you stop.
 - **Pause or disconnect.** The engine stops after the pause fade and reports resume failures. Changing or disconnecting the output stops playback and cancels remaining sessions. Cinder restores the selected output when available without starting playback.
-- **Noise continuity.** Adjusted pink and band-limited noise loops to reduce volume dips at repeat boundaries. Continuous playback on physical devices still needs testing.
+- **Noise continuity.** Pink and band-limited noise now stream without a 12-second loop. Sweeps keep their phase and level through each turn. Mark a gap from the menu bar to record the current stage and render rate. Continuous playback on physical devices still needs testing.
 
 ## Session history and recovery
 

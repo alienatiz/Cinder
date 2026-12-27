@@ -30,6 +30,7 @@ final class NoiseContinuityTests: XCTestCase {
                 XCTAssertTrue(samples.allSatisfy { $0.isFinite && abs($0) <= 0.50001 })
                 let reference = rms(samples[rate..<(rate * 2)])
                 XCTAssertGreaterThan(reference, 0)
+                XCTAssertNotEqual(samples[rate..<(rate * 2)], samples[(13 * rate)..<(14 * rate)])
                 for seconds in [12, 24] {
                     let boundary = seconds * rate
                     let halfWindow = Int(Double(rate) * 0.005)
@@ -39,6 +40,18 @@ final class NoiseContinuityTests: XCTestCase {
                     XCTAssertLessThan(level, 2.0)
                 }
             }
+        }
+    }
+
+    func testSweepKeepsLevelAndPhaseAcrossTurnaround() throws {
+        for rate in [32000, 44100, 48000, 96000, 192000] {
+            let samples = try render(rate: rate, program: 4, seconds: 31, blockSize: 1021)
+            let seam = 30 * rate
+            let half = rate / 100
+            let reference = rms(samples[rate..<(rate * 2)])
+            XCTAssertGreaterThan(rms(samples[(seam-half)..<(seam+half)]), reference * 0.95)
+            let jumps = (seam-2...seam+2).map { abs(samples[$0] - samples[$0-1]) }
+            XCTAssertLessThan(jumps.max()!, Float(350.0 / Double(rate)))
         }
     }
 

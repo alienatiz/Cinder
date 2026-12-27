@@ -34,14 +34,25 @@ typedef struct {
     uint32_t last_count;
 } RenderMonitor;
 
+typedef struct {
+    uint64_t seed;
+    double b0, b1, b2, low, dc, lp, hp, scale;
+    int pink;
+} Noise;
+
+typedef struct {
+    uint64_t index, half;
+    double phase, increment, ratio, base;
+} Sweep;
+
 struct CinderKernel {
     RenderMonitor monitor;
     SpectrumWindow spectrum;
     Boost boost;
     double rate, gain, smoothing;
     uint64_t frame, sound, total, lengths[6], cycle;
-    size_t noise_count, sweep_count;
-    float *pink, *band, *sweep;
+    Noise pink, band;
+    Sweep sweep;
     float *music_left, *music_right;
     uint32_t music_count;
     float *music_mono;
@@ -117,46 +128,51 @@ static inline float limit_peak(float x) {
     return excess <= 0 ? x : copysignf(.98f + .02f * excess / (.02f + excess), x);
 }
 
-static double noise(uint32_t *seed) {
-    *seed ^= *seed << 13; *seed ^= *seed >> 17; *seed ^= *seed << 5;
-    return (double)(*seed) / 2147483648.0 - 1.0;
-}
-static void normalize(float *samples, size_t n) {
-    float peak=0;
-    for(size_t i=0;i<n;i++) peak=fmaxf(peak,fabsf(samples[i]));
-    if(peak>0) for(size_t i=0;i<n;i++) samples[i]*=0.5f/peak;
-}
-static void make_noise(float *out,size_t n,double rate,int pink) {
-    uint32_t seed=pink?3103:3104;
-    double b0=0,b1=0,b2=0,low=0,dc=0;
-    const double lp=1-exp(-2*pi*(pink?14000:12000)/rate);
-    const double hp=1-exp(-2*pi*(pink?60:80)/rate);
-    const size_t overlap=(size_t)(rate*.05);
-    for(size_t i=0;i<n+overlap;i++) {
-        double white=noise(&seed);
-        b0=.997*b0+.03*white; b1=.985*b1+.08*white; b2=.9*b2+.2*white;
-        double value=pink?(b0+b1+b2+.15*white):white;
-        low+=lp*(value-low); dc+=hp*(low-dc);
-        if(i<n) out[i]=(float)(low-dc);
-        else {
-            // Continue the filter beyond the loop, then blend that continuation
-            // into its head. Equal-power weights avoid a periodic fade to silence.
-            // Preparation only: no extra allocation or crossfade in the render callback.
-            const size_t j=i-n;
-            const double angle=(pi*.5)*(double)j/(double)(overlap-1);
-            out[j]=(float)((low-dc)*cos(angle)+(double)out[j]*sin(angle));
-        }
+// SplitMix64 keeps the stream longer than a maximum-length 192 kHz session.
+// Only the audio thread advances this state after preparation.
+static inline float next_noise(Noise *n) {
+    uint64_t z = (n->seed += UINT64_C(0x9e3779b97f4a7c15));
+    z = (z ^ (z >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27)) * UINT64_C(0x94d049bb133111eb);
+    const double white = (double)((z ^ (z >> 31)) >> 11) * 0x1p-52 - 1.;
+    double value = white;
+    if (n->pink) {
+        n->b0 = .997 * n->b0 + .03 * white;
+        n->b1 = .985 * n->b1 + .08 * white;
+        n->b2 = .9 * n->b2 + .2 * white;
+        value = n->b0 + n->b1 + n->b2 + .15 * white;
     }
-    normalize(out,n);
+    n->low += n->lp * (value - n->low);
+    n->dc += n->hp * (n->low - n->dc);
+    return (float)fmax(-.5, fmin(.5, (n->low - n->dc) * n->scale));
 }
-static void make_sweep(float *out, size_t count, double rate) {
-    double phase=0;
-    for(size_t i=0;i<count;i++) {
-        double t=(double)i/rate, f=100*exp(log(100)*fmin(t,30-t)/15);
-        phase+=2*pi*f/rate;
-        double fade=fmin(1.,fmin(t,30-t)/.75);
-        out[i]=(float)(.5*sin(phase)*fade);
+
+static Noise prepare_noise(double rate, int pink) {
+    return (Noise){ .seed = pink ? 3103 : 3104, .pink = pink,
+        .lp = 1 - exp(-2*pi*(pink ? 14000 : 12000)/rate),
+        .hp = 1 - exp(-2*pi*(pink ? 60 : 80)/rate),
+        .scale = pink ? .14 : .30 };
+}
+
+static void prepare_sweep(CinderKernel *k, uint64_t frame) {
+    Sweep *s = &k->sweep;
+    s->half = (uint64_t)llround(15 * k->rate);
+    s->index = frame % (2 * s->half);
+    s->ratio = exp(log(100.) / s->half);
+    uint64_t offset = s->index < s->half ? s->index : 2 * s->half - s->index;
+    s->base = 2 * pi * 100 / k->rate;
+    s->increment = s->base * pow(s->ratio, (double)offset);
+}
+
+static inline float next_sweep(Sweep *s) {
+    s->phase += s->increment;
+    if (s->phase >= 2 * pi) s->phase -= 2 * pi;
+    s->increment *= s->index < s->half ? s->ratio : 1 / s->ratio;
+    if (++s->index == 2 * s->half) {
+        s->index = 0;
+        s->increment = s->base;
     }
+    return (float)(.5 * sin(s->phase));
 }
 CinderKernel *cinder_create(double rate,double hours,double db) {
     return cinder_create_for_program(rate,hours,db,-1);
@@ -177,12 +193,12 @@ CinderKernel *cinder_create_check(double rate, double db, int mode) {
     double phase = 0;
     const size_t half = count / 2;
     for (size_t i = 0; i < count; i++) {
-        float sample = k->pink[i];
+        float sample = next_noise(&k->pink);
         switch (mode) {
             case CINDER_MONO: left[i] = right[i] = sample; break;
             case CINDER_LEFT: left[i] = sample; break;
             case CINDER_RIGHT: right[i] = sample; break;
-            case CINDER_STEREO: left[i] = sample; right[i] = k->pink[count + i]; break;
+            case CINDER_STEREO: left[i] = sample; right[i] = next_noise(&k->pink); break;
             case CINDER_INVERTED: left[i] = sample; right[i] = -sample; break;
             case CINDER_ALTERNATE:
                 if (i < half) {
@@ -207,7 +223,6 @@ CinderKernel *cinder_create_check(double rate, double db, int mode) {
         k->alternate_check = 1;
         k->gain = atomic_load(&k->target);
     }
-    free(k->pink); k->pink = NULL;
     k->music_left = left; k->music_right = right; k->music_count = (uint32_t)count;
     return k;
 }
@@ -219,7 +234,6 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     k->rate=rate;k->total=(uint64_t)llround(round(minutes)*60*rate);k->cycle=(uint64_t)(3600*rate);
     int seconds[]={900,300,900,900,300,300};
     for(int i=0;i<6;i++) k->lengths[i]=(uint64_t)(seconds[i]*rate);
-    k->noise_count=(size_t)(12*rate);k->sweep_count=(size_t)(30*rate);
     if(!cinder_program(k,step)){cinder_destroy(k);return NULL;}
     k->window_size=(uint64_t)(rate*.1);
     k->smoothing=1-exp(-1/(rate*.02));
@@ -238,7 +252,7 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     }
     return k;
 }
-void cinder_destroy(CinderKernel *k){if(k){free(k->pink);free(k->band);free(k->sweep);free(k->music_left);free(k->music_right);free(k->music_mono);free(k);}}
+void cinder_destroy(CinderKernel *k){if(k){free(k->music_left);free(k->music_right);free(k->music_mono);free(k);}}
 int cinder_music(CinderKernel *k,const float *left,const float *right,uint32_t n) {
     if(!k||k->frame||!left||!right||!n||(uint64_t)n*8>256000000) return 0;
     for(uint32_t i=0;i<n;i++) if(!isfinite(left[i])||!isfinite(right[i])||fabsf(left[i])>.50001f||fabsf(right[i])>.50001f)return 0;
@@ -264,22 +278,9 @@ int cinder_music_mono_take(CinderKernel *k,float *mono,uint32_t n) {
 void cinder_gain(CinderKernel *k,double db){if(k&&isfinite(db)&&db>=-60&&db<=0)atomic_store(&k->target,(float)pow(10,db/20));}
 int cinder_program(CinderKernel *k,int step) {
     if(!k||k->frame||(step!=-1&&step!=0&&step!=2&&step!=3&&step!=4))return 0;
-    // Music without PCM falls back to pink noise. All allocation stays in preparation.
-    if ((step == -1 || step == 0 || step == 3) && !k->pink) {
-        k->pink = malloc(k->noise_count * sizeof(float));
-        if (!k->pink) return 0;
-        make_noise(k->pink, k->noise_count, k->rate, 1);
-    }
-    if ((step == -1 || step == 2) && !k->band) {
-        k->band = malloc(k->noise_count * sizeof(float));
-        if (!k->band) return 0;
-        make_noise(k->band, k->noise_count, k->rate, 0);
-    }
-    if ((step == -1 || step == 4) && !k->sweep) {
-        k->sweep = malloc(k->sweep_count * sizeof(float));
-        if (!k->sweep) return 0;
-        make_sweep(k->sweep, k->sweep_count, k->rate);
-    }
+    k->pink = prepare_noise(k->rate, 1);
+    k->band = prepare_noise(k->rate, 0);
+    prepare_sweep(k, 0);
     k->program=step;return 1;
 }
 int cinder_seek(CinderKernel *k, double seconds) {
@@ -297,7 +298,10 @@ int cinder_seek(CinderKernel *k, double seconds) {
             within -= n;
         }
     }
-    // The new kernel still ramps from zero even when the loop starts mid-signal.
+    // A resumed sweep starts at the saved frequency and ramps from silence.
+    prepare_sweep(k, k->program < 0 ? frame % k->cycle : frame);
+    k->pink.seed += frame;
+    k->band.seed += frame;
     atomic_store(&k->published_frames, frame);
     atomic_store(&k->published_sound, k->sound);
     return 1;
@@ -423,11 +427,11 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             } else if (step == 3 && k->mono_count) {
                 value = other = k->music_mono[position % k->mono_count];
             } else if (step == 0 || step == 3) {
-                value = other = k->pink[position % k->noise_count];
+                value = other = next_noise(&k->pink);
             } else if (step == 2) {
-                value = other = k->band[position % k->noise_count];
+                value = other = next_noise(&k->band);
             } else if (step == 4) {
-                value = other = k->sweep[position % k->sweep_count];
+                value = other = next_sweep(&k->sweep);
             }
             uint64_t duration=k->program>=0?k->total:k->lengths[step];
             double edge=fmin(1.,fmin((double)position,(double)(duration-1-position))/(k->rate*.75));
