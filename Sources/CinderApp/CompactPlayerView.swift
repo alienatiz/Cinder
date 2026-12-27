@@ -44,7 +44,8 @@ struct CompactClock {
                 ? model.stageName(Cycle.step(at: model.snapshot.elapsed))
                 : model.t(model.settings.selectedProgram.label)
             label = model.state == .playing ? stage : model.playbackStatus
-            seconds = model.remaining
+            // Match the menu bar's whole-second clock, including fractional session goals.
+            seconds = max(0, ceil(model.sessionDurationSeconds) - floor(model.snapshot.elapsed))
             progress = min(1, max(0, model.snapshot.elapsed / model.sessionDurationSeconds))
         } else if let result = model.finishedSession {
             label = model.t(result.outcome.label)

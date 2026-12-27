@@ -47,6 +47,27 @@ final class CompactPlayerTests: XCTestCase {
         XCTAssertEqual(CompactClock(model: model, now: now).seconds, 3600)
     }
 
+    @MainActor func testBurnInCountdownMatchesMenuBarWithMainWindowClosed() {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.mainWindowVisible(false)
+        model.menuBarDisplay = .remaining
+        model.settings.hours = 1.0 / 60
+        let now = Date()
+        for (elapsed, expected) in [(4.41682, 56.0), (5.0, 55.0), (59.999, 1.0), (60.0, 0.0)] {
+            var sample = AudioSnapshot()
+            sample.elapsed = elapsed
+            model.snapshot = sample
+            for state in [PlaybackState.playing, .pausing, .paused] {
+                model.state = state
+                let compact = CompactClock(model: model, now: now)
+                let menu = MenuBarReading(model: model, elapsed: Int(elapsed), now: now)
+                XCTAssertEqual(compact.seconds, expected)
+                XCTAssertEqual(Cycle.time(compact.seconds), menu?.value)
+            }
+        }
+    }
+
     @MainActor func testWaitsUseTheScheduleAndFinishedRunsShowSignalTime() throws {
         let model = fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
