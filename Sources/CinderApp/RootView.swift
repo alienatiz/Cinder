@@ -6,6 +6,9 @@ struct RootView: View {
     @ObservedObject var model: AppModel
     @State private var scheduling = false
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.legibilityWeight) private var legibilityWeight
     private let tabs = ["Quick Play", "Music", "Output", "Settings"]
     @FocusState private var focusedTab: Int?
 
@@ -64,6 +67,8 @@ struct RootView: View {
 
     @ViewBuilder private var navigation: some View {
         if #available(macOS 26, *) {
+            let emphasizeSelection = contrast == .increased || differentiateWithoutColor ||
+                legibilityWeight == .bold || model.customTheme?.id == "high-contrast"
             // A segmented picker paints its own track, which shows through the glass.
             HStack(spacing: 0) {
                 ForEach(tabs.indices, id: \.self) { index in
@@ -72,7 +77,8 @@ struct RootView: View {
                         model.tab = index
                     } label: {
                         Text(model.t(tabs[index]))
-                            .font(.body.weight(selected ? .bold : .regular))
+                            .font(selected ? .body.bold() : .body)
+                            .underline(selected && emphasizeSelection)
                             .foregroundStyle(.primary)
                             .frame(minWidth: 76, minHeight: 36)
                             .padding(.horizontal, 8)

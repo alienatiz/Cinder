@@ -20,7 +20,9 @@ final class HeaderLayoutTests: XCTestCase {
             let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
             defer { window.contentView = nil }
             model.tab = tab
-            let host = NSHostingView(rootView: RootView(model: model).frame(width: rect.width, height: rect.height))
+            let host = NSHostingView(rootView: RootView(model: model)
+                .environment(\.legibilityWeight, tab == 0 ? .bold : .regular)
+                .frame(width: rect.width, height: rect.height))
             window.contentView = host
 
             func navigation(in view: NSView) -> NSView? {
