@@ -96,7 +96,7 @@ struct RootView: View {
                 }
             }
             .fixedSize()
-            .background { NavigationGlass().allowsHitTesting(false) }
+            .background { NavigationGlass() }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(model.t("Navigation"))
             .onMoveCommand { direction in
@@ -119,6 +119,9 @@ struct RootView: View {
 /// Keep the text outside the material so it follows the window appearance.
 @available(macOS 26, *)
 private struct NavigationGlass: NSViewRepresentable {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     func makeNSView(context: Context) -> NSGlassEffectView {
         let glass = NSGlassEffectView()
         glass.style = .regular
@@ -126,7 +129,14 @@ private struct NavigationGlass: NSViewRepresentable {
         return glass
     }
 
-    func updateNSView(_ glass: NSGlassEffectView, context: Context) {}
+    func updateNSView(_ glass: NSGlassEffectView, context: Context) {
+        if #available(macOS 27, *) {
+            let interactive = !reduceMotion && !reduceTransparency
+            if glass.effectIsInteractive != interactive {
+                glass.effectIsInteractive = interactive
+            }
+        }
+    }
 }
 
 private struct PlaybackBar: View {

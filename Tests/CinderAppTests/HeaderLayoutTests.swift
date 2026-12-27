@@ -31,6 +31,12 @@ final class HeaderLayoutTests: XCTestCase {
                     if let glass = view as? NSGlassEffectView {
                         XCTAssertNil(glass.tintColor)
                         XCTAssertEqual(glass.style, .regular)
+                        if #available(macOS 27, *) {
+                            let workspace = NSWorkspace.shared
+                            XCTAssertEqual(glass.effectIsInteractive,
+                                           !workspace.accessibilityDisplayShouldReduceMotion &&
+                                           !workspace.accessibilityDisplayShouldReduceTransparency)
+                        }
                         return glass
                     }
                 } else if let picker = view as? NSSegmentedControl, picker.segmentCount == 4 {
