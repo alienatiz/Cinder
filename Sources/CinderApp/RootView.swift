@@ -10,7 +10,6 @@ struct RootView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.legibilityWeight) private var legibilityWeight
     private let tabs = ["Quick Play", "Music", "Output", "Settings"]
-    @FocusState private var focusedTab: Int?
 
     var body: some View {
         VStack(spacing: model.error == nil ? 12 : 8) {
@@ -69,43 +68,10 @@ struct RootView: View {
         if #available(macOS 26, *) {
             let emphasizeSelection = contrast == .increased || differentiateWithoutColor ||
                 legibilityWeight == .bold || model.customTheme?.id == "high-contrast"
-            // A segmented picker paints its own track, which shows through the glass.
-            HStack(spacing: 0) {
-                ForEach(tabs.indices, id: \.self) { index in
-                    let selected = model.tab == index
-                    Button {
-                        model.tab = index
-                    } label: {
-                        Text(model.t(tabs[index]))
-                            .font(selected ? .body.bold() : .body)
-                            .underline(selected && emphasizeSelection)
-                            .foregroundStyle(.primary)
-                            .frame(minWidth: 76, minHeight: 36)
-                            .padding(.horizontal, 8)
-                            .background {
-                                if selected {
-                                    Capsule().inset(by: 3).fill(Color(white: 0.65, opacity: 0.34))
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .focused($focusedTab, equals: index)
-                    .accessibilityIdentifier("main-tab-\(index)")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
-            }
-            .fixedSize()
-            .background { NavigationGlass() }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.t("Navigation"))
-            .onMoveCommand { direction in
-                guard let current = focusedTab, direction == .left || direction == .right else { return }
-                let next = current + (direction == .left ? -1 : 1)
-                guard tabs.indices.contains(next) else { return }
-                model.tab = next
-                focusedTab = next
-            }
+            MainTabs(titles: tabs.map(model.t), selection: $model.tab, emphasizeSelection: emphasizeSelection)
+                .background { NavigationGlass() }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(model.t("Navigation"))
         } else {
             Picker(model.t("Navigation"), selection: $model.tab) {
                 ForEach(tabs.indices, id: \.self) { index in
