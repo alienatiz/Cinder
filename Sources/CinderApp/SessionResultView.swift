@@ -19,7 +19,7 @@ struct SessionResultView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 6 : 14) {
             HStack {
-                Label(model.t(record.outcome.label), systemImage: symbol)
+                Label(model.t(record.goalDuration != nil && record.outcome == .completed ? "Target reached" : record.outcome.label), systemImage: symbol)
                     .font(compact ? .headline : .title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()

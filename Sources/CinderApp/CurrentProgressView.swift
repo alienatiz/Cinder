@@ -18,7 +18,7 @@ import CinderCore
     var body: some View {
         let duration = model.sessionDurationSeconds
         let elapsed = display.snapshot.elapsed
-        let fraction = min(1, max(0, elapsed / duration))
+        let fraction = min(1, max(0, elapsed / max(duration, 0.000001)))
         let position = model.state == .completed ? max(0, elapsed - 0.001) : elapsed
         let step = Cycle.step(at: position)
         let fullCycle = model.settings.selectedProgram == .fullCycle

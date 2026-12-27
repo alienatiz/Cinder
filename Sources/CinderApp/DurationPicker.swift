@@ -8,8 +8,8 @@ struct DurationPicker: View {
             ActionPicker(model: model)
             HStack(spacing: 12) {
                 Text(model.t("Playback duration"))
-                DurationControl(model: model, seconds: model.settings.durationSeconds)
-                Text(model.t(model.settings.selectedPlan.mode == .custom
+                DurationControl(model: model, seconds: ceil(model.sessionDurationSeconds))
+                Text(model.t(!model.goalSelected && model.settings.selectedPlan.mode == .custom
                     ? "Click the time to set playback duration."
                     : "Choose Custom duration in Quick Play to change this time."))
                     .font(.callout).foregroundStyle(.secondary)

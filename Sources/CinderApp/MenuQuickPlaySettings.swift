@@ -8,7 +8,8 @@ import CinderCore
     @State private var draftMinutes = 60
 
     private var durationLabel: String {
-        model.settings.selectedPlan.mode == .custom
+        if model.goalSelected { return model.t("Until goal") }
+        return model.settings.selectedPlan.mode == .custom
             ? Cycle.time(model.settings.durationSeconds)
             : model.t(model.settings.selectedPlan.mode.label)
     }
@@ -52,6 +53,9 @@ import CinderCore
                     Button(model.t("40 hours in sessions")) {
                         editingDuration = false; model.selectPlanMode(.split40)
                     }
+                    if model.activeEarphone != nil {
+                        Button(model.t("Until goal")) { editingDuration = false; model.selectGoal() }
+                    }
                     Divider()
                     Button(model.t("Custom duration") + "…") {
                         draftMinutes = model.settings.durationMinutes; editingDuration = true
@@ -75,6 +79,9 @@ import CinderCore
                         model.applyMinutes(draftMinutes); editingDuration = false
                     }.disabled(draftIssue != nil)
                 }
+            } else if model.goalSelected {
+                LabeledContent(model.t("Playback duration"), value: model.planSummary)
+                    .monospacedDigit().help(model.t("Goal help"))
             } else if model.settings.selectedPlan.mode == .split40 {
                 let plan = model.settings.selectedPlan
                 HStack {

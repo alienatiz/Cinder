@@ -19,8 +19,8 @@ extension AppModel {
     func beginSessionRecord(now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime) {
         guard sessionRecorder == nil else { return }
         finishedSession = nil
-        sessionRecorder = SessionRecorder(settings: settings, outputName: device?.name ?? t("Unknown output"),
-                                          now: now, uptime: uptime, earphone: activeEarphone)
+        sessionRecorder = SessionRecorder(settings: runSettings, outputName: device?.name ?? t("Unknown output"),
+                                          now: now, uptime: uptime, earphone: activeEarphone, goalDuration: goalTiming?.sessionSeconds)
         updateSessionRecord(snapshot: AudioSnapshot(), now: now, uptime: uptime, force: true)
     }
     private var recordingPhase: SessionPhase {

@@ -169,14 +169,14 @@ struct ScheduleView: View {
                         DatePicker(model.t("Start time"), selection: $model.scheduleDate, displayedComponents: .hourAndMinute)
                     }.disabled(model.isLocked)
                     VStack(alignment: .leading, spacing: 12) {
-                        Picker(model.t("Execution"), selection: Binding(get: { model.repeatDays > 0 }, set: { repeating in
+                        Picker(model.t("Execution"), selection: Binding(get: { !model.goalSelected && model.repeatDays > 0 }, set: { repeating in
                             model.repeatDays = repeating ? 1 : 0
                             model.sessionCount = repeating ? max(2, model.sessionCount) : 1
                         })) {
                             Text(model.t("Once")).tag(false)
                             Text(model.t("Repeat")).tag(true)
-                        }.pickerStyle(.segmented).disabled(model.isLocked)
-                        if model.repeatDays > 0 {
+                        }.pickerStyle(.segmented).disabled(model.isLocked || model.goalSelected)
+                        if !model.goalSelected && model.repeatDays > 0 {
                             LabeledContent(model.t("Interval (days)")) {
                                 NumberControl(model: model, title: model.t("Interval (days)"), value: $model.repeatDays, range: 1...365) {
                                     Text(model.repeatDays.formatted()).monospacedDigit().frame(width: 34)
@@ -190,8 +190,8 @@ struct ScheduleView: View {
                             Text(model.t("Total runs includes the first run. Interval 1 means every day."))
                         }
                         Text(model.t("Output device") + " " + (model.device?.name ?? model.t("Select output")))
-                        Text(model.t("Duration per run") + " " + Cycle.time(Double(model.settings.planElapsedMinutes * 60))).monospacedDigit()
-                        if model.settings.selectedPlan.mode == .split40 {
+                        Text(model.t("Duration per run") + " " + Cycle.time(ceil(model.plannedTiming?.totalSeconds ?? 0))).monospacedDigit()
+                        if !model.goalSelected && model.settings.selectedPlan.mode == .split40 {
                             Text(model.t("Each scheduled run executes the entire 40-hour plan, including its rests."))
                         }
                         Text(model.t(model.settings.selectedProgram.label))
@@ -208,7 +208,7 @@ struct ScheduleView: View {
                     Button(model.t("Cancel Schedule"), action: model.cancelSchedule).disabled(model.armed == nil && model.repeatRemaining == 0)
                 }
                 if let issue = model.musicProblem { Text(issue).foregroundStyle(.orange) }
-                if model.repeatDays > 0 && model.settings.planElapsedMinutes >= model.repeatDays * 24 * 60 {
+                if !model.goalSelected && model.repeatDays > 0 && model.settings.planElapsedMinutes >= model.repeatDays * 24 * 60 {
                     Text(model.t("Sessions overlap this interval; conflicting dates will be skipped.")).foregroundStyle(.orange)
                 }
                 Text(model.t("Keep the app open. Sleeping or closed Macs are not automatically awakened.")).foregroundStyle(.secondary)

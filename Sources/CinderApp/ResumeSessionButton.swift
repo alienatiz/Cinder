@@ -10,6 +10,13 @@ extension AppModel {
         if original?.id != activeEarphone?.id {
             return t("Select the original earphone profile first.") + " " + (original?.name ?? t("No profile"))
         }
+        if let duration = record.goalDuration {
+            guard let original else { return t("Select the original earphone profile first.") }
+            let remaining = PlaybackTiming.signalTime(elapsed: duration, program: record.settings.selectedProgram) - record.signalSeconds
+            if abs(original.targetSeconds - original.signalSeconds - remaining) > 0.001 {
+                return t("Goal changed")
+            }
+        }
         return musicProblem(for: record.settings)
     }
 
@@ -21,6 +28,7 @@ extension AppModel {
         restored.gainDB = settings.gainDB
         restored.resetGainDB = settings.resetGainDB
         restored.keepAwake = settings.keepAwake
+        goalSelected = record.goalDuration != nil
         settings = restored
         planRun = restored.selectedPlan.mode == .split40 ? resume.run : nil
         repeatAnchor = nil

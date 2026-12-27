@@ -8,7 +8,7 @@ struct MenuBarRing: Equatable {
     @MainActor init?(model: AppModel, elapsed: Int) {
         guard model.menuBarDisplay == .ring, !model.checkingOutput, model.armed == nil,
               [.playing, .pausing, .paused].contains(model.state) else { return nil }
-        let duration = max(1, Int(model.sessionDurationSeconds))
+        let duration = max(1, Int(ceil(model.sessionDurationSeconds)))
         percent = min(duration, max(0, elapsed)) * 100 / duration
         let status = model.menuBarStatus(elapsed: elapsed)
         symbol = status.symbol == "waveform" ? "play" : status.symbol

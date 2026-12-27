@@ -1,4 +1,7 @@
 {
+  "Goal changed": "The remaining time has changed. Choose Until goal again in Quick Play.",
+  "Goal help": "Select an earphone profile to play just the remaining signal time. This plan runs once and stops at the goal, even mid-cycle.",
+  "Until goal": "Until goal",
   "Gain limit help": "Cinder lowers app gain as needed, including when applying a preset or boosting a band. Turning off boost keeps the lower gain. This setting does not control Mac or DAC volume.",
   "Gain limit tooltip": "Band boost counts toward the profile limit.",
   "Maximum app gain": "Maximum app gain",
@@ -128,7 +131,7 @@
   "Current library selection": "Current library selection",
   "Replace saved setup with current settings": "Replace the saved setup with current settings",
   "Earphone setup help": "Save the signal, plan and music source. The output and local playlist stay unchanged.",
-  "Earphone tracking help": "Only signal time counts. Rests, pauses and output checks are excluded. Reaching the goal won’t stop playback.",
+  "Earphone tracking help": "Rests, pauses and output checks do not count. Choose Until goal in Quick Play to stop at the target.",
   "Choose a profile to track signal time for one pair of earphones.": "Add or choose a profile to track signal time for each pair of earphones.",
   "Enter a name of 1–64 characters.": "Enter a name of 1–64 characters.",
   "You can save up to 100 earphone profiles.": "You can save up to 100 earphone profiles.",

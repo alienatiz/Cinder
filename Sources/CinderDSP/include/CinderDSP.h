@@ -17,7 +17,9 @@ CinderKernel *cinder_create_check(double rate, double gain_db, int mode);
 void cinder_destroy(CinderKernel *kernel);
 /* Preparation only: -1 full cycle; 0 pink, 2 band, 3 music, 4 sweep. */
 int cinder_program(CinderKernel *kernel, int step);
-/* Preparation only, after loading music. Restore the position before starting. */
+/* Preparation only. A profile goal can end between minutes or inside a cycle. */
+int cinder_end_at(CinderKernel *kernel, double seconds);
+/* Restore the position after loading music and setting the endpoint. */
 int cinder_seek(CinderKernel *kernel, double seconds);
 /* Preparation only, before rendering starts. Copies bounded stereo buffers. */
 int cinder_music(CinderKernel *kernel, const float *left, const float *right, uint32_t frames);

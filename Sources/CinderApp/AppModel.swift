@@ -15,6 +15,7 @@ import CinderStorage
         }
     }
     @Published private(set) var boost = BandBoost()
+    @Published var goalSelected = false
     @Published var planRun: PlaybackPlanRun?
     var widgetPublisher: WidgetPublisher?
     let playbackDisplay = PlaybackDisplay()
@@ -123,7 +124,10 @@ import CinderStorage
     let releases: [Release]
     var device: OutputDevice? { devices.first { $0.uid == selectedUID } }
     var renderSampleRate: Double? { audio.renderSampleRate }
-    var sessionDurationSeconds: Double { Double(planRun?.currentMinutes ?? settings.durationMinutes) * 60 }
+    var sessionDurationSeconds: Double {
+        if goalSelected { return goalTiming?.sessionSeconds ?? 0 }
+        return Double(planRun?.currentMinutes ?? settings.durationMinutes) * 60
+    }
     var remaining: Double { max(0, sessionDurationSeconds - snapshot.elapsed) }
 
     init(storage: SettingsStore = SettingsStore(), notifications: (any SessionNotifying)? = nil) {
@@ -207,7 +211,10 @@ import CinderStorage
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
     }
-    var musicProblem: String? { musicProblem(for: settings) }
+    var musicProblem: String? {
+        if goalSelected && goalTiming == nil { return t("Target reached") }
+        return musicProblem(for: runSettings)
+    }
     func musicProblem(for settings: SessionSettings) -> String? {
         do { try settings.validatePlayback() } catch { return t(error.localizedDescription) }
         guard settings.selectedProgram.usesMusic else { return nil }
@@ -229,6 +236,7 @@ import CinderStorage
         var proposed = settings; proposed.hours = hours
         var plan = proposed.selectedPlan; plan.mode = .custom; proposed.playbackPlan = plan
         do { try proposed.validate() } catch { self.error = error.localizedDescription; return }
+        goalSelected = false
         settings = proposed; resetProgressForConfiguration(); savePlanPreference()
     }
     func applyMinutes(_ minutes: Int) {
@@ -286,7 +294,7 @@ import CinderStorage
         guard device != nil else { error = t("Select an output device first."); return }
         if let musicProblem { error = musicProblem; return }
         do {
-            planRun = settings.selectedPlan.mode == .split40
+            planRun = !goalSelected && settings.selectedPlan.mode == .split40
                 ? try PlaybackPlanRun(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)
                 : nil
         } catch { self.error = t(error.localizedDescription); return }
@@ -297,8 +305,10 @@ import CinderStorage
         guard let device else { fail(CinderError.noDevice); return }
         enforceEarphoneGain()
         let gainLimit = activeEarphone?.maximumGainDB
-        var selectedSettings = settings
-        selectedSettings.hours = sessionDurationSeconds / 3600
+        let goalDuration = goalTiming?.sessionSeconds
+        guard !goalSelected || goalDuration != nil else { fail(CinderError.invalidDuration); return }
+        var selectedSettings = runSettings
+        if !goalSelected { selectedSettings.hours = sessionDurationSeconds / 3600 }
         selectedSettings.playbackPlan = nil
         do { try selectedSettings.validatePlayback() } catch { fail(error); return }
         state = .preparing; snapshot = position; error = nil
@@ -314,7 +324,7 @@ import CinderStorage
                     presetURL = try resourceFiles.url(filename: selectedSettings.selectedMusicPreset.filename)
                 } else { presetURL = nil }
                 try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
-                                      offset: position.elapsed, gainLimit: gainLimit)
+                                      offset: position.elapsed, gainLimit: gainLimit, goalDuration: goalDuration)
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 refreshOutputInfo()
                 state = .playing

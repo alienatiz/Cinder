@@ -14,7 +14,7 @@ public struct SessionResume: Sendable {
         var completed = record.completedSessions
         guard sessions.indices.contains(completed) else { return nil }
         var start = Double(sessions.prefix(completed).reduce(0, +) * 60)
-        let end = start + Double(sessions[completed] * 60)
+        let end = record.goalDuration ?? start + Double(sessions[completed] * 60)
         guard record.elapsedSeconds >= start, record.elapsedSeconds <= end else { return nil }
         // A quit between the last callback and completion bookkeeping may
         // have consumed the very last frame of this session.
@@ -36,7 +36,7 @@ public struct SessionResume: Sendable {
         self.record = record
         self.run = run
         self.offset = offset
-        remainingSeconds = Double(run.totalMinutes * 60) - record.elapsedSeconds
+        remainingSeconds = (record.goalDuration ?? Double(run.totalMinutes * 60)) - record.elapsedSeconds
     }
 
     public var snapshot: AudioSnapshot {

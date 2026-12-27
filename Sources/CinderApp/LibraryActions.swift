@@ -87,6 +87,7 @@ extension AppModel {
                 let combined = usingPresetMusic ? MusicPlaylist(paths: music, selected: selectedMusic) : MusicPlaylist(paths: presetPaths + music, selected: Set(presetPaths))
                 try combined.validate()
                 let value = preset.settings
+                goalSelected = false
                 settings.hours = value.hours; settings.keepAwake = value.keep_awake
                 settings.playbackPlan = value.playback_plan
                 settings.program = value.program

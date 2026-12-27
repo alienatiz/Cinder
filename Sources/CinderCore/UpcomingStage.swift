@@ -12,7 +12,7 @@ public struct UpcomingStage: Equatable, Sendable {
 
     public init?(program: PlaybackProgram, elapsed: Double, duration: Double, run: PlaybackPlanRun?) {
         guard elapsed.isFinite, duration.isFinite, elapsed >= 0, elapsed < duration,
-              duration <= Double(PlaybackDuration.maximumMinutes * 60) else { return nil }
+              duration <= Double(PlaybackDuration.maximumMinutes * 72) else { return nil }
         let remaining = duration - elapsed
         var terminal: Event = .finish
         if let run, run.phase == .playing, run.completedSessions + 1 < run.sessions.count {

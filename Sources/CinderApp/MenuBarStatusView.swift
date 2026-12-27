@@ -110,7 +110,7 @@ import CinderCore
             }
             detail("Start time", model.sessionDate(target))
         } else if model.state.locksSettings, !model.checkingOutput {
-            let duration = max(1, Int(model.sessionDurationSeconds))
+            let duration = max(1, Int(ceil(model.sessionDurationSeconds)))
             let position = min(duration, max(0, elapsed))
             VStack(spacing: 8) {
                 clock(model.t("Remaining session time"), seconds: Double(duration - position))

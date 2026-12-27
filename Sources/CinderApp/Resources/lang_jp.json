@@ -1,4 +1,7 @@
 {
+  "Goal changed": "残り時間が変わりました。クイック再生で「目標まで」を選び直してください。",
+  "Goal help": "イヤホンのプロファイルを選ぶと、残りの信号時間だけ再生できます。1回だけ実行し、サイクルの途中でも目標に達すると停止します。",
+  "Until goal": "目標まで",
   "Gain limit help": "プリセットや帯域強調を使うときも上限に収まるようにアプリゲインを下げます。強調をオフにしてもゲインは上がりません。Mac や DAC の音量は変わりません。",
   "Gain limit tooltip": "帯域強調を含めてゲインを制限します。",
   "Maximum app gain": "アプリゲインの上限",
@@ -128,7 +131,7 @@
   "Current library selection": "ライブラリで現在選択中の曲",
   "Replace saved setup with current settings": "現在の設定で上書き",
   "Earphone setup help": "現在の信号、実行プラン、音楽ソースを保存します。出力先と曲のリストは変わりません。",
-  "Earphone tracking help": "信号再生時間のみを集計し、休憩、一時停止、出力確認を除きます。目標達成後も再生は続きます。",
+  "Earphone tracking help": "休憩、一時停止、出力確認は集計に含みません。目標で停止するにはクイック再生で「目標まで」を選びます。",
   "Choose a profile to track signal time for one pair of earphones.": "プロファイルを追加または選択すると、イヤホンごとに信号の再生時間を記録できます。",
   "Enter a name of 1–64 characters.": "名前は1〜64文字で入力してください。",
   "You can save up to 100 earphone profiles.": "イヤホンのプロファイルは100件まで保存できます。",

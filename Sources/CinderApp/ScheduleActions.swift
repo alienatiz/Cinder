@@ -16,7 +16,7 @@ extension AppModel {
         }
         do { try settings.validate() } catch { self.error = error.localizedDescription; return }
         if let musicProblem { error = musicProblem; return }
-        repeatAnchor = scheduleDate; repeatRemaining = repeatDays == 0 ? 1 : sessionCount
+        repeatAnchor = scheduleDate; repeatRemaining = goalSelected || repeatDays == 0 ? 1 : sessionCount
         armed = scheduleDate; scheduleMessage = t("Waiting for scheduled start — no sound")
         armScheduleTimer()
     }

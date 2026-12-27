@@ -31,6 +31,8 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public let earphoneID: UUID?
     public let earphoneName: String?
     public let settings: SessionSettings
+    /// Exact stop time of a profile-targeted run, including internal rests.
+    public fileprivate(set) var goalDuration: Double?
     public var outcome: SessionOutcome = .active
     public var completedSessions = 0
     public var elapsedSeconds: Double = 0
@@ -52,6 +54,12 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     }
     public func validate() throws {
         try settings.validate()
+        if let goalDuration {
+            guard earphoneID != nil, settings.selectedPlan.mode == .custom, goalDuration > 0,
+                  goalDuration <= Double(PlaybackDuration.maximumMinutes * 72) else {
+                throw CinderError.audio("Invalid session record.")
+            }
+        }
         try GainPolicy.validate(minimumGainDB); try GainPolicy.validate(maximumGainDB)
         let times = [elapsedSeconds, signalSeconds, betweenRestSeconds, pausedSeconds, preparingSeconds]
         guard outputName.utf8.count <= 4096,
@@ -81,8 +89,10 @@ public struct SessionRecorder: Sendable {
     private var currentElapsed: Double = 0
     private var currentSignal: Double = 0
 
-    public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double, earphone: EarphoneProfile? = nil) {
+    public init(settings: SessionSettings, outputName: String, now: Date, uptime: Double, earphone: EarphoneProfile? = nil,
+                goalDuration: Double? = nil) {
         record = SessionRecord(startedAt: now, outputName: outputName, settings: settings, earphone: earphone)
+        record.goalDuration = goalDuration
         record.diagnostics = PlaybackDiagnostics(startSeconds: 0)
         sessions = settings.plannedSessions
         lastUptime = uptime
@@ -116,7 +126,7 @@ public struct SessionRecorder: Sendable {
         case .playing: break
         }
         lastUptime = uptime; self.phase = phase; record.updatedAt = now
-        let limit = Double(sessions[min(record.completedSessions, sessions.count - 1)] * 60)
+        let limit = record.goalDuration ?? Double(sessions[min(record.completedSessions, sessions.count - 1)] * 60)
         if snapshot.elapsed.isFinite { currentElapsed = min(limit, max(currentElapsed, snapshot.elapsed)) }
         if snapshot.sound.isFinite { currentSignal = min(currentElapsed, max(currentSignal, snapshot.sound)) }
         record.elapsedSeconds = completedElapsed + currentElapsed

@@ -48,7 +48,7 @@ struct CompactClock {
             progress = result.outcome == .completed ? 1 : 0
         } else {
             label = model.t("Playback duration")
-            seconds = model.settings.durationSeconds
+            seconds = ceil(model.sessionDurationSeconds)
             progress = 0
         }
     }

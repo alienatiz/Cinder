@@ -103,7 +103,7 @@ Session history stays on this Mac. After an unexpected exit, Cinder restores the
 last saved records without restarting playback or schedules; the most recent
 activity may be missing. History shows the latest 500 records. Each earphone
 profile keeps its signal time beyond that limit, excluding rests, pauses, and
-output checks. The goal tracks time only and never stops playback. Records and
+output checks. Choose **Until goal** in Quick Play to stop at the remaining signal time, even partway through a cycle. Other plans keep their own duration. Records and
 summaries include the chosen profile name but omit music paths and device identifiers.
 
 This is a development build. Real-device playback, built-in music quality,

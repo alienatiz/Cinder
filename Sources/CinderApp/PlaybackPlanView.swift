@@ -8,6 +8,18 @@ import CinderCore
     @State private var sessionMinutes = 240
     @State private var restMinutes = 60
 
+    // Goal runs are local to the selected profile and never exported as timed presets.
+    private var choices: [PlaybackPlan.Mode?] {
+        var options = PlaybackPlan.Mode.allCases.map(Optional.some)
+        if model.activeEarphone != nil { options.insert(nil, at: 2) }
+        return options
+    }
+    private var selection: Binding<PlaybackPlan.Mode?> {
+        Binding(get: { model.goalSelected ? nil : model.settings.selectedPlan.mode }, set: {
+            if let mode = $0 { model.selectPlanMode(mode) } else { model.selectGoal() }
+        })
+    }
+
     private var draft: PlaybackPlan { PlaybackPlan(mode: .split40, sessionMinutes: sessionMinutes, restMinutes: restMinutes) }
     private var draftIssue: String? {
         do { try draft.validatePlayback(customMinutes: model.settings.customDurationMinutes, program: model.settings.selectedProgram); return nil }
@@ -17,7 +29,7 @@ import CinderCore
         VStack(alignment: .leading, spacing: model.error == nil ? 8 : 5) {
             HStack(spacing: 6) {
                 Text(model.t("Session plan")).font(.headline)
-                InfoHint(summary: model.t("Playback plan tooltip"), text: model.t("Playback plan help"))
+                InfoHint(summary: model.t("Playback plan tooltip"), text: model.t("Playback plan help") + "\n" + model.t("Goal help"))
                 Spacer()
                 Button { timingVisible = true } label: {
                     Label(model.t("Time breakdown"), systemImage: "clock")
@@ -27,10 +39,10 @@ import CinderCore
                     if let timing = model.plannedTiming {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(model.t("Time breakdown")).font(.headline)
-                            LabeledContent(model.t("Session time"), value: Cycle.time(timing.sessionSeconds))
-                            LabeledContent(model.t("Signal stages"), value: Cycle.time(timing.signalSeconds))
+                            LabeledContent(model.t("Session time"), value: Cycle.time(ceil(timing.sessionSeconds)))
+                            LabeledContent(model.t("Signal stages"), value: Cycle.time(ceil(timing.signalSeconds)))
                             LabeledContent(model.t("Cycle rests"), value: Cycle.time(timing.cycleRestSeconds))
-                            if model.settings.selectedPlan.mode == .split40 {
+                            if !model.goalSelected && model.settings.selectedPlan.mode == .split40 {
                                 LabeledContent(model.t("Between sessions"), value: Cycle.time(timing.betweenSessionRestSeconds))
                                 LabeledContent(model.t("Including rests"), value: Cycle.time(timing.totalSeconds))
                             }
@@ -42,13 +54,13 @@ import CinderCore
             }
             if model.isLocked {
                 HStack {
-                    Text(model.t(model.settings.selectedPlan.mode.label))
+                    Text(model.t(model.goalSelected ? "Until goal" : model.settings.selectedPlan.mode.label))
                     Spacer()
-                    if model.settings.selectedPlan.mode != .continuous40 {
+                    if model.goalSelected || model.settings.selectedPlan.mode != .continuous40 {
                         Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
-                if model.settings.selectedPlan.mode == .split40 {
+                if !model.goalSelected && model.settings.selectedPlan.mode == .split40 {
                     Text(String(format: model.t("Play %@, rest %@"),
                                 Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
                                 Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))))
@@ -56,10 +68,18 @@ import CinderCore
                 }
             } else {
                 GlassSegmentedPicker(
-                    label: model.t("Session plan"), id: "session-plan", values: PlaybackPlan.Mode.allCases,
-                    selection: Binding(get: { model.settings.selectedPlan.mode }, set: { model.selectPlanMode($0) })
-                ) { model.t($0.label) }
-                if model.settings.selectedPlan.mode == .split40 {
+                    label: model.t("Session plan"), id: "session-plan", values: choices, selection: selection
+                ) { model.t($0?.label ?? "Until goal") }
+                if model.goalSelected {
+                    if let timing = model.goalTiming {
+                        HStack {
+                            Label(model.t("Signal time") + " " + Cycle.time(ceil(timing.signalSeconds)), systemImage: "target")
+                            if timing.cycleRestSeconds > 0 {
+                                Text(model.t("Cycle rests") + " " + Cycle.time(timing.cycleRestSeconds)).foregroundStyle(.secondary)
+                            }
+                        }.font(.callout.monospacedDigit()).help(model.t("Goal help"))
+                    }
+                } else if model.settings.selectedPlan.mode == .split40 {
                     HStack {
                         Button {
                             sessionMinutes = model.settings.selectedPlan.sessionMinutes

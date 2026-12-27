@@ -64,6 +64,10 @@ extension AppModel {
             sessionHistory.earphones = library
             saveSessionHistory()
         }
+        if goalSelected {
+            if activeEarphone == nil { goalSelected = false }
+            resetProgressForConfiguration()
+        }
         enforceEarphoneGain()
         widgetPublisher?.changed(self)
     }
@@ -134,6 +138,7 @@ extension AppModel {
             var proposed = settings
             try profile.setup.apply(to: &proposed)
             try proposed.validatePlayback()
+            goalSelected = false
             settings = proposed
             resetProgressForConfiguration()
             savePlanPreference()

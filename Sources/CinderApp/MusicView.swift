@@ -162,7 +162,7 @@ struct PresetMusicView: View {
                 Text(model.musicFormat(codec: "FLAC", bits: 24, rate: 48000, channels: 2)).monospacedDigit()
                 MusicOutputRate(model: model, sourceRate: 48000)
                 LabeledContent(model.t("Action"), value: model.t(model.settings.selectedProgram.label))
-                LabeledContent(model.t("Playback duration"), value: Cycle.time(model.settings.durationSeconds)).monospacedDigit()
+                LabeledContent(model.t("Playback duration"), value: Cycle.time(ceil(model.sessionDurationSeconds))).monospacedDigit()
                 Divider()
                 if model.settings.selectedProgram == .music {
                     Text(model.t("The selected arrangement repeats until the configured session ends."))

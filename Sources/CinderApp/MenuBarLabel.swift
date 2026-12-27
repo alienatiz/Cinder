@@ -52,7 +52,7 @@ struct MenuBarReading: Equatable {
         } else {
             guard [.playing, .pausing, .paused].contains(model.state) else { return nil }
             title = model.t(model.menuBarDisplay.label)
-            let duration = max(1, Int(model.sessionDurationSeconds))
+            let duration = max(1, Int(ceil(model.sessionDurationSeconds)))
             let position = min(duration, max(0, elapsed))
             switch model.menuBarDisplay {
             case .icon, .ring: return nil

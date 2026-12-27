@@ -12,7 +12,7 @@
           },
           {
             "type": "이어폰 프로필과 프리셋",
-            "text": "이어폰별로 목표와 누적 신호 재생 시간을 관리합니다. 프로필에서 현재 게인을 저장할 때 덮어쓰기는 공유 중인 프리셋도 갱신합니다. 새로 저장은 이 프로필에만 새 프리셋을 연결합니다."
+            "text": "이어폰마다 최대 게인을 정하고 프리셋을 연결하세요. 빠른 시작에서 남은 목표만 실행을 고르면 휴식과 일시정지를 제외한 신호 시간이 목표에 도달할 때 멈춥니다."
           },
           {
             "type": "게인 초기화와 장치 전환",
@@ -54,7 +54,7 @@
           },
           {
             "type": "Earphone profiles and presets",
-            "text": "Track signal time and goals for each pair. Save the current gain in the profile editor. Overwrite updates the preset for every linked profile. Save as new keeps the original and links a separate preset to this pair."
+            "text": "Set a gain limit and link a preset for each pair. Choose Until goal in Quick Play to stop at the remaining signal time. Rests and pauses do not count."
           },
           {
             "type": "Gain reset and switching earphones",
@@ -96,7 +96,7 @@
           },
           {
             "type": "イヤホンとプリセット",
-            "text": "イヤホンごとに目標と信号再生時間を記録します。プロファイルで現在のゲインを上書きすると、共有中のプリセットも更新されます。新規保存なら元の値を残せます。"
+            "text": "イヤホンごとにゲインの上限とプリセットを設定できます。クイック再生で「目標まで」を選ぶと、休憩と一時停止を除いた信号再生時間が目標に達すると停止します。"
           },
           {
             "type": "ゲインのリセットと切り替え",

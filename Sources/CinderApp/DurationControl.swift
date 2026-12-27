@@ -10,13 +10,13 @@ import CinderCore
     @State private var hovering = false
     @State private var draftMinutes = 1800
 
-    private var editable: Bool { !model.isLocked && model.settings.selectedPlan.mode == .custom }
+    private var editable: Bool { !model.isLocked && !model.goalSelected && model.settings.selectedPlan.mode == .custom }
     private var title: String { model.t(dial && model.state.locksSettings ? "Remaining" : "Playback duration") }
 
     @ViewBuilder private var time: some View {
         if dial {
             VStack(spacing: 10) {
-                Text(Cycle.time(seconds))
+                Text(Cycle.time(ceil(seconds)))
                     .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: 196)
                 HStack(spacing: 4) {
@@ -49,7 +49,7 @@ import CinderCore
             } else { time }
         }
         .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(Cycle.time(seconds)))
+        .accessibilityValue(Text(Cycle.time(ceil(seconds))))
         .popover(isPresented: $editing) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(model.t("Playback duration")).font(.headline)

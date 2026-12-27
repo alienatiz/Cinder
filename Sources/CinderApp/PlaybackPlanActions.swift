@@ -6,8 +6,36 @@ extension AppModel {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: time).locale(Locale(identifier: language)))
     }
 
+    var goalTiming: PlaybackTiming? {
+        guard goalSelected, let profile = activeEarphone else { return nil }
+        let program = settings.selectedProgram
+        // Checkpoints already credit this run. Freeze the endpoint once playback starts.
+        let signal = sessionRecorder?.record.goalDuration.map {
+            PlaybackTiming.signalTime(elapsed: $0, program: program)
+        } ?? (profile.targetSeconds - profile.signalSeconds)
+        return PlaybackTiming(remainingSignal: signal, program: program)
+    }
+
+    var runSettings: SessionSettings {
+        guard let timing = goalTiming else { return settings }
+        // Keep the normal whole-minute preset schema. The engine and history
+        // use the exact stop time independently of this preparation envelope.
+        var run = settings
+        run.playbackPlan = nil
+        let minimum = run.selectedProgram == .fullCycle ? 60.0 : 1.0
+        run.hours = min(Double(PlaybackDuration.maximumMinutes), max(minimum, ceil(timing.sessionSeconds / 60))) / 60
+        return run
+    }
+
+    func selectGoal() {
+        guard !isLocked, activeEarphone != nil else { return }
+        goalSelected = true
+        resetProgressForConfiguration()
+    }
+
     var plannedTiming: PlaybackTiming? {
-        try? PlaybackTiming(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)
+        if goalSelected { return goalTiming }
+        return try? PlaybackTiming(plan: settings.selectedPlan, customMinutes: settings.customDurationMinutes, program: settings.selectedProgram)
     }
     func estimatedPlanEnd(at now: Date) -> Date? {
         guard state == .playing || planRun?.nextStart != nil else { return nil }
@@ -21,6 +49,7 @@ extension AppModel {
     }
     func selectPlanMode(_ mode: PlaybackPlan.Mode) {
         guard !isLocked else { return }
+        goalSelected = false
         var plan = settings.selectedPlan; plan.mode = mode
         settings.playbackPlan = plan
         resetProgressForConfiguration(); savePlanPreference()
@@ -29,6 +58,7 @@ extension AppModel {
         guard !isLocked else { return }
         let plan = PlaybackPlan(mode: .split40, sessionMinutes: sessionMinutes, restMinutes: restMinutes)
         do { try plan.validate() } catch { self.error = t(error.localizedDescription); return }
+        goalSelected = false
         settings.playbackPlan = plan
         resetProgressForConfiguration(); savePlanPreference()
     }
@@ -37,6 +67,7 @@ extension AppModel {
         catch { self.error = t(error.localizedDescription) }
     }
     var planSummary: String {
+        if goalSelected { return Cycle.time(ceil(sessionDurationSeconds)) }
         switch settings.selectedPlan.mode {
         case .continuous40: return t("One 40-hour session")
         case .custom: return Cycle.time(settings.durationSeconds)
@@ -45,7 +76,7 @@ extension AppModel {
         }
     }
     var planDetail: String {
-        guard settings.selectedPlan.mode == .split40 else { return planSummary }
+        guard !goalSelected, settings.selectedPlan.mode == .split40 else { return planSummary }
         let runs = settings.plannedSessions
         return String(format: t("%d sessions, last one %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60)))
     }

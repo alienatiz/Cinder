@@ -57,7 +57,7 @@ struct CinderKernel {
     uint32_t music_count;
     float *music_mono;
     uint32_t mono_count;
-    int program, alternate_check;
+    int program, alternate_check, output_check;
     _Atomic float target, peak, rms;
     double window_energy;
     uint64_t window_samples, window_size;
@@ -204,6 +204,7 @@ CinderKernel *cinder_create_check(double rate, double db, int mode) {
     if (!k) return NULL;
     size_t count = (size_t)llround(5 * rate);
     k->total = count;
+    k->output_check = 1;
     if (mode == CINDER_MONO) return k;
     // Prepare checks once. The render callback uses its normal stereo PCM path.
     float *left = calloc(count, sizeof(float)), *right = calloc(count, sizeof(float));
@@ -305,6 +306,12 @@ int cinder_program(CinderKernel *k,int step) {
     k->band = prepare_noise(k->rate, 0);
     prepare_sweep(k, 0);
     k->program=step;return 1;
+}
+int cinder_end_at(CinderKernel *k, double seconds) {
+    // At most 1,000 signal hours plus the full cycle's internal rests.
+    if (!k || k->frame || k->output_check || !isfinite(seconds) || seconds <= 0 || seconds > 1200 * 3600) return 0;
+    k->total = (uint64_t)ceil(seconds * k->rate);
+    return 1;
 }
 int cinder_seek(CinderKernel *k, double seconds) {
     if (!k || k->frame || !isfinite(seconds) || seconds < 0 || seconds >= k->total / k->rate) return 0;
