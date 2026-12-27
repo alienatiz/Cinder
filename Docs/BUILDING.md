@@ -161,3 +161,10 @@ For submitting changes, see [Contributing with pull requests](../DEVELOPMENT.md)
 The [release guide](RELEASING.md) and [roadmap](../ROADMAP.md) describe staging and
 release gates. Preserve the app ID and existing `Swinder` preferences; opening the
 app or loading a preset must not start playback or activate a schedule.
+
+## WidgetKit toolchain
+
+Run `bash Check-Widgets.command` to compile and link an isolated Swift 6
+WidgetKit extension against the selected macOS SDK. The SDK ships with Xcode.
+The probe stays under `.build/` and does not register a widget, sign an app
+or access a shared container.
