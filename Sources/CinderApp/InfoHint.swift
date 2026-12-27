@@ -18,6 +18,7 @@ struct InfoHelpTag: NSViewRepresentable {
 }
 
 @MainActor struct InfoHint: View {
+    let summary: String
     let text: String
     var symbol = "info.circle"
     var label: String? = nil
@@ -33,9 +34,9 @@ struct InfoHelpTag: NSViewRepresentable {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(label ?? text))
-        .accessibilityHint(Text(label == nil ? "" : text))
-        .background { InfoHelpTag(text: text).allowsHitTesting(false) }
+        .accessibilityLabel(Text(label ?? summary))
+        .accessibilityHint(Text(text))
+        .background { InfoHelpTag(text: summary).allowsHitTesting(false) }
         .onHover { hovering = $0 }
         .popover(isPresented: $visible, arrowEdge: .bottom) {
             Text(text).font(.body).lineSpacing(3)
@@ -57,7 +58,7 @@ struct ActionPicker: View {
             })) {
                 ForEach(PlaybackProgram.allCases, id: \.self) { program in Text(model.t(program.label)).tag(program) }
             }.disabled(model.isLocked)
-            InfoHint(text: model.t("Cycle help"))
+            InfoHint(summary: model.t("Cycle tooltip"), text: model.t("Cycle help"))
         }
     }
 }

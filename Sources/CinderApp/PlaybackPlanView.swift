@@ -17,7 +17,7 @@ import CinderCore
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text(model.t("Session plan")).font(.headline)
-                InfoHint(text: model.t("Playback plan help"))
+                InfoHint(summary: model.t("Playback plan tooltip"), text: model.t("Playback plan help"))
                 Spacer()
                 Button { timingVisible = true } label: {
                     Label(model.t("Time breakdown"), systemImage: "clock")

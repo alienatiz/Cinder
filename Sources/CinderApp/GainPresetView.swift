@@ -27,7 +27,7 @@ import CinderCore
                     Label(model.t("Save gain preset"), systemImage: "plus")
                 }.fixedSize().disabled(model.gainControlsDisabled)
                     .popover(isPresented: $naming) { nameEditor }
-                InfoHint(text: model.t("Gain preset help"))
+                InfoHint(summary: model.t("Gain preset tooltip"), text: model.t("Gain preset help"))
             }
             if let preset = model.selectedGainPreset {
                 HStack(spacing: 10) {

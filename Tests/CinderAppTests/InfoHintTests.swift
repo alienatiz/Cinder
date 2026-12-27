@@ -6,6 +6,28 @@ import CinderStorage
 @testable import CinderApp
 
 final class InfoHintTests: XCTestCase {
+    @MainActor func testInformationTooltipsAreBriefAndLocalized() {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let keys = [
+            "Cycle tooltip", "Playback plan tooltip", "Band boost tooltip", "Gain preset tooltip",
+            "Audio details tooltip", "Development tooltip", "Music limits tooltip", "Music processing tooltip",
+            "Preset music tooltip", "Music verification tooltip", "Music issue tooltip",
+            "Stereo check help", "About Cinder help"
+        ]
+        for language in ["ko", "en", "ja"] {
+            model.language = language
+            for key in keys {
+                let summary = model.t(key)
+                XCTAssertNotEqual(summary, key)
+                XCTAssertFalse(summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                XCTAssertLessThanOrEqual(summary.count, 75, "\(language) \(key)")
+                XCTAssertFalse(summary.contains("\n"))
+            }
+        }
+    }
+
     @MainActor func testLocalizedHelpRemainsAvailableWhileControlsAreLocked() throws {
         _ = NSApplication.shared
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
@@ -45,8 +67,12 @@ final class InfoHintTests: XCTestCase {
             }
         }
 
-        try check(SettingsView(model: model), keys: ["Cycle help", "About Cinder help"])
-        try check(DigitalOutputView(model: model, detailed: true), keys: ["Gain help", "Band boost help"])
+        try check(SettingsView(model: model), keys: ["Cycle tooltip", "About Cinder help"])
+        try check(DigitalOutputView(model: model, detailed: true), keys: ["Signal amplitude", "Band boost tooltip"])
         try check(OutputCheckOptions(model: model) {}, keys: ["Stereo check help"])
+        try check(GainPresetView(model: model), keys: ["Gain preset tooltip"])
+        try check(PlaybackPlanView(model: model), keys: ["Playback plan tooltip"])
+        model.settings.musicSource = .preset
+        try check(MusicView(model: model), keys: ["Preset music tooltip"])
     }
 }

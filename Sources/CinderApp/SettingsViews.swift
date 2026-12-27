@@ -102,7 +102,7 @@ struct SettingsView: View {
                 HStack(spacing: 4) {
                     Toggle(model.t("Audiophile details"), isOn: $model.audiophile)
                         .onChange(of: model.audiophile) { _, _ in model.saveTheme() }
-                    InfoHint(text: model.t("Audio details help"))
+                    InfoHint(summary: model.t("Audio details tooltip"), text: model.t("Audio details help"))
                 }
                 Text(model.t("Meter style changes visualization only. Values remain digital dBFS."))
                     .font(.callout).foregroundStyle(.secondary)

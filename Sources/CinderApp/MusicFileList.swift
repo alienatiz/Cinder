@@ -89,7 +89,7 @@ struct MusicFileList: View {
                         .help(item.path)
                         if item.issue == nil {
                             let depth = item.bits == 0 ? "\n" + model.t("Bit depth unknown") : ""
-                            InfoHint(text: model.t("Music verification help") + depth,
+                            InfoHint(summary: model.t("Music verification tooltip"), text: model.t("Music verification help") + depth,
                                      symbol: "checkmark.circle", label: model.t("Header and initial decode"), tint: .primary)
                         }
                         Button(model.t("Remove")) { model.replaceMusic(model.music.filter { $0 != item.path }) }.disabled(model.isLocked)
@@ -97,7 +97,9 @@ struct MusicFileList: View {
                     if let issue = item.issue {
                         HStack(spacing: 4) {
                             Label(model.t(issue), systemImage: "exclamationmark.triangle").lineLimit(1)
-                            InfoHint(text: model.t(issue) + (item.detail.isEmpty ? "" : "\n" + item.detail), label: model.t("Technical details"))
+                            InfoHint(summary: model.t("Music issue tooltip"),
+                                     text: model.t(issue) + (item.detail.isEmpty ? "" : "\n" + item.detail),
+                                     label: model.t("Technical details"))
                         }
                         .font(.callout)
                     } else {

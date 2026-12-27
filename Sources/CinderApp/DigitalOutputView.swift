@@ -34,8 +34,9 @@ import CinderCore
                         .frame(width: 70)
                         .disabled(model.gainControlsDisabled)
                     Text("dB")
-                    InfoHint(text: model.t("Gain help") + "\n" + model.t("Signal amplitude") +
-                             String(format: " %.2f%%", pow(10, model.settings.gainDB / 20) * 100))
+                    let amplitude = model.t("Signal amplitude") +
+                        String(format: " %.2f%%", pow(10, model.settings.gainDB / 20) * 100)
+                    InfoHint(summary: amplitude, text: model.t("Gain help") + "\n" + amplitude)
                 }
                 HStack(spacing: 8) {
                     ForEach([-2, -1, 1, 2], id: \.self) { step in
@@ -120,7 +121,7 @@ private struct BandBoostControl: View {
                     }
                 }.pickerStyle(.segmented).labelsHidden().disabled(!model.canAdjustBoost)
                 Spacer(minLength: 0)
-                InfoHint(text: model.t("Band boost help"))
+                InfoHint(summary: model.t("Band boost tooltip"), text: model.t("Band boost help"))
             }
             if boost.band == .off {
                 Text(model.t(model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band."))

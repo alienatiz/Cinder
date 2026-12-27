@@ -59,7 +59,12 @@ struct MusicView: View {
             Text(model.t("Up to 10 minutes"))
                 .help(model.t("Supported tracks"))
                 .accessibilityHint(Text(model.t("Supported tracks")))
-            InfoHint(text: model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected.") + "\n" + model.t("Limits apply to selected tracks only: 10 minutes and 256 MB decoded PCM.") + "\n" + model.t("Library and selection are saved automatically. Files stay in their original locations."))
+            InfoHint(
+                summary: model.t("Music limits tooltip"),
+                text: model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected.") + "\n" +
+                    model.t("Limits apply to selected tracks only: 10 minutes and 256 MB decoded PCM.") + "\n" +
+                    model.t("Library and selection are saved automatically. Files stay in their original locations.")
+            )
         }.font(.callout)
     }
 
@@ -100,7 +105,7 @@ struct MusicView: View {
                 }
                 HStack(spacing: 4) {
                     Text(model.t("Music processing"))
-                    InfoHint(text: model.t("Music processing help"))
+                    InfoHint(summary: model.t("Music processing tooltip"), text: model.t("Music processing help"))
                 }.font(.callout)
             }
         }
@@ -139,7 +144,7 @@ struct PresetMusicView: View {
             Panel(title: model.t("Preset Music")) {
                 HStack(spacing: 4) {
                     Text(model.t("Synthesized instrumental music")).foregroundStyle(.secondary)
-                    InfoHint(text: model.t("Preset music help"))
+                    InfoHint(summary: model.t("Preset music tooltip"), text: model.t("Preset music help"))
                 }
                 Picker(model.t("Genre"), selection: Binding(get: { model.settings.selectedMusicPreset }, set: { model.selectPresetMusic($0) })) {
                     ForEach(PresetMusic.allCases) { item in Text(item.label).tag(item) }

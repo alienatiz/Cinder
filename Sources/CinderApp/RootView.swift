@@ -28,7 +28,7 @@ struct RootView: View {
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
                     } else {
                         Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
-                        InfoHint(text: model.t("Development help"))
+                        InfoHint(summary: model.t("Development tooltip"), text: model.t("Development help"))
                     }
                 }
                 .controlSize(.large)
