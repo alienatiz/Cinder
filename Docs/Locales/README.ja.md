@@ -13,6 +13,29 @@ Cinderは、イヤホンとヘッドホンのためのMac用オーディオバ�
 再生する音を選び、時間と休憩間隔を設定します。メニューバーから再生を操作でき、
 過去の実行履歴も確認できます。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/quick-play-ja-dark.png">
+    <img src="../Images/quick-play-ja-light.png" width="100%" alt="バーンインの残り時間、リアルタイムスペクトラム、100 Hz の低音ブーストを表示したクイック再生画面">
+  </picture>
+</p>
+
+<details>
+<summary>メニューバーと新しいイヤホンの確認画面を見る</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/menu-bar-ja-dark.png">
+    <img src="../Images/menu-bar-ja-light.png" width="312" alt="イヤホンのプロファイルと残り時間を確認し、再生を操作できるメニューバー">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/earphone-check-ja-dark.png">
+    <img src="../Images/earphone-check-ja-light.png" width="420" alt="6項目をまとめて再生したり、個別に聞き直してメモを残したりできる新しいイヤホンの確認画面">
+  </picture>
+</p>
+
+</details>
+
 現在のバージョンは **1.0.0-dev**、対象環境は **macOS 14 Sonoma 以降を搭載した Apple Silicon Mac** です。
 初の正式リリースに向けた開発版です。機能と変更内容は
 [リリースノート（英語）](../../RELEASE-NOTES.md)をご覧ください。

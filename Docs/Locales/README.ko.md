@@ -13,6 +13,29 @@ Cinder는 이어폰과 헤드폰을 위한 Mac용 오디오 번인 앱입니다.
 재생 시간과 휴식 간격을 정하고, 메뉴 막대에서 재생을 제어하며,
 지난 실행 기록을 확인할 수 있습니다.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/quick-play-ko-dark.png">
+    <img src="../Images/quick-play-ko-light.png" width="100%" alt="번인 남은 시간과 실시간 스펙트럼, 100 Hz 저음 강조가 표시된 빠른 시작 화면">
+  </picture>
+</p>
+
+<details>
+<summary>메뉴 막대와 새 이어폰 점검 화면 보기</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/menu-bar-ko-dark.png">
+    <img src="../Images/menu-bar-ko-light.png" width="312" alt="이어폰 프로필과 남은 시간을 확인하고 재생을 제어하는 메뉴 막대 화면">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/earphone-check-ko-dark.png">
+    <img src="../Images/earphone-check-ko-light.png" width="420" alt="6개 항목을 한 번에 재생하거나 개별적으로 다시 듣고 메모를 남기는 새 이어폰 점검 화면">
+  </picture>
+</p>
+
+</details>
+
 현재 버전은 **1.0.0-dev**이며 **macOS 14 Sonoma 이상을 실행하는 Apple Silicon Mac**을 대상으로 합니다.
 첫 정식 출시를 준비하는 개발판입니다. [변경 기록(영문)](../../RELEASE-NOTES.md)에서 기능과 개선 사항을 확인할 수 있습니다.
 macOS 14, 15, 26에서의 호환성 검증은 진행 중입니다.

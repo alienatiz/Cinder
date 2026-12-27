@@ -13,6 +13,29 @@ noise, frequency sweeps, your own music, or one of seven built-in tracks. Set
 playback and rest times, control sessions from the menu bar, and review past
 sessions.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Images/quick-play-en-dark.png">
+    <img src="Docs/Images/quick-play-en-light.png" width="100%" alt="Quick Play showing the remaining burn-in time, live spectrum and 100 Hz bass boost">
+  </picture>
+</p>
+
+<details>
+<summary>More screenshots of the menu bar controls and new earphone check</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Images/menu-bar-en-dark.png">
+    <img src="Docs/Images/menu-bar-en-light.png" width="312" alt="Menu bar controls showing the active earphone profile, time remaining and playback buttons">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Images/earphone-check-en-dark.png">
+    <img src="Docs/Images/earphone-check-en-light.png" width="420" alt="New earphone check with six tests, individual replay buttons and a field for listening notes">
+  </picture>
+</p>
+
+</details>
+
 The current version is **1.0.0-dev**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
 This is a development build for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
