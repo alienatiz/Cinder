@@ -4,7 +4,6 @@ import CinderCore
 struct MusicPlayerView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var transport: MusicTransport
-    @State private var scrub: Double?
     @State private var page = 0
 
     var body: some View {
@@ -35,8 +34,7 @@ struct MusicPlayerView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onChange(of: transport.index) { _, value in page = value / 7; scrub = nil }
-        .onChange(of: transport.source?.path) { _, _ in scrub = nil }
+        .onChange(of: transport.index) { _, value in page = value / 7 }
     }
 
     private var player: some View {
@@ -118,34 +116,12 @@ struct MusicPlayerView: View {
 
     private var controls: some View {
         VStack(spacing: 10) {
-            HStack {
-                Text(Cycle.time(scrub ?? transport.position))
-                Slider(value: Binding(get: { scrub ?? transport.position }, set: { scrub = $0 }),
-                       in: 0...max(0.01, transport.duration), onEditingChanged: { editing in
-                    if !editing, let scrub { transport.seek(scrub); self.scrub = nil }
-                }).disabled(transport.source == nil)
-                    .accessibilityLabel(model.t("Track position"))
-                Text(Cycle.time(transport.duration))
-            }.monospacedDigit()
+            MusicTimeline(model: model, transport: transport)
             HStack(spacing: 10) {
                 Label(transport.title, systemImage: transport.playing ? "waveform" : "music.note")
                     .font(.headline).lineLimit(1).truncationMode(.middle).help(transport.title)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button { transport.select(transport.index - 1, autoplay: transport.playing) } label: {
-                    Label(model.t("Previous"), systemImage: "backward.end.fill").labelStyle(.iconOnly).frame(minWidth: 24, minHeight: 26)
-                }.disabled(transport.index == 0).help(model.t("Previous"))
-                Button(action: transport.toggle) {
-                    Label(model.t(transport.playing ? "Pause" : transport.active ? "Resume" : "Play"),
-                          systemImage: transport.playing ? "pause.fill" : "play.fill").frame(minWidth: 90, minHeight: 26)
-                }.buttonStyle(PlaybackButtonStyle(prominent: true))
-                    .disabled(!transport.canPlay)
-                    .keyboardShortcut(.space, modifiers: [])
-                Button(action: transport.stopPlayback) {
-                    Label(model.t("Stop"), systemImage: "stop.fill").labelStyle(.iconOnly).frame(minWidth: 24, minHeight: 26)
-                }.disabled(!transport.active && !transport.busy && transport.position == 0).help(model.t("Stop"))
-                Button { transport.select(transport.index + 1, autoplay: transport.playing) } label: {
-                    Label(model.t("Next"), systemImage: "forward.end.fill").labelStyle(.iconOnly).frame(minWidth: 24, minHeight: 26)
-                }.disabled(transport.index + 1 >= transport.queue.count).help(model.t("Next"))
+                MusicButtons(model: model, transport: transport, compact: false)
                 HStack {
                     Text(model.t("Player gain"))
                     Slider(value: Binding(get: { transport.gain }, set: { transport.setGain($0) }),

@@ -1,4 +1,6 @@
 {
+  "Next track": "次の曲",
+  "Previous track": "前の曲",
   "Player unavailable": "エージング、予約、出力チェックの終了後、またはキャンセル後に音楽を再生できます。",
   "Music setup hint": "エージング用のリストと内蔵曲を設定",
   "Advanced": "詳細設定",

@@ -31,17 +31,21 @@ import CinderCore
         let status = model.menuBarStatus(elapsed: elapsed)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: status.symbol).foregroundStyle(accent).accessibilityHidden(true)
+                Image(systemName: model.showsMusicControls && !active ? "music.note" : status.symbol)
+                    .foregroundStyle(accent).accessibilityHidden(true)
                 Text("Cinder").font(.headline).fixedSize()
                 Spacer()
-                Text(active || model.state == .failed || model.device == nil ? status.label : model.t("Quick Play"))
-                    .font(.callout.weight(.medium)).multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !model.isLocked && !editingDuration {
+                    MusicModePicker(model: model)
+                } else {
+                    Text(active || model.state == .failed || model.device == nil ? status.label : model.t("Quick Play"))
+                        .font(.callout.weight(.medium)).multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Divider()
-            if model.musicTransport.active {
-                Text(model.musicTransport.title).font(.headline).lineLimit(1).truncationMode(.middle)
-                    .help(model.musicTransport.title)
+            if model.showsMusicControls {
+                MusicMiniPlayer(model: model, transport: model.musicTransport)
             } else if active {
                 session
             } else {
@@ -65,21 +69,24 @@ import CinderCore
                 if let issue = model.musicProblem { warning(issue) }
             }
             if let error = model.error { warning(model.t(error)) }
-            HStack {
-                PlaybackButtons(model: model, editing: editingDuration)
-                if model.state == .playing, let id = model.sessionRecorder?.record.id {
-                    Button { model.markPlaybackGap(for: id) } label: {
-                        Label(model.t("Mark a gap"), systemImage: "flag")
+            if !model.showsMusicControls {
+                HStack {
+                    PlaybackButtons(model: model, editing: editingDuration)
+                    if model.state == .playing, let id = model.sessionRecorder?.record.id {
+                        Button { model.markPlaybackGap(for: id) } label: {
+                            Label(model.t("Mark a gap"), systemImage: "flag")
+                        }
+                        .labelStyle(.iconOnly).help(model.t("Mark a gap"))
                     }
-                    .labelStyle(.iconOnly).help(model.t("Mark a gap"))
+                }.frame(maxWidth: .infinity)
+                if let result = model.finishedSession, !active, !editingDuration {
+                    SessionResultView(model: model, record: result, compact: true)
                 }
-            }.frame(maxWidth: .infinity)
-            if let result = model.finishedSession, !active, !editingDuration {
-                SessionResultView(model: model, record: result, compact: true)
             }
             Divider()
             HStack {
                 Button(model.t("Open Cinder")) {
+                    model.selectMusicTabIfNeeded()
                     openWindow(id: "main")
                     NSApp.activate()
                 }

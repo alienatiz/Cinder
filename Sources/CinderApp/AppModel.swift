@@ -9,6 +9,7 @@ import CinderStorage
     @Published var settings = SessionSettings()
     @Published var state: PlaybackState = .idle {
         didSet {
+            if state.locksSettings && prefersMusicControls { prefersMusicControls = false }
             if !state.locksSettings && boost.band != .off { boost = BandBoost() }
             if state != .playing { resetSpectrum() }
             widgetPublisher?.changed(self)
@@ -91,7 +92,20 @@ import CinderStorage
     let musicTransport: MusicTransport
     @Published var musicAdvanced = false
     var playerHome: Bool { tab == 1 && !musicAdvanced }
-    var playerCommands: Bool { mainWindowIsVisible && playerHome && !burnInBusy }
+    @Published private var prefersMusicControls = false
+    var showsMusicControls: Bool { musicTransport.active || (prefersMusicControls && !burnInBusy) }
+    var playerCommands: Bool { mainWindowIsVisible ? playerHome && !burnInBusy : showsMusicControls }
+
+    func chooseMusicControls(_ music: Bool) {
+        guard !isLocked else { return }
+        prefersMusicControls = music
+        if music { preparePlayer() }
+    }
+
+    func selectMusicTabIfNeeded() {
+        if showsMusicControls { tab = 1 }
+    }
+
     private enum QueueOrigin: Equatable {
         case presets(PresetMusic)
         case library([String])
@@ -99,9 +113,17 @@ import CinderStorage
     private var queueOrigin: QueueOrigin?
     var playerLoaded: Bool { queueOrigin != nil }
 
+    func musicDidStart() {
+        if !prefersMusicControls { prefersMusicControls = true }
+    }
+
     func openPlayer(path: String? = nil) {
         musicAdvanced = false
         guard !isLocked else { return }
+        prefersMusicControls = true
+        preparePlayer(path: path)
+    }
+    private func preparePlayer(path: String? = nil) {
         let origin: QueueOrigin = settings.selectedMusicSource == .preset || music.isEmpty
             ? .presets(settings.selectedMusicPreset) : .library(music)
         // Keep the listening queue and position across tabs until the music source changes.
@@ -126,6 +148,7 @@ import CinderStorage
     func closePlayer() {
         musicTransport.close()
         queueOrigin = nil
+        prefersMusicControls = false
     }
     @Published var music: [String] = []
     @Published var musicInspection: [MusicInspection] = []

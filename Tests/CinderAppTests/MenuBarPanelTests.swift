@@ -6,6 +6,31 @@ import CinderStorage
 @testable import CinderApp
 
 final class MenuBarPanelTests: XCTestCase {
+    @MainActor func testMusicPanelFitsWhileIdleAndAdvancing() {
+        _ = NSApplication.shared
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: directory))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        model.chooseMusicControls(true)
+        let player = model.musicTransport
+        let title = String(repeating: "Long music file name ", count: 12)
+        player.setQueue([.init(title: title, path: "/missing.wav")], selected: 0)
+        for advancing in [false, true] {
+            player.select(0, autoplay: advancing)
+            for language in ["en", "ko", "ja"] {
+                model.language = language
+                for theme in [nil, model.themes.last] {
+                    model.chooseTheme(theme?.id ?? "system")
+                    let host = NSHostingView(rootView: MenuBarStatusView(model: model))
+                    XCTAssertEqual(host.fittingSize.width, 356, accuracy: 1)
+                    XCTAssertLessThan(host.fittingSize.height, 420)
+                    let buttons = NSHostingView(rootView: MusicButtons(model: model, transport: player, compact: true))
+                    XCTAssertLessThanOrEqual(buttons.fittingSize.width, 320)
+                }
+            }
+        }
+    }
+
     @MainActor func testQuickPlayLiteFitsWithLongNamesAndSplitSessions() throws {
         let app = NSApplication.shared
         let originalAppearance = app.appearance

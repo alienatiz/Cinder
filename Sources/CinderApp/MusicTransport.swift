@@ -38,6 +38,7 @@ import UniformTypeIdentifiers
         guard let owner, !owner.burnInBusy, owner.device != nil, owner.rateProblem == nil else { return false }
         return source != nil && !busy
     }
+    var canStop: Bool { active || position > 0 }
     var duration: Double { session?.duration ?? source?.seconds ?? 0 }
 
     init(makePlayer: @escaping @MainActor (MusicInspection, OutputDevice, Double) throws -> MusicPlayer = {
@@ -100,6 +101,11 @@ import UniformTypeIdentifiers
         }
     }
 
+    func skip(_ offset: Int) {
+        guard !busy, owner?.burnInBusy == false else { return }
+        select(index + offset, autoplay: playing)
+    }
+
     func setGain(_ value: Double) {
         guard value.isFinite, let owner else { return }
         gain = max(GainPolicy.minimum, min(owner.maximumAppGain, value))
@@ -133,6 +139,7 @@ import UniformTypeIdentifiers
                 }
                 try player.seek(to: position, playing: true)
             }
+            owner.musicDidStart()
             phase = .playing
             owner.refreshOutputInfo()
             guard playing else { return }

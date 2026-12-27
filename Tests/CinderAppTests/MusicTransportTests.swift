@@ -114,7 +114,7 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertTrue(model.playerHome)
         XCTAssertEqual(player.title, PresetMusic.classic.label)
         model.mainWindowVisible(false)
-        XCTAssertFalse(model.playerCommands)
+        XCTAssertTrue(model.playerCommands)
         XCTAssertTrue(model.playerLoaded)
         XCTAssertFalse(player.playing)
     }
@@ -174,6 +174,68 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertFalse(player.active)
         XCTAssertTrue(player.queue.isEmpty)
         XCTAssertFalse(model.playerLoaded)
+        XCTAssertTrue(model.sessionHistory.records.isEmpty)
+    }
+
+    @MainActor func testMenuBarMusicControlsSkipAndRestartWithoutStartingBurnIn() async throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2))
+        let player = MusicTransport { source, _, gain in
+            try CinderAudio.MusicPlayer(track: source, output: nil, offline: format, gain: gain)
+        }
+        let model = AppModel(storage: store, musicTransport: player)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.devices = [OutputDevice(id: 0, uid: "test", name: "Reference USB DAC", transport: 0)]
+        model.selectedUID = "test"
+        model.settings.musicSource = .preset
+        model.settings.musicPreset = .classic
+        model.mainWindowVisible(false)
+        XCTAssertFalse(model.showsMusicControls)
+        model.chooseMusicControls(true)
+        XCTAssertTrue(model.playerCommands)
+        XCTAssertEqual(model.tab, 0)
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(player.active)
+        XCTAssertEqual(player.index, 0)
+        player.skip(-1)
+        XCTAssertEqual(player.index, 0)
+        player.toggle()
+        XCTAssertTrue(player.playing)
+        model.chooseMusicControls(false)
+        XCTAssertTrue(model.showsMusicControls)
+        player.skip(1)
+        XCTAssertTrue(model.isLocked)
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(player.playing)
+        XCTAssertEqual(player.index, 1)
+        player.toggle()
+        XCTAssertEqual(player.phase, .paused)
+        player.skip(-1)
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(player.playing)
+        XCTAssertTrue(model.showsMusicControls)
+        XCTAssertEqual(player.index, 0)
+        player.toggle()
+        player.seek(5)
+        XCTAssertEqual(player.position, 5)
+        model.stop()
+        XCTAssertTrue(model.showsMusicControls)
+        XCTAssertTrue(model.playerCommands)
+        XCTAssertEqual(player.position, 0)
+        player.toggle()
+        XCTAssertTrue(player.playing)
+        player.stopPlayback()
+        model.selectMusicTabIfNeeded()
+        XCTAssertTrue(model.playerHome)
+        model.chooseMusicControls(false)
+        XCTAssertFalse(model.showsMusicControls)
+        XCTAssertFalse(model.playerCommands)
+        model.armed = Date()
+        model.chooseMusicControls(true)
+        XCTAssertFalse(model.showsMusicControls)
+        player.toggle()
+        XCTAssertFalse(player.playing)
+        XCTAssertNil(model.sessionRecorder)
         XCTAssertTrue(model.sessionHistory.records.isEmpty)
     }
 
