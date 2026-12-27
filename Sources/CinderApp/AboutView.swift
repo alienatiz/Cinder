@@ -1,6 +1,16 @@
 import SwiftUI
 import CinderCore
 
+extension AppModel {
+    var platformRequirements: String {
+        #if arch(x86_64)
+        t("Intel beta requirements")
+        #else
+        t("Requires Apple Silicon and macOS 14 or later. Core playback works offline.")
+        #endif
+    }
+}
+
 struct AboutView: View {
     @ObservedObject var model: AppModel
     @State private var changelog = false
@@ -17,7 +27,7 @@ struct AboutView: View {
                 }
                 Text(model.t("Cinder introduction"))
                 Divider()
-                Text(model.t("Requires Apple Silicon and macOS 14 or later. Core playback works offline."))
+                Text(model.platformRequirements)
                 Text(model.t("Closing the window keeps Cinder in the menu bar. Quit Cinder stops playback and cancels pending schedules."))
                 Button(model.t("Changelog")) { changelog = true }
                 Link(model.t("Project and downloads"), destination: URL(string: "https://github.com/alienatiz/Cinder")!)

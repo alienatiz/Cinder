@@ -415,6 +415,8 @@
   "Channel choice is saved automatically.": "チャンネルの選択は自動保存されます。",
   "Changing this choice keeps your installed app and playback unchanged.": "選択を変更しても、インストール済みのアプリと再生はそのままです。",
   "Installed app": "インストール済みのアプリ",
+  "Intel beta availability": "Intel ベータ版の更新は「開発版」チャンネルで配信します。Intel Mac 実機での動作は未確認です。",
+  "Intel beta requirements": "macOS 14〜26 用の Intel ベータ版です。基本の再生機能はオフラインで使えます。",
   "Check for Updates": "アップデートを確認",
   "Checking GitHub…": "GitHub で確認中…",
   "No releases on this channel yet.": "このチャンネルではまだ公開されていません。",

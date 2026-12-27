@@ -28,6 +28,11 @@ struct UpdateSettingsView: View {
                 Text(Identity.name).font(.title3.weight(.semibold))
                 Text(Identity.displayVersion)
                     .monospaced().textSelection(.enabled)
+                #if arch(x86_64)
+                Text(model.t("Intel beta availability"))
+                    .font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                #endif
                 Divider()
                 UpdateResultView(model: model, updates: model.updates)
             }

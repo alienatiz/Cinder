@@ -415,6 +415,8 @@
   "Channel choice is saved automatically.": "Channel choice is saved automatically.",
   "Changing this choice keeps your installed app and playback unchanged.": "Changing this choice keeps your installed app and playback unchanged.",
   "Installed app": "Installed app",
+  "Intel beta availability": "Intel Beta updates are available on the Development channel. This build has not been tested on an Intel Mac.",
+  "Intel beta requirements": "Intel Beta for macOS 14–26. Core playback works offline.",
   "Check for Updates": "Check for Updates",
   "Checking GitHub…": "Checking GitHub…",
   "No releases on this channel yet.": "No releases on this channel yet.",

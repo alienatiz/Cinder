@@ -4,6 +4,25 @@ import CinderStorage
 @testable import CinderApp
 
 final class InterfaceCopyTests: XCTestCase {
+    @MainActor func testRequirementsDescribeTheInstalledArchitectureInEveryLanguage() {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        for (language, beta) in [("en", "Intel Beta"), ("ko", "Intel 베타"), ("ja", "Intel ベータ版")] {
+            model.language = language
+            XCTAssertTrue(model.t("Intel beta availability").contains(beta))
+            XCTAssertTrue(model.t("Intel beta availability").contains(model.t("Development")))
+            #if arch(x86_64)
+            XCTAssertTrue(model.platformRequirements.contains(beta))
+            XCTAssertTrue(model.platformRequirements.contains("26"))
+            XCTAssertFalse(model.platformRequirements.contains("Apple Silicon"))
+            #else
+            XCTAssertTrue(model.platformRequirements.contains("Apple Silicon"))
+            XCTAssertFalse(model.platformRequirements.contains("Intel"))
+            #endif
+        }
+    }
+
     @MainActor func testShortLabelsKeepPreciseDetailsAndPreserveCustomNames() {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store)
