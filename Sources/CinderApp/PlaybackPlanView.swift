@@ -14,7 +14,7 @@ import CinderCore
         catch { return model.t(error.localizedDescription) }
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: model.error == nil ? 8 : 5) {
             HStack(spacing: 6) {
                 Text(model.t("Session plan")).font(.headline)
                 InfoHint(summary: model.t("Playback plan tooltip"), text: model.t("Playback plan help"))
@@ -55,9 +55,10 @@ import CinderCore
                         .font(.callout).foregroundStyle(.secondary)
                 }
             } else {
-                Picker(model.t("Session plan"), selection: Binding(get: { model.settings.selectedPlan.mode }, set: { model.selectPlanMode($0) })) {
-                    ForEach(PlaybackPlan.Mode.allCases, id: \.self) { Text(model.t($0.label)).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden()
+                GlassSegmentedPicker(
+                    label: model.t("Session plan"), id: "session-plan", values: PlaybackPlan.Mode.allCases,
+                    selection: Binding(get: { model.settings.selectedPlan.mode }, set: { model.selectPlanMode($0) })
+                ) { model.t($0.label) }
                 if model.settings.selectedPlan.mode == .split40 {
                     HStack {
                         Button {
