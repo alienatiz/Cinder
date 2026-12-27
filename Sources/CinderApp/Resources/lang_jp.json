@@ -1,4 +1,8 @@
 {
+  "Rate checked at start": "再生直前にサンプルレートを確認します。",
+  "Rate tooltip": "出力サンプルレートの扱い",
+  "Matched rate help": "デバイスと同じサンプルレートでステレオ PCM を生成します。音楽は必要に応じて再生用に変換します。機器の設定と元のファイルは変更しません。",
+  "Matched rate": "デバイスと同じサンプルレート",
   "Check silence": "無音時に出力機器のノイズが聞こえるか確認します。",
   "Check polarity": "モノラルと比べて音の広がりを確認します。",
   "Check sweep": "100 Hz〜10 kHzで音が途切れないか確認します。",
@@ -76,7 +80,7 @@
   "%d ch": "%d ch",
   "Device rate": "サンプルレート",
   "Output channels": "出力チャンネル数",
-  "Unsupported device rate": "この機器のサンプルレートは対応範囲外です。32〜384 kHzの出力を選択してください。",
+  "Unsupported device rate": "このサンプルレートには対応していません。「出力」で別の機器を選択してください。",
   "Playback details": "再生情報",
   "Cinder format": "アプリ内の形式",
   "32-bit float stereo PCM": "32ビット浮動小数点ステレオ PCM",

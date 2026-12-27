@@ -12,7 +12,7 @@ struct EarphoneCheckView: View {
 
     private let checks = OutputCheck.earphoneChecks
     private var running: Bool { startedHere && model.checkingOutput }
-    private var canPlay: Bool { !model.isLocked && model.stereoAvailable && model.device != nil }
+    private var canPlay: Bool { model.canCheckOutput && model.stereoAvailable }
     private var complete: Bool { checks.allSatisfy(heard.contains) }
 
     var body: some View {
@@ -59,7 +59,7 @@ struct EarphoneCheckView: View {
             } else {
                 Text(model.t("Select profile to save checks")).font(.callout).foregroundStyle(.secondary)
             }
-            if let problem = issue ?? model.error ?? model.historyError {
+            if let problem = issue ?? model.rateProblem ?? model.error ?? model.historyError {
                 Label(problem, systemImage: "exclamationmark.triangle").font(.callout).lineLimit(2).help(problem)
             }
             HStack {

@@ -66,11 +66,7 @@ extension AppModel {
                                 metric("Device rate", model.deviceRateText)
                                 metric("Output channels", model.outputDetails?.outputChannels.map(String.init))
                             }
-                            if let rate = model.outputDetails?.sampleRate, !PlaybackRate.native.contains(rate),
-                               model.renderSampleRate == nil {
-                                Label(model.t("Unsupported device rate"), systemImage: "exclamationmark.triangle")
-                                    .font(.callout)
-                            }
+                            RateStatus(model: model)
                         } else {
                             Text(model.t("Choose an output to see its connection and audio format."))
                                 .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
@@ -138,6 +134,26 @@ extension AppModel {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct RateStatus: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        if let problem = model.rateProblem {
+            Label(problem, systemImage: "exclamationmark.triangle")
+                .font(.callout).fixedSize(horizontal: false, vertical: true)
+        } else if model.deviceRate != nil {
+            HStack(spacing: 6) {
+                Label(model.t("Matched rate"), systemImage: "checkmark.circle")
+                InfoHint(summary: model.t("Rate tooltip"), text: model.t("Matched rate help"))
+            }
+            .font(.callout)
+        } else {
+            Label(model.t("Rate checked at start"), systemImage: "questionmark.circle")
+                .font(.callout).foregroundStyle(.secondary)
+        }
     }
 }
 

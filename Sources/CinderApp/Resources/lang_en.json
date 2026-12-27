@@ -1,4 +1,8 @@
 {
+  "Rate checked at start": "Cinder will check the sample rate before playback.",
+  "Rate tooltip": "How Cinder uses the output sample rate",
+  "Matched rate help": "Cinder generates stereo PCM at the device sample rate. Music files are converted for playback as needed. The device settings and original files stay unchanged.",
+  "Matched rate": "Matches device rate",
   "Check silence": "Listen for any background noise from the output.",
   "Check polarity": "Compare the sense of space with the centered noise.",
   "Check sweep": "Listen for sudden breaks from 100 Hz to 10 kHz.",
@@ -76,7 +80,7 @@
   "%d ch": "%d ch",
   "Device rate": "Sample rate",
   "Output channels": "Output channels",
-  "Unsupported device rate": "This sample rate is outside Cinder’s range. Choose an output set to 32 to 384 kHz.",
+  "Unsupported device rate": "Unsupported sample rate. Choose a different device in Output.",
   "Playback details": "Playback details",
   "Cinder format": "Cinder format",
   "32-bit float stereo PCM": "32-bit float stereo PCM",

@@ -212,14 +212,26 @@ import CinderStorage
         refreshOutputInfo()
     }
     func refreshOutputInfo() {
+        monitor.watchRate(of: device) { [weak self] in self?.refreshOutputInfo() }
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
     }
+    var deviceRate: Double? {
+        guard device != nil else { return nil }
+        return outputDetails?.sampleRate ?? (outputRate > 0 ? outputRate : nil)
+    }
+    // Some drivers omit their nominal rate. The selected output node is authoritative at start.
+    var rateProblem: String? {
+        guard let deviceRate, PlaybackRate(device: deviceRate) == nil else { return nil }
+        return t("Unsupported device rate")
+    }
+    var canCheckOutput: Bool { !isLocked && device != nil && rateProblem == nil }
     var musicProblem: String? {
         if goalSelected && goalTiming == nil { return t("Target reached") }
         return musicProblem(for: runSettings)
     }
     func musicProblem(for settings: SessionSettings) -> String? {
+        if let rateProblem { return rateProblem }
         do { try settings.validatePlayback() } catch { return t(error.localizedDescription) }
         guard settings.selectedProgram.usesMusic else { return nil }
         if settings.selectedMusicSource == .preset { return nil }
@@ -259,6 +271,7 @@ import CinderStorage
     }
     func runOutputChecks(_ checks: [OutputCheck], completed: (@MainActor () -> Void)? = nil) {
         guard !isLocked, let device, let first = checks.first, checks.count <= 6 else { return }
+        if let rateProblem { error = rateProblem; return }
         guard !checks.contains(where: \.requiresStereo) || stereoAvailable else {
             error = t("This check requires stereo output.")
             return
@@ -323,6 +336,7 @@ import CinderStorage
     func startCurrentSession(from position: AudioSnapshot = AudioSnapshot()) {
         guard !checkingOutput, !state.locksSettings, armed == nil, !libraryBusy else { return }
         guard let device else { fail(CinderError.noDevice); return }
+        if let rateProblem { fail(CinderError.audio(rateProblem)); return }
         enforceEarphoneGain()
         let gainLimit = activeEarphone?.maximumGainDB
         let goalDuration = goalTiming?.sessionSeconds
@@ -520,7 +534,7 @@ import CinderStorage
         else { outcome = .failed }
         finishSessionRecord(outcome, snapshot: state == .preparing ? nil : audio.snapshot())
         cancelSchedule()
-        audio.shutdown(); awake.end(); state = .failed; armTimer(); error = failure.localizedDescription
+        audio.shutdown(); awake.end(); state = .failed; armTimer(); error = t(failure.localizedDescription)
     }
     func shutdown() {
         updates.reset()

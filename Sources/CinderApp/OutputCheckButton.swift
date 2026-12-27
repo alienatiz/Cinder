@@ -16,7 +16,8 @@ struct OutputCheckButton: View {
             Button { confirming = true } label: {
                 Label(model.t("Output check"), systemImage: "speaker.wave.2")
             }
-            .fixedSize().disabled(model.device == nil)
+            .fixedSize().disabled(!model.canCheckOutput)
+            .help(model.rateProblem ?? model.t("Output check"))
             .popover(isPresented: $confirming) {
                 OutputCheckOptions(model: model) { confirming = false }
             }
@@ -58,7 +59,7 @@ struct OutputCheckOptions: View {
                 Image(systemName: "chevron.right").accessibilityHidden(true)
             }
             .controlSize(.large)
-            .disabled(model.isLocked || model.device == nil || !model.stereoAvailable)
+            .disabled(!model.canCheckOutput || !model.stereoAvailable)
             .help(model.t("Guided check help"))
             Divider()
             Picker(model.t("Output check"), selection: $check) {
@@ -84,7 +85,7 @@ struct OutputCheckOptions: View {
                     model.checkOutput(check)
                 } label: {
                     Label(model.t("Play for 5 seconds"), systemImage: "play.fill")
-                }.disabled(model.isLocked || model.device == nil || (check.requiresStereo && !model.stereoAvailable))
+                }.disabled(!model.canCheckOutput || (check.requiresStereo && !model.stereoAvailable))
             }
         }.padding(20).frame(width: 392)
     }

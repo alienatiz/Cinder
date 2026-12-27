@@ -1,4 +1,8 @@
 {
+  "Rate checked at start": "재생 직전에 샘플레이트를 확인합니다.",
+  "Rate tooltip": "Cinder가 출력 샘플레이트를 처리하는 방법",
+  "Matched rate help": "장치의 샘플레이트에 맞춰 스테레오 PCM을 생성합니다. 필요한 경우 음악을 재생할 때만 변환하며 장치 설정과 원본 파일은 유지합니다.",
+  "Matched rate": "장치와 같은 샘플레이트",
   "Check silence": "무음일 때 출력 장치의 배경 잡음을 확인하세요.",
   "Check polarity": "모노 노이즈와 비교해 소리가 퍼지는지 확인하세요.",
   "Check sweep": "100 Hz~10 kHz에서 소리가 갑자기 끊기는지 확인하세요.",
@@ -76,7 +80,7 @@
   "%d ch": "%d채널",
   "Device rate": "장치 샘플레이트",
   "Output channels": "출력 채널 수",
-  "Unsupported device rate": "이 장치의 샘플레이트는 지원 범위를 벗어납니다. 32~384 kHz로 설정된 출력을 선택하세요.",
+  "Unsupported device rate": "현재 샘플레이트를 지원하지 않습니다. 출력 탭에서 다른 장치를 선택하세요.",
   "Playback details": "재생 정보",
   "Cinder format": "앱 처리 형식",
   "32-bit float stereo PCM": "32비트 부동소수점 스테레오 PCM",

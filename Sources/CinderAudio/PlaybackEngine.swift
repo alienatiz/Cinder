@@ -139,12 +139,15 @@ final class RenderKernel: @unchecked Sendable {
         let ticket = generation
         let candidate = AVAudioEngine()
         try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
-        let sampleRate = candidate.outputNode.outputFormat(forBus: 0).sampleRate
-        if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 {
+        let output = candidate.outputNode.outputFormat(forBus: 0)
+        guard let plan = PlaybackRate(device: output.sampleRate) else {
+            throw CinderError.audio("Unsupported device rate")
+        }
+        let sampleRate = plan.render
+        if requiresStereo, output.channelCount < 2 {
             throw CinderError.audio("This check requires stereo output.")
         }
-        guard PlaybackRate.native.contains(sampleRate),
-              let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
             throw CinderError.audio("Unsupported output format.")
         }
         let task = Task.detached(priority: .userInitiated) {
@@ -158,7 +161,7 @@ final class RenderKernel: @unchecked Sendable {
         let prepared = try await task.value
         guard generation == ticket else { throw CancellationError() }
         try AudioDevices.validate(device)
-        guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == sampleRate else { throw CinderError.deviceChanged }
+        guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
         if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 { throw CinderError.deviceChanged }
         let node = prepared.makeSourceNode(format: format)
         candidate.attach(node)

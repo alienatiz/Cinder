@@ -32,6 +32,7 @@ extension AppModel {
         switch ScheduleRules.due(target: target, now: Date()) {
         case "due":
             scheduleTicker.stop(); armed = nil
+            if let rateProblem { fail(CinderError.audio(rateProblem)); return }
             if planRun?.nextStart != nil {
                 guard planRun?.startNextSession(at: Date()) == true else {
                     finishSessionRecord(.missedSchedule); cancelSchedule(); error = t("The scheduled time was missed. Set the schedule again."); return

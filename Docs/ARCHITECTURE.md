@@ -75,7 +75,7 @@ Live output, memory, and energy are checked separately on a Mac. See
 The main areas are Quick Play, Music, Output, and Settings. Output reuses the
 shared device and gain controls, live meters, and gain presets. Device details
 are a read-only Core Audio snapshot refreshed on selection, device-list refresh,
-or opening Output; reads stay outside the render callback. Unsupported metadata
+opening Output or a nominal sample rate notification. No device reads run in the render callback. Unsupported metadata
 remains unknown. Physical channel counts and supported rate ranges describe the
 driver, while Cinder renders stereo at 32–384 kHz. Mac/DAC reference profiles
 are presented separately and are not detected hardware capabilities. Quick Play's Output

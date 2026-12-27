@@ -11,7 +11,7 @@ final class InfoHintTests: XCTestCase {
         let model = AppModel(storage: store)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         let keys = [
-            "Cycle tooltip", "Playback plan tooltip", "Band boost tooltip", "Gain preset tooltip",
+            "Rate tooltip", "Cycle tooltip", "Playback plan tooltip", "Band boost tooltip", "Gain preset tooltip",
             "Audio details tooltip", "Development tooltip", "Music limits tooltip", "Music processing tooltip",
             "Preset music tooltip", "Music verification tooltip", "Music issue tooltip",
             "Stereo check help", "About Cinder help"
