@@ -45,6 +45,8 @@ struct EarphoneProfilesView: View {
     @State private var name = ""
     @State private var minutes = PlaybackPlan.targetMinutes
     @State private var capture = false
+    @State private var limitsGain = false
+    @State private var gainLimit = -30
     @State private var gainPresetID: String?
     @State private var gainMode: GainMode = .link
     @State private var originalPreset: GainPreset?
@@ -75,6 +77,9 @@ struct EarphoneProfilesView: View {
                 }
                 if let profile = model.activeEarphone {
                     progress(profile)
+                    if let limit = profile.maximumGainDB {
+                        LabeledContent(model.t("Maximum app gain"), value: GainPolicy.display(limit)).monospacedDigit()
+                    }
                     Divider()
                     if profile.gainPresetID != nil {
                         if let preset = model.linkedGainPreset {
@@ -172,6 +177,8 @@ struct EarphoneProfilesView: View {
         editingID = profile?.id
         name = profile?.name ?? ""
         minutes = profile?.targetMinutes ?? PlaybackPlan.targetMinutes
+        limitsGain = profile?.maximumGainDB != nil
+        gainLimit = Int(floor(profile?.maximumGainDB ?? min(model.settings.gainDB, GainPolicy.initial)))
         gainPresetID = profile?.gainPresetID
         originalPreset = model.gainPresetLibrary.presets.first { $0.id == profile?.gainPresetID }
         gainMode = .link
@@ -264,7 +271,8 @@ struct EarphoneProfilesView: View {
     private func save(_ gain: EarphoneGainChoice) {
         do {
             pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
-                                             captureSetup: capture, gain: gain)
+                                             captureSetup: capture, gain: gain,
+                                             maximumGainDB: limitsGain ? Double(gainLimit) : nil)
             editing = false
         } catch { issue = model.t(error.localizedDescription) }
     }
@@ -285,6 +293,17 @@ struct EarphoneProfilesView: View {
             TextField(model.t("Earphone name"), text: $name)
             Text(model.t("Signal time target")).font(.headline)
             DurationFields(minutes: $minutes, model: model)
+            HStack(spacing: 8) {
+                Toggle(model.t("Maximum app gain"), isOn: $limitsGain)
+                Spacer()
+                if limitsGain {
+                    NumberControl(model: model, title: model.t("Maximum app gain"), value: $gainLimit,
+                                  range: Int(GainPolicy.minimum)...Int(GainPolicy.maximum)) {
+                        Text(GainPolicy.display(Double(gainLimit))).monospacedDigit().frame(minWidth: 56)
+                    }
+                }
+                InfoHint(summary: model.t("Gain limit tooltip"), text: model.t("Gain limit help"))
+            }
             gainEditor
                 .onChange(of: gainMode) { _, _ in issue = nil }
                 .onChange(of: presetName) { _, _ in issue = nil }

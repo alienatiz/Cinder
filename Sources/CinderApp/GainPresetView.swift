@@ -108,7 +108,10 @@ extension AppModel {
             lines.append(t("Saved output") + " " + (saved.isEmpty ? t("Unknown output") : saved))
         }
         lines.append(t("Current output") + " " + review.output.name)
-        let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(review.preset.gainDB)
+        if review.preset.gainDB > maximumAppGain {
+            lines.append(t("Maximum app gain") + " " + GainPolicy.display(maximumAppGain))
+        }
+        let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(min(review.preset.gainDB, maximumAppGain))
         lines.append(t("App gain") + " " + gain)
         return lines.joined(separator: "\n")
     }

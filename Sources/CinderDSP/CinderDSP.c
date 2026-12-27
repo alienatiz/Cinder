@@ -49,7 +49,7 @@ struct CinderKernel {
     RenderMonitor monitor;
     SpectrumWindow spectrum;
     Boost boost;
-    double rate, gain, smoothing;
+    double rate, gain, smoothing, gain_limit;
     uint64_t frame, sound, total, lengths[6], cycle;
     Noise pink, band;
     Sweep sweep;
@@ -293,6 +293,11 @@ int cinder_music_mono_take(CinderKernel *k,float *mono,uint32_t n) {
     free(k->music_left);free(k->music_right);k->music_left=NULL;k->music_right=NULL;k->music_count=0;
     free(k->music_mono);k->music_mono=mono;k->mono_count=n;return 1;
 }
+int cinder_gain_limit(CinderKernel *k, double db) {
+    if (!k || k->frame || !isfinite(db) || db < -60 || db > 0) return 0;
+    k->gain_limit = pow(10, db / 20);
+    return 1;
+}
 void cinder_gain(CinderKernel *k,double db){if(k&&isfinite(db)&&db>=-60&&db<=0)atomic_store(&k->target,(float)pow(10,db/20));}
 int cinder_program(CinderKernel *k,int step) {
     if(!k||k->frame||(step!=-1&&step!=0&&step!=2&&step!=3&&step!=4))return 0;
@@ -473,7 +478,7 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             double release = joins_next ? 1 : fmin(1., (duration - 1 - position) / (k->rate * .75));
             double edge = fmin(attack, release);
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
-            const float scale = (float)(k->alternate_check ? k->gain : k->gain * edge * ending);
+            double scale = k->alternate_check ? k->gain : k->gain * edge * ending;
             if (step == 1 || step == 5) {
                 // Rest stays silent. The next signal starts with a fresh filter.
                 if (position == 0) {
@@ -482,9 +487,13 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
                 }
             } else if (request || k->boost.mix != 0) {
                 apply_boost(&k->boost, band, weight, &value, &other);
+                // Both controls ramp independently. Respect the cap even in
+                // a block that has only seen one of the two atomic updates.
+                if (k->gain_limit) scale = fmin(scale, k->gain_limit / (1 + k->boost.mix));
                 value = limit_peak(value * scale);
                 other = limit_peak(other * scale);
             } else {
+                if (k->gain_limit) scale = fmin(scale, k->gain_limit);
                 value *= scale;
                 other *= scale;
             }

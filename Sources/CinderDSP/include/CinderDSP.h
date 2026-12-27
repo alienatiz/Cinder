@@ -25,6 +25,8 @@ int cinder_music(CinderKernel *kernel, const float *left, const float *right, ui
 int cinder_music_take(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 /* Preparation only. Takes malloc-owned mono loop on success; caller owns it on failure. */
 int cinder_music_mono_take(CinderKernel *kernel, float *mono, uint32_t frames);
+/* Preparation only. Includes the live filter boost during transitions. */
+int cinder_gain_limit(CinderKernel *kernel, double gain_db);
 void cinder_gain(CinderKernel *kernel, double gain_db);
 /* Live control. Choose 100, 1000 or 8000 Hz and 1...6 dB, or (0, 0) for bypass. */
 int cinder_boost(CinderKernel *kernel, int center_hz, int db);

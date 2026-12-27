@@ -178,6 +178,7 @@ import CinderStorage
         restoreMusicLibrary()
         refreshOutputInfo()
         loadSessionHistory()
+        enforceEarphoneGain()
         widgetPublisher = WidgetPublisher()
         widgetPublisher?.changed(self)
         do { notificationsEnabled = try storage.loadNotificationPreferences().enabled }
@@ -244,6 +245,7 @@ import CinderStorage
     func checkOutput(_ check: OutputCheck = .mono) {
         guard !isLocked, let device else { return }
         guard !check.requiresStereo || stereoAvailable else { error = t("This check requires stereo output."); return }
+        enforceEarphoneGain()
         let gain = settings.gainDB
         error = nil
         outputCheck = check
@@ -293,6 +295,8 @@ import CinderStorage
     func startCurrentSession(from position: AudioSnapshot = AudioSnapshot()) {
         guard !checkingOutput, !state.locksSettings, armed == nil, !libraryBusy else { return }
         guard let device else { fail(CinderError.noDevice); return }
+        enforceEarphoneGain()
+        let gainLimit = activeEarphone?.maximumGainDB
         var selectedSettings = settings
         selectedSettings.hours = sessionDurationSeconds / 3600
         selectedSettings.playbackPlan = nil
@@ -310,7 +314,7 @@ import CinderStorage
                     presetURL = try resourceFiles.url(filename: selectedSettings.selectedMusicPreset.filename)
                 } else { presetURL = nil }
                 try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
-                                      offset: position.elapsed)
+                                      offset: position.elapsed, gainLimit: gainLimit)
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 refreshOutputInfo()
                 state = .playing
@@ -341,13 +345,27 @@ import CinderStorage
         audio.stop(); state = .stopping; armTimer()
     }
     var gainControlsDisabled: Bool { checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
-    var canAdjustBoost: Bool { state == .playing || state == .paused }
-    func setBoost(_ value: BandBoost) {
-        guard canAdjustBoost, value != boost else { return }
-        audio.setBoost(value)
-        boost = value
+    var maximumAppGain: Double {
+        guard let limit = activeEarphone?.maximumGainDB else { return GainPolicy.maximum }
+        return max(GainPolicy.minimum, limit - Double(boost.db))
     }
-    var resetGain: Double { settings.resetGainDB ?? GainPolicy.initial }
+    var maximumBoost: Int {
+        guard let limit = activeEarphone?.maximumGainDB else { return BandBoost.levels.upperBound }
+        return min(BandBoost.levels.upperBound, Int(limit - GainPolicy.minimum))
+    }
+    func enforceEarphoneGain() {
+        if settings.gainDB > maximumAppGain { setGain(maximumAppGain) }
+    }
+    var canAdjustBoost: Bool { (state == .playing || state == .paused) && maximumBoost > 0 }
+    func setBoost(_ value: BandBoost) {
+        guard canAdjustBoost else { return }
+        let next = BandBoost(value.band, db: min(maximumBoost, value.db))
+        guard next != boost else { return }
+        boost = next
+        enforceEarphoneGain()
+        audio.setBoost(next)
+    }
+    var resetGain: Double { min(maximumAppGain, settings.resetGainDB ?? GainPolicy.initial) }
     var resetGainDescription: String {
         t(settings.resetGainDB == nil ? "Reset to initial gain" : "Reset to default gain") + " " + GainPolicy.display(resetGain)
     }
@@ -371,8 +389,8 @@ import CinderStorage
         guard !checkingOutput else { return }
         do {
             try GainPolicy.validate(gain)
-            settings.gainDB = gain
-            audio.setGain(gain)
+            settings.gainDB = min(gain, maximumAppGain)
+            audio.setGain(settings.gainDB)
             updateSessionRecord(snapshot: snapshot, force: true)
         } catch { self.error = error.localizedDescription }
     }

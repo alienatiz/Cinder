@@ -1,4 +1,7 @@
 {
+  "Gain limit help": "프리셋을 적용하거나 대역을 강조해도 상한을 넘지 않도록 앱 게인을 낮춥니다. 강조를 꺼도 게인은 올라가지 않습니다. Mac과 DAC의 음량은 바뀌지 않습니다.",
+  "Gain limit tooltip": "대역 강조를 포함해 최대 게인을 제한합니다.",
+  "Maximum app gain": "최대 앱 게인",
   "Cycle tooltip": "전체 사이클은 휴식을 포함해 60분입니다",
   "Playback plan tooltip": "전체 사이클의 휴식은 실행 시간에 포함되고 회차 사이의 휴식은 별도로 더해집니다",
   "Band boost tooltip": "저음 100 Hz, 중음 1 kHz, 고음 8 kHz 중 한 대역만 강조합니다",

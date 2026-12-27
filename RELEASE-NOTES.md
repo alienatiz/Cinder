@@ -21,6 +21,7 @@ default of 0 dB remains 0 dB.
 ## Earphone profiles and gain
 
 - **Track each pair separately.** In **Settings → Earphone profiles**, set a goal and save a playback setup. Signal time excludes rests, pauses and output checks. Reaching the goal leaves playback running.
+- **Set a maximum app gain.** Edit an earphone profile to limit gain across starts, resets, presets, scheduled sessions and resumes. Band boost uses the same allowance. Turning it off leaves the reduced gain in place. The limit does not control your Mac or DAC volume.
 - **Save the current gain from the profile editor.** Link an existing preset or create one with the current app gain. Leave the preset name blank to use the earphone name. Moving the gain control alone creates no presets.
 - **Choose what to update.** **Overwrite** updates the linked preset for every profile using it. Cinder asks first if it is shared or its saved output would change. **Save as new** gives the edited profile its own preset and preserves the original.
 - **Switch earphones on the same DAC.** If the linked gain differs, compare both values and choose **Apply gain** or **Keep current gain**. Either choice switches profiles. Applying a preset from another or unidentified output requires confirmation. A change of output invalidates a pending confirmation.

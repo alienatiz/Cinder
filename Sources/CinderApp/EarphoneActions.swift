@@ -31,7 +31,7 @@ extension AppModel {
     var earphoneGainConfirmation: GainPresetConfirmation? {
         guard canChangeEarphones, !gainControlsDisabled, let output = device,
               let profile = activeEarphone, let preset = linkedGainPreset,
-              preset.gainDB != settings.gainDB, (try? preset.validate()) != nil else { return nil }
+              min(preset.gainDB, maximumAppGain) != settings.gainDB, (try? preset.validate()) != nil else { return nil }
         return GainPresetConfirmation(preset: preset, output: output, currentGain: settings.gainDB, earphone: profile)
     }
 
@@ -64,6 +64,7 @@ extension AppModel {
             sessionHistory.earphones = library
             saveSessionHistory()
         }
+        enforceEarphoneGain()
         widgetPublisher?.changed(self)
     }
 
@@ -77,7 +78,7 @@ extension AppModel {
 
     @discardableResult
     func saveEarphone(id: UUID?, name: String, targetMinutes: Int, captureSetup: Bool,
-                      gain: EarphoneGainChoice = .link(nil)) throws -> GainPresetConfirmation? {
+                      gain: EarphoneGainChoice = .link(nil), maximumGainDB: Double? = nil) throws -> GainPresetConfirmation? {
         let previous = activeEarphone
         var profile: EarphoneProfile
         if let id {
@@ -90,6 +91,7 @@ extension AppModel {
         }
         profile.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.targetMinutes = targetMinutes
+        profile.maximumGainDB = maximumGainDB
         var updatedPresets: GainPresetLibrary?
         switch gain {
         case .link(let presetID):

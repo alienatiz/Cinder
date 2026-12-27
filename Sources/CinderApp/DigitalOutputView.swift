@@ -27,9 +27,9 @@ import CinderCore
             } else if detailed {
                 HStack {
                     Text(model.t("App gain")).font(.headline)
-                    Slider(value: gain, in: GainPolicy.minimum...GainPolicy.maximum, step: 1)
+                    Slider(value: gain, in: GainPolicy.minimum...max(GainPolicy.minimum + 1, model.maximumAppGain), step: 1)
                         .accessibilityLabel(model.t("App gain"))
-                        .disabled(model.gainControlsDisabled)
+                        .disabled(model.gainControlsDisabled || model.maximumAppGain == GainPolicy.minimum)
                     TextField(model.t("App gain"), value: gain, format: .number.precision(.fractionLength(0...2)))
                         .frame(width: 70)
                         .disabled(model.gainControlsDisabled)
@@ -46,8 +46,15 @@ import CinderCore
                     Button(model.t("Save as default"), action: model.saveGainDefault).help(model.t("Save current gain as the default for Reset and the next launch."))
                     Button(model.t("Reset"), action: model.resetAppGain).help(model.resetGainDescription)
                 }.disabled(model.gainControlsDisabled)
-                Text(model.resetGainDescription).font(.callout).monospacedDigit()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                HStack {
+                    if model.activeEarphone?.maximumGainDB != nil {
+                        Label(GainPolicy.display(model.maximumAppGain), systemImage: "lock")
+                            .help(model.t("Gain limit tooltip")).accessibilityLabel(model.t("Maximum app gain"))
+                            .accessibilityValue(GainPolicy.display(model.maximumAppGain))
+                    }
+                    Spacer()
+                    Text(model.resetGainDescription)
+                }.font(.callout).monospacedDigit()
             } else {
                 HStack(spacing: 10) {
                     Text(model.t("App gain")).font(.headline)
@@ -100,7 +107,7 @@ private struct GainStepButton: View {
         .accessibilityLabel(Text(action))
         .accessibilityValue(Text(GainPolicy.display(current)))
         .help(action)
-        .disabled(model.gainControlsDisabled || (step < 0 ? current <= GainPolicy.minimum : current >= GainPolicy.maximum))
+        .disabled(model.gainControlsDisabled || (step < 0 ? current <= GainPolicy.minimum : current >= model.maximumAppGain))
     }
 }
 
@@ -124,7 +131,7 @@ private struct BandBoostControl: View {
                 InfoHint(summary: model.t("Band boost tooltip"), text: model.t("Band boost help"))
             }
             if boost.band == .off {
-                Text(model.t(model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band."))
+                Text(model.t(model.activeEarphone?.maximumGainDB != nil ? "Gain limit tooltip" : (model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band.")))
                     .font(.callout).foregroundStyle(.secondary)
             } else {
                 HStack {
@@ -132,10 +139,10 @@ private struct BandBoostControl: View {
                     Slider(value: Binding(
                         get: { Double(max(1, boost.db)) },
                         set: { model.setBoost(BandBoost(boost.band, db: Int($0.rounded()))) }
-                    ), in: Double(BandBoost.levels.lowerBound)...Double(BandBoost.levels.upperBound), step: 1)
+                    ), in: Double(BandBoost.levels.lowerBound)...Double(max(2, model.maximumBoost)), step: 1)
                         .accessibilityLabel(model.t("Band boost"))
                         .accessibilityValue("+\(boost.db) dB")
-                        .disabled(!model.canAdjustBoost)
+                        .disabled(!model.canAdjustBoost || model.maximumBoost <= 1)
                     Text("+\(boost.db) dB").monospacedDigit()
                 }
             }

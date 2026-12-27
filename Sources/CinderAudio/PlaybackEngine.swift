@@ -101,11 +101,12 @@ final class RenderKernel: @unchecked Sendable {
     }
 
     public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil,
-                      offset: Double = 0) async throws {
+                      offset: Double = 0, gainLimit: Double? = nil) async throws {
         try settings.validatePlayback()
         try await start(device: device) { sampleRate in
             let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
             try Task.checkCancellation()
+            if let gainLimit, cinder_gain_limit(result.pointer, gainLimit) == 0 { throw CinderError.invalidGain }
             if settings.selectedProgram.usesMusic {
                 if settings.selectedMusicSource == .preset {
                     guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }

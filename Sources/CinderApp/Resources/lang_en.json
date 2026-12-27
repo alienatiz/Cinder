@@ -1,4 +1,7 @@
 {
+  "Gain limit help": "Cinder lowers app gain as needed, including when applying a preset or boosting a band. Turning off boost keeps the lower gain. This setting does not control Mac or DAC volume.",
+  "Gain limit tooltip": "Band boost counts toward the profile limit.",
+  "Maximum app gain": "Maximum app gain",
   "Cycle tooltip": "A full cycle lasts 60 minutes including rests",
   "Playback plan tooltip": "Session time includes cycle rests but excludes breaks between sessions",
   "Band boost tooltip": "Boost one band at a time at 100 Hz, 1 kHz or 8 kHz",

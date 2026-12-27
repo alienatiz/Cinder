@@ -1,4 +1,7 @@
 {
+  "Gain limit help": "プリセットや帯域強調を使うときも上限に収まるようにアプリゲインを下げます。強調をオフにしてもゲインは上がりません。Mac や DAC の音量は変わりません。",
+  "Gain limit tooltip": "帯域強調を含めてゲインを制限します。",
+  "Maximum app gain": "アプリゲインの上限",
   "Cycle tooltip": "フルサイクルは休憩を含めて60分です",
   "Playback plan tooltip": "サイクル内の休憩は実行時間に含まれ、セッション間の休憩は別に加算されます",
   "Band boost tooltip": "低音100 Hz、中音1 kHz、高音8 kHzから1つの帯域を強調します",
