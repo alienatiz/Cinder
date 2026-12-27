@@ -70,8 +70,8 @@ import CinderStorage
     @Published var armed: Date? { didSet { widgetPublisher?.changed(self) } }
     @Published var scheduleMessage = ""
     @Published var schedulingPresets: [SchedulingPreset] = [
-        SchedulingPreset(name: "02:00 · Once", time: "02:00", repeatDays: 0, sessions: 1),
-        SchedulingPreset(name: "02:00 · Daily × 3", time: "02:00", repeatDays: 1, sessions: 3)
+        SchedulingPreset(name: "02:00 once", time: "02:00", repeatDays: 0, sessions: 1),
+        SchedulingPreset(name: "02:00 daily for 3 days", time: "02:00", repeatDays: 1, sessions: 3)
     ]
     @Published var schedulingPresetSelection = ""
     @Published var schedulingPresetName = ""
@@ -346,7 +346,7 @@ import CinderStorage
     }
     var resetGain: Double { settings.resetGainDB ?? GainPolicy.initial }
     var resetGainDescription: String {
-        t(settings.resetGainDB == nil ? "Reset to initial gain" : "Reset to default gain") + " · " + GainPolicy.display(resetGain)
+        t(settings.resetGainDB == nil ? "Reset to initial gain" : "Reset to default gain") + " " + GainPolicy.display(resetGain)
     }
     func saveGainDefault() {
         guard !gainControlsDisabled else { return }

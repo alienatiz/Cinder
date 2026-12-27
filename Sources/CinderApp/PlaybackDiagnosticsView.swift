@@ -13,13 +13,13 @@ extension PlaybackEvent {
         case .silence: "≥50 ms"
         case .listener: ""
         }
-        return delta + String(format: " · %g kHz", sampleRate / 1000)
+        return delta + String(format: " (%g kHz)", sampleRate / 1000)
     }
 }
 
 extension AppModel {
     func diagnosticSummary(_ log: PlaybackDiagnostics) -> [String] {
-        var lines = [t("Detected") + " \(log.detected)   ·   " + t("Listener marks") + " \(log.marks)"]
+        var lines = [t("Detected") + " \(log.detected), " + t("Listener marks") + " \(log.marks)"]
         if log.startSeconds > 0 { lines.append(t("Monitoring from") + " " + Cycle.time(log.startSeconds)) }
         if log.overflow > 0 { lines.append(t("Events lost before logging") + " \(log.overflow)") }
         if log.recent.count < log.detected + log.marks { lines.append(t("Showing the last 8 events.")) }

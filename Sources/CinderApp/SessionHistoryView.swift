@@ -24,7 +24,7 @@ struct SessionHistoryView: View {
             HStack {
                 Text(model.t("Session history")).font(.title2)
                 Spacer()
-                Text(model.t("Recorded signal time") + " · " + Cycle.time(model.sessionHistory.records.reduce(0) { $0 + $1.signalSeconds })).monospacedDigit()
+                Text(model.t("Recorded signal time") + " " + Cycle.time(model.sessionHistory.records.reduce(0) { $0 + $1.signalSeconds })).monospacedDigit()
             }
             Text(model.t("The latest 500 runs stay on this Mac. Interrupted runs keep their last checkpoint; reopening never starts playback."))
                 .font(.callout).foregroundStyle(.secondary)
@@ -52,7 +52,7 @@ struct SessionHistoryView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(record.earphoneName ?? record.outputName).font(.headline).lineLimit(1)
                                     Text(model.sessionDate(record.startedAt))
-                                    Text(model.t(record.outcome.label) + " · " + Cycle.time(record.signalSeconds)).font(.callout)
+                                    Text(model.t(record.outcome.label) + " " + Cycle.time(record.signalSeconds)).font(.callout)
                                 }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
                                     .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
                                     .contentShape(Rectangle())

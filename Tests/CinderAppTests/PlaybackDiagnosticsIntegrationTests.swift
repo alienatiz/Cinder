@@ -33,7 +33,7 @@ final class PlaybackDiagnosticsIntegrationTests: XCTestCase {
             model.language = language
             let summary = model.sessionSummary(saved)
             XCTAssertTrue(summary.contains("00:00:34.250"))
-            XCTAssertTrue(summary.contains("81.0 ms · 48 kHz"))
+            XCTAssertTrue(summary.contains("81.0 ms (48 kHz)"))
             XCTAssertTrue(summary.contains(model.t("Listener mark")))
             XCTAssertFalse(model.sessionSummary(saved, includeDiagnostics: false).contains("48 kHz"))
         }

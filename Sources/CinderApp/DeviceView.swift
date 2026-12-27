@@ -17,7 +17,7 @@ extension AppModel {
         let channels = outputDetails?.outputChannels.map { String(format: t("%d ch"), $0) }
         let parts = [device.connectionLabel == "Not reported" ? nil : t(device.connectionLabel),
                      deviceRateText, channels].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: "  ")
     }
 
     func signalName(at elapsed: Double) -> String {
@@ -28,7 +28,7 @@ extension AppModel {
             return stageName(Cycle.step(at: elapsed))
         }
         if program == .music, settings.selectedMusicSource == .preset {
-            return t("Music") + " · " + settings.selectedMusicPreset.label
+            return settings.selectedMusicPreset.label
         }
         return t(program.label)
     }
@@ -79,7 +79,7 @@ extension AppModel {
                     Panel(title: model.t("Playback details"), compact: true) {
                         SignalRow(model: model, display: model.playbackDisplay)
                         if model.audiophile {
-                            OutputInfoRow(model: model, title: "Cinder format", value: model.t("Stereo PCM · 32-bit float"))
+                            OutputInfoRow(model: model, title: "Cinder format", value: model.t("32-bit float stereo PCM"))
                             if let rate = model.renderSampleRate {
                                 OutputInfoRow(model: model, title: "Render rate", value: AppModel.sampleRateText(rate))
                             }
@@ -173,7 +173,7 @@ private struct SignalRow: View {
         return ranges.map { range in
             let lower = AppModel.sampleRateText(range.lowerBound)
             return range.lowerBound == range.upperBound ? lower : lower + " … " + AppModel.sampleRateText(range.upperBound)
-        }.joined(separator: " · ")
+        }.joined(separator: "  ")
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -222,7 +222,8 @@ private struct SignalRow: View {
             }
             Panel(title: model.t("Mac information"), compact: true) {
                 Text(model.macProfile?.name ?? model.modelIdentifier).font(.headline)
-                Text(model.modelIdentifier + " · " + PlatformCompatibility.osDescription)
+                Text(PlatformCompatibility.osDescription)
+                    .help(model.modelIdentifier).accessibilityHint(Text(model.modelIdentifier))
                 Text(model.macProfile?.output ?? model.t("Unknown output specifications.")).textSelection(.enabled)
                 if let source = model.macProfile?.source, let url = URL(string: source) { Link(model.t("Specification source"), destination: url) }
                 Text(model.t("Published specifications are not measured sound pressure or current analog voltage."))

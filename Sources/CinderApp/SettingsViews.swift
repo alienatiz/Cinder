@@ -184,17 +184,17 @@ struct ScheduleView: View {
                             }.disabled(model.isLocked)
                             Text(model.t("Total runs includes the first run. Interval 1 means every day."))
                         }
-                        Text(model.t("Output device") + " · " + (model.device?.name ?? model.t("Select output")))
-                        Text(model.t("Duration per run") + " · " + Cycle.time(Double(model.settings.planElapsedMinutes * 60))).monospacedDigit()
+                        Text(model.t("Output device") + " " + (model.device?.name ?? model.t("Select output")))
+                        Text(model.t("Duration per run") + " " + Cycle.time(Double(model.settings.planElapsedMinutes * 60))).monospacedDigit()
                         if model.settings.selectedPlan.mode == .split40 {
                             Text(model.t("Each scheduled run executes the entire 40-hour plan, including its rests."))
                         }
                         Text(model.t(model.settings.selectedProgram.label))
                         if let target = model.armed {
-                            Text(model.t("Next scheduled start") + " · " + model.sessionDate(target))
+                            Text(model.t("Next scheduled start") + " " + model.sessionDate(target))
                         }
                         if !model.scheduleMessage.isEmpty { Text(model.scheduleMessage) }
-                        if model.repeatRemaining > 0 { Text(model.t("Remaining sessions") + " · \(model.repeatRemaining)") }
+                        if model.repeatRemaining > 0 { Text(model.t("Remaining sessions") + " \(model.repeatRemaining)") }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Divider()
@@ -213,7 +213,9 @@ struct ScheduleView: View {
                 HStack {
                     Picker(model.t("Preset"), selection: $model.schedulingPresetSelection) {
                         Text(model.t("Select preset")).tag("")
-                        ForEach(model.schedulingPresets) { preset in Text(preset.name).tag(preset.id) }
+                        ForEach(model.schedulingPresets) { preset in
+                            Text(model.schedulingTitle(preset)).tag(preset.id)
+                        }
                     }
                     TextField(model.t("Preset name"), text: $model.schedulingPresetName)
                 }

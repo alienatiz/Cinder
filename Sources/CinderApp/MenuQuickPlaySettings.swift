@@ -46,10 +46,10 @@ import CinderCore
                             model.applyMinutes(hours * 60)
                         }
                     }
-                    Button(model.t("40 hours · continuous")) {
+                    Button(model.t("40 hours straight")) {
                         editingDuration = false; model.selectPlanMode(.continuous40)
                     }
-                    Button(model.t("40 hours · split")) {
+                    Button(model.t("40 hours in sessions")) {
                         editingDuration = false; model.selectPlanMode(.split40)
                     }
                     Divider()
@@ -76,11 +76,16 @@ import CinderCore
                     }.disabled(draftIssue != nil)
                 }
             } else if model.settings.selectedPlan.mode == .split40 {
-                Text(String(format: model.t("Session %@ · rest %@"),
-                            Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
-                            Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))))
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Text(model.planSummary).font(.caption).foregroundStyle(.secondary)
+                let plan = model.settings.selectedPlan
+                HStack {
+                    Text(String(format: model.t("Play %@, rest %@"),
+                                Cycle.time(Double(plan.sessionMinutes * 60)),
+                                Cycle.time(Double(plan.restMinutes * 60))))
+                    Spacer(minLength: 6)
+                    Text(model.planSummary)
+                }
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .help(model.planDetail).accessibilityHint(Text(model.planDetail))
             }
         }
         .disabled(model.isLocked)

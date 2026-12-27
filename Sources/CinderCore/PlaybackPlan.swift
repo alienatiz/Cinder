@@ -6,8 +6,8 @@ public struct PlaybackPlan: Codable, Equatable, Sendable {
         case continuous40, split40, custom
         public var label: String {
             switch self {
-            case .continuous40: return "40 hours · continuous"
-            case .split40: return "40 hours · split"
+            case .continuous40: return "40 hours straight"
+            case .split40: return "40 hours in sessions"
             case .custom: return "Custom duration"
             }
         }

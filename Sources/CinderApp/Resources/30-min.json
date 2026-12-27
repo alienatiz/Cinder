@@ -2,7 +2,7 @@
   "$schema": "../schemas/preset.schema.json",
   "schema_version": 1,
   "kind": "cinder_preset",
-  "name": "Check · 30 min",
+  "name": "Check (30 min)",
   "settings": {
     "hours": 0.5,
     "gain_db": -30,

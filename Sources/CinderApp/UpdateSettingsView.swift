@@ -11,26 +11,27 @@ struct UpdateSettingsView: View {
                     get: { model.updateChannel },
                     set: { model.selectUpdateChannel($0) }
                 )) {
-                    Text(model.t("Dev · Development")).tag(UpdateChannel.dev)
-                    Text(model.t("Stable · Official releases")).tag(UpdateChannel.stable)
+                    Text(model.t("Development")).tag(UpdateChannel.dev)
+                        .help(model.t("Development versions for trying new features and fixes."))
+                        .accessibilityHint(Text(model.t("Development versions for trying new features and fixes.")))
+                    Text(model.t("Stable")).tag(UpdateChannel.stable)
+                        .help(model.t("Official versions published after release validation."))
+                        .accessibilityHint(Text(model.t("Official versions published after release validation.")))
                 }
                 .pickerStyle(.radioGroup).labelsHidden()
-                Text(model.updateChannel == .dev
-                     ? model.t("Development versions for trying new features and fixes.")
-                     : model.t("Official versions published after release validation."))
                 Label(model.t("Channel choice is saved automatically."), systemImage: "internaldrive")
                     .font(.callout).foregroundStyle(.secondary)
-                Text(model.t("Changing this choice keeps your installed app and playback unchanged."))
-                    .font(.callout).foregroundStyle(.secondary)
+                    .help(model.t("Changing this choice keeps your installed app and playback unchanged."))
+                    .accessibilityHint(Text(model.t("Changing this choice keeps your installed app and playback unchanged.")))
             }
             Panel(title: model.t("Installed app")) {
                 Text(Identity.name).font(.title3.weight(.semibold))
-                Text(Identity.version + " · " + Identity.releaseChannel)
+                Text(Identity.version)
                     .monospaced().textSelection(.enabled)
                 Divider()
                 Label(model.t("Updates are not available yet"), systemImage: "clock")
-                Text(model.t("No stable release has been published. This version saves your channel choice; downloading and installing updates will be added later."))
-                    .font(.callout).foregroundStyle(.secondary)
+                    .help(model.t("Update availability help"))
+                    .accessibilityHint(Text(model.t("Update availability help")))
             }
         }
     }

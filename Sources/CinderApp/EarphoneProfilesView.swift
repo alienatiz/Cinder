@@ -144,9 +144,10 @@ struct EarphoneProfilesView: View {
         let plan = setup.plan
         return VStack(alignment: .leading, spacing: 8) {
             Text(model.t("Saved setup")).font(.headline)
-            Text(model.t(setup.program.label) + " · " + model.t(plan.mode.label))
+            Text(model.t(setup.program.label))
+                .help(model.t(plan.mode.label)).accessibilityHint(Text(model.t(plan.mode.label)))
             if plan.mode == .split40 {
-                Text(String(format: model.t("Session %@ · rest %@"),
+                Text(String(format: model.t("Play %@, rest %@"),
                             Cycle.time(Double(plan.sessionMinutes * 60)), Cycle.time(Double(plan.restMinutes * 60))))
                     .monospacedDigit()
             } else if plan.mode == .custom {
@@ -196,7 +197,7 @@ struct EarphoneProfilesView: View {
                 }.pickerStyle(.segmented).labelsHidden()
             } else {
                 Toggle(isOn: Binding(get: { gainMode == .create }, set: { gainMode = $0 ? .create : .link })) {
-                    Text(model.t("Save current gain as a new preset") + " · " + GainPolicy.display(model.settings.gainDB))
+                    Text(model.t("Save current gain as a new preset") + " " + GainPolicy.display(model.settings.gainDB))
                         .monospacedDigit()
                 }
                 .disabled(gainMode != .create && model.gainControlsDisabled)
@@ -248,7 +249,7 @@ struct EarphoneProfilesView: View {
         Picker(model.t("Gain preset"), selection: $gainPresetID) {
             Text(model.t("No gain preset")).tag(String?.none)
             ForEach(model.gainPresetLibrary.presets) { preset in
-                Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(Optional(preset.id))
+                Text(preset.name + " (" + GainPolicy.display(preset.gainDB) + ")").tag(Optional(preset.id))
             }
             if let gainPresetID, !model.gainPresetLibrary.presets.contains(where: { $0.id == gainPresetID }) {
                 Text(model.t("Missing preset")).tag(Optional(gainPresetID))
@@ -319,14 +320,14 @@ extension AppModel {
     func overwriteMessage(for review: EarphoneGainOverwrite) -> String {
         let original = review.original
         let updated = review.replacement
-        var lines = [original.name + " · " + GainPolicy.display(original.gainDB) + " → " + GainPolicy.display(updated.gainDB)]
+        var lines = [original.name + " " + GainPolicy.display(original.gainDB) + " → " + GainPolicy.display(updated.gainDB)]
         if !review.otherProfileIDs.isEmpty {
             lines.append(t("Shared gain preset warning"))
         }
         if review.changesOutput {
             lines.append(t("Replace saved output warning"))
-            lines.append(t("Saved output") + " · " + (original.outputName ?? t("Unknown output")))
-            lines.append(t("Current output") + " · " + (updated.outputName ?? t("Unknown output")))
+            lines.append(t("Saved output") + " " + (original.outputName ?? t("Unknown output")))
+            lines.append(t("Current output") + " " + (updated.outputName ?? t("Unknown output")))
         }
         return lines.joined(separator: "\n")
     }

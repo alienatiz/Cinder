@@ -94,7 +94,7 @@ struct MenuBarReading: Equatable {
         let ring = MenuBarRing(model: model, elapsed: elapsed)
         let value = ring.map { model.t("Session progress") + " " + String($0.percent) + "%" }
             ?? reading.map { $0.title + " " + $0.value }
-        let detail = status.label + (value.map { " · " + $0 } ?? "")
+        let detail = status.label + (value.map { ", " + $0 } ?? "")
         return HStack(spacing: 4) {
             if let ring {
                 Image(nsImage: ring.image).renderingMode(.template)
@@ -107,7 +107,7 @@ struct MenuBarReading: Equatable {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Cinder")
         .accessibilityValue(Text(detail))
-        .help("Cinder · " + detail)
+        .help(detail)
     }
 }
 

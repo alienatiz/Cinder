@@ -31,6 +31,14 @@ struct OutputCheckOptions: View {
     var close: () -> Void
     @State private var check: OutputCheck = .mono
 
+    private var checkDetails: String {
+        switch check {
+        case .sweep: "100 Hz–10 kHz"
+        case .bass: "50–150 Hz"
+        default: model.t(check.hint)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
@@ -46,6 +54,7 @@ struct OutputCheckOptions: View {
                     Text(model.t(mode.label)).tag(mode).disabled(mode.requiresStereo && !model.stereoAvailable)
                 }
             }
+            .help(checkDetails).accessibilityHint(Text(checkDetails))
             Text(model.t(check.hint)).fixedSize(horizontal: false, vertical: true)
             if !model.stereoAvailable {
                 Label(model.t("Mono output detected. Stereo checks are unavailable."), systemImage: "info.circle")
@@ -81,7 +90,7 @@ struct OutputCheckProgress: View {
             Text(model.outputCheckLabel).font(.title2.weight(.semibold))
             Text(Cycle.time(Double(seconds))).font(.system(size: 40, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-            Text(model.t("Output check") + " · " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
+            Text(model.t("Output check") + " " + GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))
                 .foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity)
     }

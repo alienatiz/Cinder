@@ -23,12 +23,15 @@ extension AppModel {
     }
     var musicSummary: String {
         if settings.selectedMusicSource == .preset {
-            return t("Preset Music") + " · " + settings.selectedMusicPreset.label
+            return settings.selectedMusicPreset.label
         }
         if playbackMusic.isEmpty {
             return t(settings.selectedProgram == .music ? "Choose tracks or Preset Music in Music." : "No tracks selected: step 4 uses pink noise.")
         }
-        return t("Burn-in playlist") + " · \(playbackMusic.count) · " + Cycle.time(musicSeconds)
+        return playlistSummary
+    }
+    var playlistSummary: String {
+        String(format: t("Tracks %d"), playbackMusic.count) + "  " + Cycle.time(musicSeconds)
     }
     func selectMusic(_ path: String, included: Bool) {
         guard !isLocked, music.contains(path) else { return }

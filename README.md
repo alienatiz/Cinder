@@ -1,6 +1,6 @@
 # Cinder
 
-**English** · [한국어](Docs/Locales/README.ko.md) · [日本語](Docs/Locales/README.ja.md)
+**English** &nbsp; [한국어](Docs/Locales/README.ko.md) &nbsp; [日本語](Docs/Locales/README.ja.md)
 
 **Audio burn-in, made simple.**
 
@@ -9,7 +9,7 @@ noise, frequency sweeps, your own music, or one of seven built-in tracks. Set
 playback and rest times, control sessions from the menu bar, and review past
 sessions.
 
-The current version is **1.0.0-dev**, targeting **macOS 14 Sonoma or later · Apple Silicon**.
+The current version is **1.0.0-dev**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
 This is a development build for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
 Compatibility testing on macOS 14, 15, and 26 is still in progress. See the
@@ -51,7 +51,7 @@ Built-in signals and music work without an account or internet connection.
 - **Music** shows each track’s format, sample rate, channel count and bit depth when available. If the rates differ, the row shows the conversion for playback. Reorder local tracks or repeat one of seven built-in tracks.
 - **Output** shows the connection, sample rate and channel count alongside the signal and earphone progress. Turn on **Show audio details** in Settings to see the device format in the playback bar and Cinder’s PCM format in Output. Click the device in the playback bar to return to Output.
 - **Schedule:** Set one-time or repeating schedules. Import and export playback and schedule presets as JSON/YAML.
-- **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Dev/Stable update channel preference.
+- **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Development or Stable update channel preference.
 - **Session history (Settings):** Review the latest 500 runs, including time, rests, gain, and completion or interruption results. Search records, copy summaries, or export them.
 
 During playback or a pause, open **Quick Play** or **Output** and choose a band
@@ -148,7 +148,7 @@ intercept other players' global media keys.
 ## Updates
 
 No stable version has been released yet. **Settings → Updates** lets you save a
-Dev or Stable channel preference and view the installed version. Selecting a
+Development or Stable channel preference and view the installed version. Selecting a
 channel does not replace the app or change playback. Automatic update downloads
 and installation are not available.
 

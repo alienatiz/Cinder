@@ -4,14 +4,14 @@ public enum OutputCheck: Int32, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .mono: "Mono · pink noise"
+        case .mono: "Mono pink noise"
         case .left: "Left only"
         case .right: "Right only"
         case .alternate: "Left then right"
         case .stereo: "Stereo noise"
         case .inverted: "Inverted polarity"
-        case .sweep: "Sweep · 100 Hz–10 kHz"
-        case .bass: "Bass · 50–150 Hz"
+        case .sweep: "Frequency sweep"
+        case .bass: "Bass sweep"
         case .silence: "Digital silence"
         }
     }

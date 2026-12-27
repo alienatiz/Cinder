@@ -56,7 +56,9 @@ struct MusicView: View {
 
     private var musicLimits: some View {
         HStack(spacing: 4) {
-            Text(model.t("Selected music: up to 10 minutes · mono or stereo"))
+            Text(model.t("Up to 10 minutes"))
+                .help(model.t("Supported tracks"))
+                .accessibilityHint(Text(model.t("Supported tracks")))
             InfoHint(text: model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected.") + "\n" + model.t("Limits apply to selected tracks only: 10 minutes and 256 MB decoded PCM.") + "\n" + model.t("Library and selection are saved automatically. Files stay in their original locations."))
         }.font(.callout)
     }
@@ -76,7 +78,7 @@ struct MusicView: View {
             }
             Panel(title: model.t("Burn-in playlist"), compact: true) {
                 HStack {
-                    Text(String(format: model.t("Tracks · %d"), model.playbackMusic.count) + " · " + Cycle.time(model.musicSeconds))
+                    Text(model.playlistSummary)
                         .font(.headline).monospacedDigit().fixedSize()
                     Spacer()
                     Button(model.t("Select playable")) { model.selectPlayableMusic() }
@@ -144,8 +146,10 @@ struct PresetMusicView: View {
                 }.pickerStyle(.radioGroup).disabled(model.isLocked)
                 Divider()
                 Text(model.t(preset.descriptionKey)).fixedSize(horizontal: false, vertical: true)
-                Text(String(format: model.t("%d bars · %d BPM · %.1f s loop"), preset.bars, preset.bpm, preset.loopSeconds))
+                let loop = String(format: model.t("%d bars at %d BPM, %.1f s loop"), preset.bars, preset.bpm, preset.loopSeconds)
+                Text("\(preset.bpm) BPM")
                     .foregroundStyle(.secondary).monospacedDigit()
+                    .help(loop).accessibilityHint(Text(loop))
                 if preset == .classic { Text(model.t("Classic band plan")).font(.caption).foregroundStyle(.secondary) }
             }
             Panel(title: model.t("Playback")) {

@@ -9,7 +9,7 @@ extension AppModel {
         if bits > 0 { parts.append(String(format: t("%d-bit"), Int(bits))) }
         if rate.isFinite && rate > 0 { parts.append(Self.sampleRateText(rate)) }
         if channels > 0 { parts.append(String(format: t("%d ch"), Int(channels))) }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: "  ")
     }
 
     var musicOutputRate: Double? {

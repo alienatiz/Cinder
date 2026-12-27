@@ -21,7 +21,7 @@ extension AppModel {
         }
         var result = String(format: t("%@ in %@"), name, Cycle.time(Double(next.seconds)))
         if let rest = next.restIn {
-            result += "  ·  " + String(format: t("%@ in %@"), t("Rest"), Cycle.time(Double(rest)))
+            result += ", " + String(format: t("%@ in %@"), t("Rest"), Cycle.time(Double(rest)))
         }
         return result
     }

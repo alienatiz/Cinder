@@ -37,23 +37,30 @@ extension AppModel {
         catch { self.error = t(error.localizedDescription) }
     }
     var planSummary: String {
-        let runs = settings.plannedSessions
         switch settings.selectedPlan.mode {
         case .continuous40: return t("One 40-hour session")
-        case .custom: return t("One session") + " · " + Cycle.time(settings.durationSeconds)
+        case .custom: return Cycle.time(settings.durationSeconds)
         case .split40:
-            return String(format: t("%d sessions · last session %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60)))
+            return String(format: t("Session count %d"), settings.plannedSessions.count)
         }
+    }
+    var planDetail: String {
+        guard settings.selectedPlan.mode == .split40 else { return planSummary }
+        let runs = settings.plannedSessions
+        return String(format: t("%d sessions, last one %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60)))
+    }
+    var completedSessions: String {
+        guard let run = planRun else { return "" }
+        return String(format: t("%d of %d sessions completed"), run.completedSessions, run.sessions.count)
     }
     var planProgress: String? {
         guard let run = planRun else { return nil }
-        let completed = String(format: t("%d of %d sessions completed"), run.completedSessions, run.sessions.count)
         switch run.phase {
         case .resting(let until):
-            return completed + " · " + t("Next session") + " " + sessionDate(until)
-        case .completed: return completed + " · " + t("Plan completed")
-        case .cancelled: return completed + " · " + t("Plan cancelled")
-        case .playing: return completed
+            return t("Next session") + " " + sessionDate(until)
+        case .completed: return t("Plan completed")
+        case .cancelled: return t("Plan cancelled")
+        case .playing: return completedSessions
         }
     }
 }

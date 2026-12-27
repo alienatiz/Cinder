@@ -27,7 +27,7 @@ import CinderCore
               display.levels[peak] > -90 else { return model.t("No signal") }
         var text = String(format: model.t("Strongest band: %d Hz, %.1f dBFS"), frequencies[peak], Double(display.levels[peak]))
         if model.boost.band != .off {
-            text += " · " + model.t("Band boost") + " " + model.boost.band.frequency + " +\(model.boost.db) dB"
+            text += ", " + model.boost.band.frequency + " +\(model.boost.db) dB"
         }
         return text
     }

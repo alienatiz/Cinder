@@ -30,8 +30,8 @@ extension AppModel {
         notificationPermission = permission
         guard permission == .allowed, notificationsEnabled else { return }
         do {
-            try await notifications.send(identifier: record.id.uuidString, title: "Cinder · " + t(record.outcome.label),
-                body: record.outputName + " · " + t("Signal stages") + " " + Cycle.time(record.signalSeconds))
+            try await notifications.send(identifier: record.id.uuidString, title: t(record.outcome.label),
+                body: record.outputName + "\n" + t("Signal stages") + " " + Cycle.time(record.signalSeconds))
         } catch {
             notificationMessage = t("The notification could not be delivered. The result is saved in Session history.")
         }

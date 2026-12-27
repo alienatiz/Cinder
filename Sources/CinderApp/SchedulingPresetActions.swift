@@ -4,6 +4,13 @@ import CinderCore
 import CinderStorage
 
 extension AppModel {
+    func schedulingTitle(_ preset: SchedulingPreset) -> String {
+        guard preset.time == "02:00" else { return preset.name }
+        switch (preset.name, preset.repeat_days, preset.sessions) {
+        case ("02:00 once", 0, 1), ("02:00 daily for 3 days", 1, 3): return t(preset.name)
+        default: return preset.name
+        }
+    }
     func currentSchedulingPreset() throws -> SchedulingPreset {
         let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.dateFormat = "HH:mm"
         let preset = SchedulingPreset(name: schedulingPresetName.trimmingCharacters(in: .whitespacesAndNewlines),

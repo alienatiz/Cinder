@@ -21,6 +21,7 @@ struct CompactPlayerButton: View {
 /// The compact window is a second view of the same engine and schedule.
 struct CompactClock {
     let label: String
+    private(set) var detail: String?
     let seconds: Double
     let progress: Double
 
@@ -41,7 +42,8 @@ struct CompactClock {
             seconds = model.remaining
             progress = min(1, max(0, model.snapshot.elapsed / model.sessionDurationSeconds))
         } else if let result = model.finishedSession {
-            label = model.t(result.outcome.label) + " · " + model.t("Signal time")
+            label = model.t(result.outcome.label)
+            detail = model.t("Signal time")
             seconds = result.signalSeconds
             progress = result.outcome == .completed ? 1 : 0
         } else {
@@ -119,12 +121,14 @@ struct CompactClock {
                 Image(systemName: model.playbackSymbol).font(.title2).foregroundStyle(accent)
             }.frame(width: 48, height: 48).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(time.label).font(.callout.weight(.medium)).lineLimit(1).help(time.label)
+                Text(time.label).font(.callout.weight(.medium)).lineLimit(1)
                 Text(Cycle.time(time.seconds)).font(.system(size: 30, weight: .semibold, design: .rounded))
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
             }
         }
         .accessibilityElement(children: .combine)
+        .help(time.detail ?? time.label)
+        .accessibilityHint(Text(time.detail ?? ""))
         .accessibilityLabel(time.label)
         .accessibilityValue(Cycle.time(time.seconds))
     }

@@ -2,7 +2,7 @@
   "$schema": "../schemas/preset.schema.json",
   "schema_version": 1,
   "kind": "cinder_preset",
-  "name": "Extended · 50 h",
+  "name": "Extended (50 h)",
   "settings": {
     "hours": 50,
     "gain_db": -30,

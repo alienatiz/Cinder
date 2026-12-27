@@ -45,11 +45,11 @@ import CinderCore
                     Text(model.t(model.settings.selectedPlan.mode.label))
                     Spacer()
                     if model.settings.selectedPlan.mode != .continuous40 {
-                        Text(model.planSummary).foregroundStyle(.secondary).monospacedDigit()
+                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
                 if model.settings.selectedPlan.mode == .split40 {
-                    Text(String(format: model.t("Session %@ · rest %@"),
+                    Text(String(format: model.t("Play %@, rest %@"),
                                 Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
                                 Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))))
                         .font(.callout).foregroundStyle(.secondary)
@@ -65,11 +65,11 @@ import CinderCore
                             restMinutes = model.settings.selectedPlan.restMinutes
                             editingSplit = true
                         } label: {
-                            Label(String(format: model.t("Session %@ · rest %@"),
+                            Label(String(format: model.t("Play %@, rest %@"),
                                          Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
                                          Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))), systemImage: "slider.horizontal.3")
                         }
-                        Text(model.planSummary).font(.callout).foregroundStyle(.secondary)
+                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(.secondary)
                     }
                 } else if model.settings.selectedPlan.mode == .custom {
                     HStack {
@@ -88,8 +88,8 @@ import CinderCore
                 DurationFields(minutes: $restMinutes, model: model, maximumMinutes: PlaybackPlan.maximumRestMinutes)
                 if let runs = try? draft.sessions(customMinutes: model.settings.customDurationMinutes),
                    let elapsed = try? draft.elapsedMinutes(customMinutes: model.settings.customDurationMinutes) {
-                    Text(String(format: model.t("%d sessions · last session %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60))))
-                    Text(model.t("Including rests") + " · " + Cycle.time(Double(elapsed * 60))).foregroundStyle(.secondary)
+                    Text(String(format: model.t("%d sessions, last one %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60))))
+                    Text(model.t("Including rests") + " " + Cycle.time(Double(elapsed * 60))).foregroundStyle(.secondary)
                 }
                 Text(model.t("The next session starts after the rest. Keep the app open; Stop cancels the remaining plan."))
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

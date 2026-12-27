@@ -10,12 +10,12 @@ import CinderCore
         Panel(title: model.t("Gain Presets"), compact: true) {
             HStack(spacing: 10) {
                 if model.gainPresetLibrary.presets.isEmpty {
-                    Text(model.t("App gain") + " · " + GainPolicy.display(model.settings.gainDB)).monospacedDigit()
+                    Text(model.t("App gain") + " " + GainPolicy.display(model.settings.gainDB)).monospacedDigit()
                 } else {
                     Picker(model.t("Gain Presets"), selection: $model.gainPresetSelection) {
                         Text(model.t("Select preset")).tag("")
                         ForEach(model.gainPresetLibrary.presets) { preset in
-                            Text(preset.name + " · " + GainPolicy.display(preset.gainDB)).tag(preset.id)
+                            Text(preset.name + " (" + GainPolicy.display(preset.gainDB) + ")").tag(preset.id)
                         }
                     }
                     .labelsHidden().disabled(model.gainControlsDisabled)
@@ -32,7 +32,7 @@ import CinderCore
             if let preset = model.selectedGainPreset {
                 HStack(spacing: 10) {
                     let savedName = preset.outputName ?? model.t("Unknown output")
-                    Text(model.t("Saved output") + " · " + savedName)
+                    Text(model.t("Saved output") + " " + savedName)
                         .lineLimit(1).truncationMode(.middle).help(savedName)
                     Spacer()
                     Button(model.t("Update")) {
@@ -101,15 +101,15 @@ extension AppModel {
         var lines: [String] = []
         let differentOutput = review.preset.outputUID != review.output.uid
         if differentOutput { lines += [outputWarning(for: review), ""] }
-        if let profile = review.earphone { lines.append(t("Earphone profile") + " · " + profile.name) }
-        lines.append(t("Preset") + " · " + review.preset.name)
+        if let profile = review.earphone { lines.append(t("Earphone profile") + " " + profile.name) }
+        lines.append(t("Preset") + " " + review.preset.name)
         if differentOutput {
             let saved = review.preset.outputName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            lines.append(t("Saved output") + " · " + (saved.isEmpty ? t("Unknown output") : saved))
+            lines.append(t("Saved output") + " " + (saved.isEmpty ? t("Unknown output") : saved))
         }
-        lines.append(t("Current output") + " · " + review.output.name)
+        lines.append(t("Current output") + " " + review.output.name)
         let gain = GainPolicy.display(review.currentGain) + " → " + GainPolicy.display(review.preset.gainDB)
-        lines.append(t("App gain") + " · " + gain)
+        lines.append(t("App gain") + " " + gain)
         return lines.joined(separator: "\n")
     }
 }

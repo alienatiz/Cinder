@@ -34,7 +34,7 @@ import CinderCore
                 Image(systemName: status.symbol).foregroundStyle(accent).accessibilityHidden(true)
                 Text("Cinder").font(.headline).fixedSize()
                 Spacer()
-                Text(active || model.state == .failed || model.device == nil ? status.label : model.t("Quick Play Lite"))
+                Text(active || model.state == .failed || model.device == nil ? status.label : model.t("Quick Play"))
                     .font(.callout.weight(.medium)).multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -53,8 +53,11 @@ import CinderCore
                 MenuQuickPlaySettings(model: model, editingDuration: $editingDuration, secondary: secondary)
                 signalAndGain(model.t(model.settings.selectedProgram.label))
                 if model.settings.selectedProgram.usesMusic, model.musicProblem != model.musicSummary {
-                    Text(model.musicSummary).font(.callout).foregroundStyle(secondary)
+                    let fallback = model.settings.selectedMusicSource == .library && model.playbackMusic.isEmpty
+                    Text(fallback ? model.t("Pink noise in step 4") : model.musicSummary)
+                        .font(.callout).foregroundStyle(secondary)
                         .lineLimit(2).help(model.musicSummary)
+                        .accessibilityHint(Text(fallback ? model.musicSummary : ""))
                 }
                 if let issue = model.musicProblem { warning(issue) }
             }
@@ -132,7 +135,7 @@ import CinderCore
         }
         if model.boost.band != .off {
             HStack {
-                Text(model.t("Band boost") + " · " + model.t(model.boost.band.label) + " +\(model.boost.db) dB")
+                Text(model.t(model.boost.band.label) + " +\(model.boost.db) dB")
                 Spacer()
                 Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
             }
@@ -141,7 +144,7 @@ import CinderCore
             Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
                 .font(.callout).foregroundStyle(secondary)
         } else if model.armed != nil {
-            Text(model.planSummary).font(.callout).foregroundStyle(secondary)
+            Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(secondary)
         }
     }
 

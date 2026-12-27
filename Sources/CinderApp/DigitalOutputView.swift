@@ -33,7 +33,7 @@ import CinderCore
                         .frame(width: 70)
                     Text("dB")
                     InfoHint(text: model.t("Gain help") + "\n" + model.t("Signal amplitude") +
-                             String(format: " · %.2f%%", pow(10, model.settings.gainDB / 20) * 100))
+                             String(format: " %.2f%%", pow(10, model.settings.gainDB / 20) * 100))
                 }.disabled(model.gainControlsDisabled)
                 HStack(spacing: 8) {
                     ForEach([-2, -1, 1, 2], id: \.self) { step in

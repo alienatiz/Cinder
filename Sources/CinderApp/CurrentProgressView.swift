@@ -41,11 +41,13 @@ import CinderCore
             VStack(spacing: 8) {
                 if fullCycle {
                     Text(model.stageName(step)).font(.title2.weight(.semibold))
-                    Text("\(model.t("Cycle")) \(Int(position / 3600) + 1) · \(step + 1)/6")
+                    Text("\(step + 1)/6")
+                        .help("\(model.t("Cycle")) \(Int(position / 3600) + 1)")
+                        .accessibilityHint(Text("\(model.t("Cycle")) \(Int(position / 3600) + 1)"))
                         .foregroundStyle(.secondary).monospacedDigit()
                     HStack(spacing: 5) {
                         ForEach(Cycle.seconds.indices, id: \.self) { index in
-                            let description = model.stageName(index) + " · " + Cycle.time(Double(Cycle.seconds[index]))
+                            let description = model.stageName(index) + " " + Cycle.time(Double(Cycle.seconds[index]))
                             Capsule().fill(index == step ? ember : Color.secondary.opacity(0.25))
                                 .frame(height: index == step ? 8 : 4)
                                 .frame(height: 18).contentShape(Rectangle())
@@ -66,14 +68,16 @@ import CinderCore
             }
             if let progress = model.planProgress {
                 Text(progress).font(.callout).multilineTextAlignment(.center)
+                    .help(model.completedSessions)
+                    .accessibilityHint(Text(progress == model.completedSessions ? "" : model.completedSessions))
             }
             if model.state.locksSettings || elapsed > 0 || model.planRun?.nextStart != nil {
                 VStack(spacing: 4) {
                     if fullCycle {
-                        Text(model.t("Signal stages") + " · " + Cycle.time(display.snapshot.sound)).monospacedDigit()
+                        Text(model.t("Signal stages") + " " + Cycle.time(display.snapshot.sound)).monospacedDigit()
                     }
                     if let end = model.estimatedPlanEnd(at: Date()) {
-                        Text(model.t("Estimated plan finish") + " · " + model.sessionDate(end))
+                        Text(model.t("Estimated plan finish") + " " + model.sessionDate(end))
                     }
                 }.font(.callout).foregroundStyle(.secondary)
             }

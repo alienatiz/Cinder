@@ -17,7 +17,7 @@ final class OutputSummaryTests: XCTestCase {
         for language in ["ko", "en", "ja"] {
             model.language = language
             let rate = AppModel.sampleRateText(88200)
-            XCTAssertEqual(model.outputSummary, "USB · " + rate + " · " + String(format: model.t("%d ch"), 8))
+            XCTAssertEqual(model.outputSummary, "USB  " + rate + "  " + String(format: model.t("%d ch"), 8))
             XCTAssertEqual(model.deviceRateText, rate)
             XCTAssertNil(model.renderSampleRate)
         }

@@ -39,10 +39,10 @@ final class MusicFormatTests: XCTestCase {
         let model = AppModel(storage: store)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         model.language = "en"
-        XCTAssertEqual(model.musicFormat(codec: "AAC", bits: 0, rate: 48000, channels: 2), "AAC · 48 kHz · 2 ch")
+        XCTAssertEqual(model.musicFormat(codec: "AAC", bits: 0, rate: 48000, channels: 2), "AAC  48 kHz  2 ch")
         XCTAssertEqual(model.musicFormat(codec: "Unknown", bits: 0, rate: 0, channels: 0), "")
         model.language = "ko"
-        XCTAssertEqual(model.musicFormat(codec: "FLAC", bits: 24, rate: 96000, channels: 1), "FLAC · 24비트 · 96 kHz · 1채널")
+        XCTAssertEqual(model.musicFormat(codec: "FLAC", bits: 24, rate: 96000, channels: 1), "FLAC  24비트  96 kHz  1채널")
     }
 
     func testEveryBuiltInTrackMatchesTheDisplayedSourceFormat() throws {

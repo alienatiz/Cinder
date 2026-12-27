@@ -33,7 +33,9 @@ struct SessionResultView: View {
                 Label(name, systemImage: "headphones")
                     .font(.callout).lineLimit(1).truncationMode(.middle).help(name)
             }
-            Text(record.outputName + " · " + model.t(record.settings.selectedProgram.label))
+            Text(record.outputName)
+                .help(model.t(record.settings.selectedProgram.label))
+                .accessibilityHint(Text(model.t(record.settings.selectedProgram.label)))
                 .font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 .help(record.outputName)
             if compact {
