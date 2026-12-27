@@ -8,7 +8,7 @@
         "ko": [
           {
             "type": "빠른 시작과 예약",
-            "text": "노이즈, 음악, 스윕 또는 60분 전체 사이클을 고르세요. 40시간을 연속 또는 분할로 재생하거나 원하는 시간을 직접 정할 수 있습니다. 분할 실행은 회당 시간과 휴식을 따로 설정합니다. 한 번 또는 반복해서 예약할 수 있습니다."
+            "text": "시간을 직접 정하거나 40시간 연속 또는 분할을 선택하세요. 반복 예약도 가능합니다. 시작할 수 없는 이유와 번인 곡 합계가 10분을 넘을 때 줄여야 할 시간을 표시합니다."
           },
           {
             "type": "이어폰 프로필과 프리셋",
@@ -24,7 +24,7 @@
           },
           {
             "type": "음악과 출력 정보",
-            "text": "음악 탭에서 바로 재생하고 원본과 장치의 PCM을 비교하세요. 번인 목록은 고급에서 설정합니다. 최대 384 kHz로 재생하며 DAC 설정을 유지한 채 앱 샘플레이트만 바꾸고 장치별 기록을 볼 수 있습니다."
+            "text": "음악 탭에서 바로 재생하고 원본과 장치의 PCM을 비교하세요. 고급에서 음원 선택 막대가 플레이어 버튼을 가리던 문제를 수정했습니다. 최대 384 kHz로 재생하며 DAC 설정을 유지한 채 앱 샘플레이트만 바꾸고 장치별 기록을 볼 수 있습니다."
           },
           {
             "type": "실행 기록과 끊김 진단",
@@ -44,13 +44,13 @@
           },
           {
             "type": "업데이트와 알림",
-            "text": "설정에서 개발판 또는 정식판의 새 버전을 확인하세요. 서명된 업데이트는 지금 설치를 누르면 검증과 설치 후 앱이 다시 열립니다. DMG로 직접 설치할 수도 있습니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
+            "text": "실행할 때 새 버전을 확인합니다. 지금 설치를 누르면 검증과 설치 후 앱이 다시 열립니다. 나중에 설정에서 설치하거나 DMG를 받을 수도 있습니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
           }
         ],
         "en": [
           {
             "type": "Quick Play and schedules",
-            "text": "Choose noise, music, a sweep or the 60-minute cycle. Run 40 hours continuously, set session and rest lengths for a split plan, or enter a custom duration. Schedule a single start or repeat it."
+            "text": "Set a custom time, split 40 hours or run continuously. Schedule once or repeat. Start shows what to fix, including how much to trim from a playlist over 10 minutes."
           },
           {
             "type": "Earphone profiles and presets",
@@ -66,7 +66,7 @@
           },
           {
             "type": "Music and output details",
-            "text": "Music opens the player with a source and device PCM comparison. Advanced opens burn-in playlists. Play at up to 384 kHz, set a temporary rate without changing the DAC and review device history."
+            "text": "Music opens the player with a source and device PCM comparison. The playlist source picker no longer covers the player button. Play at up to 384 kHz, set a temporary rate without changing the DAC and review device history."
           },
           {
             "type": "History and diagnostics",
@@ -86,13 +86,13 @@
           },
           {
             "type": "Updates and notifications",
-            "text": "Check for development or stable releases in Settings. Install Now verifies a signed update and reopens Cinder. You can also download a DMG. Silent notifications can report completion and playback errors."
+            "text": "Cinder checks for updates at launch. Install Now verifies the update and reopens Cinder. Choose Later to update in Settings or download a DMG. Silent alerts report completion and playback errors."
           }
         ],
         "ja": [
           {
             "type": "クイック再生と予約",
-            "text": "ノイズ、音楽、スイープ、60分の全サイクルを選べます。40時間連続、各回の長さと休憩を決める分割、時間指定に対応し、1回限りの予約や繰り返しも設定できます。"
+            "text": "時間を指定するか、40時間の連続再生や分割再生を選びます。繰り返し予約にも対応。開始できない理由と、選んだ曲の合計が10分を超えたときに短くする時間を表示します。"
           },
           {
             "type": "イヤホンとプリセット",
@@ -108,7 +108,7 @@
           },
           {
             "type": "音楽と出力情報",
-            "text": "「音楽」で再生して音源と機器の PCM を比較し、「詳細設定」でエージング用の曲を選べます。最大 384 kHz に対応し、DAC 設定を保って内部レートを一時変更できます。機器別の記録も確認できます。"
+            "text": "「音楽」で音源と機器の PCM を比較できます。曲の選択時に切り替えボタンが重なる問題を修正しました。最大 384 kHz に対応し、DAC 設定を保って内部レートを一時変更できます。機器別の記録も確認できます。"
           },
           {
             "type": "実行履歴と診断",
@@ -128,7 +128,7 @@
           },
           {
             "type": "更新と通知",
-            "text": "設定で開発版と正式版の更新を確認できます。「今すぐインストール」で署名済みの更新を検証して適用し、再起動します。DMG も選べます。再生完了やエラーを無音の通知でお知らせします。"
+            "text": "起動時に更新を確認します。「今すぐインストール」で検証と更新後に再起動します。「あとで」を選ぶと設定から更新や DMG の取得ができます。再生完了やエラーは無音で通知できます。"
           }
         ]
       }

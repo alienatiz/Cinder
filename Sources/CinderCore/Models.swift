@@ -2,7 +2,7 @@ import Foundation
 
 public enum Identity {
     public static let version = "1.0.0-dev"
-    public static let build = "5.4.0"
+    public static let build = "5.5.0"
     public static let displayVersion = "\(version) (\(build))"
     public static let minimumMacOS = "14.0"
     public static let releaseChannel = "dev"

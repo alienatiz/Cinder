@@ -12,6 +12,7 @@ default of 0 dB remains 0 dB.
 
 - **Choose a signal.** Play pink noise, band-limited noise, a gentle sweep or music alone. The 60-minute full cycle combines signals, music and rests. Without a selected track, only its music stage falls back to pink noise.
 - **Set a duration.** Run 40 hours continuously, split 40 hours into sessions with your own rest intervals, or enter a duration from 1 minute to 1,000 hours. The full cycle requires at least 60 minutes per session, including the last one. The 40-hour options are presets. You can choose a shorter or longer plan.
+- **See why Start is unavailable.** The playback bar points to the setting that needs attention. If your selected tracks exceed 10 minutes, Quick Play shows how much to remove. You can keep the session duration you chose.
 - **See when the plan will finish.** Quick Play counts down to the next signal, rest or session end. Open **Time breakdown** to compare signal time and rests. Rests within a cycle count toward session time. Breaks between sessions extend the plan. The last session uses the remaining time.
 - **Schedule a start.** Confirm a one-time start or a repeating schedule with an interval in days and a run count. If a start is missed by more than a minute, playback stays off. Importing a playback or schedule preset in JSON or YAML leaves the schedule inactive.
 - **Follow a session from the menu bar.** A larger white outline of the Cinder flame marks idle. A waveform marks playback, a moon marks a rest and a clock marks a scheduled start. Pause, completion and playback errors have separate symbols. In **Settings → Language & Appearance → Menu bar**, choose the icon alone, a compact progress ring, elapsed or remaining session time, session progress or the estimated finish of the entire plan.
@@ -45,6 +46,7 @@ default of 0 dB remains 0 dB.
 
 ## Music and playback reliability
 
+- **Edit the burn-in playlist.** The music source selector now stays clear of the button that returns to the player when you select tracks.
 - **Choose a track.** Loop one of seven built-in tracks or add local files and arrange the playlist. The revised arrangements keep their original tempos and loop lengths.
 - **Check conversion before playback.** Music shows the format, duration, sample rate, channel count and available bit depth. An arrow shows the conversion target when rates differ, such as 96 kHz → 44.1 kHz. Playback filters and fades leave the original file unchanged.
 - **Prepare only what the session needs.** Cinder checks the opening samples on import and reads selected tracks in full at start. It checks memory before decoding, avoids unnecessary copies and cancels reading and conversion when you stop.
