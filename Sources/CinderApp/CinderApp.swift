@@ -16,6 +16,7 @@ import CinderCore
     var body: some Scene {
         Window(Identity.name, id: "main") {
             RootView(model: model)
+                .modifier(LaunchUpdateOffer(model: model, updates: model.updates))
                 .frame(minWidth: 1180, minHeight: 740)
                 .onAppear {
                     delegate.model = model

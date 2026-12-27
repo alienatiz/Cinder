@@ -73,6 +73,52 @@ final class UpdateChannelTests: XCTestCase {
         }
     }
 
+    @MainActor func testLaunchOffersOnceAndLaterPreservesManualInstall() async {
+        let release = availableUpdate()
+        let updates = UpdateCheck { channel in channel == .dev ? .available(release) : .noRelease }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, updates: updates)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let installer = Installer()
+        model.updateInstaller = installer
+        let task = updates.checkAtLaunch(.dev)
+        XCTAssertNil(updates.checkAtLaunch(.dev))
+        await task?.value
+        XCTAssertTrue(updates.showingLaunchOffer)
+        XCTAssertEqual(updates.transfer, .idle)
+        updates.showingLaunchOffer = false
+        XCTAssertNil(updates.checkAtLaunch(.dev))
+        XCTAssertEqual(updates.available, release)
+        XCTAssertEqual(installer.requests, 0)
+        model.installUpdate(release)
+        XCTAssertEqual(installer.requests, 1)
+        installer.finish?()
+        model.selectUpdateChannel(.stable)
+        XCTAssertNil(updates.available)
+        await updates.check(.stable).value
+        XCTAssertFalse(updates.showingLaunchOffer)
+        model.installUpdate(release)
+        XCTAssertEqual(installer.requests, 1)
+    }
+
+    @MainActor func testLaunchQuietWhenCurrentOfflineOrSuperseded() async {
+        for status in [ReleaseStatus.current, .incompatible, .noRelease] {
+            let updates = UpdateCheck { _ in status }
+            await updates.checkAtLaunch(.dev)?.value
+            XCTAssertFalse(updates.showingLaunchOffer)
+        }
+        let offline = UpdateCheck { _ in throw URLError(.notConnectedToInternet) }
+        await offline.checkAtLaunch(.dev)?.value
+        XCTAssertFalse(offline.showingLaunchOffer)
+        let release = availableUpdate()
+        let replaced = UpdateCheck { _ in .available(release) }
+        let first = replaced.checkAtLaunch(.dev)
+        replaced.reset()
+        await first?.value
+        await replaced.check(.dev).value
+        XCTAssertFalse(replaced.showingLaunchOffer)
+    }
+
     @MainActor func testPreviousRequestCannotOverwriteNewChannelOrFailure() async {
         let updates = UpdateCheck { channel in channel == .dev ? .current : .noRelease }
         let first = updates.check(.dev)

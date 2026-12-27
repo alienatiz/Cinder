@@ -183,7 +183,8 @@ intercept other players' global media keys.
 
 ## Updates
 
-In **Settings → Updates**, choose Development for public test builds or Stable
+Cinder checks GitHub once at launch. Choose **Later** to keep working without
+downloading the update. In **Settings → Updates**, choose Development for public test builds or Stable
 for official releases. Stable has no published version yet. For releases with a
 signed update, **Install Now** downloads and verifies the app, replaces it and
 reopens Cinder. Finish playback and cancel pending sessions first.

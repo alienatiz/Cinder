@@ -1,4 +1,6 @@
 {
+  "You can update later in Settings → Updates.": "あとで「設定」→「更新」から更新できます。",
+  "Later": "あとで",
   "Could not start the update. Try again or download the DMG.": "更新を開始できません。再試行するか、DMG をダウンロードしてください。",
   "This update requires a manual install.": "この更新は DMG から手動でインストールしてください。",
   "Cinder will download, verify and install the update, then reopen.": "更新をダウンロードして検証し、インストール後に Cinder を再起動します。",

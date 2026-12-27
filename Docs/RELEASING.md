@@ -144,7 +144,9 @@ playback or UI settings files. Existing installations without this file default
 to the installed app's channel: `stable` for stable builds and `dev` for development
 and validation builds.
 
-Opening Updates or changing channels checks public GitHub Releases. Development
+At launch Cinder checks public GitHub Releases once. **Later** keeps the offer
+in Settings without downloading the package. Changing channels or selecting
+**Check for Updates** refreshes the result. Development
 uses published `test-X.Y.Z-dev-<build>-<sha>` pre-releases. Stable uses only published
 `vX.Y.Z` releases. Drafts and Actions artifacts are excluded. For development
 releases sharing a public version, the app compares bundle builds numerically

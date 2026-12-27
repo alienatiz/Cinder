@@ -1,4 +1,6 @@
 {
+  "You can update later in Settings → Updates.": "나중에 설정 → 업데이트에서 다시 진행할 수 있습니다.",
+  "Later": "나중에",
   "Could not start the update. Try again or download the DMG.": "업데이트를 시작할 수 없습니다. 다시 시도하거나 DMG를 다운로드하세요.",
   "This update requires a manual install.": "이 업데이트는 DMG를 받아 직접 설치하세요.",
   "Cinder will download, verify and install the update, then reopen.": "새 버전을 내려받아 검증하고 설치한 뒤 Cinder를 다시 엽니다.",
