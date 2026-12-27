@@ -1,4 +1,6 @@
 import XCTest
+import AVFoundation
+@testable import CinderAudio
 import SwiftUI
 import CinderCore
 import CinderStorage
@@ -113,7 +115,66 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertEqual(player.title, PresetMusic.classic.label)
         model.mainWindowVisible(false)
         XCTAssertFalse(model.playerCommands)
+        XCTAssertTrue(model.playerLoaded)
+        XCTAssertFalse(player.playing)
+    }
+
+    @MainActor func testBackgroundPlaybackSurvivesWindowChangesAndStopsOnQuit() async throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 384000, channels: 2))
+        var engines: [CinderAudio.MusicPlayer] = []
+        let player = MusicTransport { source, _, gain in
+            let engine = try CinderAudio.MusicPlayer(track: source, output: nil, offline: format, gain: gain)
+            engines.append(engine)
+            return engine
+        }
+        let model = AppModel(storage: store, musicTransport: player)
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        model.devices = [OutputDevice(id: 0, uid: "offline", name: "Test DAC", transport: 0)]
+        model.selectedUID = "offline"
+        model.settings.musicSource = .preset
+        model.tab = 1
+        model.mainWindowVisible(true)
+        model.openPlayer()
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        player.seek(2)
+        player.toggle()
+        XCTAssertTrue(player.playing)
+        model.active(false)
+        model.mainWindowVisible(false)
+        XCTAssertTrue(model.isLocked)
+        XCTAssertFalse(model.canStart)
+        let engine = try XCTUnwrap(engines.first)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
+        XCTAssertEqual(try engine.renderOffline(buffer), .success)
+        XCTAssertGreaterThan(engine.position, 2)
+        model.performPrimaryPlaybackAction()
+        XCTAssertEqual(player.phase, .paused)
+        XCTAssertEqual(model.primaryPlaybackTitle, "Resume")
+        model.mainWindowVisible(true)
+        model.openPlayer()
+        XCTAssertEqual(player.phase, .paused)
+        model.mainWindowVisible(false)
+        model.performPrimaryPlaybackAction()
+        XCTAssertTrue(player.playing)
+        XCTAssertEqual(engines.count, 1)
+        let next = (player.index + 1) % player.queue.count
+        player.select(next, autoplay: true)
+        model.mainWindowVisible(false)
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(player.playing)
+        XCTAssertEqual(player.index, next)
+        XCTAssertEqual(engines.count, 2)
+        model.mainWindowVisible(true)
+        model.openPlayer()
+        XCTAssertTrue(player.playing)
+        XCTAssertEqual(engines.count, 2)
+        model.mainWindowVisible(false)
+        model.shutdown()
+        XCTAssertFalse(player.active)
+        XCTAssertTrue(player.queue.isEmpty)
         XCTAssertFalse(model.playerLoaded)
+        XCTAssertTrue(model.sessionHistory.records.isEmpty)
     }
 
     @MainActor func testNoAutoplayWhenOpeningAndClosingPlayerOrChangingDevice() async throws {
@@ -130,8 +191,9 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertEqual(model.musicTransport.index, 1)
         XCTAssertFalse(model.musicTransport.playing)
         model.mainWindowVisible(false)
-        await Task.yield()
-        XCTAssertFalse(model.playerLoaded)
+        for _ in 0..<100 where model.musicTransport.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(model.playerLoaded)
+        XCTAssertFalse(model.musicTransport.active)
         XCTAssertNil(model.musicTransport.source)
         XCTAssertFalse(model.musicTransport.busy)
         XCTAssertTrue(model.selectedMusic.isEmpty)

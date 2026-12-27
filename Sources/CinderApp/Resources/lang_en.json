@@ -10,7 +10,7 @@
   "Unsupported player file": "Choose mono or stereo audio from 8 to 384 kHz with at most 4,294,967,295 frames.",
   "Player support": "Open up to 100 local mono or stereo tracks. The player accepts music from 8 to 384 kHz that macOS can decode.",
   "Player files": "Play queue",
-  "Player help": "Play tracks at the current device rate with separate gain. Switching tabs keeps playback going. Closing the main window stops it. Use Advanced for your burn-in playlist. Listening leaves burn-in totals unchanged.",
+  "Player help": "Music keeps playing when you close the main window. Use the menu bar or Compact Player to pause, resume or stop. Quitting Cinder stops playback. Player gain and listening time are separate from burn-in.",
   "Player tooltip": "Listen to tracks without adding burn-in time",
   "Music player": "Music player",
   "Track sample rate": "Sample rate",

@@ -24,6 +24,7 @@ import UniformTypeIdentifiers
     @Published private(set) var issue: String?
     @Published private(set) var gain = GainPolicy.initial
     @Published private(set) var outputRate: Double?
+    private let makePlayer: @MainActor (MusicInspection, OutputDevice, Double) throws -> MusicPlayer
     private var session: MusicPlayer?
     private var inspection: Task<Void, Never>?
     private let ticker = MainRunLoopTicker()
@@ -38,6 +39,12 @@ import UniformTypeIdentifiers
         return source != nil && !busy
     }
     var duration: Double { session?.duration ?? source?.seconds ?? 0 }
+
+    init(makePlayer: @escaping @MainActor (MusicInspection, OutputDevice, Double) throws -> MusicPlayer = {
+        try MusicPlayer(track: $0, output: $1, gain: $2)
+    }) {
+        self.makePlayer = makePlayer
+    }
 
     func open(_ model: AppModel, tracks: [Track], selected: Int) {
         close()
@@ -113,7 +120,7 @@ import UniformTypeIdentifiers
                 try session.play()
             } else {
                 setGain(gain)
-                let player = try MusicPlayer(track: source, output: device, gain: gain)
+                let player = try makePlayer(source, device, gain)
                 session = player
                 outputRate = player.outputRate
                 route = device

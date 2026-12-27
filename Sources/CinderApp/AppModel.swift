@@ -88,7 +88,7 @@ import CinderStorage
     @Published var notificationMessage = ""
     let notifications: any SessionNotifying
     var notificationTask: Task<Void, Never>?
-    let musicTransport = MusicTransport()
+    let musicTransport: MusicTransport
     @Published var musicAdvanced = false
     var playerHome: Bool { tab == 1 && !musicAdvanced }
     var playerCommands: Bool { mainWindowIsVisible && playerHome && !burnInBusy }
@@ -215,7 +215,9 @@ import CinderStorage
     }
     var remaining: Double { max(0, sessionDurationSeconds - snapshot.elapsed) }
 
-    init(storage: SettingsStore = SettingsStore(), notifications: (any SessionNotifying)? = nil) {
+    init(storage: SettingsStore = SettingsStore(), notifications: (any SessionNotifying)? = nil,
+         musicTransport: MusicTransport? = nil) {
+        self.musicTransport = musicTransport ?? MusicTransport()
         self.storage = storage
         self.notifications = notifications ?? SessionNotifications()
         historyWriter = SessionHistoryWriter(directory: storage.directory)
@@ -587,7 +589,7 @@ import CinderStorage
     }
     func mainWindowVisible(_ value: Bool) {
         mainWindowIsVisible = value
-        if !value { resetSpectrum(); if playerLoaded { closePlayer() } }
+        if !value { resetSpectrum() }
         armTimer()
     }
     var spectrumVisible: Bool {
