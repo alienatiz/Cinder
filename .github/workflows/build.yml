@@ -183,6 +183,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TEST_TAG: ${{ needs.source.outputs.test_tag }}
           VERSION: ${{ needs.source.outputs.version }}
+          ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
           INTEL_ARTIFACT: ${{ needs.source.outputs.intel_artifact }}
         run: |
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
@@ -209,28 +210,10 @@ jobs:
             echo "Tag $TEST_TAG already exists without a release; inspect it before retrying." >&2
             exit 1
           fi
-          {
-            printf 'Test build of Cinder %s. This is not a stable release.\n\n' "$VERSION"
-            printf 'Source branch: `%s`\n\n' "$GITHUB_REF_NAME"
-            printf 'Source commit: `%s`\n\n' "$GITHUB_SHA"
-            printf 'Build run: %s (attempt %s)\n\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
-            printf '[Build and validation logs](%s/%s/actions/runs/%s)\n\n' \
-              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-            printf '## Downloads\n\n- **Apple Silicon (arm64): macOS 14 or later.**\n'
-            if [[ -n "$INTEL_ARTIFACT" ]]; then
-              printf '%s\n' '- **Intel (x86_64, experimental): macOS 14 through 26 only. macOS 27 and later are not supported.**'
-              printf '\nIntel support is experimental; physical Intel Mac validation is pending. No 32-bit build or ongoing Intel release commitment.\n'
-            fi
-            printf '\n'
-            cat Docs/INSTALLING.md
-            if [[ -n "$INTEL_ARTIFACT" ]]; then
-              printf '\n---\n\n'
-              cat Docs/INSTALLING-INTEL.md
-            fi
-          } > "$RUNNER_TEMP/test-release-notes.md"
+          python3 Tools/Prerelease.py > "$RUNNER_TEMP/test-release-notes.md"
           gh release create "$TEST_TAG" release-assets/* \
             --target "$GITHUB_SHA" --draft --prerelease --latest=false \
-            --title "Cinder $TEST_TAG" \
+            --title "Cinder $VERSION · $(date -u '+%Y-%m-%d %H:%M UTC')" \
             --notes-file "$RUNNER_TEMP/test-release-notes.md"
 
   release:

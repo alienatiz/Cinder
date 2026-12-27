@@ -54,12 +54,18 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
 ```
 
-With the draft option selected, the final job prepares a release named
-`Cinder test-1.0.0-dev-<commit>`. Tags use `test-{version}-{branch}-{commit}`:
-the base version (`1.0.0`), source branch (`dev`), and seven-character commit hash.
-For example, `test-1.0.0-dev-47c362d` targets the full commit used for the build.
-The app retains its full prerelease version, currently `1.0.0-dev`, on the `dev`
-channel. Run IDs and attempt numbers appear in the notes, not the tag or title.
+The draft title uses the public version and preparation time in UTC.
+`Tools/Prerelease.py` fills in the download table from the workflow's package
+names and includes the English, Korean and Japanese summaries for that version.
+Before publishing, replace the timestamp in the title with a short topic,
+check the publication date in the body and review the changes against the
+previous test. Keep the same sections, signing notice and support limits.
+Changes to the draft template do not modify published releases.
+
+The tag uses the base version, branch and seven-character commit hash.
+For example, `test-1.0.0-dev-47c362d` targets the full commit used for the
+packages. The app retains its public version, currently `1.0.0-dev`, on the
+`dev` channel. The footer links to the source commit and test logs.
 
 New runs and reruns of the same commit use the same tag. If its release already
 exists for that full commit and contains all requested asset filenames, the job
@@ -162,8 +168,7 @@ and the app’s `changelog.json`. Update the relevant topic when a feature chang
 Keep the app summary to one screen in English, Korean and Japanese. Run the
 changelog layout test for all three languages. Put additional detail in the
 release notes. For the first stable release, finalize the development entry as
-`1.0.0` without listing
-the same changes again. Preserve prior stable entries for later versions.
+`1.0.0` without listing the same changes again. Preserve prior stable entries for later versions.
 
 Keep internal build numbers in the app metadata and validation records.
 Use the public version in release copy. Identify test downloads by their release
