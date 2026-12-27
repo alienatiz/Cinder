@@ -15,7 +15,10 @@ final class MusicPlayerTests: XCTestCase {
             XCTAssertEqual(player.duration, 239, accuracy: 0.01)
             let pcm = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
             let channels = try XCTUnwrap(pcm.floatChannelData)
+            try player.seek(to: 9, playing: true)
+            XCTAssertEqual(player.position, 9, accuracy: 0.01)
             try player.seek(to: 0, playing: true)
+            XCTAssertEqual(player.position, 0, accuracy: 0.01)
             var peak: Float = 0
             for _ in 0..<20 {
                 XCTAssertEqual(try player.renderOffline(pcm), .success)

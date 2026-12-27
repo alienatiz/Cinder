@@ -12,6 +12,7 @@ import CinderPlatform
     private var notification: NSObjectProtocol?
     private var segment = 0
     private var startFrame: AVAudioFramePosition = 0
+    private var lastPosition = 0.0
     private let rate: Double
     public let outputRate: Double
     public let duration: Double
@@ -74,8 +75,12 @@ import CinderPlatform
     }
 
     public var position: Double {
-        let time = node.lastRenderTime.flatMap { node.playerTime(forNodeTime: $0) }
-        return min(duration, Double(startFrame + max(0, time?.sampleTime ?? 0)) / rate)
+        // AVAudioPlayerNode can return a timestamp with neither field valid before
+        // the first render. Passing that timestamp back to AVFAudio raises an exception.
+        guard let render = node.lastRenderTime, render.isSampleTimeValid || render.isHostTimeValid,
+              let time = node.playerTime(forNodeTime: render), time.isSampleTimeValid else { return lastPosition }
+        lastPosition = min(duration, Double(startFrame + max(0, time.sampleTime)) / rate)
+        return lastPosition
     }
 
     public func setGain(_ db: Double) {
@@ -89,6 +94,7 @@ import CinderPlatform
         let ticket = segment
         node.stop()
         startFrame = min(file.length - 1, Int64(max(0, min(seconds, duration)) * rate))
+        lastPosition = Double(startFrame) / rate
         node.scheduleSegment(file, startingFrame: startFrame, frameCount: UInt32(file.length - startFrame),
                              at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor [weak self] in
