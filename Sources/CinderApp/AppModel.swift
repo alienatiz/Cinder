@@ -38,6 +38,7 @@ import CinderStorage
     }
     @Published var appearance = "system"
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
+    let updates = UpdateCheck()
     @Published var sessionHistory = SessionHistory()
     @Published var finishedSession: SessionRecord?
     @Published var historyError: String?
@@ -185,6 +186,7 @@ import CinderStorage
     func selectUpdateChannel(_ channel: UpdateChannel) {
         do {
             try storage.saveUpdatePreferences(UpdatePreferences(channel: channel))
+            if updateChannel != channel { updates.reset() }
             updateChannel = channel
         } catch { self.error = t("Update channel could not be saved. Your previous choice is unchanged.") }
     }
@@ -472,6 +474,7 @@ import CinderStorage
         audio.shutdown(); awake.end(); state = .failed; armTimer(); error = failure.localizedDescription
     }
     func shutdown() {
+        updates.reset()
         if checkingOutput { endOutputCheck() }
         finishSessionRecord(.appQuit, snapshot: state == .preparing ? nil : audio.snapshot())
         widgetPublisher?.shutdown(self)

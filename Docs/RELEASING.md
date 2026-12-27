@@ -119,15 +119,12 @@ playback or UI settings files. Existing installations without this file default
 to the installed app's channel: `stable` for stable builds and `dev` for development
 and validation builds.
 
-The current feature saves the choice and shows the installed version and channel.
-Release distribution is not connected, so it does not download, install, or restart
-the app. Selecting `stable` does not rename or convert a development build, create
-a Git branch, or change the Swift compiler or language mode.
-
-Actual switching will require approved distribution lookup, Developer ID signature
-and notarization verification, settings compatibility, and installation/restart
-after playback has ended. Do not serve development or staging artifacts as stable.
-Keep the unreleased-status notice until distribution integration is ready.
+Opening Updates or changing channels checks public GitHub Releases. Development
+uses published `test-X.Y.Z-dev-<sha>` pre-releases. Stable uses only published
+`vX.Y.Z` releases. Drafts and Actions artifacts are excluded. For development
+releases sharing a public version, the app compares source commit timestamps
+and excludes its own revision. A stable release takes precedence over the same
+development version. A channel change never installs or restarts the app.
 
 ## Automation
 

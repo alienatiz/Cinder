@@ -4,6 +4,21 @@ import CinderStorage
 @testable import CinderApp
 
 final class UpdateChannelTests: XCTestCase {
+    @MainActor func testPreviousRequestCannotOverwriteNewChannelOrFailure() async {
+        let updates = UpdateCheck { channel in channel == .dev ? .current : .noRelease }
+        let first = updates.check(.dev)
+        updates.reset()
+        let second = updates.check(.stable)
+        await second.value
+        await first.value
+        XCTAssertEqual(updates.state, .result(.noRelease))
+        let failed = UpdateCheck { _ in throw URLError(.notConnectedToInternet) }
+        await failed.check(.dev).value
+        XCTAssertEqual(failed.state, .failed)
+        failed.reset()
+        XCTAssertEqual(failed.state, .idle)
+    }
+
     @MainActor func testStableChoiceSurvivesRelaunchWithoutRelabelingOrStartingApp() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

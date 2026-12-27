@@ -29,10 +29,51 @@ struct UpdateSettingsView: View {
                 Text(Identity.version)
                     .monospaced().textSelection(.enabled)
                 Divider()
-                Label(model.t("Updates are not available yet"), systemImage: "clock")
-                    .help(model.t("Update availability help"))
-                    .accessibilityHint(Text(model.t("Update availability help")))
+                UpdateResultView(model: model, updates: model.updates)
             }
+        }
+    }
+}
+
+private struct UpdateResultView: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var updates: UpdateCheck
+
+    private var available: ReleaseUpdate? {
+        if case .result(.available(let update)) = updates.state { return update }
+        return nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            switch updates.state {
+            case .idle, .checking:
+                HStack {
+                    ProgressView().controlSize(.small)
+                    Text(model.t("Checking GitHub…"))
+                }
+            case .failed:
+                Text(model.t("Could not check GitHub. Try again later."))
+            case .result(.noRelease):
+                Text(model.t("No releases on this channel yet."))
+            case .result(.current):
+                Label(model.t("No newer release found."), systemImage: "checkmark.circle")
+            case .result(.incompatible):
+                Text(model.t("No disk image for this Mac."))
+            case .result(.available(let update)):
+                Label(model.t("Update available"), systemImage: "arrow.down.circle").font(.headline)
+                HStack {
+                    Text(update.version).monospaced()
+                    Text(update.published, style: .date)
+                }
+            }
+            Button(model.t("Check for Updates")) { updates.check(model.updateChannel) }
+                .disabled(updates.state == .checking)
+            Link(available == nil ? model.t("GitHub Releases") : model.t("View release on GitHub"),
+                 destination: available?.page ?? ReleaseLookup.releases)
+        }
+        .onChange(of: model.updateChannel, initial: true) { _, channel in
+            if updates.state != .checking { updates.check(channel) }
         }
     }
 }
