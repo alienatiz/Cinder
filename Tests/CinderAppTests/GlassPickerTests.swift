@@ -6,6 +6,27 @@ import CinderStorage
 @testable import CinderApp
 
 final class GlassPickerTests: XCTestCase {
+    @MainActor func testMeterSwitchStaysMountedWhenTheDisplayChanges() throws {
+        guard #available(macOS 26, *) else { return }
+        _ = NSApplication.shared
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: .init(directory: directory))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        for detailed in [false, true] {
+            let host = NSHostingView(rootView: DigitalOutputView(model: model, detailed: detailed).frame(width: 530))
+            host.frame.size = host.fittingSize
+            host.layoutSubtreeIfNeeded()
+            let picker = try XCTUnwrap(glass(in: host, id: "meter-display"))
+            let size = picker.bounds.size
+            for spectrum in [true, false] {
+                model.showsSpectrum = spectrum
+                host.layoutSubtreeIfNeeded()
+                XCTAssertTrue(picker === glass(in: host, id: "meter-display"))
+                XCTAssertEqual(picker.bounds.size, size)
+            }
+        }
+    }
+
     @MainActor func testCompactPickerKeepsItsWidthAndRespectsDisabledState() throws {
         guard #available(macOS 26, *) else { return }
         _ = NSApplication.shared

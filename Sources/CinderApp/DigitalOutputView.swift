@@ -10,10 +10,10 @@ import CinderCore
     }
     var body: some View {
         Panel(title: model.t("Digital Output"), compact: true, accessory: {
-            Picker(model.t("Meter display"), selection: $model.showsSpectrum) {
-                Text("Peak/RMS").tag(false)
-                Text(model.t("Spectrum")).tag(true)
-            }.labelsHidden().pickerStyle(.segmented).fixedSize()
+            GlassSegmentedPicker(
+                label: model.t("Meter display"), id: "meter-display",
+                values: [false, true], selection: $model.showsSpectrum
+            ) { $0 ? model.t("Spectrum") : "Peak/RMS" }
         }) {
             if model.showsSpectrum {
                 SpectrumView(model: model)

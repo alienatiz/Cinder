@@ -166,7 +166,7 @@ struct Panel<Content: View, Accessory: View>: View {
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
 
-            VStack(spacing: 14) {
+            VStack(spacing: model.error == nil ? 14 : 6) {
                 Panel(title: model.t("Burn-in session"), compact: true) {
                     HStack {
                         if model.isLocked {
