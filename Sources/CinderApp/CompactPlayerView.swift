@@ -76,37 +76,26 @@ struct CompactClock {
     }
 
     var body: some View {
-        let burnInGain = model.checkingOutput ? GainPolicy.outputCheck(model.settings.gainDB) : model.settings.gainDB
-        let gain = model.musicTransport.active ? model.musicTransport.gain : burnInGain
-        let output = model.device?.name ?? model.t("Select an output device first.")
         VStack(spacing: 12) {
-            HStack(spacing: 14) {
-                if model.armed != nil || model.musicTransport.playing {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        clock(CompactClock(model: model, now: context.date))
+            if model.showsMusicControls {
+                HStack {
+                    if model.musicTransport.active {
+                        let status = model.musicTransport.busy ? "Checking music…" :
+                            (model.musicTransport.playing ? "playing" : "paused")
+                        Label(model.t(status), systemImage: model.playbackSymbol)
+                            .font(.headline).foregroundStyle(accent)
+                        Spacer()
+                        MusicRemaining(model: model, transport: model.musicTransport)
+                    } else {
+                        MusicModePicker(model: model)
+                        Spacer()
                     }
-                } else {
-                    clock(CompactClock(model: model, now: .now))
-                }
-                Spacer(minLength: 0)
-                Button {
-                    openWindow(id: "main")
-                    NSApp.activate()
-                } label: {
-                    Label(model.t("Open Cinder"), systemImage: "arrow.up.left.and.arrow.down.right")
-                }.labelStyle(.iconOnly).controlSize(.large).help(model.t("Open Cinder"))
+                    openMain
+                }.frame(minHeight: 30)
+                MusicMiniPlayer(model: model, transport: model.musicTransport)
+            } else {
+                burnIn
             }
-            HStack {
-                Label(output, systemImage: "speaker.wave.2")
-                    .lineLimit(1).truncationMode(.middle).help(output)
-                Spacer(minLength: 0)
-                Text(GainPolicy.display(gain)).monospacedDigit().fixedSize()
-            }.font(.callout).foregroundStyle(.secondary)
-            if let problem = model.error ?? (model.isLocked ? nil : model.musicProblem) {
-                Label(model.t(problem), systemImage: "exclamationmark.triangle")
-                    .font(.callout).lineLimit(2).help(model.t(problem))
-            }
-            PlaybackButtons(model: model)
         }
         .padding(18)
         .frame(width: 356)
@@ -115,6 +104,50 @@ struct CompactClock {
         .buttonStyle(PlaybackButtonStyle())
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
+    }
+
+    private var openMain: some View {
+        Button {
+            model.selectMusicTabIfNeeded()
+            openWindow(id: "main")
+            NSApp.activate()
+        } label: {
+            Label(model.t("Open Cinder"), systemImage: "arrow.up.left.and.arrow.down.right")
+        }.labelStyle(.iconOnly).controlSize(.large).help(model.t("Open Cinder"))
+    }
+
+    @ViewBuilder private var burnIn: some View {
+        let gain = model.checkingOutput ? GainPolicy.outputCheck(model.settings.gainDB) : model.settings.gainDB
+        let output = model.device?.name ?? model.t("Select an output device first.")
+        if !model.isLocked {
+            HStack {
+                MusicModePicker(model: model)
+                Spacer()
+                openMain
+            }
+        }
+        HStack(spacing: 14) {
+            if model.armed != nil {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    clock(CompactClock(model: model, now: context.date))
+                }
+            } else {
+                clock(CompactClock(model: model, now: .now))
+            }
+            Spacer(minLength: 0)
+            if model.isLocked { openMain }
+        }
+        HStack {
+            Label(output, systemImage: "speaker.wave.2")
+                .lineLimit(1).truncationMode(.middle).help(output)
+            Spacer(minLength: 0)
+            Text(GainPolicy.display(gain)).monospacedDigit().fixedSize()
+        }.font(.callout).foregroundStyle(.secondary)
+        if let problem = model.error ?? (model.isLocked ? nil : model.musicProblem) {
+            Label(model.t(problem), systemImage: "exclamationmark.triangle")
+                .font(.callout).lineLimit(2).help(model.t(problem))
+        }
+        PlaybackButtons(model: model)
     }
 
     private func clock(_ time: CompactClock) -> some View {
@@ -137,5 +170,18 @@ struct CompactClock {
         .accessibilityHint(Text(time.detail ?? ""))
         .accessibilityLabel(time.label)
         .accessibilityValue(Cycle.time(time.seconds))
+    }
+}
+
+private struct MusicRemaining: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var transport: MusicTransport
+
+    var body: some View {
+        let remaining = Cycle.time(CompactClock(model: model, now: .now).seconds)
+        Text("−" + remaining).monospacedDigit()
+            .accessibilityLabel(model.t("Remaining"))
+            .accessibilityValue(remaining)
+            .help(model.t("Remaining"))
     }
 }

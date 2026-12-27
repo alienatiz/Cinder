@@ -126,7 +126,7 @@ plan. Adjust session lengths, rests, signal, music, and gain in the main window;
 Lite uses the same settings. Opening the popup does not change your plan. Device
 and time controls are locked during playback or while waiting for a schedule.
 
-Click Cinder in the menu bar and choose **Music** to control your queue. Skip tracks,
+Choose **Music** in the menu bar or Compact Player (⌘5) to control your queue. Skip tracks,
 drag the timeline, pause, resume or stop. After stopping, choose **Quick Play** to return
 to burn-in. Music and burn-in continue when you close the window or press ⌘W. **Quit Cinder or ⌘Q** stops playback
 and cancels remaining schedules and plans. Choose **Open Cinder** in the menu bar

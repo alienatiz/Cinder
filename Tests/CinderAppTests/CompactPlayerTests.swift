@@ -82,6 +82,40 @@ final class CompactPlayerTests: XCTestCase {
         XCTAssertEqual(CompactClock(model: model, now: now).seconds, 3000)
     }
 
+    @MainActor func testCompactMusicControlsFollowQueueWithMainWindowClosed() async throws {
+        _ = NSApplication.shared
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        model.mainWindowVisible(false)
+        model.selectedUID = "test"
+        model.settings.musicSource = .preset
+        model.chooseMusicControls(true)
+        let player = model.musicTransport
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNotNil(player.source)
+        player.seek(8)
+        XCTAssertTrue(model.showsMusicControls)
+        XCTAssertEqual(player.position, 8)
+        XCTAssertTrue(player.canStop)
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            for theme in [nil, model.themes.last] {
+                model.chooseTheme(theme?.id ?? "system")
+                let host = NSHostingView(rootView: CompactPlayerView(model: model))
+                XCTAssertEqual(host.fittingSize.width, 356, accuracy: 1)
+                XCTAssertLessThan(host.fittingSize.height, 240)
+            }
+        }
+        player.stopPlayback()
+        XCTAssertEqual(player.position, 0)
+        XCTAssertFalse(player.canStop)
+        XCTAssertTrue(model.showsMusicControls)
+        model.chooseMusicControls(false)
+        XCTAssertFalse(model.showsMusicControls)
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertNil(model.sessionRecorder)
+    }
+
     @MainActor func testCompactControlsFitAllLanguagesAndThemes() {
         let app = NSApplication.shared
         let originalAppearance = app.appearance
