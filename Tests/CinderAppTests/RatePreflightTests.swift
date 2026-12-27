@@ -96,6 +96,92 @@ final class RatePreflightTests: XCTestCase {
         }
     }
 
+    @MainActor func testTemporaryRateRestoresThePriorModeAfterOnePlanOrCheck() {
+        fixture { model in
+            setRate(384000, on: model)
+            model.setCompatibility(true)
+            model.chooseTemporaryRate(48000)
+            XCTAssertEqual(model.outputPlan?.render, 48000)
+            XCTAssertEqual(model.musicOutputRate, 48000)
+            XCTAssertEqual(model.deviceRate, 384000)
+            model.checkOutput(.left)
+            model.chooseTemporaryRate(96000)
+            XCTAssertEqual(model.temporaryRate?.render, 48000)
+            model.stop()
+            XCTAssertNil(model.temporaryRate)
+            XCTAssertEqual(model.outputPlan?.render, 192000)
+            XCTAssertTrue(model.sessionHistory.records.isEmpty)
+
+            for outcome in [SessionOutcome.completed, .stopped, .failed, .deviceChanged, .appQuit] {
+                model.chooseTemporaryRate(96000)
+                model.beginSessionRecord()
+                model.state = .paused
+                model.chooseTemporaryRate(nil)
+                XCTAssertEqual(model.outputPlan?.render, 96000)
+                model.state = .idle
+                model.finishSessionRecord(outcome)
+                XCTAssertNil(model.temporaryRate)
+                XCTAssertTrue(model.compatibility)
+                XCTAssertEqual(model.outputPlan?.render, 192000)
+            }
+        }
+    }
+
+    @MainActor func testTemporaryRateFollowsOutputAndSchedule() {
+        fixture { model in
+            setRate(384000, on: model)
+            model.chooseTemporaryRate(44100)
+            XCTAssertNil(model.temporaryRate)
+            model.chooseTemporaryRate(48000)
+            model.settings.keepAwake = false
+            model.setSchedule()
+            model.chooseTemporaryRate(nil)
+            XCTAssertEqual(model.outputPlan?.render, 48000)
+            model.cancelSchedule()
+            XCTAssertNil(model.temporaryRate)
+            XCTAssertEqual(model.outputPlan?.render, 384000)
+            model.chooseTemporaryRate(96000)
+            model.selectedUID = ""
+            XCTAssertNil(model.temporaryRate)
+        }
+    }
+
+    @MainActor func testTemporaryRateSpansSplitRestsAndStopsOnCancellation() throws {
+        try fixture { model in
+            setRate(352800, on: model)
+            model.chooseTemporaryRate(88200)
+            let plan = PlaybackPlan(mode: .split40)
+            model.settings.playbackPlan = plan
+            model.planRun = try PlaybackPlanRun(plan: plan, customMinutes: 60, program: .pink)
+            model.beginSessionRecord()
+            model.planRun?.finishSession(at: .now)
+            model.armed = model.planRun?.nextStart
+            XCTAssertEqual(model.outputPlan?.render, 88200)
+            model.stop()
+            XCTAssertNil(model.temporaryRate)
+            XCTAssertEqual(model.outputPlan?.render, 352800)
+        }
+    }
+
+    @MainActor func testTemporaryMenuFitsTheOutputPanel() {
+        fixture { model in
+            for rate in [88200.0, 352800, 384000, 705600] {
+                setRate(rate, on: model)
+                for choice in [nil, model.temporaryChoices.first] {
+                    model.chooseTemporaryRate(choice)
+                    for language in ["en", "ko", "ja"] {
+                        model.language = language
+                        let host = NSHostingView(rootView: RateStatus(model: model))
+                        XCTAssertLessThanOrEqual(host.fittingSize.width, 480)
+                        XCTAssertLessThanOrEqual(host.fittingSize.height, 40)
+                        XCTAssertNotEqual(model.t("One run help"), "One run help")
+                    }
+                }
+                model.chooseTemporaryRate(nil)
+            }
+        }
+    }
+
     @MainActor func testKnownAndUnreportedRatesInAllLanguages() {
         fixture { model in
             for rate: Double? in [nil, 48000, 352800, 384000, 8000] {

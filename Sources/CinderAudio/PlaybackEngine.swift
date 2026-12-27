@@ -115,18 +115,21 @@ final class RenderKernel: @unchecked Sendable {
         try await startOutputChecks(device: device, gain: gain, checks: [check])
     }
 
-    public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck], compatibility: Bool = false) async throws {
-        try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo), compatibility: compatibility) { rate, _ in
+    public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck],
+                                  compatibility: Bool = false, temporary: PlaybackRate.Temporary? = nil) async throws {
+        try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo),
+                        compatibility: compatibility, temporary: temporary) { rate, _ in
             try RenderKernel(checkRate: rate, gain: gain, checks: checks)
         }
     }
 
     public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil,
                       offset: Double = 0, gainLimit: Double? = nil, goalDuration: Double? = nil,
-                      compatibility: Bool = false) async throws {
+                      compatibility: Bool = false, temporary: PlaybackRate.Temporary? = nil) async throws {
         try settings.validatePlayback()
         let local = settings.selectedProgram.usesMusic && settings.selectedMusicSource == .library
-        try await start(device: device, compatibility: compatibility, localFiles: local ? music : []) { sampleRate, seconds in
+        try await start(device: device, compatibility: compatibility, temporary: temporary,
+                        localFiles: local ? music : []) { sampleRate, seconds in
             let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
             try Task.checkCancellation()
             if let goalDuration, cinder_end_at(result.pointer, goalDuration) == 0 { throw CinderError.invalidDuration }
@@ -147,7 +150,7 @@ final class RenderKernel: @unchecked Sendable {
     }
 
     private func start(device: OutputDevice, requiresStereo: Bool = false, compatibility: Bool,
-                       localFiles: [String] = [],
+                       temporary: PlaybackRate.Temporary?, localFiles: [String] = [],
                        prepare: @Sendable @escaping (Double, Double) throws -> RenderKernel) async throws {
         shutdown()
         try AudioDevices.validate(device)
@@ -157,13 +160,15 @@ final class RenderKernel: @unchecked Sendable {
         let output = candidate.outputNode.outputFormat(forBus: 0)
         let deviceRate = output.sampleRate
         guard PlaybackRate(device: deviceRate) != nil else { throw CinderError.audio("Unsupported device rate") }
+        if let temporary, temporary.device != deviceRate { throw CinderError.deviceChanged }
         if requiresStereo, output.channelCount < 2 {
             throw CinderError.audio("This check requires stereo output.")
         }
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
             let seconds = try MusicLoader.duration(localFiles)
-            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility, musicSeconds: seconds) else {
+            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility,
+                                          musicSeconds: seconds, temporary: temporary) else {
                 throw CinderError.audio("Unsupported device rate")
             }
             let result = try prepare(plan.render, seconds)

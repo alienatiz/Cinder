@@ -11,18 +11,40 @@ public struct PlaybackRate: Equatable, Sendable {
         native.contains(rate) && rate > 192_000
     }
 
-    public init?(device: Double, compatibility: Bool = false, musicSeconds: Double = 0) {
+    private static func baseRate(_ device: Double) -> Double {
+        device.truncatingRemainder(dividingBy: 44_100) == 0 ? 44_100 : 48_000
+    }
+
+    /// Lower rates in the same clock family, independent of the driver's advertised modes.
+    public static func temporaryRates(for device: Double) -> [Double] {
+        guard (native.lowerBound...768_000).contains(device) else { return [] }
+        let base = baseRate(device)
+        guard device.truncatingRemainder(dividingBy: base) == 0 else { return [] }
+        return [base, base * 2, base * 4, base * 8].filter { $0 < device }
+    }
+
+    public struct Temporary: Equatable, Sendable {
+        public let device: Double
+        public let render: Double
+
+        public init?(device: Double, render: Double) {
+            guard PlaybackRate.temporaryRates(for: device).contains(render) else { return nil }
+            self.device = device
+            self.render = render
+        }
+    }
+
+    public init?(device: Double, compatibility: Bool = false, musicSeconds: Double = 0,
+                 temporary: Temporary? = nil) {
+        if let temporary, temporary.device != device { return nil }
         guard (Self.native.lowerBound...768_000).contains(device), (0...600).contains(musicSeconds) else { return nil }
         self.device = device
-        var source = device
-        if device > Self.native.upperBound || (compatibility && Self.offersChoice(device)) {
-            source /= 2
-        }
+        let half = device > Self.native.upperBound || (compatibility && Self.offersChoice(device))
+        var source = temporary?.render ?? (half ? device / 2 : device)
         // Keep a long local playlist within the same cache budget, including on
         // 44.1 kHz-family DACs. The mixer converts to the existing output clock.
         if source * musicSeconds > Double(Self.musicFrameLimit) {
-            let base: Double = device.truncatingRemainder(dividingBy: 44100) == 0 ? 44100 : 48000
-            source = base
+            source = Self.baseRate(device)
             while source * 2 <= device && source * 2 * musicSeconds <= Double(Self.musicFrameLimit) {
                 source *= 2
             }

@@ -50,6 +50,7 @@ extension AppModel {
             if outcome != .appQuit { finishedSession = record }
             notificationTask = Task { [weak self] in await self?.deliverSessionNotification(record) }
         }
+        restoreRate()
         sessionRecorder = nil; saveSessionHistory()
     }
     func saveSessionHistory() {

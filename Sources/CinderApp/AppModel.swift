@@ -29,11 +29,31 @@ import CinderStorage
     }
     @Published var devices: [OutputDevice] = []
     @Published var selectedUID = "" {
-        didSet { if selectedUID != oldValue { compatibility = false } }
+        didSet {
+            if selectedUID != oldValue {
+                compatibility = false
+                restoreRate()
+            }
+        }
+    }
+    @Published private(set) var temporaryRate: PlaybackRate.Temporary?
+    var temporaryChoices: [Double] {
+        guard let plan = playbackRate(for: settings, automatic: true) else { return [] }
+        return PlaybackRate.temporaryRates(for: plan.device).filter { $0 <= plan.render }
+    }
+    func chooseTemporaryRate(_ rate: Double?) {
+        guard !isLocked else { return }
+        guard let rate else { restoreRate(); return }
+        guard let deviceRate, temporaryChoices.contains(rate) else { return }
+        temporaryRate = PlaybackRate.Temporary(device: deviceRate, render: rate)
+    }
+    func restoreRate() {
+        if temporaryRate != nil { temporaryRate = nil }
     }
     @Published private(set) var compatibility = false
     func setCompatibility(_ enabled: Bool) {
         guard !isLocked, let deviceRate, PlaybackRate.offersChoice(deviceRate) else { return }
+        restoreRate()
         compatibility = enabled
     }
     @Published var tab = 0 { didSet { armTimer(); if !spectrumVisible { resetSpectrum() } } }
@@ -222,6 +242,10 @@ import CinderStorage
         monitor.watchRate(of: device) { [weak self] in self?.refreshOutputInfo() }
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
+        if let temporaryRate, temporaryRate.device != deviceRate {
+            if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
+            restoreRate()
+        }
     }
     var deviceRate: Double? {
         guard device != nil else { return nil }
@@ -231,7 +255,7 @@ import CinderStorage
         guard let deviceRate else { return nil }
         let local = !checkingOutput && settings.selectedProgram.usesMusic && settings.selectedMusicSource == .library
         return PlaybackRate(device: deviceRate, compatibility: !automatic && compatibility,
-                            musicSeconds: local ? musicSeconds : 0)
+                            musicSeconds: local ? musicSeconds : 0, temporary: automatic ? nil : temporaryRate)
     }
     var outputPlan: PlaybackRate? { playbackRate(for: settings) }
     // Some drivers omit their nominal rate. The selected output node is authoritative at start.
@@ -301,9 +325,11 @@ import CinderStorage
         outputCheckTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
             do {
-                try await audio.startOutputChecks(device: device, gain: gain, checks: checks, compatibility: compatibility)
+                try await audio.startOutputChecks(device: device, gain: gain, checks: checks,
+                                                  compatibility: compatibility, temporary: temporaryRate)
                 try Task.checkCancellation()
                 refreshOutputInfo()
+                try Task.checkCancellation()
                 let deadline = ContinuousClock.now + .seconds(checkDuration + 3)
                 while !Task.isCancelled {
                     let sample = audio.snapshot()
@@ -333,6 +359,7 @@ import CinderStorage
         audio.shutdown()
         outputCheckSeconds = nil
         outputChecks = []
+        restoreRate()
         checkDisplay.update(AudioSnapshot())
         resetSpectrum()
     }
@@ -373,9 +400,10 @@ import CinderStorage
                 } else { presetURL = nil }
                 try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
                                       offset: position.elapsed, gainLimit: gainLimit, goalDuration: goalDuration,
-                                      compatibility: compatibility)
+                                      compatibility: compatibility, temporary: temporaryRate)
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 refreshOutputInfo()
+                guard ticket == sessionGeneration else { return }
                 state = .playing
                 updateSessionRecord(snapshot: audio.snapshot(), force: true)
                 if repeatAnchor != nil { scheduleMessage = t("Scheduled session started.") }
@@ -538,6 +566,7 @@ import CinderStorage
         }
     }
     func fail(_ failure: Error) {
+        restoreRate()
         if checkingOutput {
             endOutputCheck()
             error = t(failure.localizedDescription)

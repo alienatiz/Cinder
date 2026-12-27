@@ -82,6 +82,7 @@ source clock independently of the device. For outputs over 384 and up to 768 kHz
 or by request above 192 kHz, the source runs at half the device rate. Long
 playlists can lower this further to fit the 256 MB stereo PCM cache. The main
 mixer converts to the current output clock. The device rate is never written.
+A one-run rate selection is tied to the selected output and clock. It overrides the mode in memory for one plan or check, including split rests. A clock change invalidates the choice. The engine rechecks the output before starting.
 Mac/DAC reference profiles
 are presented separately and are not detected hardware capabilities. Quick Play's Output
 details action and ⌘3 open the same tab. Session history lives inside Settings;

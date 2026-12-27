@@ -146,11 +146,14 @@ struct RateStatus: View {
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
         } else if let plan = model.outputPlan {
             let automatic = model.playbackRate(for: model.settings, automatic: true)
-            let offerChoice = PlaybackRate.offersChoice(plan.device) && automatic?.converted == false
+            let temporary = model.temporaryRate != nil
+            let offerChoice = !temporary && PlaybackRate.offersChoice(plan.device) && automatic?.converted == false
             let render = model.renderSampleRate ?? plan.render
             let converted = render != plan.device
             HStack(spacing: 6) {
-                if offerChoice {
+                if temporary {
+                    Label(model.t("Temporary rate"), systemImage: "timer")
+                } else if offerChoice {
                     GlassSegmentedPicker(label: model.t("Playback processing"), id: "rate-mode",
                                          values: [false, true], selection: Binding(
                                             get: { model.compatibility }, set: { model.setCompatibility($0) }
@@ -161,13 +164,46 @@ struct RateStatus: View {
                           systemImage: converted ? "arrow.right.arrow.left" : "checkmark.circle")
                 }
                 InfoHint(summary: model.t("Rate tooltip"),
-                         text: model.t(offerChoice ? "Rate mode help" : (converted ? "Automatic rate help" : "Matched rate help")))
+                         text: model.t(temporary ? "One run help" : offerChoice ? "Rate mode help" :
+                                       (converted ? "Automatic rate help" : "Matched rate help")))
+                Spacer(minLength: 0)
                 if converted {
-                    Spacer(minLength: 0)
                     let path = AppModel.sampleRateText(render) + " → " + AppModel.sampleRateText(plan.device)
                     Text(path).monospacedDigit().lineLimit(1).help(path)
                         .accessibilityLabel(Text(String(format: model.t("Rate path"), AppModel.sampleRateText(render),
                                                       AppModel.sampleRateText(plan.device))))
+                }
+                let choices = model.temporaryChoices
+                if temporary || !choices.isEmpty {
+                    Menu {
+                        Text(model.t("One run label"))
+                        ForEach(choices, id: \.self) { rate in
+                            Button { model.chooseTemporaryRate(rate) } label: {
+                                let title = AppModel.sampleRateText(rate)
+                                if model.temporaryRate?.render == rate {
+                                    Label(title, systemImage: "checkmark")
+                                } else {
+                                    Text(title)
+                                }
+                            }
+                        }
+                        if temporary {
+                            Divider()
+                            Button(model.t("Restore rate")) { model.chooseTemporaryRate(nil) }
+                        }
+                    } label: {
+                        if temporary {
+                            Text(model.t("Change rate"))
+                        } else if converted {
+                            Label(model.t("One run label"), systemImage: "slider.horizontal.3").labelStyle(.iconOnly)
+                        } else {
+                            Text(model.t("Temporary rate"))
+                        }
+                    }
+                    .fixedSize()
+                    .help(model.t("One run help"))
+                    .accessibilityLabel(model.t("One run label"))
+                    .disabled(model.isLocked)
                 }
             }
             .font(.callout)

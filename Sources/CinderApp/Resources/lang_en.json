@@ -1,4 +1,9 @@
 {
+  "Change rate": "Change",
+  "Restore rate": "Restore previous mode",
+  "Temporary rate": "This run only",
+  "One run help": "Choose Cinder’s rate for the next plan or output check. The previous mode returns when it ends. The DAC stays at its current rate. Long playlists may need a lower rate.",
+  "One run label": "Internal rate for one run",
   "Automatic rate help": "Cinder lowers its internal rate when the output exceeds 384 kHz or decoded music would exceed 256 MB. The Mac mixer converts the signal to the DAC rate.",
   "Rate mode help": "Match device uses the DAC rate. Compatibility renders at half that rate and uses the Mac mixer for output. The DAC setting stays unchanged. Switching outputs resets this choice.",
   "Rate path": "Cinder %@ to output %@",

@@ -53,6 +53,7 @@ extension AppModel {
         }
     }
     func cancelSchedule() {
+        if armed != nil { restoreRate() }
         if planRun?.nextStart != nil { finishSessionRecord(.stopped) }
         scheduleTicker.stop(); armed = nil
         planRun?.cancel()
