@@ -8,6 +8,8 @@ public struct ReleaseUpdate: Equatable, Sendable {
     public let filename: String
     public let size: Int64
     public let digest: String?
+    public var build: String?
+    public var displayVersion: String { build.map { "\(version) (\($0))" } ?? version }
     public var page: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/tag/\(tag)")! }
     public var download: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/download/\(tag)/\(filename)")! }
 }
@@ -34,6 +36,7 @@ public struct ReleaseLookup: Sendable {
     public static let releases = URL(string: "https://github.com/alienatiz/Cinder/releases")!
 
     private let version: String
+    private let build: String
     private let revision: String
     private let timestamp: Date?
     private let package: String
@@ -41,6 +44,7 @@ public struct ReleaseLookup: Sendable {
     public init() {
         let info = Bundle.main.infoDictionary
         version = Identity.version
+        build = Identity.build
         revision = info?["CinderSourceRevision"] as? String ?? ""
         timestamp = (info?["CinderSourceTimestamp"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
         #if arch(arm64)
@@ -50,8 +54,9 @@ public struct ReleaseLookup: Sendable {
         #endif
     }
 
-    init(version: String, revision: String, timestamp: Date?, package: String) {
+    init(version: String, revision: String, timestamp: Date?, package: String, build: String = Identity.build) {
         self.version = version
+        self.build = build
         self.revision = revision
         self.timestamp = timestamp
         self.package = package
@@ -72,10 +77,10 @@ public struct ReleaseLookup: Sendable {
         decoder.dateDecodingStrategy = .iso8601
         let entries = try decoder.decode([Entry].self, from: data)
         let pattern = channel == .dev
-            ? #"^test-([0-9]+\.[0-9]+\.[0-9]+)-dev-([a-f0-9]{7})$"#
+            ? #"^test-([0-9]+\.[0-9]+\.[0-9]+)-dev-(?:([0-9]+\.[0-9]+\.[0-9]+)-)?[a-f0-9]{7}$"#
             : #"^v([0-9]+\.[0-9]+\.[0-9]+)$"#
         let regex = try NSRegularExpression(pattern: pattern)
-        var candidates: [(entry: Entry, base: String)] = []
+        var candidates: [(entry: Entry, base: String, build: String?)] = []
         for entry in entries where !entry.draft && entry.published_at != nil && entry.prerelease == (channel == .dev) {
             let tag = entry.tag_name
             let range = NSRange(tag.startIndex..., in: tag)
@@ -86,11 +91,15 @@ public struct ReleaseLookup: Sendable {
                       entry.target_commitish.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
                 else { continue }
             }
-            candidates.append((entry, String(tag[base])))
+            let number = channel == .dev ? Range(match.range(at: 2), in: tag).map { String(tag[$0]) } : nil
+            candidates.append((entry, String(tag[base]), number))
         }
-        guard let (entry, base) = candidates.max(by: {
-            if $0.base == $1.base { return $0.entry.created_at < $1.entry.created_at }
-            return $0.base.compare($1.base, options: .numeric) == .orderedAscending
+        guard let (entry, base, number) = candidates.max(by: {
+            if $0.base != $1.base { return $0.base.compare($1.base, options: .numeric) == .orderedAscending }
+            if $0.build != $1.build {
+                return ($0.build ?? "").compare($1.build ?? "", options: .numeric) == .orderedAscending
+            }
+            return $0.entry.created_at < $1.entry.created_at
         }), let published = entry.published_at else { return .noRelease }
 
         let installed = String(version.prefix { $0 != "-" })
@@ -100,8 +109,13 @@ public struct ReleaseLookup: Sendable {
             if channel == .stable {
                 guard version != installed else { return .current }
             } else {
-                guard version != installed, entry.target_commitish != revision,
-                      let timestamp, entry.created_at > timestamp else { return .current }
+                guard version != installed, entry.target_commitish != revision else { return .current }
+                if let number {
+                    guard number.compare(build, options: .numeric) == .orderedDescending else { return .current }
+                } else {
+                    // Legacy tags have only the source revision.
+                    guard let timestamp, entry.created_at > timestamp else { return .current }
+                }
             }
         }
         let remote = channel == .dev ? "\(base)-dev" : base
@@ -111,6 +125,6 @@ public struct ReleaseLookup: Sendable {
         guard let asset = entry.assets.first(where: { $0.name == filename && $0.state == "uploaded" && $0.size > 0 })
         else { return .incompatible }
         return .available(ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
-                                        filename: filename, size: asset.size, digest: asset.digest))
+                                        filename: filename, size: asset.size, digest: asset.digest, build: number))
     }
 }

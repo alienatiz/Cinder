@@ -54,16 +54,17 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
 ```
 
-The draft title uses the public version and preparation time in UTC.
+The draft title uses the public version followed by `CFBundleVersion` in
+parentheses. Increment `BUILD_VERSION` and `Identity.build` together before
+preparing a new test distribution. Keep one changelog per public version.
 `Tools/Prerelease.py` fills in the download table from the workflow's package
 names and includes the English, Korean and Japanese summaries for that version.
-Before publishing, replace the timestamp in the title with a short topic,
-check the publication date in the body and review the changes against the
+Before publishing, check the publication date and review the changes against the
 previous test. Keep the same sections, signing notice and support limits.
 Changes to the draft template do not modify published releases.
 
-The tag uses the base version, branch and seven-character commit hash.
-For example, `test-1.0.0-dev-47c362d` targets the full commit used for the
+The tag uses the base version, branch, bundle build and seven-character commit hash.
+For example, `test-1.0.0-dev-5.3.0-abcdef0` targets the full commit used for the
 packages. The app retains its public version, currently `1.0.0-dev`, on the
 `dev` channel. The footer links to the source commit and test logs.
 
@@ -120,10 +121,11 @@ to the installed app's channel: `stable` for stable builds and `dev` for develop
 and validation builds.
 
 Opening Updates or changing channels checks public GitHub Releases. Development
-uses published `test-X.Y.Z-dev-<sha>` pre-releases. Stable uses only published
+uses published `test-X.Y.Z-dev-<build>-<sha>` pre-releases. Stable uses only published
 `vX.Y.Z` releases. Drafts and Actions artifacts are excluded. For development
-releases sharing a public version, the app compares source commit timestamps
-and excludes its own revision. A stable release takes precedence over the same
+releases sharing a public version, the app compares bundle builds numerically
+and excludes its own revision. Older tags without a build use the source commit
+timestamp. A stable release takes precedence over the same
 development version. A channel change never installs or restarts the app.
 
 **Download DMG** requests the matching release asset only on demand. Cinder checks

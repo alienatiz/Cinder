@@ -17,7 +17,7 @@ class PrereleaseTests(unittest.TestCase):
         history = json.loads((ROOT / 'Sources/CinderApp/Resources/changelog.json').read_text())
         release = history['releases'][0]
         sha = 'a' * 40
-        tag = 'test-' + version.split('-')[0] + '-dev-' + sha[:7]
+        tag = 'test-' + version.split('-')[0] + '-dev-' + internal + '-' + sha[:7]
         prefix = f'Cinder-staging-{version}-{sha[:7]}'
         for intel in ('', prefix + '-x86_64-experimental'):
             with self.subTest(intel=bool(intel)):
@@ -29,7 +29,7 @@ class PrereleaseTests(unittest.TestCase):
                 self.assertIn(f'**Cinder {version}**', body)
                 self.assertNotRegex(body, r'(?i)(?:build|빌드|ビルド)\s*\d+')
                 if internal != version.split('-')[0]:
-                    self.assertNotIn(internal, body)
+                    self.assertNotIn(internal, re.sub(r'https://[^ )]+', '', body))
                 self.assertEqual('Intel' in body, bool(intel))
                 self.assertEqual(body.count('/releases/download/'), 4 if intel else 2)
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):

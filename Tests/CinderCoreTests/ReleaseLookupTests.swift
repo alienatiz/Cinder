@@ -3,8 +3,9 @@ import XCTest
 
 final class ReleaseLookupTests: XCTestCase {
     private func entry(_ version: String = "1.0.0", sha: String? = "bbbbbbb", date: Int = 20,
-                       package: String = "arm64", draft: Bool = false) -> [String: Any] {
-        let tag = sha.map { "test-\(version)-dev-\($0)" } ?? "v\(version)"
+                       package: String = "arm64", draft: Bool = false, build: String? = nil) -> [String: Any] {
+        let number = build.map { $0 + "-" } ?? ""
+        let tag = sha.map { "test-\(version)-dev-\(number)\($0)" } ?? "v\(version)"
         let prefix = sha.map { "Cinder-staging-\(version)-dev-\($0)" } ?? "Cinder-v\(version)"
         return ["tag_name": tag, "target_commitish": sha.map { $0 + String(repeating: "0", count: 33) } ?? "main",
                 "prerelease": sha != nil, "draft": draft, "created_at": "2026-11-\(date)T00:00:00Z",
@@ -15,7 +16,8 @@ final class ReleaseLookupTests: XCTestCase {
     private func check(_ items: [[String: Any]], _ channel: UpdateChannel = .dev,
                        version: String = "1.0.0-dev", package: String = "arm64") throws -> ReleaseStatus {
         let lookup = ReleaseLookup(version: version, revision: String(repeating: "a", count: 7) + String(repeating: "0", count: 33),
-                                   timestamp: ISO8601DateFormatter().date(from: "2026-11-15T00:00:00Z"), package: package)
+                                   timestamp: ISO8601DateFormatter().date(from: "2026-11-15T00:00:00Z"),
+                                   package: package, build: "5.3.0")
         return try lookup.status(JSONSerialization.data(withJSONObject: items), channel: channel)
     }
 
@@ -29,6 +31,17 @@ final class ReleaseLookupTests: XCTestCase {
         XCTAssertEqual(try check([entry(date: 15)]), .current)
         XCTAssertEqual(try check([entry()], version: "1.0.0"), .current)
         XCTAssertEqual(try check([entry("0.9.9")]), .current)
+    }
+
+    func testBundleBuildOrderWinsOverDateAndLegacyTags() throws {
+        XCTAssertEqual(Identity.displayVersion, "\(Identity.version) (\(Identity.build))")
+        XCTAssertEqual(try check([entry(build: "5.2.0")]), .current)
+        XCTAssertEqual(try check([entry(build: "5.3.0")]), .current)
+        let releases = [entry(date: 21), entry(build: "5.9.0"), entry(sha: "ddddddd", date: 10, build: "5.10.0")]
+        guard case .available(let update) = try check(releases) else { return XCTFail() }
+        XCTAssertEqual(update.displayVersion, "1.0.0-dev (5.10.0)")
+        XCTAssertEqual(update.filename, "Cinder-staging-1.0.0-dev-ddddddd-arm64.dmg")
+        XCTAssertEqual(try check([entry(build: "5.10")]), .noRelease)
     }
 
     func testStableIsSeparateAndUsesNumericOrdering() throws {

@@ -26,7 +26,7 @@ struct RootView: View {
                         EarphoneButton(model: model)
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
                     } else {
-                        Text("v\(Identity.version)").font(.callout).foregroundStyle(.secondary)
+                        Text(Identity.displayVersion).font(.callout).foregroundStyle(.secondary)
                         InfoHint(summary: model.t("Development tooltip"), text: model.t("Development help"))
                     }
                 }

@@ -73,7 +73,7 @@ def validate(source=ROOT):
         if b'\r' in file.read_bytes():raise ValueError(f'Shell script must use LF: {file.name}')
     for file in ['Setup-Mac.command','Check-Xcode.command','Build-App.command','Build-DMG.command','Build-PKG.command','DEVELOPMENT.md']:
         if not (source/file).is_file():raise ValueError(f'Missing development entry point: {file}')
-    return {'version':version,'checks':['identity','deployment','Info.plist','app icon','translations','changelog','seven music hashes','portable code paths','shell line endings','development entry points'],
+    return {'version':version,'build':identity['BUILD_VERSION'],'checks':['identity','deployment','Info.plist','app icon','translations','changelog','seven music hashes','portable code paths','shell line endings','development entry points'],
             'native_build_executed':False}
 
 if __name__=='__main__':

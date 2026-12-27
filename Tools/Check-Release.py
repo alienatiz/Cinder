@@ -14,11 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION_PATTERN = r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(dev(?:\.(0|[1-9]\d*))?|(?:alpha|beta|rc)\.(0|[1-9]\d*)))?'
 
 
-def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_release=False,
+def build_plan(version, ref, event, base_ref, sha, on_main=False, *, build, test_release=False,
                intel_experimental=False):
     match = re.fullmatch(VERSION_PATTERN, version)
     if not match or not re.fullmatch(r'[0-9a-f]{40}', sha):
         raise ValueError('Invalid version or commit identity')
+    if not re.fullmatch(r'[1-9][0-9]{0,3}\.(?:0|[1-9][0-9]?)\.(?:0|[1-9][0-9]?)', build):
+        raise ValueError('Expected a three-component CFBundleVersion')
     prerelease = match.group(4) is not None
     if ref.startswith('refs/tags/'):
         if event not in {'push', 'workflow_dispatch'}:
@@ -48,7 +50,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
                    'review' if event == 'pull_request' else
                    'dev' if branch == 'dev' else 'candidate')
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
-    result = {'version': version, 'channel': channel, 'artifact': artifact}
+    result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
     if intel_experimental:
         if event != 'workflow_dispatch' or ref != 'refs/heads/dev':
             raise ValueError('Intel experimental packages require a manual dev build')
@@ -57,7 +59,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
         if event != 'workflow_dispatch' or ref != 'refs/heads/dev':
             raise ValueError('Test release drafts require a manual dev build')
         release_version = '.'.join(match.group(1, 2, 3))
-        result['test_tag'] = f'test-{release_version}-{branch}-{sha[:7]}'
+        result['test_tag'] = f'test-{release_version}-{branch}-{build}-{sha[:7]}'
     return result
 
 
@@ -78,7 +80,8 @@ def main():
     spec = importlib.util.spec_from_file_location('source_validation', ROOT / 'Tools/Validate-Source.py')
     validator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(validator)
-    version = validator.validate(ROOT)['version']
+    identity = validator.validate(ROOT)
+    version = identity['version']
     check_tracked_files(git('ls-files', '-z').split('\0'))
     ref = os.environ.get('GITHUB_REF') or git('symbolic-ref', 'HEAD')
     sha = git('rev-parse', 'HEAD')
@@ -90,6 +93,7 @@ def main():
         ).returncode == 0
     result = build_plan(version, ref, os.environ.get('GITHUB_EVENT_NAME', 'local'),
                         os.environ.get('GITHUB_BASE_REF', ''), sha, on_main,
+                        build=identity['build'],
                         test_release=os.environ.get('CINDER_TEST_RELEASE') == 'true',
                         intel_experimental=os.environ.get('CINDER_INTEL_EXPERIMENTAL') == 'true')
     output = ''.join(f'{key}={value}\n' for key, value in result.items())

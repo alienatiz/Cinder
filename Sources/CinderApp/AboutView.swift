@@ -12,7 +12,7 @@ struct AboutView: View {
                         .resizable().frame(width: 76, height: 76).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Identity.name).font(.title.weight(.semibold))
-                        Text(Identity.version).monospacedDigit().foregroundStyle(.secondary).textSelection(.enabled)
+                        Text(Identity.displayVersion).monospacedDigit().foregroundStyle(.secondary).textSelection(.enabled)
                     }
                 }
                 Text(model.t("Cinder introduction"))

@@ -26,7 +26,7 @@ struct UpdateSettingsView: View {
             }
             Panel(title: model.t("Installed app")) {
                 Text(Identity.name).font(.title3.weight(.semibold))
-                Text(Identity.version)
+                Text(Identity.displayVersion)
                     .monospaced().textSelection(.enabled)
                 Divider()
                 UpdateResultView(model: model, updates: model.updates)
@@ -63,7 +63,7 @@ private struct UpdateResultView: View {
             case .result(.available(let update)):
                 Label(model.t("Update available"), systemImage: "arrow.down.circle").font(.headline)
                 HStack {
-                    Text(update.version).monospaced()
+                    Text(update.displayVersion).monospaced()
                     Text(update.published, style: .date)
                 }
                 download(update)
