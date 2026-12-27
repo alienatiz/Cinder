@@ -21,9 +21,12 @@ extension AppModel {
 }
 
 extension MenuBarDisplay {
+    var showsText: Bool { self != .icon && self != .ring }
+
     var label: String {
         switch self {
         case .icon: "Icon only"
+        case .ring: "Progress ring"
         case .elapsed: "Elapsed time"
         case .remaining: "Remaining session time"
         case .progress: "Session progress"
@@ -37,7 +40,7 @@ struct MenuBarReading: Equatable {
     let value: String
 
     @MainActor init?(model: AppModel, elapsed: Int, now: Date) {
-        guard !model.checkingOutput, model.menuBarDisplay != .icon else { return nil }
+        guard !model.checkingOutput, model.menuBarDisplay.showsText else { return nil }
         if let next = model.planRun?.nextStart {
             title = model.t("Next session")
             value = Cycle.time(ceil(max(0, next.timeIntervalSince(now))))
@@ -50,7 +53,7 @@ struct MenuBarReading: Equatable {
             let duration = max(1, Int(model.sessionDurationSeconds))
             let position = min(duration, max(0, elapsed))
             switch model.menuBarDisplay {
-            case .icon: return nil
+            case .icon, .ring: return nil
             case .elapsed: value = Cycle.time(Double(position))
             case .remaining: value = Cycle.time(Double(duration - position))
             case .progress: value = "\(position * 100 / duration)%"
@@ -73,7 +76,7 @@ struct MenuBarReading: Equatable {
 
     var body: some View {
         Group {
-            if model.menuBarDisplay != .icon, model.planRun?.nextStart != nil {
+            if model.menuBarDisplay.showsText, model.planRun?.nextStart != nil {
                 ScheduleCountdown(display: model.scheduleDisplay) { now in label(at: now) }
             } else {
                 label(at: .now)
@@ -88,9 +91,16 @@ struct MenuBarReading: Equatable {
     private func label(at now: Date) -> some View {
         let status = model.menuBarStatus(elapsed: elapsed)
         let reading = MenuBarReading(model: model, elapsed: elapsed, now: now)
-        let detail = status.label + (reading.map { " · " + $0.title + " " + $0.value } ?? "")
+        let ring = MenuBarRing(model: model, elapsed: elapsed)
+        let value = ring.map { model.t("Session progress") + " " + String($0.percent) + "%" }
+            ?? reading.map { $0.title + " " + $0.value }
+        let detail = status.label + (value.map { " · " + $0 } ?? "")
         return HStack(spacing: 4) {
-            Image(systemName: status.symbol)
+            if let ring {
+                Image(nsImage: ring.image).renderingMode(.template)
+            } else {
+                Image(systemName: status.symbol)
+            }
             if let reading { Text(verbatim: reading.value).monospacedDigit() }
         }
         .fixedSize()

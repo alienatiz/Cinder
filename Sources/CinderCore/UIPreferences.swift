@@ -1,7 +1,7 @@
 import Foundation
 
 public enum MenuBarDisplay: String, Codable, CaseIterable, Sendable {
-    case icon, elapsed, remaining, progress, finish
+    case icon, ring, elapsed, remaining, progress, finish
 }
 
 public struct UIPreferences: Codable, Equatable {
