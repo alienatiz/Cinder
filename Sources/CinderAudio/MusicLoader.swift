@@ -18,7 +18,7 @@ final class PreparedSamples: RandomAccessCollection {
     func distance(from start: Int, to end: Int) -> Int { end - start }
     private var ownsMemory = true
     init(capacity: Int) throws {
-        guard (0...32_000_000).contains(capacity) else { throw CinderError.audio("Music buffers exceed 256 MB.") }
+        guard (0...PlaybackRate.musicFrameLimit).contains(capacity) else { throw CinderError.audio("Music buffers exceed 256 MB.") }
         guard let memory = calloc(Swift.max(1, capacity), MemoryLayout<Float>.size) else { throw CinderError.audio("Cannot allocate music conversion buffers.") }
         pointer = memory.assumingMemoryBound(to: Float.self); self.capacity = capacity
     }
@@ -68,12 +68,12 @@ public enum MusicLoader {
         return total
     }
     // Tests and playback use the same owned buffers; no array-copy convenience path.
-    static func prepareOwned(_ paths: [String], rate: Double) throws -> (PreparedSamples, PreparedSamples) {
+    static func prepareOwned(_ paths: [String], rate: Double, measuredDuration: Double? = nil) throws -> (PreparedSamples, PreparedSamples) {
         guard rate.isFinite, PlaybackRate.native.contains(rate) else { throw CinderError.audio("Unsupported output format.") }
         try Task.checkCancellation()
-        let seconds = try duration(paths)
-        guard seconds * rate * 8 <= 256_000_000 else { throw CinderError.audio("Music buffers exceed 256 MB. Use shorter music or a lower output sample rate.") }
-        let capacity = min(32_000_000, Int(ceil(seconds * rate)) + 4096 * paths.count)
+        let seconds = try measuredDuration ?? duration(paths)
+        guard (0...600).contains(seconds), seconds * rate <= Double(PlaybackRate.musicFrameLimit) else { throw CinderError.audio("Music buffers exceed 256 MB. Use shorter music or a lower output sample rate.") }
+        let capacity = min(PlaybackRate.musicFrameLimit, Int(ceil(seconds * rate)) + 4096 * paths.count)
         var left = try PreparedSamples(capacity: capacity), right = try PreparedSamples(capacity: capacity)
         for path in paths {
             try Task.checkCancellation()

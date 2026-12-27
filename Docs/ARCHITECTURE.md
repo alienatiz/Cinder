@@ -77,7 +77,12 @@ shared device and gain controls, live meters, and gain presets. Device details
 are a read-only Core Audio snapshot refreshed on selection, device-list refresh,
 opening Output or a nominal sample rate notification. No device reads run in the render callback. Unsupported metadata
 remains unknown. Physical channel counts and supported rate ranges describe the
-driver, while Cinder renders stereo at 32–384 kHz. Mac/DAC reference profiles
+driver, while Cinder renders stereo at 32–384 kHz. PlaybackRate chooses the
+source clock independently of the device. For outputs over 384 and up to 768 kHz,
+or by request above 192 kHz, the source runs at half the device rate. Long
+playlists can lower this further to fit the 256 MB stereo PCM cache. The main
+mixer converts to the current output clock. The device rate is never written.
+Mac/DAC reference profiles
 are presented separately and are not detected hardware capabilities. Quick Play's Output
 details action and ⌘3 open the same tab. Session history lives inside Settings;
 its storage, capture, search, and export are unchanged. History pages show three

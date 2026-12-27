@@ -27,9 +27,9 @@ final class RenderKernel: @unchecked Sendable {
         }
         self.pointer = pointer
     }
-    func loadMusic(_ music: [String], rate: Double) throws {
+    func loadMusic(_ music: [String], rate: Double, seconds: Double) throws {
         if !music.isEmpty {
-            let (left, right) = try MusicLoader.prepareOwned(music, rate: rate)
+            let (left, right) = try MusicLoader.prepareOwned(music, rate: rate, measuredDuration: seconds)
             try Task.checkCancellation()
             guard cinder_music_take(pointer, left.pointer, right.pointer, UInt32(left.count)) != 0 else { throw CinderError.audio("Cannot prepare music buffer.") }
             left.transferOwnership(); right.transferOwnership()
@@ -44,6 +44,18 @@ final class RenderKernel: @unchecked Sendable {
         }
         left.transferOwnership(); right.transferOwnership()
     }
+    // The main mixer converts its input to the existing output format. Never
+    // set the output node's hardware rate or insert work in the render callback.
+    func connect(to engine: AVAudioEngine, plan: PlaybackRate) throws -> AVAudioSourceNode {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: plan.render, channels: 2) else {
+            throw CinderError.audio("Unsupported output format.")
+        }
+        let node = makeSourceNode(format: format)
+        engine.attach(node)
+        try AudioEngineCompatibility.connect(node, to: engine.mainMixerNode, in: engine, format: format)
+        return node
+    }
+
     // Construct outside MainActor so the audio callback never inherits UI actor
     // isolation. Capturing the owner keeps PCM alive until the node is released.
     func makeSourceNode(format: AVAudioFormat) -> AVAudioSourceNode {
@@ -94,7 +106,7 @@ final class RenderKernel: @unchecked Sendable {
     /// The stereo source format of the running session, independent of the device's nominal rate.
     public var renderSampleRate: Double? { engine == nil ? nil : rate }
     private var generation = 0
-    private var preparation: Task<RenderKernel, Error>?
+    private var preparation: Task<(RenderKernel, PlaybackRate), Error>?
     private var notification: NSObjectProtocol?
     public var configurationChanged: (() -> Void)?
     public init() {}
@@ -103,16 +115,18 @@ final class RenderKernel: @unchecked Sendable {
         try await startOutputChecks(device: device, gain: gain, checks: [check])
     }
 
-    public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck]) async throws {
-        try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo)) { rate in
+    public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck], compatibility: Bool = false) async throws {
+        try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo), compatibility: compatibility) { rate, _ in
             try RenderKernel(checkRate: rate, gain: gain, checks: checks)
         }
     }
 
     public func start(device: OutputDevice, settings: SessionSettings, music: [String] = [], presetURL: URL? = nil,
-                      offset: Double = 0, gainLimit: Double? = nil, goalDuration: Double? = nil) async throws {
+                      offset: Double = 0, gainLimit: Double? = nil, goalDuration: Double? = nil,
+                      compatibility: Bool = false) async throws {
         try settings.validatePlayback()
-        try await start(device: device) { sampleRate in
+        let local = settings.selectedProgram.usesMusic && settings.selectedMusicSource == .library
+        try await start(device: device, compatibility: compatibility, localFiles: local ? music : []) { sampleRate, seconds in
             let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
             try Task.checkCancellation()
             if let goalDuration, cinder_end_at(result.pointer, goalDuration) == 0 { throw CinderError.invalidDuration }
@@ -122,7 +136,7 @@ final class RenderKernel: @unchecked Sendable {
                     guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }
                     try result.loadPreset(settings.selectedMusicPreset, rate: sampleRate, url: presetURL)
                 } else {
-                    try result.loadMusic(music, rate: sampleRate)
+                    try result.loadMusic(music, rate: sampleRate, seconds: seconds)
                 }
             }
             if offset != 0, cinder_seek(result.pointer, offset) == 0 {
@@ -132,43 +146,42 @@ final class RenderKernel: @unchecked Sendable {
         }
     }
 
-    private func start(device: OutputDevice, requiresStereo: Bool = false,
-                       prepare: @Sendable @escaping (Double) throws -> RenderKernel) async throws {
+    private func start(device: OutputDevice, requiresStereo: Bool = false, compatibility: Bool,
+                       localFiles: [String] = [],
+                       prepare: @Sendable @escaping (Double, Double) throws -> RenderKernel) async throws {
         shutdown()
         try AudioDevices.validate(device)
         let ticket = generation
         let candidate = AVAudioEngine()
         try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
         let output = candidate.outputNode.outputFormat(forBus: 0)
-        guard let plan = PlaybackRate(device: output.sampleRate) else {
-            throw CinderError.audio("Unsupported device rate")
-        }
-        let sampleRate = plan.render
+        let deviceRate = output.sampleRate
+        guard PlaybackRate(device: deviceRate) != nil else { throw CinderError.audio("Unsupported device rate") }
         if requiresStereo, output.channelCount < 2 {
             throw CinderError.audio("This check requires stereo output.")
         }
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
-            throw CinderError.audio("Unsupported output format.")
-        }
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            let result = try prepare(sampleRate)
+            let seconds = try MusicLoader.duration(localFiles)
+            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility, musicSeconds: seconds) else {
+                throw CinderError.audio("Unsupported device rate")
+            }
+            let result = try prepare(plan.render, seconds)
             try Task.checkCancellation()
-            return result
+            return (result, plan)
         }
         preparation = task
         defer { if generation == ticket { preparation = nil } }
-        let prepared = try await task.value
+        let (prepared, plan) = try await task.value
         guard generation == ticket else { throw CancellationError() }
         try AudioDevices.validate(device)
         guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
         if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 { throw CinderError.deviceChanged }
-        let node = prepared.makeSourceNode(format: format)
-        candidate.attach(node)
-        try AudioEngineCompatibility.connect(node, to: candidate.mainMixerNode, in: candidate, format: format)
+        let node = try prepared.connect(to: candidate, plan: plan)
         candidate.prepare()
+        guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
         try candidate.start()
-        engine = candidate; source = node; kernel = prepared; rate = sampleRate
+        engine = candidate; source = node; kernel = prepared; rate = plan.render
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == ticket else { return }

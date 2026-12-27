@@ -58,6 +58,44 @@ final class RatePreflightTests: XCTestCase {
         }
     }
 
+    @MainActor func testCompatibilityFollowsTheSelectedDeviceAndLocksDuringPlayback() {
+        fixture { model in
+            setRate(384000, on: model)
+            XCTAssertFalse(model.compatibility)
+            XCTAssertEqual(model.outputPlan?.render, 384000)
+            model.setCompatibility(true)
+            XCTAssertEqual(model.musicOutputRate, 192000)
+            XCTAssertEqual(model.outputPlan?.device, 384000)
+            XCTAssertEqual(model.outputPlan?.render, 192000)
+            XCTAssertEqual(model.deviceRateText, AppModel.sampleRateText(384000))
+            XCTAssertTrue(model.canStart)
+            model.state = .playing
+            model.setCompatibility(false)
+            XCTAssertTrue(model.compatibility)
+            model.state = .idle
+            for language in ["en", "ko", "ja"] {
+                model.language = language
+                for scheme in [ColorScheme.light, .dark] {
+                    let host = NSHostingView(rootView: RateStatus(model: model).environment(\.colorScheme, scheme))
+                    XCTAssertLessThanOrEqual(host.fittingSize.width, 480)
+                    XCTAssertLessThanOrEqual(host.fittingSize.height, 40)
+                }
+            }
+            model.selectedUID = ""
+            XCTAssertFalse(model.compatibility)
+            XCTAssertNil(model.outputPlan)
+            model.selectedUID = "usb"
+            setRate(768000, on: model)
+            XCTAssertTrue(model.canCheckOutput)
+            XCTAssertEqual(model.outputPlan?.render, 384000)
+            XCTAssertEqual(model.outputPlan?.converted, true)
+            setRate(48000, on: model)
+            model.setCompatibility(true)
+            XCTAssertFalse(model.compatibility)
+            XCTAssertEqual(model.outputPlan?.render, 48000)
+        }
+    }
+
     @MainActor func testKnownAndUnreportedRatesInAllLanguages() {
         fixture { model in
             for rate: Double? in [nil, 48000, 352800, 384000, 8000] {

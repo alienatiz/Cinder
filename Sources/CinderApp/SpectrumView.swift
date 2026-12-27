@@ -19,7 +19,8 @@ import CinderCore
     }
 
     private var frequencies: ArraySlice<Int> {
-        OutputSpectrum.centers.prefix { model.outputRate <= 0 || Double($0) < model.outputRate / 2 }
+        let rate = model.renderSampleRate ?? model.outputRate
+        return OutputSpectrum.centers.prefix { rate <= 0 || Double($0) < rate / 2 }
     }
 
     private var summary: String {

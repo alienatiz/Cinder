@@ -28,7 +28,14 @@ import CinderStorage
         set { playbackDisplay.update(newValue) }
     }
     @Published var devices: [OutputDevice] = []
-    @Published var selectedUID = ""
+    @Published var selectedUID = "" {
+        didSet { if selectedUID != oldValue { compatibility = false } }
+    }
+    @Published private(set) var compatibility = false
+    func setCompatibility(_ enabled: Bool) {
+        guard !isLocked, let deviceRate, PlaybackRate.offersChoice(deviceRate) else { return }
+        compatibility = enabled
+    }
     @Published var tab = 0 { didSet { armTimer(); if !spectrumVisible { resetSpectrum() } } }
     @Published var needle = false
     @Published var menuBarDisplay: MenuBarDisplay = .remaining
@@ -220,6 +227,13 @@ import CinderStorage
         guard device != nil else { return nil }
         return outputDetails?.sampleRate ?? (outputRate > 0 ? outputRate : nil)
     }
+    func playbackRate(for settings: SessionSettings, automatic: Bool = false) -> PlaybackRate? {
+        guard let deviceRate else { return nil }
+        let local = !checkingOutput && settings.selectedProgram.usesMusic && settings.selectedMusicSource == .library
+        return PlaybackRate(device: deviceRate, compatibility: !automatic && compatibility,
+                            musicSeconds: local ? musicSeconds : 0)
+    }
+    var outputPlan: PlaybackRate? { playbackRate(for: settings) }
     // Some drivers omit their nominal rate. The selected output node is authoritative at start.
     var rateProblem: String? {
         guard let deviceRate, PlaybackRate(device: deviceRate) == nil else { return nil }
@@ -238,7 +252,7 @@ import CinderStorage
         if settings.selectedProgram == .music && playbackMusic.isEmpty { return t("Choose tracks or Preset Music in Music.") }
         if musicInspection.contains(where: { selectedMusic.contains($0.path) && $0.issue != nil }) { return t("Remove unsupported files before starting.") }
         if musicSeconds > 600 { return t("Select at most 10 minutes of music in total.") }
-        if outputRate > 0 && musicSeconds * outputRate * 8 > 256_000_000 { return t("Decoded music exceeds the 256 MB cache at this output rate.") }
+        if deviceRate != nil && playbackRate(for: settings) == nil { return t("Decoded music exceeds the 256 MB cache at this output rate.") }
         return nil
     }
     private func devicesChanged() {
@@ -287,7 +301,7 @@ import CinderStorage
         outputCheckTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
             do {
-                try await audio.startOutputChecks(device: device, gain: gain, checks: checks)
+                try await audio.startOutputChecks(device: device, gain: gain, checks: checks, compatibility: compatibility)
                 try Task.checkCancellation()
                 refreshOutputInfo()
                 let deadline = ContinuousClock.now + .seconds(checkDuration + 3)
@@ -358,7 +372,8 @@ import CinderStorage
                     presetURL = try resourceFiles.url(filename: selectedSettings.selectedMusicPreset.filename)
                 } else { presetURL = nil }
                 try await audio.start(device: device, settings: selectedSettings, music: selectedMusic, presetURL: presetURL,
-                                      offset: position.elapsed, gainLimit: gainLimit, goalDuration: goalDuration)
+                                      offset: position.elapsed, gainLimit: gainLimit, goalDuration: goalDuration,
+                                      compatibility: compatibility)
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 refreshOutputInfo()
                 state = .playing

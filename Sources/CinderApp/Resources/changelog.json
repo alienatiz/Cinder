@@ -24,7 +24,7 @@
           },
           {
             "type": "음악과 출력 정보",
-            "text": "내장 7곡 또는 Mac에 있는 음원을 선택하세요. 음악 탭은 원본과 재생 샘플레이트가 다르면 변환할 값을 표시합니다. 하단 장치 이름을 누르면 연결 방식, 샘플레이트와 채널 수를 확인할 수 있습니다."
+            "text": "내장 7곡이나 Mac의 음악을 선택하세요. 384 kHz까지 장치와 같은 샘플레이트로 재생합니다. 출력 탭에서 DAC 설정을 유지한 채 호환 재생을 선택하고 변환 경로를 확인할 수 있습니다."
           },
           {
             "type": "실행 기록과 끊김 진단",
@@ -66,7 +66,7 @@
           },
           {
             "type": "Music and output details",
-            "text": "Choose from seven built-in tracks or add local files. Music shows the conversion target when the source and playback rates differ. Click the device name below the player for the connection, sample rate and channels."
+            "text": "Play seven built-in tracks or your own music. Cinder can match DAC rates up to 384 kHz. In Output, choose Compatibility and see the conversion path without changing your DAC settings."
           },
           {
             "type": "History and diagnostics",
@@ -108,7 +108,7 @@
           },
           {
             "type": "音楽と出力情報",
-            "text": "内蔵7曲または Mac 上の曲を選べます。音源と再生のサンプルレートが異なる場合は変換先を表示します。下部のデバイス名をクリックすると接続方式、サンプルレート、チャンネル数を確認できます。"
+            "text": "内蔵7曲または Mac 上の曲を再生できます。384 kHz まで機器と同じレートで再生でき、出力タブでは DAC の設定を変えずに互換再生を選び、変換経路を確認できます。"
           },
           {
             "type": "実行履歴と診断",

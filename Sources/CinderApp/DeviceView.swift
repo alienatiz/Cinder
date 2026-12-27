@@ -144,10 +144,31 @@ struct RateStatus: View {
         if let problem = model.rateProblem {
             Label(problem, systemImage: "exclamationmark.triangle")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
-        } else if model.deviceRate != nil {
+        } else if let plan = model.outputPlan {
+            let automatic = model.playbackRate(for: model.settings, automatic: true)
+            let offerChoice = PlaybackRate.offersChoice(plan.device) && automatic?.converted == false
+            let render = model.renderSampleRate ?? plan.render
+            let converted = render != plan.device
             HStack(spacing: 6) {
-                Label(model.t("Matched rate"), systemImage: "checkmark.circle")
-                InfoHint(summary: model.t("Rate tooltip"), text: model.t("Matched rate help"))
+                if offerChoice {
+                    GlassSegmentedPicker(label: model.t("Playback processing"), id: "rate-mode",
+                                         values: [false, true], selection: Binding(
+                                            get: { model.compatibility }, set: { model.setCompatibility($0) }
+                                         )) { model.t($0 ? "Compatibility mode" : "Match device") }
+                        .disabled(model.isLocked)
+                } else {
+                    Label(model.t(converted ? "Automatic conversion" : "Matched rate"),
+                          systemImage: converted ? "arrow.right.arrow.left" : "checkmark.circle")
+                }
+                InfoHint(summary: model.t("Rate tooltip"),
+                         text: model.t(offerChoice ? "Rate mode help" : (converted ? "Automatic rate help" : "Matched rate help")))
+                if converted {
+                    Spacer(minLength: 0)
+                    let path = AppModel.sampleRateText(render) + " → " + AppModel.sampleRateText(plan.device)
+                    Text(path).monospacedDigit().lineLimit(1).help(path)
+                        .accessibilityLabel(Text(String(format: model.t("Rate path"), AppModel.sampleRateText(render),
+                                                      AppModel.sampleRateText(plan.device))))
+                }
             }
             .font(.callout)
         } else {
@@ -206,7 +227,7 @@ private struct SignalRow: View {
                 Divider()
                 Text(model.t("Device-supported sample rates")).font(.headline)
                 Text(availableRates).textSelection(.enabled).lineLimit(5).help(availableRates)
-                Text(model.t("Cinder plays stereo PCM at 32–384 kHz. Device-supported rates may extend beyond this range."))
+                Text(model.t("Rate range help"))
                     .foregroundStyle(.secondary)
                 Text(model.t("Device identifier")).font(.headline)
                 Text(device.uid).font(.callout.monospaced()).textSelection(.enabled).lineLimit(3).help(device.uid)
