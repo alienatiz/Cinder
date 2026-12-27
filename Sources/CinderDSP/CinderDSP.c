@@ -130,11 +130,14 @@ static inline float limit_peak(float x) {
 
 // SplitMix64 keeps the stream longer than a maximum-length 192 kHz session.
 // Only the audio thread advances this state after preparation.
-static inline float next_noise(Noise *n) {
+static inline double white_sample(Noise *n) {
     uint64_t z = (n->seed += UINT64_C(0x9e3779b97f4a7c15));
     z = (z ^ (z >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
     z = (z ^ (z >> 27)) * UINT64_C(0x94d049bb133111eb);
-    const double white = (double)((z ^ (z >> 31)) >> 11) * 0x1p-52 - 1.;
+    return (double)((z ^ (z >> 31)) >> 11) * 0x1p-52 - 1.;
+}
+
+static inline double filter_noise(Noise *n, double white) {
     double value = white;
     if (n->pink) {
         n->b0 = .997 * n->b0 + .03 * white;
@@ -144,14 +147,29 @@ static inline float next_noise(Noise *n) {
     }
     n->low += n->lp * (value - n->low);
     n->dc += n->hp * (n->low - n->dc);
-    return (float)fmax(-.5, fmin(.5, (n->low - n->dc) * n->scale));
+    return n->low - n->dc;
+}
+
+static inline float next_noise(Noise *n) {
+    double value = filter_noise(n, white_sample(n));
+    return (float)fmax(-.5, fmin(.5, value * n->scale));
 }
 
 static Noise prepare_noise(double rate, int pink) {
-    return (Noise){ .seed = pink ? 3103 : 3104, .pink = pink,
+    Noise source = { .seed = pink ? 3103 : 3104, .pink = pink,
         .lp = 1 - exp(-2*pi*(pink ? 14000 : 12000)/rate),
         .hp = 1 - exp(-2*pi*(pink ? 60 : 80)/rate),
         .scale = pink ? .14 : .30 };
+    // The uniform input variance is 1/3. Integrate the filter impulse response
+    // once in preparation, well beyond its slowest pole, without storing PCM.
+    Noise probe = source;
+    double energy = 0;
+    for (int i = 0; i < 8192; i++) {
+        double sample = filter_noise(&probe, i == 0 ? 1 : 0);
+        energy += sample * sample;
+    }
+    source.scale = fmin(source.scale, CINDER_SIGNAL_RMS * sqrt(3 / energy));
+    return source;
 }
 
 static void prepare_sweep(CinderKernel *k, uint64_t frame) {
@@ -172,7 +190,7 @@ static inline float next_sweep(Sweep *s) {
         s->index = 0;
         s->increment = s->base;
     }
-    return (float)(.5 * sin(s->phase));
+    return (float)(CINDER_SIGNAL_RMS * 1.4142135623730951 * sin(s->phase));
 }
 CinderKernel *cinder_create(double rate,double hours,double db) {
     return cinder_create_for_program(rate,hours,db,-1);
@@ -404,6 +422,22 @@ void cinder_observe_render(CinderKernel *k, double sample_time, uint64_t ns, uin
     }
 }
 
+static inline void signal_sample(CinderKernel *k, int step, uint64_t position, float *left, float *right) {
+    if (step == 3 && k->music_count) {
+        const size_t index = position % k->music_count;
+        *left = k->music_left[index];
+        *right = k->music_right[index];
+    } else if (step == 3 && k->mono_count) {
+        *left = *right = k->music_mono[position % k->mono_count];
+    } else if (step == 0 || step == 3) {
+        *left = *right = next_noise(&k->pink);
+    } else if (step == 2) {
+        *left = *right = next_noise(&k->band);
+    } else if (step == 4) {
+        *left = *right = next_sweep(&k->sweep);
+    }
+}
+
 float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     float peak=0;
     const int mode=atomic_load(&k->requested);
@@ -420,21 +454,24 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
             paused = 0;
             uint64_t position = k->frame;
             int step = program_step(k, &position);
-            if (step == 3 && k->music_count) {
-                const size_t index = position % k->music_count;
-                value = k->music_left[index];
-                other = k->music_right[index];
-            } else if (step == 3 && k->mono_count) {
-                value = other = k->music_mono[position % k->mono_count];
-            } else if (step == 0 || step == 3) {
-                value = other = next_noise(&k->pink);
-            } else if (step == 2) {
-                value = other = next_noise(&k->band);
-            } else if (step == 4) {
-                value = other = next_sweep(&k->sweep);
+            signal_sample(k, step, position, &value, &other);
+            const int joins_previous = k->program < 0 && (step == 3 || step == 4);
+            const int joins_next = k->program < 0 && (step == 2 || step == 3);
+            // Blend the preceding signal into the new one without moving the
+            // timeline. Keep the full fades at actual starts, rests and stops.
+            const uint64_t blend = (uint64_t)(k->rate * .05);
+            if (joins_previous && position < blend) {
+                float a = 0, b = 0;
+                signal_sample(k, step - 1, k->lengths[step - 1] + position, &a, &b);
+                const double angle = pi * .5 * position / blend;
+                const float old = (float)cos(angle), next = (float)sin(angle);
+                value = fmaxf(-.5f, fminf(.5f, old * a + next * value));
+                other = fmaxf(-.5f, fminf(.5f, old * b + next * other));
             }
-            uint64_t duration=k->program>=0?k->total:k->lengths[step];
-            double edge=fmin(1.,fmin((double)position,(double)(duration-1-position))/(k->rate*.75));
+            uint64_t duration = k->program >= 0 ? k->total : k->lengths[step];
+            double attack = joins_previous ? 1 : fmin(1., position / (k->rate * .75));
+            double release = joins_next ? 1 : fmin(1., (duration - 1 - position) / (k->rate * .75));
+            double edge = fmin(attack, release);
             double ending=fmin(1.,(double)(k->total-1-k->frame)/(k->rate*.75));
             const float scale = (float)(k->alternate_check ? k->gain : k->gain * edge * ending);
             if (step == 1 || step == 5) {

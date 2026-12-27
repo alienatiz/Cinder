@@ -4,7 +4,8 @@
 typedef struct CinderKernel CinderKernel;
 typedef struct { uint64_t frames, sound_frames; float peak, rms; int paused, finished; } CinderMetrics;
 CinderKernel *cinder_create(double rate, double hours, double gain_db);
-/* Prepare only the signal loops needed by this program. */
+/* Pre-gain digital RMS reference. No positive trim is applied. */
+#define CINDER_SIGNAL_RMS 0.07
 CinderKernel *cinder_create_for_program(double rate, double hours, double gain_db, int step);
 /* A short pink noise check, independent of whole-minute burn-in settings. */
 CinderKernel *cinder_create_output_check(double rate, double gain_db);

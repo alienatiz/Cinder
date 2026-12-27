@@ -32,6 +32,7 @@ final class RenderKernel: @unchecked Sendable {
     }
     func loadPreset(_ preset: PresetMusic, rate: Double, url: URL) throws {
         let (left, right) = try PresetMusicLoader.prepareOwned(url, rate: rate, expectedSeconds: preset.loopSeconds)
+        try MusicLoader.matchLevel(left, right)
         try Task.checkCancellation()
         guard cinder_music_take(pointer, left.pointer, right.pointer, UInt32(left.count)) != 0 else {
             throw CinderError.audio("Cannot prepare preset music.")

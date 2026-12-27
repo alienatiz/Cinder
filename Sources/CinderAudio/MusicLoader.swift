@@ -1,5 +1,6 @@
 import AVFoundation
 import CinderCore
+import CinderDSP
 import Darwin
 
 /// malloc-owned storage transferable to the C renderer without a second PCM cache.
@@ -31,6 +32,26 @@ final class PreparedSamples: RandomAccessCollection {
 }
 
 public enum MusicLoader {
+    /// One downward trim per track preserves the stereo image and dynamics.
+    static func matchLevel(_ left: PreparedSamples, _ right: PreparedSamples, from start: Int = 0) throws {
+        let end = left.count
+        guard end > start else { return }
+        var energy = 0.0
+        for i in start..<end {
+            if i % 4096 == 0 { try Task.checkCancellation() }
+            let l = Double(left[i]), r = Double(right[i])
+            energy += l*l + r*r
+        }
+        let rms = sqrt(energy / (2 * Double(end - start)))
+        guard rms > CINDER_SIGNAL_RMS else { return }
+        let trim = Float(CINDER_SIGNAL_RMS / rms)
+        for i in start..<end {
+            if i % 4096 == 0 { try Task.checkCancellation() }
+            left[i] *= trim
+            right[i] *= trim
+        }
+    }
+
     public static func duration(_ paths: [String]) throws -> Double {
         guard paths.count <= 100 else { throw CinderError.audio("Select at most 100 files.") }
         var total = 0.0
@@ -124,6 +145,7 @@ public enum MusicLoader {
                 let fade = Float(min(1, Double(min(i - start, end - 1 - i)) / (rate * 0.05)))
                 left[i] *= 0.5 * fade / peak; right[i] *= 0.5 * fade / peak
             }
+            try matchLevel(left, right, from: start)
         }
         return (left, right)
     }
