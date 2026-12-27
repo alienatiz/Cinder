@@ -32,19 +32,19 @@
           },
           {
             "type": "메뉴 막대와 위젯",
-            "text": "메뉴 막대에서 원형 진행률을 확인하고 재생을 제어하세요. 위젯 지원 빌드에서는 남은 시간과 이어폰별 누적 시간을 데스크톱에서 볼 수 있습니다. ⌘5로 컴팩트 플레이어를 엽니다."
+            "text": "메뉴 막대에서 남은 시간이나 원형 진행률을 보고 재생을 제어하세요. ⌘5로 컴팩트 플레이어를 엽니다. 위젯 지원 빌드에서는 세션과 이어폰별 누적 시간을 데스크톱에서 확인할 수 있습니다."
           },
           {
-            "type": "디자인과 트랙패드",
-            "text": "테마를 바꿀 때 앱 이름과 탭이 겹치던 문제를 수정했습니다. 시간은 −와 ＋를 길게 눌러 연속으로 조절하고, 게인은 한 번에 한 단계씩 조절합니다. 음악 목록과 실행 기록은 두 손가락으로 좌우로 넘기세요."
+            "type": "디자인과 조작",
+            "text": "상단 탭, 실행 계획, 대역 강조와 미터 전환에 Liquid Glass를 적용했습니다. 드래그한 뒤 놓은 항목만 선택됩니다. 테마 변경 시 탭이 겹치던 문제를 고치고 정보 아이콘에 마우스를 올리면 설명이 보이도록 했습니다."
           },
           {
             "type": "재생 안정성",
             "text": "필요한 신호만 준비하고 음원 변환 중 불필요한 복사를 줄였습니다. 핑크 노이즈와 대역 제한 노이즈가 반복될 때 음량이 낮아지는 현상을 줄였습니다. 실제 출력 장치에서의 연속 재생은 계속 확인 중입니다."
           },
           {
-            "type": "설정과 알림",
-            "text": "언어와 테마, 막대형 또는 바늘형 미터를 선택할 수 있습니다. 완료, 재생 오류, 출력 변경과 놓친 예약을 무음 알림으로 알려 줍니다. 업데이트 채널을 선택해도 앱이 자동으로 교체되지 않습니다."
+            "type": "업데이트와 알림",
+            "text": "설정에서 개발판 또는 정식판의 새 버전을 확인하세요. DMG를 받으면 크기와 SHA-256을 확인한 뒤 다운로드 폴더에 저장합니다. 설치는 직접 진행합니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
           }
         ],
         "en": [
@@ -74,19 +74,19 @@
           },
           {
             "type": "Menu bar and widgets",
-            "text": "Check the progress ring and control playback in the menu bar. Widget-enabled builds show time left and earphone totals on the desktop. Press ⌘5 for the Compact Player."
+            "text": "See time left or a progress ring and control playback from the menu bar. Press ⌘5 for the Compact Player. Widget-enabled builds show the session and each pair’s signal time on the desktop."
           },
           {
-            "type": "Design and trackpad",
-            "text": "Fixed the tabs overlapping the app name after a theme change. Hold − or + to adjust time repeatedly. Gain changes one step per click. Swipe with two fingers to page through music lists and session history."
+            "type": "Design and controls",
+            "text": "Drag across tabs, session plans, bands or meters in Liquid Glass. Only the item you release over takes effect. Fixed overlapping tabs after a theme change. Hover over info icons for a summary."
           },
           {
             "type": "Playback reliability",
             "text": "Cinder prepares only the signals you select and avoids extra copies during conversion. Adjusted pink and band-limited noise loops to reduce volume dips at repeat boundaries. Continuous output on physical devices still needs testing."
           },
           {
-            "type": "Settings and notifications",
-            "text": "Choose a language, theme and bar or needle meters. Enable silent notifications for completion, errors, output changes and missed schedules. Selecting an update channel saves your preference without installing another version."
+            "type": "Updates and notifications",
+            "text": "Check for development or stable releases in Settings. Cinder checks the size and SHA-256 before saving a DMG to Downloads. Install it manually. Silent notifications can report completion and playback errors."
           }
         ],
         "ja": [
@@ -116,19 +116,19 @@
           },
           {
             "type": "メニューバーとウィジェット",
-            "text": "メニューバーで進捗リングを確認し、再生を操作できます。対応版では残り時間とイヤホン別の累計時間をデスクトップに表示できます。⌘5 でコンパクトプレーヤーを開きます。"
+            "text": "メニューバーで残り時間や進捗リングを確認し、再生を操作できます。⌘5 でコンパクトプレーヤーを開きます。対応版のウィジェットにはセッションとイヤホン別の累計時間を表示します。"
           },
           {
-            "type": "デザインとトラックパッド",
-            "text": "テーマ変更時にタブとアプリ名が重なる問題を修正しました。時間は − と ＋ の長押しで連続調整でき、ゲインは1クリックずつ変わります。音楽リストと実行履歴は2本指で左右にスワイプできます。"
+            "type": "デザインと操作",
+            "text": "タブ、再生プラン、強調帯域、メーターに Liquid Glass を採用。ドラッグして離した項目だけが選ばれます。テーマ変更時のタブの重なりを修正し、情報アイコンにポインタを重ねると説明が表示されます。"
           },
           {
             "type": "再生の安定性",
             "text": "必要な信号だけを準備し、変換中の余分なコピーを減らしました。ピンクノイズと帯域制限ノイズのループ境界で音量が下がる現象を軽減しました。実機での連続再生は引き続き検証中です。"
           },
           {
-            "type": "設定と通知",
-            "text": "言語、テーマ、バー式または針式のメーターを選べます。完了、エラー、出力変更、予約時刻の超過は音のない通知で確認できます。更新チャンネルを選択してもアプリは自動で入れ替わりません。"
+            "type": "更新と通知",
+            "text": "設定で開発版と正式版の更新を確認できます。DMG のサイズと SHA-256 を検証して「ダウンロード」に保存します。インストールは手動です。再生完了やエラーを無音の通知でお知らせします。"
           }
         ]
       }

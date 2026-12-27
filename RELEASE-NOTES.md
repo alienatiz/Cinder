@@ -51,11 +51,19 @@ default of 0 dB remains 0 dB.
 
 ## Design and controls
 
-- **Quick Play and the app icon** use a Liquid Glass design. Fixed the tabs overlapping the app name on theme changes and playback buttons crowding the bottom edge with needle meters at the minimum window size.
+- **Drag to select.** On macOS 26 or later, the main tabs, session plan, band boost and Peak/RMS or spectrum selector share a Liquid Glass control. Release over an option to select it, or outside the control to cancel. Moving across several bands leaves the sound unchanged until you release. The selected band keeps its boost level.
+- **Read the selected option.** A light gray capsule marks the selection. Higher contrast adds an underline. The controls respect Reduce Motion and Reduce Transparency. Earlier versions of macOS use standard segmented controls.
+- **Switch themes and resize the window.** Fixed tabs overlapping the app name and controls crowding the edges when a three-line error appears with needle meters at the minimum window size.
 - **Edit time and gain.** Select **Custom duration** and click the timer or pencil. Type a value or hold − or + to adjust time repeatedly. Gain buttons move 1 dB per click in Quick Play, with 2 dB steps also available in Output. Holding a gain button does not repeat.
-- **Use the trackpad.** Swipe horizontally with two fingers over the music library, playlist or session history. Only that list changes page. Each version’s changelog fits on a single screen. Click a filename or the space beside it to toggle selection. Larger buttons help with track order, device refresh and player controls. Click an info icon for the full explanation.
+- **Use the trackpad.** Swipe horizontally with two fingers over the music library, playlist or session history. Only that list changes page. Each version’s changelog fits on a single screen. Click a filename or the space beside it to toggle selection. Larger buttons help with track order, device refresh and player controls. Hover over an info icon for a summary, including during playback. Click for the full explanation.
 - **Use shortcuts.** **⌘Return** starts, pauses or resumes playback. **⌘.** stops it. **⌘1–4** switch main views and **⌘,** opens Settings.
-- **Personalize Cinder.** Choose English, Korean or Japanese, edit or exchange themes, and select bar or needle meters. Schedule and history dates follow the app language. The update channel setting saves a preference. It does not download or install another version.
+- **Personalize Cinder.** Choose English, Korean or Japanese, edit or exchange themes, and select bar or needle meters. Schedule and history dates follow the app language.
+
+## Updates
+
+- **Check for releases.** Open **Settings → Updates** or click **Check for Updates**. Development checks published test releases. Stable checks public stable releases only. The number in parentheses distinguishes builds of the same version. Changing channels leaves playback and schedules alone.
+- **Download a disk image.** Choose **Download DMG** to get the package for your processor. Cinder checks the size and SHA-256 supplied by GitHub. Failed checks discard the download. Existing files are preserved.
+- **Install when ready.** Choose **Show in Finder** to locate the verified DMG in Downloads. Finish playback, quit with **⌘Q** and replace Cinder in Applications. The app never installs or restarts itself.
 
 ## Availability and testing
 
