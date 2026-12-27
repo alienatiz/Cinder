@@ -6,10 +6,9 @@ struct RootView: View {
     @ObservedObject var model: AppModel
     @State private var scheduling = false
     @Environment(\.colorScheme) private var systemColorScheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
-    private let tabs = [("Quick Play", "play.circle"), ("Music", "music.note"),
-                        ("Output", "speaker.wave.2"), ("Settings", "gearshape")]
+    private let tabs = ["Quick Play", "Music", "Output", "Settings"]
+    @FocusState private var focusedTab: Int?
+
     var body: some View {
         VStack(spacing: model.error == nil ? 12 : 8) {
             // Equal side columns reserve space for the controls and keep the tabs centered.
@@ -64,19 +63,59 @@ struct RootView: View {
     }
 
     @ViewBuilder private var navigation: some View {
-        let picker = Picker(model.t("Navigation"), selection: $model.tab) {
-            ForEach(tabs.indices, id: \.self) { index in
-                Label(model.t(tabs[index].0), systemImage: tabs[index].1).tag(index)
-            }
-        }.pickerStyle(.segmented).labelsHidden().controlSize(.large).fixedSize().padding(4)
         if #available(macOS 26, *) {
-            // Change the material without replacing the picker during a theme switch.
-            let useGlass = model.customTheme == nil && !reduceTransparency && contrast == .standard
-            picker.glassEffect(useGlass ? .regular : .identity, in: Capsule())
+            // A segmented picker paints its own track, which shows through the glass.
+            HStack(spacing: 0) {
+                ForEach(tabs.indices, id: \.self) { index in
+                    let selected = model.tab == index
+                    Button {
+                        model.tab = index
+                    } label: {
+                        Text(model.t(tabs[index]))
+                            .font(.body.weight(selected ? .bold : .regular))
+                            .foregroundStyle(.primary)
+                            .frame(minWidth: 76, minHeight: 36)
+                            .padding(.horizontal, 8)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .focused($focusedTab, equals: index)
+                    .accessibilityIdentifier("main-tab-\(index)")
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .fixedSize()
+            .background { NavigationGlass().allowsHitTesting(false) }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(model.t("Navigation"))
+            .onMoveCommand { direction in
+                guard let current = focusedTab, direction == .left || direction == .right else { return }
+                let next = current + (direction == .left ? -1 : 1)
+                guard tabs.indices.contains(next) else { return }
+                model.tab = next
+                focusedTab = next
+            }
         } else {
-            picker
+            Picker(model.t("Navigation"), selection: $model.tab) {
+                ForEach(tabs.indices, id: \.self) { index in
+                    Text(model.t(tabs[index])).tag(index)
+                }
+            }.pickerStyle(.segmented).labelsHidden().controlSize(.large).fixedSize().padding(4)
         }
     }
+}
+
+/// Keep the text outside the material so it follows the window appearance.
+@available(macOS 26, *)
+private struct NavigationGlass: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSGlassEffectView {
+        let glass = NSGlassEffectView()
+        glass.style = .regular
+        glass.cornerRadius = 18
+        return glass
+    }
+
+    func updateNSView(_ glass: NSGlassEffectView, context: Context) {}
 }
 
 private struct PlaybackBar: View {

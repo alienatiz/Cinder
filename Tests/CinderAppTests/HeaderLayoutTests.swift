@@ -23,13 +23,23 @@ final class HeaderLayoutTests: XCTestCase {
             let host = NSHostingView(rootView: RootView(model: model).frame(width: rect.width, height: rect.height))
             window.contentView = host
 
-            func navigation(in view: NSView) -> NSSegmentedControl? {
-                if let control = view as? NSSegmentedControl, control.segmentCount == 4,
-                   control.convert(control.bounds, to: host).midY < 72 { return control }
-                for child in view.subviews {
-                    if let control = navigation(in: child) { return control }
+            func navigation(in view: NSView) -> NSView? {
+                guard view.convert(view.bounds, to: host).minY < 72 else { return nil }
+                if #available(macOS 26, *) {
+                    if let glass = view as? NSGlassEffectView {
+                        XCTAssertNil(glass.tintColor)
+                        XCTAssertEqual(glass.style, .regular)
+                        return glass
+                    }
+                } else if let picker = view as? NSSegmentedControl, picker.segmentCount == 4 {
+                    return picker
                 }
-                return nil
+                return view.subviews.lazy.compactMap { navigation(in: $0) }.first
+            }
+
+            func containsPicker(_ view: NSView) -> Bool {
+                guard view.convert(view.bounds, to: host).minY < 72 else { return false }
+                return view is NSSegmentedControl || view.subviews.contains(where: containsPicker)
             }
 
             for language in ["ko", "en", "ja"] {
@@ -46,7 +56,13 @@ final class HeaderLayoutTests: XCTestCase {
                     XCTAssertEqual(frame.midX, rect.midX, accuracy: 1, context)
                     XCTAssertGreaterThan(frame.minX, rect.width / 4, context)
                     XCTAssertLessThan(frame.maxX, rect.width * 3 / 4, context)
-                    XCTAssertEqual(control.selectedSegment, tab, context)
+                    XCTAssertEqual(model.tab, tab, context)
+                    if #available(macOS 26, *) {
+                        XCTAssertFalse(containsPicker(host), "A second track would show through the glass: \(context)")
+                        XCTAssertGreaterThanOrEqual(frame.height, 36, context)
+                    } else {
+                        XCTAssertEqual((control as? NSSegmentedControl)?.selectedSegment, tab, context)
+                    }
                     XCTAssertEqual(frame.midY, 36, accuracy: 2, context)
                     if tab == 0 {
                         model.error = "Output unavailable.\nSelect another device.\nTry again."
