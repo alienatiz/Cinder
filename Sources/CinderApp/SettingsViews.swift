@@ -243,25 +243,53 @@ struct ThemeEditorView: View {
 struct HistoryView: View {
     @ObservedObject var model: AppModel
     @State private var selected = Identity.version
-    @State private var page = 0
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Picker(model.t("Version"), selection: $selected) {
-                ForEach(model.releases) { release in Text(release.version).tag(release.version) }
-            }.onChange(of: selected) { _, _ in page = 0 }
-            if model.releases.isEmpty { Text(model.t("Version history could not be loaded. Rebuild the app with its resources.")) }
-            if let release = model.releases.first(where: { $0.version == selected }) {
-                let entries = release.changes[model.language] ?? release.changes["en"] ?? []
-                let count = (entries.count + 3) / 4
-                PagedRows(page: $page, count: count) { index in
-                    VStack(alignment: .leading, spacing: 16) {
-                        ForEach(Array(entries.enumerated()).dropFirst(index * 4).prefix(4), id: \.offset) { _, change in
-                            Text("• \(change.type) — \(change.text)").frame(maxWidth: .infinity, alignment: .leading)
+        if let release = model.releases.first(where: { $0.version == selected }) ?? model.releases.first {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    if model.releases.count > 1 {
+                        Picker(model.t("Version"), selection: $selected) {
+                            ForEach(model.releases) { item in Text(item.version).tag(item.version) }
+                        }.fixedSize()
+                    } else {
+                        Text("Cinder \(release.version)").font(.title2.weight(.semibold))
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Spacer()
+                    let ref = release.version.contains("-") ? "dev" : "v\(release.version)"
+                    if let url = URL(string: "https://github.com/alienatiz/Cinder/blob/\(ref)/RELEASE-NOTES.md") {
+                        Link(destination: url) {
+                            Label(model.t("Full release notes (English)"), systemImage: "arrow.up.right")
                         }
                     }
                 }
-                if count > 1 { PageControls(model: model, page: $page, count: count) }
+                Divider()
+                ReleaseSummary(entries: release.changes[model.language] ?? release.changes["en"] ?? [])
+            }.textSelection(.enabled)
+        } else {
+            Text(model.t("Version history could not be loaded. Rebuild the app with its resources."))
+        }
+    }
+}
+
+struct ReleaseSummary: View {
+    let entries: [Release.Change]
+
+    var body: some View {
+        Grid(alignment: .topLeading, horizontalSpacing: 32, verticalSpacing: 18) {
+            ForEach(Array(stride(from: 0, to: entries.count, by: 2)), id: \.self) { start in
+                GridRow {
+                    ForEach(start..<min(start + 2, entries.count), id: \.self) { index in
+                        let change = entries[index]
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(change.type).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                            Text(change.text).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
             }
-        }.textSelection(.enabled)
+        }
     }
 }

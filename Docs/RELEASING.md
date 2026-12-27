@@ -159,8 +159,10 @@ and [Xcode 27 image](https://github.com/actions/runner-images/blob/main/images/m
 
 Keep one entry per public version in the [release notes](../RELEASE-NOTES.md)
 and the app’s `changelog.json`. Update the relevant topic when a feature changes.
-Write each entry in English, Korean and Japanese in the same order. For the
-first stable release, finalize the development entry as `1.0.0` without listing
+Keep the app summary to one screen in English, Korean and Japanese. Run the
+changelog layout test for all three languages. Put additional detail in the
+release notes. For the first stable release, finalize the development entry as
+`1.0.0` without listing
 the same changes again. Preserve prior stable entries for later versions.
 
 Keep internal build numbers in the app metadata and validation records.

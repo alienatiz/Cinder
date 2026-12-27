@@ -100,7 +100,7 @@ music in real time.
 | Mac/DAC specs, UID, PCM/sample-rate information | Always show the output name; expand for reference specs, identifiers, and technical details. Do not derive gain automatically from specs |
 | Theme editing, color tokens, needle meters | Default to system appearance and group under personalization; defer more themes |
 | Dev/Stable selection | Keep in Updates with clear release/installer availability. Do not add it to the playback view |
-| Changelog | Paginated under About/Settings, with a name and purpose distinct from session history |
+| Changelog | One screen per public version under Settings → About Cinder, separate from session history |
 
 Do not remove implemented features merely because they belong in advanced settings.
 Preserve settings compatibility and commit actual UI moves as separate changes.

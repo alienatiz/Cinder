@@ -51,7 +51,7 @@ default of 0 dB remains 0 dB.
 
 - **Quick Play and the app icon** use a Liquid Glass design. Fixed the tabs overlapping the app name on theme changes and playback buttons crowding the bottom edge with needle meters at the minimum window size.
 - **Edit time and gain.** Select **Custom duration** and click the timer or pencil. Type a value or hold − or + to adjust time repeatedly. Gain buttons move 1 dB per click in Quick Play, with 2 dB steps also available in Output. Holding a gain button does not repeat.
-- **Use the trackpad.** Swipe horizontally with two fingers over the music library, playlist, session history or changelog. Only that list changes page. Click a filename or the space beside it to toggle selection. Larger buttons help with track order, device refresh and player controls. Click an info icon for the full explanation.
+- **Use the trackpad.** Swipe horizontally with two fingers over the music library, playlist or session history. Only that list changes page. Each version’s changelog fits on a single screen. Click a filename or the space beside it to toggle selection. Larger buttons help with track order, device refresh and player controls. Click an info icon for the full explanation.
 - **Use shortcuts.** **⌘Return** starts, pauses or resumes playback. **⌘.** stops it. **⌘1–4** switch main views and **⌘,** opens Settings.
 - **Personalize Cinder.** Choose English, Korean or Japanese, edit or exchange themes, and select bar or needle meters. Schedule and history dates follow the app language. The update channel setting saves a preference. It does not download or install another version.
 

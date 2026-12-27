@@ -236,6 +236,7 @@
   "Up to 10 minutes total; used in cycle step 4. No files means pink noise.": "합계 10분 이내 음악을 사이클 4단계에서 반복합니다. 파일이 없으면 핑크 계열 노이즈를 사용합니다.",
   "Use #RRGGBB.": "#RRGGBB 형식으로 입력하세요.",
   "Waiting for scheduled start — no sound": "예약 대기 중 · 무음",
+  "Full release notes (English)": "전체 변경 이력 보기(영문)",
   "Changelog": "변경 이력",
   "Music / pink noise": "음악 / 핑크 계열 노이즈",
   "Scheduling Preset": "예약 프리셋",

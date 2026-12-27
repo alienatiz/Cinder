@@ -133,9 +133,9 @@ rests do not trigger notifications. History is retained even if permission is de
 The main areas are Quick Play, Music, Output, and Settings. Output contains device
 selection, gain, and Mac information; Quick Play’s Output details button opens that
 tab. Scheduling stays in Quick Play. Open Session history from Settings, or the
-changelog and help from About Cinder in Settings. To turn pages in a music list,
-session history, or the changelog, swipe left or right with two fingers over
-the list or use the arrow buttons.
+changelog and help from About Cinder in Settings. Each version’s changes fit on
+one screen. In music lists and session history, swipe left or right with two
+fingers over the list or use the arrow buttons to turn pages.
 
 While the app is active, `⌘Return` starts, pauses, or resumes; `⌘.` stops playback.
 `⌘1`–`⌘4` switch main areas, and `⌘,` opens Settings. The start shortcut is also

@@ -236,6 +236,7 @@
   "Up to 10 minutes total; used in cycle step 4. No files means pink noise.": "合計10分以内の音楽を第4段階で繰り返します。ファイルがなければピンク系ノイズを使います。",
   "Use #RRGGBB.": "#RRGGBB形式で入力してください。",
   "Waiting for scheduled start — no sound": "予約待機中・無音",
+  "Full release notes (English)": "リリースノート全文（英語）",
   "Changelog": "変更履歴",
   "Music / pink noise": "音楽 / ピンク系ノイズ",
   "Scheduling Preset": "予約プリセット",
