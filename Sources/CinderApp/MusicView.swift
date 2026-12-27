@@ -124,7 +124,7 @@ struct AdvancedMusicView: View {
                 if model.settings.selectedProgram == .fullCycle {
                     Text(model.playbackMusic.isEmpty ? model.musicSummary : model.t("Selected tracks play in this order and repeat during cycle step 4."))
                 }
-                if let issue = model.musicProblem, issue != model.musicSummary {
+                if let issue = model.playlistLimitIssue ?? model.musicProblem, issue != model.musicSummary {
                     Label(issue, systemImage: "exclamationmark.triangle")
                 } else {
                     musicLimits

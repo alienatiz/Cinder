@@ -171,7 +171,19 @@ final class MenuQuickPlayTests: XCTestCase {
         model.music = model.musicInspection.map(\.path)
         model.selectedMusic = Set(model.music)
         XCTAssertEqual(model.musicSeconds, 1075)
-        XCTAssertEqual(model.startIssue, model.t("Select at most 10 minutes of music in total."))
+        XCTAssertTrue(try XCTUnwrap(model.startIssue).contains("00:07:55"))
+        model.settings.program = .fullCycle
+        model.applyMinutes(9 * 60)
+        XCTAssertNil(model.durationIssue(minutes: 9 * 60))
+        XCTAssertEqual(model.startIssue, model.playlistLimitIssue)
+        XCTAssertFalse(model.canStart)
+        model.selectedMusic = Set(model.music.prefix(2))
+        XCTAssertTrue(model.canStart)
+        XCTAssertNil(model.startIssue)
+        XCTAssertEqual(model.settings.durationMinutes, 540)
+        model.selectedMusic = Set(model.music)
+        model.applyMinutes(30)
+        model.settings.program = .music
         model.start()
         XCTAssertEqual(model.error, model.startIssue)
         model.settings.program = .pink

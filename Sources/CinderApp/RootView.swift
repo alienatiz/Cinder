@@ -199,7 +199,11 @@ struct Panel<Content: View, Accessory: View>: View {
                     }
                     if !model.checkingOutput && model.settings.selectedProgram.usesMusic {
                         HStack {
-                            if model.musicProblem != model.musicSummary {
+                            if model.settings.selectedMusicSource == .library, let issue = model.playlistLimitIssue {
+                                Label(model.playlistSummary + " / 00:10:00", systemImage: "exclamationmark.triangle.fill")
+                                    .monospacedDigit().foregroundStyle(.orange)
+                                    .help(issue).accessibilityHint(Text(issue))
+                            } else if model.musicProblem != model.musicSummary {
                                 Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
                                     .lineLimit(2).help(model.musicSummary)
                             }

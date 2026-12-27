@@ -30,6 +30,13 @@ extension AppModel {
         }
         return playlistSummary
     }
+    var playlistLimitIssue: String? {
+        let seconds = musicSeconds
+        guard seconds > 600 else { return nil }
+        return String(format: t("Shorten the playlist by %@ to meet the 10-minute limit."),
+                      Cycle.time(ceil(seconds - 600)))
+    }
+
     var playlistSummary: String {
         String(format: t("Tracks %d"), playbackMusic.count) + "  " + Cycle.time(musicSeconds)
     }

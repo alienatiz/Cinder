@@ -1,4 +1,5 @@
 {
+  "Shorten the playlist by %@ to meet the 10-minute limit.": "Remove at least %@ of music to fit the 10-minute playlist limit.",
   "Choose a new goal or another session plan.": "Goal reached. Change the goal or choose another plan.",
   "Apply the duration to start.": "Apply the duration to start.",
   "Next track": "Next track",

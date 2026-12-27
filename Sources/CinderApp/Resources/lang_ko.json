@@ -1,4 +1,5 @@
 {
+  "Shorten the playlist by %@ to meet the 10-minute limit.": "곡 합계가 10분을 넘었습니다. 번인 플레이리스트에서 %@ 이상 줄이세요.",
   "Choose a new goal or another session plan.": "목표를 달성했습니다. 목표 시간이나 실행 계획을 변경하세요.",
   "Apply the duration to start.": "시간을 적용한 후 시작하세요.",
   "Next track": "다음 곡",

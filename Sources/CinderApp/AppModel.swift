@@ -360,7 +360,7 @@ import CinderStorage
         if settings.selectedMusicSource == .preset { return nil }
         if settings.selectedProgram == .music && playbackMusic.isEmpty { return t("Choose tracks or Preset Music in Music.") }
         if musicInspection.contains(where: { selectedMusic.contains($0.path) && $0.issue != nil }) { return t("Remove unsupported files before starting.") }
-        if musicSeconds > 600 { return t("Select at most 10 minutes of music in total.") }
+        if let playlistLimitIssue { return playlistLimitIssue }
         if deviceRate != nil && playbackRate(for: settings) == nil { return t("Decoded music exceeds the 256 MB cache at this output rate.") }
         return nil
     }
