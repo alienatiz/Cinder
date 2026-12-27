@@ -58,6 +58,7 @@ struct OutputCheckOptions: View {
             Text(model.t(check.hint)).fixedSize(horizontal: false, vertical: true)
             if !model.stereoAvailable {
                 Label(model.t("Mono output detected. Stereo checks are unavailable."), systemImage: "info.circle")
+                    .background { InfoHelpTag(text: model.t("Stereo check help")).allowsHitTesting(false) }
             }
             Text(model.t("Run with earphones out of your ears. Start with low system/DAC volume."))
                 .fixedSize(horizontal: false, vertical: true)

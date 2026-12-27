@@ -35,6 +35,11 @@ struct SettingsView: View {
             List(Category.allCases, id: \.self, selection: $category) { item in
                 Label(model.t(item.rawValue), systemImage: item.symbol)
                     .padding(.vertical, 6)
+                    .background {
+                        if item == .about {
+                            InfoHelpTag(text: model.t("About Cinder help")).allowsHitTesting(false)
+                        }
+                    }
             }
             .listStyle(.inset).scrollContentBackground(.hidden)
             .frame(width: 228).accessibilityLabel(model.t("Settings"))
@@ -118,8 +123,8 @@ struct PlaybackSettingsView: View {
                     Toggle(model.t("Keep Mac awake during playback"), isOn: $model.settings.keepAwake)
                     Spacer()
                     Button(model.t("Save settings"), action: model.save)
-                }
-            }.disabled(model.isLocked)
+                }.disabled(model.isLocked)
+            }
             Panel(title: model.t("Presets")) {
                 if !model.presets.isEmpty {
                     HStack {

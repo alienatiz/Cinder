@@ -1,5 +1,21 @@
+import AppKit
 import SwiftUI
 import CinderCore
+
+// Give the whole icon target a native help tag without intercepting clicks.
+struct InfoHelpTag: NSViewRepresentable {
+    let text: String
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        view.setAccessibilityElement(false)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        if view.toolTip != text { view.toolTip = text }
+    }
+}
 
 @MainActor struct InfoHint: View {
     let text: String
@@ -19,7 +35,7 @@ import CinderCore
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label ?? text))
         .accessibilityHint(Text(label == nil ? "" : text))
-        .help(text)
+        .background { InfoHelpTag(text: text).allowsHitTesting(false) }
         .onHover { hovering = $0 }
         .popover(isPresented: $visible, arrowEdge: .bottom) {
             Text(text).font(.body).lineSpacing(3)

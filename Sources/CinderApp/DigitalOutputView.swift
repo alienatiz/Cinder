@@ -29,12 +29,14 @@ import CinderCore
                     Text(model.t("App gain")).font(.headline)
                     Slider(value: gain, in: GainPolicy.minimum...GainPolicy.maximum, step: 1)
                         .accessibilityLabel(model.t("App gain"))
+                        .disabled(model.gainControlsDisabled)
                     TextField(model.t("App gain"), value: gain, format: .number.precision(.fractionLength(0...2)))
                         .frame(width: 70)
+                        .disabled(model.gainControlsDisabled)
                     Text("dB")
                     InfoHint(text: model.t("Gain help") + "\n" + model.t("Signal amplitude") +
                              String(format: " %.2f%%", pow(10, model.settings.gainDB / 20) * 100))
-                }.disabled(model.gainControlsDisabled)
+                }
                 HStack(spacing: 8) {
                     ForEach([-2, -1, 1, 2], id: \.self) { step in
                         GainStepButton(model: model, step: step)
