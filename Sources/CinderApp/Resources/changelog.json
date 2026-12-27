@@ -24,7 +24,7 @@
           },
           {
             "type": "음악과 출력 정보",
-            "text": "내장 7곡이나 Mac의 음악을 선택하세요. 384 kHz까지 장치와 같은 샘플레이트로 재생합니다. 출력 탭에서 DAC 설정을 유지한 채 호환 재생을 선택하고 변환 경로를 확인할 수 있습니다."
+            "text": "내장 7곡이나 Mac의 음악을 선택하세요. 384 kHz까지 장치와 같은 샘플레이트로 재생합니다. DAC 설정을 유지하고 이번 재생에만 앱 샘플레이트를 바꿀 수 있습니다. 장치 세부 정보에서 실기기 테스트와 이 Mac의 재생 기록을 확인하세요."
           },
           {
             "type": "실행 기록과 끊김 진단",
@@ -66,7 +66,7 @@
           },
           {
             "type": "Music and output details",
-            "text": "Play seven built-in tracks or your own music. Cinder can match DAC rates up to 384 kHz. In Output, choose Compatibility and see the conversion path without changing your DAC settings."
+            "text": "Play seven built-in tracks or your own music. Cinder can match DAC rates up to 384 kHz. Choose a temporary rate without changing your DAC. Device details separates hardware tests from playback on this Mac."
           },
           {
             "type": "History and diagnostics",
@@ -108,7 +108,7 @@
           },
           {
             "type": "音楽と出力情報",
-            "text": "内蔵7曲または Mac 上の曲を再生できます。384 kHz まで機器と同じレートで再生でき、出力タブでは DAC の設定を変えずに互換再生を選び、変換経路を確認できます。"
+            "text": "内蔵7曲または Mac 上の曲を再生できます。384 kHz まで機器に合わせ、DAC の設定を変えずに内部レートを一時的に選べます。機器の詳細で実機テストとこの Mac の再生記録を確認できます。"
           },
           {
             "type": "実行履歴と診断",

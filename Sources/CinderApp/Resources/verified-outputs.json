@@ -1,0 +1,14 @@
+[
+  {
+    "manufacturer": "NICEHCK",
+    "name": "NICEHCK PureAural",
+    "connection": "USB",
+    "channels": 2,
+    "system": "macOS 27.3",
+    "paths": [
+      { "device": 48000, "render": 48000, "seconds": 30 },
+      { "device": 384000, "render": 384000, "seconds": 15 },
+      { "device": 384000, "render": 192000, "seconds": 15 }
+    ]
+  }
+]

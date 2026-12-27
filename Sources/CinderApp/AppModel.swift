@@ -81,6 +81,10 @@ import CinderStorage
     var notificationTask: Task<Void, Never>?
     @Published var music: [String] = []
     @Published var musicInspection: [MusicInspection] = []
+    var verifiedOutputs: [VerifiedOutput] = []
+    @Published var outputLog = OutputPlaybackLog()
+    @Published var outputLogUnavailable = false
+    private var runObservation: OutputObservation?
     @Published var outputRate = 0.0
     @Published var outputDetails: OutputDeviceDetails?
     @Published var selectedMusic = Set<String>()
@@ -192,6 +196,10 @@ import CinderStorage
                 let preset = try resources.decode(PresetDocument.self, filename: file); try preset.validate(); presets.append(preset)
             }
         } catch { self.error = error.localizedDescription }
+        do { verifiedOutputs = try resources.decode([VerifiedOutput].self, filename: "verified-outputs.json") }
+        catch { self.error = error.localizedDescription }
+        do { outputLog = try OutputPlaybackLog.load(from: storage.directory) }
+        catch { outputLogUnavailable = true }
         do { settings = try storage.load() } catch { self.error = error.localizedDescription }
         refreshDevices()
         do {
@@ -330,10 +338,23 @@ import CinderStorage
                 try Task.checkCancellation()
                 refreshOutputInfo()
                 try Task.checkCancellation()
+                var observation = audio.activePlan.map { OutputObservation(output: device, plan: $0, check: true) }
+                // Use a separate diagnostic collector, never a burn-in history entry.
+                var diagnostics = SessionRecorder(settings: SessionSettings(), outputName: device.name,
+                                                  now: Date(), uptime: ProcessInfo.processInfo.systemUptime)
                 let deadline = ContinuousClock.now + .seconds(checkDuration + 3)
                 while !Task.isCancelled {
                     let sample = audio.snapshot()
-                    if sample.finished { endOutputCheck(); completed?(); return }
+                    audio.collectDiagnostics(into: &diagnostics)
+                    observation?.observe(sample, diagnostics: diagnostics.record.diagnostics)
+                    if sample.finished {
+                        endOutputCheck()
+                        if let observation, checks.contains(where: { $0 != .silence }) {
+                            saveObservation(observation, sample: sample)
+                        }
+                        completed?()
+                        return
+                    }
                     checkDisplay.update(sample)
                     let index = min(checks.count - 1, Int(sample.elapsed / 5))
                     if checkIndex != index {
@@ -404,6 +425,10 @@ import CinderStorage
                 guard ticket == sessionGeneration, state == .preparing else { return }
                 refreshOutputInfo()
                 guard ticket == sessionGeneration else { return }
+                runObservation = audio.activePlan.map {
+                    OutputObservation(output: device, plan: $0, startSignal: position.sound,
+                                      check: false, diagnostics: sessionRecorder?.record.diagnostics)
+                }
                 state = .playing
                 updateSessionRecord(snapshot: audio.snapshot(), force: true)
                 if repeatAnchor != nil { scheduleMessage = t("Scheduled session started.") }
@@ -423,6 +448,7 @@ import CinderStorage
         armTimer()
     }
     func stop() {
+        runObservation = nil
         if checkingOutput { endOutputCheck(); return }
         sessionGeneration += 1
         cancelSchedule()
@@ -546,9 +572,12 @@ import CinderStorage
         snapshot = value
         updateSpectrum()
         updateSessionRecord(snapshot: value)
+        runObservation?.observe(value, diagnostics: sessionRecorder?.record.diagnostics)
         if snapshot.finished {
             let stopped = state == .stopping
             audio.shutdown(); awake.end(); state = stopped ? .idle : .completed; armTimer()
+            if !stopped, let observation = runObservation { saveObservation(observation, sample: value) }
+            runObservation = nil
             if stopped { finishSessionRecord(.stopped) }
             else {
                 sessionRecorder?.completeSession()
@@ -566,6 +595,7 @@ import CinderStorage
         }
     }
     func fail(_ failure: Error) {
+        runObservation = nil
         restoreRate()
         if checkingOutput {
             endOutputCheck()

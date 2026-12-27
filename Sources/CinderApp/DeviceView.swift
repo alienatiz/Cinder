@@ -239,7 +239,7 @@ private struct SignalRow: View {
     }
 }
 
-@MainActor private struct OutputDeviceInfoView: View {
+@MainActor struct OutputDeviceInfoView: View {
     @ObservedObject var model: AppModel
     private var availableRates: String {
         guard let ranges = model.outputDetails?.availableSampleRates, !ranges.isEmpty else { return model.t("Not reported") }
@@ -256,19 +256,23 @@ private struct SignalRow: View {
                     Spacer()
                     Button(model.t("Refresh"), action: model.refreshOutputInfo)
                 }
-                OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))
-                OutputInfoRow(model: model, title: "Manufacturer", value: model.outputDetails?.manufacturer)
-                OutputInfoRow(model: model, title: "Current sample rate", value: model.deviceRateText)
-                OutputInfoRow(model: model, title: "Device output channels", value: model.outputDetails?.outputChannels.map(String.init))
-                Divider()
-                Text(model.t("Device-supported sample rates")).font(.headline)
-                Text(availableRates).textSelection(.enabled).lineLimit(5).help(availableRates)
-                Text(model.t("Rate range help"))
-                    .foregroundStyle(.secondary)
-                Text(model.t("Device identifier")).font(.headline)
-                Text(device.uid).font(.callout.monospaced()).textSelection(.enabled).lineLimit(3).help(device.uid)
-                Text(model.t("Device information is reported by macOS. It does not measure sound pressure, analog voltage or a Bluetooth codec."))
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(alignment: .top, spacing: 16) {
+                    Panel(title: model.t("Device information")) {
+                        OutputInfoRow(model: model, title: "Connection", value: model.t(device.connectionLabel))
+                        OutputInfoRow(model: model, title: "Manufacturer", value: model.outputDetails?.manufacturer)
+                        OutputInfoRow(model: model, title: "Current sample rate", value: model.deviceRateText)
+                        OutputInfoRow(model: model, title: "Device output channels", value: model.outputDetails?.outputChannels.map(String.init))
+                        Divider()
+                        Text(model.t("Device-supported sample rates")).font(.headline)
+                        Text(availableRates).textSelection(.enabled).lineLimit(5).help(availableRates)
+                        Text(model.t("Rate range help")).foregroundStyle(.secondary)
+                        Text(model.t("Device identifier")).font(.headline)
+                        Text(device.uid).font(.callout.monospaced()).textSelection(.enabled).lineLimit(3).help(device.uid)
+                        Text(model.t("Device information is reported by macOS. It does not measure sound pressure, analog voltage or a Bluetooth codec."))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    OutputVerificationView(model: model).id(device.uid)
+                }
             } else {
                 Text(model.t("Choose an output to see its connection and audio format.")).foregroundStyle(.secondary)
             }

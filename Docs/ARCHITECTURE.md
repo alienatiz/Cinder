@@ -83,6 +83,7 @@ or by request above 192 kHz, the source runs at half the device rate. Long
 playlists can lower this further to fit the 256 MB stereo PCM cache. The main
 mixer converts to the current output clock. The device rate is never written.
 A one-run rate selection is tied to the selected output and clock. It overrides the mode in memory for one plan or check, including split rests. A clock change invalidates the choice. The engine rechecks the output before starting.
+Device details keep advertised rates, bundled model tests and local playback observations separate. The local log keeps the latest completed run per device UID and actual rate pair, up to 100 entries. It requires a nonzero peak and at least five seconds of new signal stages. Cancelled and failed runs are excluded. The log contains no track paths or profile names.
 Mac/DAC reference profiles
 are presented separately and are not detected hardware capabilities. Quick Play's Output
 details action and ⌘3 open the same tab. Session history lives inside Settings;

@@ -102,9 +102,10 @@ final class RenderKernel: @unchecked Sendable {
     private var source: AVAudioSourceNode?
     private var kernel: RenderKernel?
     private var analyzer: OutputSpectrum?
-    private var rate: Double = 48000
+    public private(set) var activePlan: PlaybackRate?
+    private var rate: Double { activePlan?.render ?? 48000 }
     /// The stereo source format of the running session, independent of the device's nominal rate.
-    public var renderSampleRate: Double? { engine == nil ? nil : rate }
+    public var renderSampleRate: Double? { activePlan?.render }
     private var generation = 0
     private var preparation: Task<(RenderKernel, PlaybackRate), Error>?
     private var notification: NSObjectProtocol?
@@ -186,7 +187,7 @@ final class RenderKernel: @unchecked Sendable {
         candidate.prepare()
         guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
         try candidate.start()
-        engine = candidate; source = node; kernel = prepared; rate = plan.render
+        engine = candidate; source = node; kernel = prepared; activePlan = plan
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == ticket else { return }
@@ -238,6 +239,6 @@ final class RenderKernel: @unchecked Sendable {
         notification = nil
         engine?.stop()
         if let source { engine?.detach(source) }
-        source = nil; engine = nil; kernel = nil
+        source = nil; engine = nil; kernel = nil; activePlan = nil
     }
 }
