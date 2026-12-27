@@ -46,12 +46,10 @@ struct RootView: View {
                 HStack { Image(systemName: "exclamationmark.triangle"); Text(error).textSelection(.enabled); Spacer(); Button(model.t("Dismiss")) { model.error = nil } }
                     .lineLimit(3).help(error)
             }
-            Divider()
-            PlaybackBar(model: model)
-        }
-        .sheet(isPresented: Binding(get: { model.showingPlayer }, set: { if !$0 { model.closePlayer() } })) {
-            MusicPlayerView(model: model, transport: model.musicTransport)
-                .onDisappear { if model.showingPlayer { model.closePlayer() } }
+            if !model.playerHome || model.burnInBusy {
+                Divider()
+                PlaybackBar(model: model)
+            }
         }
         .sheet(isPresented: $model.showingEarphoneCheck) {
             EarphoneCheckView(model: model)
@@ -200,7 +198,10 @@ struct Panel<Content: View, Accessory: View>: View {
                                     .lineLimit(2).help(model.musicSummary)
                             }
                             Spacer()
-                            Button { model.tab = 1 } label: { Label(model.t("Music"), systemImage: "music.note") }
+                            Button {
+                                model.tab = 1
+                                model.musicAdvanced = true
+                            } label: { Label(model.t("Burn-in playlist"), systemImage: "music.note.list") }
                         }
                     }
                     if !model.checkingOutput {

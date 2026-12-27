@@ -25,7 +25,7 @@ import CinderCore
         model.customTheme.map { Color(hex: $0.colors["text.secondary"]!) } ?? .primary.opacity(0.76)
     }
 
-    private var active: Bool { model.state.locksSettings || model.armed != nil || model.checkingOutput }
+    private var active: Bool { model.musicTransport.active || model.state.locksSettings || model.armed != nil || model.checkingOutput }
 
     var body: some View {
         let status = model.menuBarStatus(elapsed: elapsed)
@@ -39,7 +39,10 @@ import CinderCore
                     .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
-            if active {
+            if model.musicTransport.active {
+                Text(model.musicTransport.title).font(.headline).lineLimit(1).truncationMode(.middle)
+                    .help(model.musicTransport.title)
+            } else if active {
                 session
             } else {
                 if !model.earphones.profiles.isEmpty {

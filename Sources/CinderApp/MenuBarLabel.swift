@@ -4,6 +4,7 @@ import CinderCore
 
 extension AppModel {
     func menuBarStatus(elapsed: Int) -> (symbol: String, label: String) {
+        if musicTransport.active { return (playbackSymbol, playbackStatus) }
         if checkingOutput { return ("speaker.wave.2", playbackStatus) }
         if planRun?.nextStart != nil { return ("moon", playbackStatus) }
         if armed != nil { return ("clock", playbackStatus) }

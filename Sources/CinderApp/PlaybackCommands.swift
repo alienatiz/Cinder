@@ -9,9 +9,16 @@ import AppKit
             Button(model.t("Settings")) { show(3) }.keyboardShortcut(",", modifiers: .command)
         }
         CommandMenu(model.t("Playback")) {
-            Button(model.t(model.primaryPlaybackTitle), action: model.performPrimaryPlaybackAction)
-                .keyboardShortcut(.return, modifiers: .command)
-                .disabled(!model.canPerformPrimaryPlaybackAction)
+            if model.playerCommands {
+                Button(model.t(model.musicTransport.active ? model.primaryPlaybackTitle : "Play"),
+                       action: model.musicTransport.toggle)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(!model.musicTransport.canPlay)
+            } else {
+                Button(model.t(model.primaryPlaybackTitle), action: model.performPrimaryPlaybackAction)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(!model.canPerformPrimaryPlaybackAction)
+            }
             Button(model.t("Stop"), action: model.stop).keyboardShortcut(".", modifiers: .command)
                 .disabled(!model.canStop)
             Button(model.t("Mark a gap")) {

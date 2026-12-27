@@ -49,6 +49,7 @@ extension AppModel {
     private func changeEarphones(saving presets: GainPresetLibrary? = nil,
                                  _ edit: (inout EarphoneLibrary) throws -> Void) throws {
         guard canChangeEarphones else { throw CinderError.audio("Earphone profiles are unavailable right now.") }
+        let previousID = earphones.selectedID
         var library = earphones
         try edit(&library)
         try library.validate()
@@ -67,6 +68,9 @@ extension AppModel {
         if goalSelected {
             if activeEarphone == nil { goalSelected = false }
             resetProgressForConfiguration()
+        }
+        if playerLoaded && previousID != library.selectedID {
+            musicTransport.setGain(min(GainPolicy.initial, settings.gainDB, musicTransport.gain))
         }
         enforceEarphoneGain()
         widgetPublisher?.changed(self)

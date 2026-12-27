@@ -26,7 +26,12 @@ struct CompactClock {
     let progress: Double
 
     @MainActor init(model: AppModel, now: Date) {
-        if let check = model.outputCheckSeconds {
+        let player = model.musicTransport
+        if player.active {
+            label = player.title
+            seconds = max(0, player.duration - player.position)
+            progress = min(1, player.position / max(0.01, player.duration))
+        } else if let check = model.outputCheckSeconds {
             label = model.outputCheckLabel
             seconds = Double(check)
             progress = 1 - seconds / Double(max(1, model.checkDuration))
@@ -71,11 +76,12 @@ struct CompactClock {
     }
 
     var body: some View {
-        let gain = model.checkingOutput ? GainPolicy.outputCheck(model.settings.gainDB) : model.settings.gainDB
+        let burnInGain = model.checkingOutput ? GainPolicy.outputCheck(model.settings.gainDB) : model.settings.gainDB
+        let gain = model.musicTransport.active ? model.musicTransport.gain : burnInGain
         let output = model.device?.name ?? model.t("Select an output device first.")
         VStack(spacing: 12) {
             HStack(spacing: 14) {
-                if model.armed != nil {
+                if model.armed != nil || model.musicTransport.playing {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         clock(CompactClock(model: model, now: context.date))
                     }

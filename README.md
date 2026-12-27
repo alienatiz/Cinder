@@ -53,7 +53,7 @@ public, the last Intel build will remain available as **Intel Legacy**.
 1. Open your locally built `Cinder (Dev).app`. See **Build locally** below for build instructions.
 2. In Quick Play, select the output connected to your earphones or headphones.
 3. Choose a signal and a playback plan. A full cycle requires at least 60 minutes; split plans let you set each session's duration and the rest between sessions.
-4. To use music, choose a built-in track or add music files from your Mac in Music.
+4. For music during burn-in, open **Music → Advanced** and choose a built-in track or add files from your Mac.
 5. Keep earphones out of your ears, start with low system/DAC volume, and check the output and app gain before pressing Start.
 
 Pause, resume, or stop from the main window or the menu bar during playback.
@@ -68,7 +68,7 @@ Built-in signals and music work without an account or internet connection.
 - **Earphone progress** shows recorded signal time and the target in hours and minutes. The small, medium and large widgets show one, two and five profiles respectively, with the selected pair first.
 - **Diagnostics** in Quick Play and Output shows timing and silence events during burn-in. Press `⌥⌘G` while Cinder is active to mark a gap you hear. Session history and exports keep counts and the latest eight events. Device output is not measured.
 - **Continue plan** in the session summary or Settings → Session history resumes from the last checkpoint. Confirm the current output, gain and original profile. Remaining split rests are respected. Local music uses the current selection. Repeating schedules stay off.
-- **Compact Player** opens with `⌘5` or the small window button in Cinder and Quick Play Lite. Keep the timer and playback controls in a separate window. Closing either window keeps playback and schedules active.
+- **Compact Player** opens with `⌘5` or the small window button in Cinder and Quick Play Lite. Keep the timer and playback controls in a separate window. Burn-in and schedules continue when you close either window.
 - **Live spectrum** shows the digital signal after app gain and band boost. In Quick Play or Output, switch from **Peak/RMS** to **Spectrum**. The outlined bar marks the boost frequency.
 - **Earphone profiles** in Quick Play or Settings track signal time for each pair. Use **Apply setup** to load the signal, plan and music source without changing the gain, output or local playlist.
 - In an earphone profile, link a preset or save the current app gain. **Overwrite** updates the linked preset for every profile that uses it. **Save as new** keeps the original and links a separate preset to this profile. Cinder asks before changing the gain when you switch profiles, even on the same DAC.
@@ -76,9 +76,9 @@ Built-in signals and music work without an account or internet connection.
 - **Next stage** shows the time until the next signal, rest, or session end. The countdown pauses with playback. A separate countdown runs between split sessions.
 - **New earphone check** in Output check plays six steps in 30 seconds. Replay any step, then save your own result and note to the selected profile. Saving replaces its previous check.
 - **Output check** in Quick Play and Output offers left, right, alternating channels, mono or stereo noise, reversed polarity, sweep, bass and silence. Compare identical 2.5-second samples on each side. Checks run for five seconds after confirmation at the lower of your current gain and −30 dB. They leave settings and burn-in history untouched.
-- **Music** shows each track’s format, sample rate, channel count and bit depth when available. If the rates differ, the row shows the conversion for playback. Reorder local tracks or repeat one of seven built-in tracks.
+- **Music → Advanced** manages your burn-in playlist. It shows each track’s format, sample rate, channel count and bit depth when available. If the rates differ, the row shows the conversion for playback. Reorder local tracks or repeat one of seven built-in tracks.
 - In **My music**, use the arrows beside a track to compare its sample rate, bit depth, channel count and PCM bitrate with the current output reported by macOS. File bitrate is shown separately. Matching values do not guarantee bit-perfect playback.
-- **Music → Music player** plays your local library or built-in tracks in order. **Open** replaces only the player queue with up to 100 local mono or stereo files (8–384 kHz, subject to macOS decoding). Use Space to pause or resume and drag the timeline to seek. The player starts at the lower of −30 dB and your current gain, respects the earphone limit and stops when closed. Burn-in and scheduled playback must be idle. Listening adds no burn-in time.
+- **Music** opens the player. Listen to local files or built-in tracks and compare the source with your output. **Advanced** opens burn-in settings. Choose **Music player** to return. **Open** replaces only the player queue with up to 100 local mono or stereo files (8–384 kHz, subject to macOS decoding). Use Space to pause or resume and drag the timeline to seek. The player starts at the lower of −30 dB and your current gain, respects the earphone limit and keeps playing across tabs. Closing the main window stops music playback. Burn-in and scheduled playback must be idle. Listening adds no burn-in time.
 - **USB DACs** can play stereo PCM at 32–384 kHz, including 352.8 and 384 kHz. Cinder keeps the device sample rate unchanged.
 - **Compatibility** in Output lets you render at half the DAC rate above 192 kHz through 384 kHz. The Mac mixer converts to the device rate. Conversion is automatic above 384 kHz through 768 kHz or when decoded music would exceed 256 MB. Switching outputs resets your choice.
 - For a single plan or output check, open **This run only** in Output and select a lower internal rate. For example, render at 96 kHz with the DAC still at 384 kHz. Pauses and split breaks keep your choice. Finishing or cancelling restores the previous mode.
@@ -126,7 +126,7 @@ plan. Adjust session lengths, rests, signal, music, and gain in the main window;
 Lite uses the same settings. Opening the popup does not change your plan. Device
 and time controls are locked during playback or while waiting for a schedule.
 
-The close button and ⌘W close only the window. **Quit Cinder or ⌘Q** stops playback
+Burn-in continues when you click the close button or press ⌘W. **Quit Cinder or ⌘Q** stops playback
 and cancels remaining schedules and plans. Choose **Open Cinder** in the menu bar
 to return to the session. Relaunching does not automatically restore playback or
 schedules. Hold ⌘ and drag the Cinder menu bar icon to reposition it. See [Apple's menu bar guide](https://support.apple.com/guide/mac-help/whats-in-the-menu-bar-mchlp1446/mac).

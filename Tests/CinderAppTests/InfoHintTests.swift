@@ -73,6 +73,8 @@ final class InfoHintTests: XCTestCase {
         try check(GainPresetView(model: model), keys: ["Gain preset tooltip"])
         try check(PlaybackPlanView(model: model), keys: ["Playback plan tooltip"])
         model.settings.musicSource = .preset
+        try check(MusicView(model: model), keys: ["Player tooltip"])
+        model.musicAdvanced = true
         try check(MusicView(model: model), keys: ["Preset music tooltip"])
     }
 }

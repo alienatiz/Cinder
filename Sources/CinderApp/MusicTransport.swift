@@ -4,7 +4,7 @@ import CinderCore
 import CinderPlatform
 import UniformTypeIdentifiers
 
-/// Owned by the player sheet. No playback plan, repeat timer or history writer.
+/// Shared across tabs. No playback plan, repeat timer or history writer.
 @MainActor final class MusicTransport: ObservableObject {
     struct Track {
         let title: String
@@ -14,8 +14,13 @@ import UniformTypeIdentifiers
     @Published private(set) var index = 0
     @Published private(set) var source: MusicInspection?
     @Published private(set) var position = 0.0
-    @Published private(set) var playing = false
-    @Published private(set) var busy = false
+    enum Phase { case idle, loading, ready, advancing, playing, paused }
+    // Update shared commands on transport changes, never on the position ticker.
+    @Published private(set) var phase = Phase.idle {
+        didSet { if oldValue != phase { owner?.objectWillChange.send() } }
+    }
+    var playing: Bool { phase == .playing }
+    var busy: Bool { phase == .loading || phase == .advancing }
     @Published private(set) var issue: String?
     @Published private(set) var gain = GainPolicy.initial
     @Published private(set) var outputRate: Double?
@@ -26,7 +31,12 @@ import UniformTypeIdentifiers
     private var lastRefresh = ContinuousClock.now
     private var generation = 0
     private weak var owner: AppModel?
-    var active: Bool { session != nil }
+    var active: Bool { phase == .playing || phase == .paused || phase == .advancing }
+    var title: String { queue.indices.contains(index) ? queue[index].title : "" }
+    var canPlay: Bool {
+        guard let owner, !owner.burnInBusy, owner.device != nil, owner.rateProblem == nil else { return false }
+        return source != nil && !busy
+    }
     var duration: Double { session?.duration ?? source?.seconds ?? 0 }
 
     func open(_ model: AppModel, tracks: [Track], selected: Int) {
@@ -60,7 +70,7 @@ import UniformTypeIdentifiers
         index = next
         source = nil
         issue = nil
-        busy = true
+        phase = autoplay ? .advancing : .loading
         let path = queue[next].path
         let original = owner?.device
         let ticket = generation
@@ -68,13 +78,14 @@ import UniformTypeIdentifiers
             let work = Task.detached(priority: .userInitiated) { MusicInspection.inspect([path], forPlayer: true).first }
             let result = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
             guard let self, !Task.isCancelled, ticket == self.generation else { return }
-            self.busy = false
             self.inspection = nil
             guard let result, result.issue == nil else {
+                self.phase = .idle
                 self.issue = result?.issue ?? "Cannot decode this file."
                 return
             }
             self.source = result
+            self.phase = .ready
             if autoplay {
                 guard original == self.owner?.device, original != nil else { self.deviceChanged(); return }
                 self.toggle()
@@ -89,11 +100,11 @@ import UniformTypeIdentifiers
     }
 
     func toggle() {
-        guard let owner, owner.showingPlayer, let device = owner.device, let source, !busy else { return }
+        guard canPlay, let owner, let device = owner.device, let source else { return }
         if playing {
             session?.pause()
             ticker.stop()
-            playing = false
+            phase = .paused
             return
         }
         issue = nil
@@ -101,7 +112,6 @@ import UniformTypeIdentifiers
             if let session {
                 try session.play()
             } else {
-                guard owner.rateProblem == nil else { throw CinderError.audio("Unsupported device rate") }
                 setGain(gain)
                 let player = try MusicPlayer(track: source, output: device, gain: gain)
                 session = player
@@ -116,8 +126,8 @@ import UniformTypeIdentifiers
                 }
                 try player.seek(to: position, playing: true)
             }
-            playing = true
-            refresh()
+            phase = .playing
+            owner.refreshOutputInfo()
             guard playing else { return }
             ticker.start(interval: 0.25) { [weak self] in self?.updatePosition() }
         } catch { fail(error) }
@@ -142,11 +152,6 @@ import UniformTypeIdentifiers
         if playing { position = next }
     }
 
-    func refresh() {
-        guard let owner else { return }
-        owner.refreshOutputInfo()
-    }
-
     func validate(_ current: OutputDevice?, rate: Double?) {
         guard let route else { return }
         if route != current || (rate != nil && rate != outputRate) { deviceChanged() }
@@ -167,11 +172,10 @@ import UniformTypeIdentifiers
         generation += 1
         inspection?.cancel()
         inspection = nil
-        busy = false
         ticker.stop()
         session?.stop()
         session = nil
-        playing = false
+        phase = source == nil ? .idle : .ready
         route = nil
         outputRate = nil
         position = 0
@@ -179,6 +183,7 @@ import UniformTypeIdentifiers
 
     func close() {
         stop()
+        phase = .idle
         owner = nil
         source = nil
         queue = []

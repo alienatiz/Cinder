@@ -24,7 +24,7 @@
           },
           {
             "type": "음악과 출력 정보",
-            "text": "음악 플레이어에서 원본과 장치의 샘플레이트와 PCM 비트레이트를 비교하세요. 384 kHz까지 직접 재생하며 DAC 설정을 유지하고 앱 샘플레이트만 임시 변경할 수 있습니다. 장치별 테스트 기록도 확인할 수 있습니다."
+            "text": "음악 탭에서 바로 재생하고 원본과 장치의 PCM을 비교하세요. 번인 목록은 고급에서 설정합니다. 최대 384 kHz로 재생하며 DAC 설정을 유지한 채 앱 샘플레이트만 바꾸고 장치별 기록을 볼 수 있습니다."
           },
           {
             "type": "실행 기록과 끊김 진단",
@@ -66,7 +66,7 @@
           },
           {
             "type": "Music and output details",
-            "text": "Compare source and device PCM in the music player. Cinder matches rates up to 384 kHz. Use a temporary internal rate without changing your DAC and review playback records for each device."
+            "text": "Music opens the player with a source and device PCM comparison. Advanced opens burn-in playlists. Play at up to 384 kHz, set a temporary rate without changing the DAC and review device history."
           },
           {
             "type": "History and diagnostics",
@@ -108,7 +108,7 @@
           },
           {
             "type": "音楽と出力情報",
-            "text": "音楽プレーヤーで音源と機器の PCM を比較できます。384 kHz まで機器に合わせ、DAC の設定を変えずに内部レートを一時的に選べます。機器ごとの再生記録も確認できます。"
+            "text": "「音楽」で再生して音源と機器の PCM を比較し、「詳細設定」でエージング用の曲を選べます。最大 384 kHz に対応し、DAC 設定を保って内部レートを一時変更できます。機器別の記録も確認できます。"
           },
           {
             "type": "実行履歴と診断",

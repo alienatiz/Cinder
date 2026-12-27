@@ -10,7 +10,7 @@ struct PlaybackButtons: View {
 
     private var primary: some View {
         Button(action: model.performPrimaryPlaybackAction) {
-            Label(model.t(model.primaryPlaybackTitle), systemImage: model.state == .playing ? "pause.fill" : "play.fill")
+            Label(model.t(model.primaryPlaybackTitle), systemImage: model.state == .playing || model.musicTransport.playing ? "pause.fill" : "play.fill")
                 .frame(minWidth: 90, minHeight: 24)
         }.disabled(editing || !model.canPerformPrimaryPlaybackAction)
     }

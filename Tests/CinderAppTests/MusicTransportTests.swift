@@ -17,21 +17,32 @@ final class MusicTransportTests: XCTestCase {
         model.settings.gainDB = -12
         let previous = model.settings
         let player = model.musicTransport
+        model.tab = 1
         model.openPlayer()
-        XCTAssertTrue(model.isLocked)
-        XCTAssertFalse(model.canStart)
-        XCTAssertFalse(model.canCheckOutput)
+        XCTAssertFalse(model.isLocked)
+        XCTAssertTrue(model.canCheckOutput)
         XCTAssertEqual(player.queue.count, 7)
         XCTAssertEqual(player.queue[player.index].title, "Balanced")
         XCTAssertEqual(player.gain, -30)
         player.setGain(-45)
         XCTAssertEqual(player.gain, -45)
+        // A pending automatic advance owns the output even before the next file opens.
+        player.select(1, autoplay: true)
+        XCTAssertTrue(model.isLocked)
+        XCTAssertFalse(model.canStart)
+        XCTAssertFalse(model.canCheckOutput)
+        XCTAssertTrue(model.canStop)
+        XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
+        XCTAssertEqual(model.menuBarStatus(elapsed: 0).label, model.t("Music player"))
+        XCTAssertEqual(CompactClock(model: model, now: .now).label, player.title)
         model.start()
         model.checkOutput()
         model.setSchedule()
         XCTAssertNil(model.sessionRecorder)
         XCTAssertFalse(model.checkingOutput)
         XCTAssertNil(model.armed)
+        model.stop()
+        XCTAssertFalse(model.isLocked)
         for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(player.source?.sampleRate, 48000)
         player.seek(8)
@@ -45,8 +56,8 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertEqual(player.source?.path, player.queue[2].path)
         for language in ["ko", "en", "ja"] {
             model.language = language
-            let host = NSHostingView(rootView: MusicPlayerView(model: model, transport: player))
-            XCTAssertEqual(host.fittingSize, CGSize(width: 1050, height: 660))
+            let host = NSHostingView(rootView: MusicView(model: model).frame(width: 1124))
+            XCTAssertLessThanOrEqual(host.fittingSize.height, 640)
         }
         model.closePlayer()
         XCTAssertFalse(model.isLocked)
@@ -58,6 +69,53 @@ final class MusicTransportTests: XCTestCase {
         XCTAssertTrue(model.outputLog.entries.isEmpty)
     }
 
+    @MainActor func testMusicTabOpensPlayerAndKeepsPositionAcrossAdvancedAndTabChanges() async throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.mainWindowVisible(true)
+        model.settings.musicSource = .library
+        model.tab = 1
+        XCTAssertTrue(model.playerHome)
+        XCTAssertTrue(model.playerCommands)
+        model.openPlayer()
+        let player = model.musicTransport
+        XCTAssertEqual(player.queue.count, 7)
+        XCTAssertTrue(model.music.isEmpty)
+        player.select(4, autoplay: false)
+        for _ in 0..<100 where player.busy { try await Task.sleep(for: .milliseconds(10)) }
+        player.seek(2)
+        model.musicAdvanced = true
+        XCTAssertFalse(model.playerHome)
+        XCTAssertFalse(model.playerCommands)
+        model.tab = 2
+        model.tab = 1
+        XCTAssertTrue(model.playerHome)
+        model.openPlayer()
+        XCTAssertEqual(player.index, 4)
+        XCTAssertEqual(player.position, 2)
+        XCTAssertFalse(player.active)
+        player.setGain(-12)
+        model.selectedUID = "another-output"
+        XCTAssertEqual(player.gain, -30)
+        player.setGain(-12)
+        try model.saveEarphone(id: nil, name: "New pair", targetMinutes: 600, captureSetup: false, maximumGainDB: -35)
+        XCTAssertEqual(player.gain, -35)
+        model.armed = Date()
+        XCTAssertFalse(model.playerCommands)
+        XCTAssertFalse(player.canPlay)
+        model.armed = nil
+        model.musicAdvanced = true
+        model.settings.musicSource = .preset
+        model.settings.musicPreset = .classic
+        model.openPlayer()
+        XCTAssertTrue(model.playerHome)
+        XCTAssertEqual(player.title, PresetMusic.classic.label)
+        model.mainWindowVisible(false)
+        XCTAssertFalse(model.playerCommands)
+        XCTAssertFalse(model.playerLoaded)
+    }
+
     @MainActor func testNoAutoplayWhenOpeningAndClosingPlayerOrChangingDevice() async throws {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store)
@@ -66,14 +124,14 @@ final class MusicTransportTests: XCTestCase {
         model.music = ["/does-not-exist/a.wav", "/does-not-exist/b.wav"]
         model.armed = Date()
         model.openPlayer()
-        XCTAssertFalse(model.showingPlayer)
+        XCTAssertFalse(model.playerLoaded)
         model.armed = nil
         model.openPlayer(path: model.music[1])
         XCTAssertEqual(model.musicTransport.index, 1)
         XCTAssertFalse(model.musicTransport.playing)
         model.mainWindowVisible(false)
         await Task.yield()
-        XCTAssertFalse(model.showingPlayer)
+        XCTAssertFalse(model.playerLoaded)
         XCTAssertNil(model.musicTransport.source)
         XCTAssertFalse(model.musicTransport.busy)
         XCTAssertTrue(model.selectedMusic.isEmpty)

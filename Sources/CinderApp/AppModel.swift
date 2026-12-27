@@ -33,6 +33,9 @@ import CinderStorage
             if selectedUID != oldValue {
                 compatibility = false
                 restoreRate()
+                if playerLoaded && !musicTransport.active {
+                    musicTransport.setGain(min(GainPolicy.initial, settings.gainDB, musicTransport.gain))
+                }
             }
         }
     }
@@ -56,7 +59,13 @@ import CinderStorage
         restoreRate()
         compatibility = enabled
     }
-    @Published var tab = 0 { didSet { armTimer(); if !spectrumVisible { resetSpectrum() } } }
+    @Published var tab = 0 {
+        didSet {
+            if tab == 1 { musicAdvanced = false }
+            armTimer()
+            if !spectrumVisible { resetSpectrum() }
+        }
+    }
     @Published var needle = false
     @Published var menuBarDisplay: MenuBarDisplay = .remaining
     @Published var error: String?
@@ -80,36 +89,43 @@ import CinderStorage
     let notifications: any SessionNotifying
     var notificationTask: Task<Void, Never>?
     let musicTransport = MusicTransport()
-    @Published private(set) var showingPlayer = false
+    @Published var musicAdvanced = false
+    var playerHome: Bool { tab == 1 && !musicAdvanced }
+    var playerCommands: Bool { mainWindowIsVisible && playerHome && !burnInBusy }
+    private enum QueueOrigin: Equatable {
+        case presets(PresetMusic)
+        case library([String])
+    }
+    private var queueOrigin: QueueOrigin?
+    var playerLoaded: Bool { queueOrigin != nil }
+
     func openPlayer(path: String? = nil) {
+        musicAdvanced = false
         guard !isLocked else { return }
-        var tracks: [MusicTransport.Track]
+        let origin: QueueOrigin = settings.selectedMusicSource == .preset || music.isEmpty
+            ? .presets(settings.selectedMusicPreset) : .library(music)
+        // Keep the listening queue and position across tabs until the music source changes.
+        if path == nil && queueOrigin == origin { return }
+        let tracks: [MusicTransport.Track]
         let selected: Int
-        if settings.selectedMusicSource == .preset {
+        switch origin {
+        case .presets(let preset):
             tracks = PresetMusic.allCases.compactMap { item in
                 guard let file = try? resourceFiles.url(filename: item.filename) else { return nil }
                 return MusicTransport.Track(title: item.label, path: file.path)
             }
-            selected = tracks.firstIndex { $0.title == settings.selectedMusicPreset.label } ?? 0
-        } else {
-            tracks = music.map { MusicTransport.Track(title: URL(fileURLWithPath: $0).lastPathComponent, path: $0) }
+            selected = tracks.firstIndex { $0.title == preset.label } ?? 0
+        case .library(let files):
+            tracks = files.map { MusicTransport.Track(title: URL(fileURLWithPath: $0).lastPathComponent, path: $0) }
             selected = tracks.firstIndex { $0.path == path } ?? 0
         }
         refreshOutputInfo()
-        showingPlayer = true
+        queueOrigin = origin
         musicTransport.open(self, tracks: tracks, selected: selected)
     }
     func closePlayer() {
         musicTransport.close()
-        showingPlayer = false
-    }
-    func selectPlayerOutput(_ uid: String) {
-        guard showingPlayer, !musicTransport.active, !musicTransport.busy,
-              devices.contains(where: { $0.uid == uid }) else { return }
-        if uid != selectedUID { musicTransport.setGain(min(GainPolicy.initial, settings.gainDB, musicTransport.gain)) }
-        selectedUID = uid
-        refreshOutputInfo()
-        saveUI()
+        queueOrigin = nil
     }
     @Published var music: [String] = []
     @Published var musicInspection: [MusicInspection] = []
@@ -177,7 +193,8 @@ import CinderStorage
     private var outputCheckTask: Task<Void, Never>?
     var checkingOutput: Bool { outputCheckSeconds != nil }
     let modelIdentifier = AudioDevices.modelIdentifier
-    var isLocked: Bool { showingPlayer || checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
+    var isLocked: Bool { musicTransport.active || burnInBusy }
+    var burnInBusy: Bool { checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
     private let audio = PlaybackEngine()
@@ -186,7 +203,7 @@ import CinderStorage
     let storage: SettingsStore
     private let ticker = MainRunLoopTicker()
     private var foreground = true
-    private var mainWindowIsVisible = false
+    @Published private var mainWindowIsVisible = false
     private let catalog: [String: [String: String]]
     private let resourceFiles: ResourceFiles
     let releases: [Release]
@@ -284,7 +301,7 @@ import CinderStorage
         physicalOutput = device.flatMap(AudioDevices.physicalOutput)
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
-        if showingPlayer { musicTransport.validate(device, rate: deviceRate) }
+        if musicTransport.active { musicTransport.validate(device, rate: deviceRate) }
         if let temporaryRate, temporaryRate.device != deviceRate {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
             restoreRate()
@@ -483,6 +500,7 @@ import CinderStorage
         armTimer()
     }
     func stop() {
+        if musicTransport.active { musicTransport.stopPlayback(); return }
         runObservation = nil
         if checkingOutput { endOutputCheck(); return }
         sessionGeneration += 1
@@ -492,7 +510,7 @@ import CinderStorage
         guard state.locksSettings else { return }
         audio.stop(); state = .stopping; armTimer()
     }
-    var gainControlsDisabled: Bool { showingPlayer || checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
+    var gainControlsDisabled: Bool { musicTransport.active || checkingOutput || device == nil || libraryBusy || armed != nil || [.preparing, .pausing, .stopping].contains(state) }
     var maximumAppGain: Double {
         guard let limit = activeEarphone?.maximumGainDB else { return GainPolicy.maximum }
         return max(GainPolicy.minimum, limit - Double(boost.db))
@@ -502,6 +520,7 @@ import CinderStorage
         return min(BandBoost.levels.upperBound, Int(limit - GainPolicy.minimum))
     }
     func enforceEarphoneGain() {
+        if playerLoaded && musicTransport.gain > maximumAppGain { musicTransport.setGain(maximumAppGain) }
         if settings.gainDB > maximumAppGain { setGain(maximumAppGain) }
     }
     var canAdjustBoost: Bool { (state == .playing || state == .paused) && maximumBoost > 0 }
@@ -568,7 +587,7 @@ import CinderStorage
     }
     func mainWindowVisible(_ value: Bool) {
         mainWindowIsVisible = value
-        if !value { resetSpectrum(); if showingPlayer { closePlayer() } }
+        if !value { resetSpectrum(); if playerLoaded { closePlayer() } }
         armTimer()
     }
     var spectrumVisible: Bool {
@@ -646,7 +665,7 @@ import CinderStorage
         audio.shutdown(); awake.end(); state = .failed; armTimer(); error = t(failure.localizedDescription)
     }
     func shutdown() {
-        if showingPlayer { closePlayer() }
+        if playerLoaded { closePlayer() }
         updates.reset()
         if checkingOutput { endOutputCheck() }
         finishSessionRecord(.appQuit, snapshot: state == .preparing ? nil : audio.snapshot())

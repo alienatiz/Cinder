@@ -3,6 +3,7 @@ import Foundation
 
 extension AppModel {
     var playbackStatus: String {
+        if musicTransport.active { return t("Music player") }
         if let seconds = outputCheckSeconds { return t("Output check") + String(format: " 0:%02d", seconds) }
         if planRun?.nextStart != nil { return t("Resting between sessions") }
         if armed != nil { return t("Waiting for scheduled start — no sound") }
@@ -11,6 +12,7 @@ extension AppModel {
         return t(state.rawValue)
     }
     var playbackSymbol: String {
+        if musicTransport.active { return musicTransport.phase == .paused ? "pause.fill" : "music.note" }
         if checkingOutput { return "speaker.wave.2.fill" }
         if armed != nil { return "clock" }
         if state == .idle && device == nil { return "speaker.slash" }
@@ -25,9 +27,10 @@ extension AppModel {
 
     var canStart: Bool { !isLocked && device != nil && musicProblem == nil }
     var canTogglePause: Bool { state == .playing || state == .paused }
-    var canStop: Bool { checkingOutput || ((state.locksSettings || armed != nil) && state != .stopping) }
+    var canStop: Bool { musicTransport.active || checkingOutput || ((state.locksSettings || armed != nil) && state != .stopping) }
 
     var primaryPlaybackTitle: String {
+        if musicTransport.active { return musicTransport.phase == .paused ? "Resume" : "Pause" }
         switch state {
         case .playing: return "Pause"
         case .paused: return "Resume"
@@ -35,11 +38,15 @@ extension AppModel {
         }
     }
 
-    var canPerformPrimaryPlaybackAction: Bool { canTogglePause || canStart }
+    var canPerformPrimaryPlaybackAction: Bool {
+        musicTransport.active ? musicTransport.canPlay : canTogglePause || canStart
+    }
 
     /// The playback menu and its keyboard shortcut use the same guarded action.
     func performPrimaryPlaybackAction() {
-        if canTogglePause {
+        if musicTransport.active {
+            musicTransport.toggle()
+        } else if canTogglePause {
             togglePause()
         } else if canStart {
             start()

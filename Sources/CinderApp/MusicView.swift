@@ -3,33 +3,47 @@ import CinderCore
 
 struct MusicView: View {
     @ObservedObject var model: AppModel
+
+    var body: some View {
+        if model.musicAdvanced {
+            AdvancedMusicView(model: model)
+        } else {
+            MusicPlayerView(model: model, transport: model.musicTransport)
+        }
+    }
+}
+
+struct AdvancedMusicView: View {
+    @ObservedObject var model: AppModel
     @State private var playlistPage = 0
     @Environment(\.colorScheme) private var scheme
     @Environment(\.cinderTheme) private var theme
     private var playlistPages: Int { max(1, (model.playbackMusic.count + 4) / 5) }
     var body: some View {
         VStack(spacing: 12) {
-            if model.settings.selectedMusicSource == .library && model.music.isEmpty {
-                emptyLibrary
-            } else {
+            ZStack {
                 HStack {
+                    Button { model.musicAdvanced = false } label: {
+                        Label(model.t("Music player"), systemImage: "chevron.left")
+                    }.controlSize(.large).help(model.t("Player tooltip"))
+                    Spacer()
+                }
+                if model.settings.selectedMusicSource == .library && model.music.isEmpty {
+                    Text(model.t("Advanced")).font(.headline)
+                } else {
                     Picker(model.t("Music source"), selection: Binding(get: { model.settings.selectedMusicSource }, set: { model.selectMusicSource($0) })) {
                         ForEach(MusicSource.allCases, id: \.self) { source in Text(model.t(source.label)).tag(source) }
                     }.pickerStyle(.segmented).labelsHidden().disabled(model.isLocked)
-                    playerButton
-                }
-                if model.settings.selectedMusicSource == .preset {
-                    PresetMusicView(model: model)
-                } else {
-                    library
                 }
             }
+            if model.settings.selectedMusicSource == .preset {
+                PresetMusicView(model: model)
+            } else if model.music.isEmpty {
+                emptyLibrary
+            } else {
+                library
+            }
         }
-    }
-    private var playerButton: some View {
-        Button { model.openPlayer() } label: {
-            Label(model.t("Music player"), systemImage: "play.circle")
-        }.disabled(model.isLocked).help(model.t("Player tooltip"))
     }
     private var emptyLibrary: some View {
         VStack(spacing: 16) {
@@ -45,13 +59,13 @@ struct MusicView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(model.t("Add tracks from your Mac or choose a built-in preset."))
                 HStack(spacing: 12) {
-                    playerButton
                     Button(action: model.chooseMusic) { Label(model.t("Add music…"), systemImage: "plus") }
+                        .disabled(model.isLocked)
                         .buttonStyle(PlaybackButtonStyle(prominent: true))
                     Button { model.selectMusicSource(.preset) } label: {
                         Label(model.t("Preset Music"), systemImage: "waveform")
-                    }
-                }.controlSize(.large).disabled(model.isLocked)
+                    }.disabled(model.isLocked)
+                }.controlSize(.large)
                 musicLimits
                 if model.settings.selectedProgram == .fullCycle {
                     Text(model.musicSummary).foregroundStyle(.secondary)
