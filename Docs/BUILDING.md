@@ -168,3 +168,22 @@ Run `bash Check-Widgets.command` to compile and link an isolated Swift 6
 WidgetKit extension against the selected macOS SDK. The SDK ships with Xcode.
 The probe stays under `.build/` and does not register a widget, sign an app
 or access a shared container.
+
+Both native checks and app builds compile the shipping extension separately
+in Swift 6. To include it in a local development app, use an Apple Development
+identity from your login keychain. Specify its fingerprint if several match.
+
+```sh
+CINDER_WIDGET_SIGN_IDENTITY="Apple Development" bash Build-App.command
+```
+
+The app and its embedded extension use the same team-prefixed macOS App Group.
+The default ad-hoc build omits the extension and never opens the group.
+No signing account, key or team identifier belongs in source control.
+
+Open the signed build once and add **Cinder → Burn-in session** from Edit Widgets.
+The widget reads a local snapshot of the session, including the earphone and
+output names. Cinder requests updates on state changes and writes a checkpoint
+every five minutes during playback. The countdown uses a system timer.
+macOS schedules [WidgetKit refreshes](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date).
+If a countdown expires without a new status, open Cinder to check playback.

@@ -11,10 +11,12 @@ import CinderStorage
         didSet {
             if !state.locksSettings && boost.band != .off { boost = BandBoost() }
             if state != .playing { resetSpectrum() }
+            widgetPublisher?.changed(self)
         }
     }
     @Published private(set) var boost = BandBoost()
     @Published var planRun: PlaybackPlanRun?
+    var widgetPublisher: WidgetPublisher?
     let playbackDisplay = PlaybackDisplay()
     let spectrumDisplay = SpectrumDisplay()
     @Published var showsSpectrum = false {
@@ -31,7 +33,9 @@ import CinderStorage
     @Published var menuBarDisplay: MenuBarDisplay = .remaining
     @Published var error: String?
     @Published var message = ""
-    @Published var language = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko" : (Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "ja" : "en")
+    @Published var language = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko" : (Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "ja" : "en") {
+        didSet { widgetPublisher?.changed(self) }
+    }
     @Published var appearance = "system"
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
     @Published var sessionHistory = SessionHistory()
@@ -63,7 +67,7 @@ import CinderStorage
     @Published var scheduleDate = ScheduleRules.tomorrow(at: Date())
     @Published var repeatDays = 0
     @Published var sessionCount = 1
-    @Published var armed: Date?
+    @Published var armed: Date? { didSet { widgetPublisher?.changed(self) } }
     @Published var scheduleMessage = ""
     @Published var schedulingPresets: [SchedulingPreset] = [
         SchedulingPreset(name: "02:00 · Once", time: "02:00", repeatDays: 0, sessions: 1),
@@ -172,6 +176,8 @@ import CinderStorage
         restoreMusicLibrary()
         refreshOutputInfo()
         loadSessionHistory()
+        widgetPublisher = WidgetPublisher()
+        widgetPublisher?.changed(self)
         do { notificationsEnabled = try storage.loadNotificationPreferences().enabled }
         catch { notificationMessage = t("Notification settings could not be loaded.") }
     }
@@ -468,6 +474,7 @@ import CinderStorage
     func shutdown() {
         if checkingOutput { endOutputCheck() }
         finishSessionRecord(.appQuit, snapshot: state == .preparing ? nil : audio.snapshot())
+        widgetPublisher?.shutdown(self)
         historyWriter.flush()
         libraryRevision += 1; libraryTask?.cancel(); libraryTask = nil
         uiSaveTask?.cancel(); persistUI()

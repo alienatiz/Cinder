@@ -38,6 +38,7 @@ extension AppModel {
         if markGap { sessionRecorder?.markGap() }
         guard force || uptime - lastHistorySave >= 5 else { return }
         lastHistorySave = uptime
+        widgetPublisher?.checkpoint(self, now: now)
         if let record = sessionRecorder?.record { sessionHistory.upsert(record); saveSessionHistory() }
     }
     func finishSessionRecord(_ outcome: SessionOutcome, snapshot: AudioSnapshot? = nil, now: Date = Date(), uptime: Double = ProcessInfo.processInfo.systemUptime) {

@@ -18,6 +18,8 @@ cinder_embed_widget() {
     local app="$1" executable="$2" identity="$3" work="$4"
     local extension="$app/Contents/PlugIns/CinderWidgets.appex" team group
     mkdir -p "$extension/Contents/MacOS" "$work"
+    mkdir -p "$extension/Contents/Resources"
+    cp -R Widgets/*.lproj "$extension/Contents/Resources/"
     cp "$executable" "$extension/Contents/MacOS/CinderWidgets"
     codesign --force --timestamp=none --sign "$identity" "$extension/Contents/MacOS/CinderWidgets"
     team="$(codesign -dv "$extension/Contents/MacOS/CinderWidgets" 2>&1 | sed -n 's/^TeamIdentifier=//p')"

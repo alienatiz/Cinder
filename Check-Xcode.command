@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./Build-Identity.sh
 source ./Check-Toolchain.sh
+source ./Tools/WidgetBuild.sh
 mode="${1:-native}"
 case "$mode" in native|swift6) ;; *) echo "Usage: bash Check-Xcode.command [native|swift6] (build host: macOS 27 / arm64; app target: macOS $MINIMUM_MACOS+)"; exit 1 ;; esac
 check_dir="$PWD/.build/compatibility-$mode"
@@ -15,6 +16,7 @@ if ! cinder_check_toolchain > "$check_dir/toolchain.txt" 2>&1; then cat "$check_
 cat "$check_dir/toolchain.txt"
 cinder_check_identity
 cinder_check_resources Sources/CinderApp/Resources
+cinder_compile_widget "$check_dir/CinderWidgets" 6 Sources/CinderApp/WidgetSnapshot.swift Widgets/*.swift
 export CINDER_SWIFT6=0
 if [ "$mode" = swift6 ]; then export CINDER_SWIFT6=1; fi
 xcrun swift build "${CINDER_SWIFT_ARGS[@]}" --scratch-path "$check_dir/package" 2>&1 | tee "$check_dir/build.log"

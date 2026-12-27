@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./Build-Identity.sh
 source ./Check-Toolchain.sh
+source ./Tools/WidgetBuild.sh
 cinder_configure_app_build "$@"
 cinder_check_toolchain
 cinder_check_identity
@@ -13,6 +14,7 @@ version="$PUBLIC_VERSION"
 export CINDER_SWIFT6=0
 scratch="$CINDER_APP_SCRATCH"
 mkdir -p "$scratch"
+cinder_compile_widget "$scratch/CinderWidgets" 6 Sources/CinderApp/WidgetSnapshot.swift Widgets/*.swift
 if [ "$CINDER_BUILD_VARIANT" = intel-experimental ]; then
     # Xcode 27's SwiftPM test helper is arm64-only. Run the XCTest bundles with
     # the universal XCTest runner's Intel slice instead.
@@ -71,7 +73,11 @@ for file in Assets.car Cinder.icns; do
     if [ ! -s "$app/Contents/Resources/$file" ]; then echo "Missing compiled icon: $file" >&2; exit 1; fi
 done
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
+if [ -n "${CINDER_WIDGET_SIGN_IDENTITY:-}" ]; then
+    cinder_embed_widget "$app" "$scratch/CinderWidgets" "$CINDER_WIDGET_SIGN_IDENTITY" "$stage/widget-sign"
+else
+    codesign --force --sign - "$app"
+fi
 codesign --verify --deep --strict "$app"
 if [ -e "$CINDER_APP_OUTPUT/$APP_NAME.app" ]; then
     backup="$(mktemp -d "$PWD/.build/previous-app.XXXXXX")"
@@ -83,4 +89,8 @@ echo "Development build: $PUBLIC_VERSION. macOS $MINIMUM_MACOS+, $TARGET_ARCH."
 if [ "$CINDER_BUILD_VARIANT" = intel-experimental ]; then
     echo "Experimental Intel build. Tests run through Rosetta; physical Intel Mac validation remains pending."
 fi
-echo "Local ad-hoc signing only. Not Developer ID signed or notarized."
+if [ -n "${CINDER_WIDGET_SIGN_IDENTITY:-}" ]; then
+    echo "Widget extension included. Local signing only. Not notarized."
+else
+    echo "Local ad-hoc signing only. No widget extension. Not Developer ID signed or notarized."
+fi
