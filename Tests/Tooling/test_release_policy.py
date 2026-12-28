@@ -142,6 +142,20 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.plan(event='pull_request', base='dev')
 
+    def test_three_follow_up_betas_then_advance_or_record_a_critical_fix(self):
+        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2', '1.1.1-beta', '1.2.0-beta']:
+            policy.check_beta_cycle(version, '')
+        for version in ['1.1.0-beta3', '1.1.0-beta10']:
+            with self.assertRaisesRegex(ValueError, 'critical bug'):
+                policy.check_beta_cycle(version, '  ')
+            policy.check_beta_cycle(version, 'Fix a crash on launch')
+
+    def test_one_distribution_per_beta_version_allows_reruns(self):
+        tag = 'test-1.1.0-beta-aaaaaaa'
+        policy.check_existing('1.1.0-beta', tag, [tag, 'test-1.1.0-beta0-bbbbbbb', 'v1.1.0'])
+        with self.assertRaisesRegex(ValueError, 'next public version'):
+            policy.check_existing('1.1.0-beta', tag, [tag, 'test-1.1.0-beta-bbbbbbb'])
+
     def test_unsupported_refs_and_malformed_versions_fail_closed(self):
         for ref in ['refs/heads/latest', 'refs/heads/release/1.0', 'refs/heads/dev\nchannel=release']:
             with self.assertRaises(ValueError):

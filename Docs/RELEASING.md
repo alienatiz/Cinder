@@ -254,6 +254,15 @@ version and group the details by task. Verify device playback, scheduling, upgra
 long sessions and the seven built-in tracks against the roadmap before publication.
 Replace the ad hoc packages with reviewed distribution packages.
 
+## Beta numbering
+
+A release series has an initial beta and up to three follow-ups (`beta0`,
+`beta1` and `beta2`). Use `1.1.1-beta` for the next fixes, or `1.2.0-beta` for
+a larger feature update. Promote to a stable version only after release review.
+For a critical defect only, describe the issue in the **Critical bug** input
+when dispatching a later beta. Source checks and local builds stay available.
+A draft or published tag for a different commit blocks reuse of its version.
+
 ## When to add LTS
 
 LTS is a commitment to provide bug and security fixes for an older version after

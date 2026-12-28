@@ -61,6 +61,19 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
     return result
 
 
+def check_beta_cycle(version, critical_fix):
+    base, _, index = version.partition('-beta')
+    if index and int(index) >= 3 and not critical_fix.strip():
+        raise ValueError(f'{base} already allows three follow-up betas. Advance the patch version '
+                         'or describe the critical bug that needs another beta.')
+
+
+def check_existing(version, tag, tags):
+    prefix = f'test-{version}-'
+    if any(other.startswith(prefix) and other != tag for other in tags):
+        raise ValueError(f'{version} already has another release. Use the next public version.')
+
+
 def check_tracked_files(paths):
     local_names = {'AGENTS.md', 'CHATGPT-HANDOFF.md', 'NATIVE-VALIDATION.json',
                    'DEVELOPMENT-TREE-VALIDATION.json'}
@@ -93,6 +106,10 @@ def main():
                         os.environ.get('GITHUB_BASE_REF', ''), sha, on_main,
                         test_release=os.environ.get('CINDER_TEST_RELEASE') == 'true',
                         intel_experimental=os.environ.get('CINDER_INTEL_EXPERIMENTAL') == 'true')
+    if ref == 'refs/heads/beta' and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
+        check_beta_cycle(version, os.environ.get('CINDER_CRITICAL_FIX', ''))
+    if 'test_tag' in result:
+        check_existing(version, result['test_tag'], git('tag', '--list', f'test-{version}-*').splitlines())
     output = ''.join(f'{key}={value}\n' for key, value in result.items())
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
@@ -102,7 +119,10 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        if len(sys.argv) == 3 and sys.argv[1] == '--check-existing':
+            check_existing(os.environ['VERSION'], os.environ['TEST_TAG'], Path(sys.argv[2]).read_text().splitlines())
+        else:
+            main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'FAIL: {error}', file=sys.stderr)
         sys.exit(1)

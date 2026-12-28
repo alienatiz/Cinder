@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
     # Run manually when accumulated dev work is ready for staging validation.
     inputs:
+      critical_fix:
+        description: Critical bug requiring beta3 or later (leave blank for normal releases)
+        type: string
+        required: false
       test_release:
         description: Prepare a test release draft (beta only)
         type: boolean
@@ -48,6 +52,7 @@ jobs:
       - name: Check build policy
         id: policy
         env:
+          CINDER_CRITICAL_FIX: ${{ inputs.critical_fix }}
           CINDER_TEST_RELEASE: ${{ inputs.test_release && 'true' || 'false' }}
           CINDER_INTEL_EXPERIMENTAL: ${{ inputs.intel_experimental && 'true' || 'false' }}
         run: python3 Tools/Check-Release.py
@@ -188,6 +193,7 @@ jobs:
         run: |
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
             --jq '.[].tag_name' > "$RUNNER_TEMP/test-release-tags.txt"
+          python3 Tools/Check-Release.py --check-existing "$RUNNER_TEMP/test-release-tags.txt"
           if grep -Fxq "$TEST_TAG" "$RUNNER_TEMP/test-release-tags.txt"; then
             existing_target="$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)"
             if [[ "$existing_target" != "$GITHUB_SHA" ]]; then

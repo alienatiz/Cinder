@@ -44,6 +44,12 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
 | Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
+## Release cadence
+
+After `1.1.0-beta`, allow `beta0`, `beta1` and `beta2`. Move routine fixes to
+`1.1.1` and larger changes to `1.2.0`. Only a critical bug can extend a beta
+series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
+
 ## 1.2.0 target for CLI scheduling
 
 The internal preview calculates one-time and repeating starts from a playback
