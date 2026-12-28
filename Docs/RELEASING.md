@@ -86,8 +86,7 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=tru
 ```
 
 Use the exact public version as the GitHub release title, for example
-`1.1.0-beta`, `1.1.0-beta0` or `1.1.0`. Put feature names in the body.
-Keep historical tags. Retire older release pages only as described below.
+`1.1.0-beta0` or `1.1.0`. Put feature names in the body.
 
 ### Write the GitHub release post
 
@@ -127,26 +126,11 @@ default from losing the selected device. If you include test results, name
 the devices, rates and duration. Only describe fixes present in the release
 commit. Keep the setup example in the [first stable draft](RELEASE-DRAFT.md).
 
-After publication, add the release and its available DMGs to
-[All versions](RELEASES.md) on `dev`. Use the UTC publication date and the
-published URLs. Sort by version, then by numeric build for older development
-releases. Keep the index link on `dev` so older release pages show new versions.
-Keep each release’s own notes, source and downloads pinned to that release.
-
-### After publishing 1.1.0-beta0
-
-1. Confirm that `1.1.0-beta0` is public on `beta`. Check the Apple Silicon
-   and Intel downloads, checksums and signed feeds. Verify in-app upgrades
-   from 5.5.1 and the first beta before retiring their downloads.
-2. Save the eight earlier release descriptions, assets and checksums for
-   rollback testing outside the source tree. Removing a GitHub release
-   also removes its downloads.
-3. Retire only the seven `1.0.0-dev` releases and `1.1.0-beta`. Identify them
-   by version, not publication date. Keep their Git tags and commits.
-   Keep `1.1.0-beta0` and both sets of update files available.
-4. Update [All versions](RELEASES.md) on `dev` to list the published
-   `1.1.0-beta0` downloads and remove the retired entries. Check each link
-   and repeat the update lookup using the remaining public releases.
+After publication, verify the downloads, checksums and signed feeds for each
+architecture. Add the release to [All versions](RELEASES.md) on `dev` with
+its UTC publication date and verified DMG links. List available releases
+in descending version order. Keep each release’s notes, source and downloads
+pinned to its own revision.
 
 ## Release tags
 
@@ -174,10 +158,9 @@ that the channel and playback preferences survived.
 - On Apple Silicon, switch to Stable from `1.1.0-beta0` and `1.1.0-beta1` separately and check for `1.1.0`.
 - Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
-Keep signed URLs unchanged for retained releases. Do not add tag aliases. Development
-builds stay on `dev`. For a future development release with a build number,
-use `1.0.0-dev(5.3.0)` as the tag format and `1.0.0-dev (5.3.0)` as the
-title format. Git tags cannot contain spaces. Each version identifies one
+Keep signed URLs unchanged. Do not add tag aliases. Development builds stay
+on `dev`. If a development release needs a build number, use `X.Y.Z-dev(build)`
+for the tag and `X.Y.Z-dev (build)` for the title. Each version identifies one
 distribution. Use a new version for a different public package.
 
 New beta runs and reruns of the same commit use the same tag. If its release already
@@ -345,10 +328,9 @@ per public version.
 ## Promoting a version
 
 `beta` is the distribution branch for reviewed commits from `dev`. Reserve `main` for reviewed stable versions.
-Keep the public `1.0.0-dev` packages intact. Use `1.1.0-beta` for the first beta,
-then `1.1.0-beta0`, `1.1.0-beta1` and `1.1.0-beta2`. Each new series starts
-with an unnumbered beta. Keep the app identifier `local.chu.cinder` and
-settings directory `Swinder` across channel changes.
+The numbered betas for 1.1 are `1.1.0-beta0`, `1.1.0-beta1` and `1.1.0-beta2`.
+Each new series starts with an unnumbered beta. Keep the app identifier
+`local.chu.cinder` and settings directory `Swinder` across channel changes.
 
 Update `VERSION`, the Swift identity in `Sources/CinderCore/Models.swift`,
 `changelog.json` and the draft notes together. The build scripts derive the

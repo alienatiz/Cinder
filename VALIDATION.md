@@ -8,10 +8,9 @@ architectures. All eight signatures verified with the public key in the apps.
 Sparkle 2.11.1 ordered the bundle versions from `5.5.1` through `101.0.0`,
 `101.0.1`, `101.0.2` and `101.0.99`.
 
-The release lookup code from `11a24de` and `1fedf8a` selected `1.1.0-beta0`
-with or without the eight earlier releases in the simulated GitHub listing,
-including when later versions were available. With the release
-policy at `e5b8495`, both architectures found `1.1.0-beta1` from `1.1.0-beta0`.
+In simulated GitHub listings, the updaters from `11a24de` and `1fedf8a`
+selected `1.1.0-beta0` even when later versions were available. With the
+release policy at `e5b8495`, both architectures found `1.1.0-beta1` from `1.1.0-beta0`.
 On Stable, only Apple Silicon found `1.1.0` from either numbered beta.
 The launch and install handlers offered each update once, allowed deferral
 and blocked busy or duplicate requests with a simulated installer.
