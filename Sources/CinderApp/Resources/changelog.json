@@ -36,7 +36,7 @@
           },
           {
             "type": "디자인과 조작",
-            "text": "시스템, 라이트, 다크에서는 진행 링과 재생 버튼, 미터가 파란색입니다. Cinder 테마는 주황색을 유지합니다. 미터를 전환해도 게인 위치가 고정됩니다. 테마 변경 시 Liquid Glass 탭이 겹치던 문제를 수정했습니다."
+            "text": "시스템, 라이트, 다크는 파란색을, Cinder 테마는 주황색을 사용합니다. 테마와 미터를 바꿔도 버튼 크기와 게인 위치가 유지됩니다. 상단 탭이 겹치던 문제도 수정했습니다."
           },
           {
             "type": "재생 안정성",
@@ -78,7 +78,7 @@
           },
           {
             "type": "Design and controls",
-            "text": "System, Light and Dark use blue for the ring, playback and meters. Cinder themes keep orange. Gain stays in place when switching meters. Liquid Glass tabs no longer overlap."
+            "text": "System, Light and Dark use blue. Cinder themes use orange. Button sizes and gain controls stay in place across themes and meters. Tabs no longer overlap."
           },
           {
             "type": "Playback reliability",
@@ -120,7 +120,7 @@
           },
           {
             "type": "デザインと操作",
-            "text": "システム、ライト、ダークでは、進捗リング、再生ボタン、メーターを青にしました。Cinderのテーマはオレンジのままです。メーターを切り替えてもゲインの位置は変わりません。テーマ変更時にLiquid Glassのタブが重なる問題を修正しました。"
+            "text": "システム、ライト、ダークは青、Cinderのテーマはオレンジです。テーマやメーターを変えてもボタンの大きさとゲインの位置は変わりません。タブの重なりも修正しました。"
           },
           {
             "type": "再生の安定性",

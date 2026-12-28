@@ -79,7 +79,7 @@ Official CLI support is planned for a future release.
 
 ## Design and controls
 
-- **Switch meters without moving the controls.** Peak/RMS bars, needles and the spectrum use the same height in Quick Play and Output. The gain controls stay in place.
+- **Switch themes without moving the controls.** Buttons keep their size across themes. Peak/RMS bars, needles and the spectrum share the same height in Quick Play and Output, so the gain controls stay in place.
 - **Choose a theme.** System, Light and Dark use blue for the progress ring, playback buttons, Peak/RMS meters and spectrum. Cinder Light and Cinder Dark keep their orange accents.
 
 - **Drag to select.** On macOS 26 or later, the main tabs, session plan, band boost and Peak/RMS or spectrum selector share a Liquid Glass control. Release over an option to select it, or outside the control to cancel. Moving across several bands leaves the sound unchanged until you release. The selected band keeps its boost level.

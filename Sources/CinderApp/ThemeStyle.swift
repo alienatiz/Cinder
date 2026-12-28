@@ -32,40 +32,29 @@ extension EnvironmentValues {
     }
 }
 
-/// Use the system bezel and keyboard behavior unless the user supplied a button palette.
+/// Keep the native bezel, focus ring and hit area when switching palettes.
 struct PlaybackButtonStyle: PrimitiveButtonStyle {
     @Environment(\.cinderTheme) private var theme
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.controlActiveState) private var activeState
     var prominent = false
 
-    func makeBody(configuration: Configuration) -> some View {
-        if let theme {
-            Button(configuration).buttonStyle(CinderButtonStyle(theme: theme, prominent: prominent))
-        } else if prominent {
-            Button(configuration).buttonStyle(.borderedProminent)
-                .tint(Color(hex: Color.systemButtonBackground(scheme)))
-        } else {
-            Button(configuration).buttonStyle(.bordered)
-        }
+    private var prominentText: Color {
+        guard activeState != .inactive else { return .primary }
+        return theme.map { Color(hex: $0.colors["selection.foreground"]!) } ?? .white
     }
-}
 
-private struct CinderButtonStyle: ButtonStyle {
-    let theme: ThemeDocument
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.controlSize) private var size
-    var prominent = false
     func makeBody(configuration: Configuration) -> some View {
-        let foreground = Color(hex: theme.colors[prominent ? "selection.foreground" : "control.foreground"]!)
-        let background = Color(hex: theme.colors[prominent ? "selection.background" : "control.background"]!)
-        return configuration.label
-            .padding(.horizontal, size == .small ? 6 : 12)
-            .padding(.vertical, size == .large ? 8 : 5)
-            .foregroundStyle(foreground)
-            .background(RoundedRectangle(cornerRadius: 7).fill(background))
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(foreground.opacity(configuration.isPressed ? 0.45 : 0.18)))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
-            .contentShape(RoundedRectangle(cornerRadius: 7))
-            .transaction { $0.animation = nil; $0.disablesAnimations = true }
+        if prominent {
+            Button(configuration)
+                .buttonStyle(.borderedProminent)
+                .tint(Color(hex: theme?.colors["selection.background"] ?? Color.systemButtonBackground(scheme)))
+                .foregroundStyle(prominentText)
+        } else {
+            Button(configuration)
+                .buttonStyle(.bordered)
+                .tint(nil)
+                .foregroundStyle(theme.map { Color(hex: $0.colors["control.foreground"]!) } ?? .primary)
+        }
     }
 }

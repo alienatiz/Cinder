@@ -45,6 +45,39 @@ final class ThemeSwitchTests: XCTestCase {
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .light), Color(hex: "#9A4300"))
     }
 
+    @MainActor func testButtonSizesStayFixedAcrossThemes() {
+        _ = NSApplication.shared
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+
+        for language in ["ko", "en", "ja"] {
+            model.language = language
+            var reference: [CGSize]?
+            for choice in ["light", "dark"] + model.themes.map(\.id) {
+                let theme = model.themes.first { $0.id == choice }
+                let dark = theme?.prefersDark ?? (choice == "dark")
+                let scheme: ColorScheme = dark ? .dark : .light
+                func measure(_ view: some View) -> CGSize {
+                    NSHostingView(rootView: view.buttonStyle(PlaybackButtonStyle())
+                        .environment(\.cinderTheme, theme)
+                        .environment(\.colorScheme, scheme)).fittingSize
+                }
+                let sizes = [
+                    measure(Button(model.t("Gain Presets")) {}),
+                    measure(CompactPlayerButton(model: model)),
+                    measure(PlaybackButtons(model: model)),
+                    measure(MusicButtons(model: model, transport: model.musicTransport, compact: true))
+                ]
+                if let reference {
+                    XCTAssertEqual(sizes, reference, "\(language) \(choice)")
+                } else {
+                    reference = sizes
+                }
+            }
+        }
+    }
+
     @MainActor func testSwitchPublishesOnceAndWindowsFollowTheApplication() {
         let app = NSApplication.shared
         let originalAppearance = app.appearance

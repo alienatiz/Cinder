@@ -26,8 +26,8 @@ import CinderCore
                 }
             }
             .frame(height: 72)
-            .padding(.horizontal, theme == nil ? 0 : 10)
-            .padding(.vertical, theme == nil ? 0 : 6)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
             .background(theme.map { Color(hex: $0.colors["meter.background"]!) } ?? .clear,
                         in: RoundedRectangle(cornerRadius: 12))
             Divider()

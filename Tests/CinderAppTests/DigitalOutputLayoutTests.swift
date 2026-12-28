@@ -11,9 +11,10 @@ final class DigitalOutputLayoutTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         for language in ["ko", "en", "ja"] {
             model.language = language
-            for theme in [nil] + model.themes.map(Optional.some) {
-                model.themeState = ThemeState(choice: "system", theme: theme, audiophile: true)
-                for detailed in [false, true] {
+            for detailed in [false, true] {
+                var systemHeight: CGFloat?
+                for theme in [nil] + model.themes.map(Optional.some) {
+                    model.themeState = ThemeState(choice: "system", theme: theme, audiophile: true)
                     let host = NSHostingView(rootView: DigitalOutputView(model: model, detailed: detailed)
                         .buttonStyle(PlaybackButtonStyle())
                         .environment(\.cinderTheme, theme)
@@ -27,6 +28,11 @@ final class DigitalOutputLayoutTests: XCTestCase {
                     let reference = height(spectrum: true, needle: false)
                     let context = "\(language) \(theme?.id ?? "system") \(detailed)"
                     XCTAssertGreaterThan(reference, 100, context)
+                    if let systemHeight {
+                        XCTAssertEqual(reference, systemHeight, accuracy: 0.1, context)
+                    } else {
+                        systemHeight = reference
+                    }
                     XCTAssertEqual(height(spectrum: false, needle: false), reference, accuracy: 0.1, context)
                     XCTAssertEqual(height(spectrum: false, needle: true), reference, accuracy: 0.1, context)
                     XCTAssertEqual(height(spectrum: true, needle: true), reference, accuracy: 0.1, context)
