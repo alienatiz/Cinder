@@ -211,8 +211,8 @@ preferences stay on Stable. Changing channels keeps playback and schedules intac
 
 Cinder checks GitHub at launch. **Later** defers the download. Beta recognizes
 published `X.Y.Z-beta` and `X.Y.Z-betaN` tags plus the original
-`test-X.Y.Z-betaN-<sha>` format. Stable recognizes `X.Y.Z-stable` and legacy
-`vX.Y.Z` tags. The stable app version stays `X.Y.Z`. For a newer version,
+`test-X.Y.Z-betaN-<sha>` format. Stable accepts `X.Y.Z` and the older
+`X.Y.Z-stable` and `vX.Y.Z` forms. Downloads keep the original tag. For a newer version,
 the app and CLI compare the release tag with `beta` or `main` on GitHub. A
 tag outside the selected branch is skipped. Drafts, old dev tags and Actions
 artifacts are excluded. Switch to Stable for an upgrade from `1.1.0-beta2` to

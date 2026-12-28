@@ -49,21 +49,37 @@ final class ReleaseLookupTests: XCTestCase {
         }
     }
 
-    func testChannelSuffixIsStrictAndSeparateFromTheStableAppVersion() throws {
+    func testStableTagsKeepOriginalDownloadURLsAndExcludePrereleases() throws {
         var final = entry("1.1.0", sha: nil)
-        final["tag_name"] = "1.1.0-stable"
-        guard case .available(let update) = try check([final], .stable, version: "1.1.0-beta1") else { return XCTFail() }
-        XCTAssertEqual(update.tag, "1.1.0-stable")
-        XCTAssertEqual(update.version, "1.1.0")
-        XCTAssertEqual(update.build, "101.0.99")
-        XCTAssertEqual(update.filename, "Cinder-v1.1.0-arm64.dmg")
-        XCTAssertEqual(try check([final], .stable, version: "1.1.0"), .current)
-        XCTAssertEqual(try check([final]), .noRelease)
+        final["assets"] = ["dmg", "xml", "zip"].map { ext in
+            ["name": "Cinder-v1.1.0-arm64.\(ext)", "state": "uploaded", "size": 4200] as [String: Any]
+        }
+        for tag in ["1.1.0", "v1.1.0", "1.1.0-stable"] {
+            final["tag_name"] = tag
+            guard case .available(let update) = try check([final], .stable, version: "1.1.0-beta1")
+            else { return XCTFail(tag) }
+            XCTAssertEqual(update.tag, tag)
+            XCTAssertEqual(update.version, "1.1.0")
+            XCTAssertEqual(update.build, "101.0.99")
+            XCTAssertEqual(update.filename, "Cinder-v1.1.0-arm64.dmg")
+            for url in [update.download, update.feed, update.archive] {
+                XCTAssertEqual(url.deletingLastPathComponent().lastPathComponent, tag)
+            }
+            XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.1.0", build: "101.0.99"))
+            XCTAssertEqual(try check([final], .stable, version: "1.1.0"), .current)
+            XCTAssertEqual(try check([final]), .noRelease)
+            var mislabeled = final
+            mislabeled["prerelease"] = true
+            XCTAssertEqual(try check([mislabeled]), .noRelease)
+            XCTAssertEqual(try check([mislabeled], .stable), .noRelease)
+        }
+        final["tag_name"] = "1.1.0-beta1"
+        XCTAssertEqual(try check([final], .stable), .noRelease)
         var preview = beta("1.2.0-beta")
         preview["tag_name"] = "1.2.0-beta"
         guard case .available(let first) = try check([preview]) else { return XCTFail() }
         XCTAssertEqual(first.displayVersion, "1.2.0-beta")
-        for tag in ["1.1.0", "1.1.0-dev(5.5.1)", "1.1.0-beta0-stable", "1.1.0-beta01",
+        for tag in ["1.1", "1.1.0.0", "01.1.0", "1.1.0-dev(5.5.1)", "1.1.0-beta0-stable", "1.1.0-beta01",
                     "test-1.1.0-beta1", "1.1.0-beta1-bbbbbbb", "test-1.1.0-beta1-ccccccc",
                     "1.1.0-beta1/other", "1.1.0-stable\n", "v1.1.0-stable"] {
             preview["tag_name"] = tag
@@ -134,7 +150,7 @@ final class ReleaseLookupTests: XCTestCase {
     @MainActor func testBranchMembershipAndExactBetaRevision() async throws {
         let lookup = ReleaseLookup(version: "1.1.0-beta", package: "arm64")
         var stable = entry("1.1.0", sha: nil)
-        stable["tag_name"] = "1.1.0-stable"
+        stable["tag_name"] = "1.1.0"
         var next = beta("1.2.0-beta")
         next["tag_name"] = "1.2.0-beta"
         let listing = try JSONSerialization.data(withJSONObject: [stable, next, beta("1.1.0-beta0")])
@@ -144,7 +160,7 @@ final class ReleaseLookupTests: XCTestCase {
         }
         let final = try await lookup.check(.stable) { url in
             if url == ReleaseLookup.endpoint { return listing }
-            XCTAssertEqual(url.lastPathComponent, "1.1.0-stable...main")
+            XCTAssertEqual(url.lastPathComponent, "1.1.0...main")
             return try comparison(sha, sha)
         }
         guard case .available(let release) = final else { return XCTFail() }

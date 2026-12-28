@@ -131,7 +131,7 @@ public struct ReleaseLookup: Sendable {
             let version: String
             if tag.hasPrefix("v") { version = String(tag.dropFirst()) }
             else if tag.hasSuffix("-stable") { version = String(tag.dropLast("-stable".count)) }
-            else { return nil }
+            else { version = tag }
             return version.contains("-") ? nil : version
         case .beta:
             let sha = entry.target_commitish
