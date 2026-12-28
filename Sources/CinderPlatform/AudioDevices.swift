@@ -110,6 +110,13 @@ public enum AudioDevices {
               let value else { return "" }
         return value.takeRetainedValue() as String
     }
+    private static func connected(_ device: AudioDeviceID) -> Bool {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsAlive,
+            mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        var alive: UInt32 = 0
+        var size = UInt32(MemoryLayout.size(ofValue: alive))
+        return AudioObjectGetPropertyData(device, &address, 0, nil, &size, &alive) == noErr && alive != 0
+    }
     public static func outputs() throws -> [OutputDevice] {
         var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
         var size: UInt32 = 0
@@ -119,6 +126,7 @@ public enum AudioDevices {
         let result = devices.withUnsafeMutableBytes { AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, $0.baseAddress!) }
         guard result == noErr else { throw CinderError.audio("Cannot read output devices.") }
         return devices.compactMap { device in
+            guard connected(device) else { return nil }
             var config = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreamConfiguration, mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
             var bytes: UInt32 = 0
             guard AudioObjectGetPropertyDataSize(device, &config, 0, nil, &bytes) == noErr, bytes >= MemoryLayout<AudioBufferList>.size else { return nil }
@@ -141,7 +149,10 @@ public enum AudioDevices {
 }
 
 @MainActor public final class DeviceMonitor {
-    private var rateDevice: AudioDeviceID?
+    private var aliveAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsAlive,
+        mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    private var aliveListener: AudioObjectPropertyListenerBlock?
+    private var watchedDevice: AudioDeviceID?
     private var rateListener: AudioObjectPropertyListenerBlock?
     private var rateAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate,
                                                           mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
@@ -153,25 +164,28 @@ public enum AudioDevices {
         let block: AudioObjectPropertyListenerBlock = { _, _ in Task { @MainActor in changed() } }
         if AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, block) == noErr { listener = block }
     }
-    public func watchRate(of device: OutputDevice?, changed: @escaping @MainActor () -> Void) {
-        guard device?.id != rateDevice else { return }
-        stopWatchingRate()
+    public func watchOutput(of device: OutputDevice?, changed: @escaping @MainActor () -> Void) {
+        guard device?.id != watchedDevice else { return }
+        stopWatchingOutput()
         guard let id = device?.id, id != kAudioObjectUnknown else { return }
         let block: AudioObjectPropertyListenerBlock = { _, _ in Task { @MainActor in changed() } }
-        if AudioObjectAddPropertyListenerBlock(id, &rateAddress, .main, block) == noErr {
-            rateDevice = id
-            rateListener = block
-        }
+        watchedDevice = id
+        if AudioObjectAddPropertyListenerBlock(id, &rateAddress, .main, block) == noErr { rateListener = block }
+        if AudioObjectAddPropertyListenerBlock(id, &aliveAddress, .main, block) == noErr { aliveListener = block }
     }
-    private func stopWatchingRate() {
-        if let rateDevice, let rateListener {
-            AudioObjectRemovePropertyListenerBlock(rateDevice, &rateAddress, .main, rateListener)
+    private func stopWatchingOutput() {
+        if let watchedDevice, let rateListener {
+            AudioObjectRemovePropertyListenerBlock(watchedDevice, &rateAddress, .main, rateListener)
         }
-        rateDevice = nil
+        if let watchedDevice, let aliveListener {
+            AudioObjectRemovePropertyListenerBlock(watchedDevice, &aliveAddress, .main, aliveListener)
+        }
+        aliveListener = nil
+        watchedDevice = nil
         rateListener = nil
     }
     public func stop() {
-        stopWatchingRate()
+        stopWatchingOutput()
         if let listener { AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener) }
         listener = nil
     }

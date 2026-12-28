@@ -71,7 +71,7 @@ struct CinderKernel {
     double window_energy;
     uint64_t window_samples, window_size;
     _Atomic uint64_t published_frames, published_sound;
-    _Atomic int requested, paused, finished;
+    _Atomic int requested, paused, finished, output_blocked;
 };
 static const double pi = 3.14159265358979323846;
 
@@ -280,6 +280,7 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     atomic_init(&k->produced, 0);
     atomic_init(&k->consumed, 0);
     atomic_init(&k->underrun, 0);
+    atomic_init(&k->output_blocked, 0);
     atomic_init(&k->requested,0);atomic_init(&k->paused,0);atomic_init(&k->finished,0);
     prepare_boost(&k->boost, rate);
     atomic_init(&k->spectrum.filling, 0);
@@ -446,6 +447,9 @@ int cinder_seek(CinderKernel *k, double seconds) {
     atomic_store(&k->published_sound, k->sound);
     return 1;
 }
+void cinder_block_output(CinderKernel *k, int blocked) {
+    atomic_store(&k->output_blocked, blocked);
+}
 void cinder_pause(CinderKernel *k,int pause){if(k&&atomic_load(&k->requested)!=2)atomic_store(&k->requested,pause?1:0);}
 void cinder_stop(CinderKernel *k){if(k)atomic_store(&k->requested,2);}
 int cinder_spectrum_poll(CinderKernel *k, float *left, float *right, uint32_t frames) {
@@ -507,7 +511,7 @@ uint32_t cinder_take_overflow(CinderKernel *k) {
 void cinder_observe_render(CinderKernel *k, double sample_time, uint64_t ns, uint32_t count, float peak) {
     RenderMonitor *m = &k->monitor;
     if (!count) return;
-    if (atomic_load(&k->requested) || atomic_load(&k->paused) || atomic_load(&k->finished) || k->frame < count) {
+    if (atomic_load(&k->output_blocked) || atomic_load(&k->requested) || atomic_load(&k->paused) || atomic_load(&k->finished) || k->frame < count) {
         m->last_count = 0;
         m->silent_frames = 0;
         return;
@@ -577,6 +581,14 @@ static inline void signal_sample(CinderKernel *k, int step, uint64_t position, f
 }
 
 float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
+    // Starting an engine may render before the output unit can be verified.
+    if (atomic_load(&k->output_blocked)) {
+        memset(left, 0, count * sizeof(float));
+        memset(right, 0, count * sizeof(float));
+        k->monitor.last_count = 0;
+        k->monitor.silent_frames = 0;
+        return 0;
+    }
     float peak=0;
     const int mode=atomic_load(&k->requested);
     const double target=mode?0:atomic_load(&k->target);

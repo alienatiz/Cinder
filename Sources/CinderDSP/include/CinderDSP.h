@@ -46,6 +46,7 @@ int cinder_gain_limit(CinderKernel *kernel, double gain_db);
 void cinder_gain(CinderKernel *kernel, double gain_db);
 /* Live control. Choose 100, 1000 or 8000 Hz and 1...6 dB, or (0, 0) for bypass. */
 int cinder_boost(CinderKernel *kernel, int center_hz, int db);
+void cinder_block_output(CinderKernel *kernel, int blocked);
 void cinder_pause(CinderKernel *kernel, int pause);
 void cinder_stop(CinderKernel *kernel);
 /* Returns the peak of just this block, independent of metering polls. */

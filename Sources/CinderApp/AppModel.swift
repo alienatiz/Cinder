@@ -294,7 +294,7 @@ import CinderStorage
         } catch { self.error = error.localizedDescription }
         do { updateChannel = try storage.loadUpdatePreferences().channel }
         catch { self.error = t("Update channel could not be loaded. Choose a channel to save it again.") }
-        monitor.start { [weak self] in self?.devicesChanged() }
+        monitor.start { [weak self] in self?.refreshDevices() }
         audio.configurationChanged = { [weak self] in self?.fail(CinderError.deviceChanged) }
         loadCustomizations()
         loadSchedulingPresets()
@@ -340,16 +340,29 @@ import CinderStorage
         refreshOutputInfo(); saveUI()
     }
     func refreshDevices() {
-        do { devices = try AudioDevices.outputs() }
-        catch { devices = []; self.error = error.localizedDescription }
+        do { updateDevices(try AudioDevices.outputs()) }
+        catch { updateDevices([]); self.error = error.localizedDescription }
+    }
+    func updateDevices(_ available: [OutputDevice]) {
+        let previous = device
+        devices = available
+        if let previous, !previous.matches(device) {
+            if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
+            selectedUID = ""
+            saveUI()
+        }
         refreshOutputInfo()
     }
     func refreshOutputInfo() {
-        monitor.watchRate(of: device) { [weak self] in self?.refreshOutputInfo() }
+        monitor.watchOutput(of: device) { [weak self] in self?.refreshDevices() }
+        audio.verifyOutput()
         physicalOutput = device.flatMap(AudioDevices.physicalOutput)
         outputDetails = device.map { AudioDevices.details($0) }
         outputRate = outputDetails?.sampleRate ?? 0
         if musicTransport.active { musicTransport.validate(device, rate: deviceRate) }
+        if let plan = audio.activePlan, let deviceRate, plan.device != deviceRate {
+            fail(CinderError.deviceChanged)
+        }
         if let temporaryRate, temporaryRate.device != deviceRate {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
             restoreRate()
@@ -383,12 +396,6 @@ import CinderStorage
         if settings.selectedProgram == .music && selectedMusic.isEmpty { return t("Choose tracks or Preset Music in Music.") }
         if musicInspection.contains(where: { selectedMusic.contains($0.path) && $0.issue != nil }) { return t("Remove unsupported files before starting.") }
         return nil
-    }
-    private func devicesChanged() {
-        let previous = device
-        refreshDevices()
-        if state.locksSettings || armed != nil || checkingOutput, let previous, !previous.matches(device) { fail(CinderError.deviceChanged) }
-        if device == nil { selectedUID = ""; saveUI() }
     }
     func applyHours(_ hours: Double) {
         guard !isLocked else { return }

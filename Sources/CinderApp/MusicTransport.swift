@@ -166,9 +166,12 @@ import UniformTypeIdentifiers
         if playing { position = next }
     }
 
+    func verifyOutput() { session?.verifyOutput() }
+
     func validate(_ current: OutputDevice?, rate: Double?) {
         guard let route else { return }
         if !route.matches(current) || (rate != nil && rate != outputRate) { deviceChanged() }
+        else { verifyOutput() }
     }
 
     private func deviceChanged() { fail(CinderError.deviceChanged) }

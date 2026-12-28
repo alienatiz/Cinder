@@ -120,6 +120,7 @@ final class RenderKernel: @unchecked Sendable {
 
 @MainActor public final class PlaybackEngine {
     private var engine: AVAudioEngine?
+    private var pin: PinnedOutput?
     private var suspended = false
     private var source: AVAudioSourceNode?
     private var kernel: RenderKernel?
@@ -202,19 +203,38 @@ final class RenderKernel: @unchecked Sendable {
         guard generation == ticket else { throw CancellationError() }
         try pin.validate(candidate)
         let node = try prepared.connect(to: candidate, plan: plan)
+        cinder_block_output(prepared.pointer, 1)
         candidate.prepare()
-        try pin.validate(candidate)
-        try candidate.start()
+        try startVerified(candidate, pin: pin, kernel: prepared)
+        self.pin = pin
         streaming = prepared.startStreaming()
         engine = candidate; source = node; kernel = prepared; activePlan = plan
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.generation == ticket, let engine = self.engine,
-                      !pin.remainsValid(on: engine, suspended: self.suspended) else { return }
-                self.configurationChanged?()
+                guard let self, self.generation == ticket else { return }
+                self.verifyOutput()
             }
         }
     }
+    private func startVerified(_ engine: AVAudioEngine, pin: PinnedOutput, kernel: RenderKernel) throws {
+        try pin.validate(engine)
+        do {
+            try engine.start()
+            try pin.validate(engine)
+            cinder_block_output(kernel.pointer, 0)
+        } catch {
+            engine.stop()
+            throw error
+        }
+    }
+
+    public func verifyOutput() {
+        guard let engine, let pin, let kernel, !pin.remainsValid(on: engine, suspended: suspended) else { return }
+        cinder_block_output(kernel.pointer, 1)
+        engine.stop()
+        configurationChanged?()
+    }
+
     public func setGain(_ db: Double) {
         guard (try? GainPolicy.validate(db)) != nil else { return }
         if let kernel { cinder_gain(kernel.pointer, db) }
@@ -226,10 +246,11 @@ final class RenderKernel: @unchecked Sendable {
     /// Called only after the DSP fade has acknowledged pause.
     public func suspendAfterPause() { suspended = true; engine?.pause() }
     public func resume() throws {
-        guard let kernel, let engine else { throw CinderError.audio("No paused audio engine.") }
+        guard let kernel, let engine, let pin else { throw CinderError.audio("No paused audio engine.") }
         _ = cinder_metrics(kernel.pointer) // Discard the peak retained before suspension.
+        cinder_block_output(kernel.pointer, 1)
+        try startVerified(engine, pin: pin, kernel: kernel)
         cinder_pause(kernel.pointer, 0)
-        try engine.start()
         suspended = false
     }
     public func stop() { if let kernel { cinder_stop(kernel.pointer) } else { shutdown() } }
@@ -260,6 +281,7 @@ final class RenderKernel: @unchecked Sendable {
         if let notification { NotificationCenter.default.removeObserver(notification) }
         notification = nil
         suspended = false
+        pin = nil
         engine?.stop()
         if let source { engine?.detach(source) }
         source = nil; engine = nil; kernel = nil; activePlan = nil

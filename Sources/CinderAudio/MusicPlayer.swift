@@ -58,12 +58,16 @@ import CinderPlatform
             notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange,
                                                                    object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor [weak self] in
-                    guard let self, self.notification != nil, let pin = self.pin,
-                          !pin.remainsValid(on: self.engine) else { return }
-                    self.onDeviceChange?()
+                    self?.verifyOutput()
                 }
             }
         }
+    }
+
+    public func verifyOutput() {
+        guard notification != nil, let pin, !pin.remainsValid(on: engine) else { return }
+        stop()
+        onDeviceChange?()
     }
 
     private func validateRoute() throws {
