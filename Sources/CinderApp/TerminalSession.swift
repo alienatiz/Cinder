@@ -24,6 +24,7 @@ final class SessionOwner {
 
 struct TerminalPlan {
     let output: String
+    private(set) var pinnedOutput: OutputDevice?
     let hours: Double
     let program: PlaybackProgram
     let gain: Double?
@@ -60,11 +61,25 @@ struct TerminalPlan {
     }
 
     func device(in devices: [OutputDevice]) throws -> OutputDevice {
+        if let pinnedOutput {
+            guard let current = devices.first(where: pinnedOutput.matches), current.name == output else {
+                throw CinderError.deviceChanged
+            }
+            return current
+        }
         let matches = devices.filter { $0.name == output }
         guard matches.count == 1, let device = matches.first else {
             throw CinderError.audio("Choose a unique output name from Cinder devices.")
         }
         return device
+    }
+
+    static func promptingForOutput(_ arguments: [String], devices: [OutputDevice], savedUID: String?,
+                                   prompt: TerminalInput) throws -> Self {
+        let device = try prompt.output(devices, savedUID: savedUID)
+        var plan = try Self(arguments + ["--device", device.name])
+        plan.pinnedOutput = device
+        return plan
     }
 
     @MainActor func configure(_ model: AppModel) throws {
@@ -106,11 +121,12 @@ struct TerminalPlan {
         \(prefix)ui [quick|music|output|settings|theme]
         \(prefix)compact | hide
         \(prefix)devices
-        \(prefix)run --device NAME --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
+        \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
         \(prefix)status | pause | resume | stop
         \(prefix)start --device NAME
         \(prefix)--version
 
+        Omit --device in a terminal to choose an output by number.
         Run in the foreground. Use cinder ui in another shell to control the same run.
         Press Control-C to stop. Choose 1 to 60000 minutes
         (at least 60 for fullCycle). The default signal is pink. Music uses the
@@ -188,7 +204,15 @@ struct TerminalPlan {
                 print(try TerminalPort.send(args, directory: directory))
                 return
             }
-            let plan = try TerminalPlan(Array(args.dropFirst()))
+            let options = Array(args.dropFirst())
+            let plan: TerminalPlan
+            if !options.contains("--device"), fromPrompt || isatty(STDIN_FILENO) == 1 {
+                let saved = try SettingsStore().loadUI()?.outputUID
+                plan = try TerminalPlan.promptingForOutput(options, devices: AudioDevices.outputs(),
+                                                          savedUID: saved, prompt: TerminalInput())
+            } else {
+                plan = try TerminalPlan(options)
+            }
             // Older GUI builds do not take the shared history lock.
             guard !hasOtherInstance else {
                 throw CinderError.audio("Cinder is already open. Finish its session before running standalone.")

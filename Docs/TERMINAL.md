@@ -99,6 +99,9 @@ persistent background service.
 Wait for any existing session to finish and quit Cinder before starting a
 standalone run. Remove earphones and lower the volume on the Mac and DAC.
 Replace the example name with the exact output name printed by `devices`.
+In a terminal, omit `--device` to pick an output by number. A saved device is
+marked only while connected. If it is missing, you must choose another output.
+Type `q` to cancel. Scripts must pass an explicit device name.
 
 ```sh
 "$cinder" run --device "USB DAC" --minutes 15 --signal pink --gain -45
