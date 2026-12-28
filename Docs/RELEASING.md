@@ -89,23 +89,32 @@ Use the exact public version as the GitHub release title, for example
 `1.1.0-beta`, `1.1.0-beta0` or `1.1.0`. Put feature names in the body.
 Keep historical tags and packages intact.
 
-Before requesting a test draft, replace the contents of [PRERELEASE.md](PRERELEASE.md)
-with the changes since the last public test. Match the title to the version and
-set `Previous commit` to the last distributed revision. In English, Korean and
-Japanese, lead with the main change and any action needed to upgrade. Group
-changes by task. Give the exact control or menu path, the old symptom and what
-users should see now. Include a short example when timing or limits change.
+### Write the GitHub release post
+
+Use [PRERELEASE.md](PRERELEASE.md) for beta drafts. Match its title to
+`VERSION`. Start each language with a short introduction and any essential
+upgrade step. Give two to four highlights in a single list. Keep setup and
+compatibility details under `### Installation`. Update the three translations
+in [RELEASE-FEATURES.md](RELEASE-FEATURES.md) when capabilities change.
+Keep preview commands in the `### Beta` section.
+
+Set `Previous commit` to the full SHA of the last public build on this line
+of development. Each line below it names the last commit in a topic and
+the link label. Use `HEAD` for the final group. The renderer checks ancestry,
+counts the commits in each range and links to the exact comparison. Use a
+single group for a small fix. Never include the raw commit log in the highlights.
+
+`Tools/Prerelease.py` uses the UTC time recorded after packaging on macOS.
+It adds the available downloads, localized features, installation notes,
+commit groups and guides. Keep drafts under 9,900 characters so the release
+list shows every link. Review the links and the rendered text before publishing.
+Existing releases are unchanged when a template changes.
 
 When output routing changes, use the [independent output tests](../VALIDATION.md#independent-output)
 to check the notes in all three languages. Distinguish changing the macOS
 default from losing the selected device. If you include test results, name
 the devices, rates and duration. Only describe fixes present in the release
 commit. Keep the setup example in the [first stable draft](RELEASE-DRAFT.md).
-
-`Tools/Prerelease.py` checks the title and translations, then adds package links,
-installation steps, signing and hardware limits, feedback links and a comparison
-with the previous test. Check the date and links before publishing.
-Changes to the draft template do not modify published releases.
 
 After publication, add the release and its available DMGs to
 [All versions](RELEASES.md) on `dev`. Use the UTC publication date and the

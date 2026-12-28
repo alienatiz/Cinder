@@ -4,8 +4,11 @@ import re
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Tools"))
+import Prerelease
 
 
 class PrereleaseTests(unittest.TestCase):
@@ -23,48 +26,84 @@ class PrereleaseTests(unittest.TestCase):
         version = notes.splitlines()[0].removeprefix('# ')
         if '-beta' in current:
             self.assertEqual(version, current)
-        sha = 'a' * 40
+        sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         tag = f'test-{version}-{sha[:7]}' if version in ('1.1.0-beta', '1.1.0-beta0') else version
         prefix = f'Cinder-staging-{version}-{sha[:7]}'
         for intel in ('', prefix + '-x86_64-experimental'):
             with self.subTest(intel=bool(intel)):
                 env = dict(os.environ, VERSION=version, GITHUB_SHA=sha, GH_REPO='alienatiz/Cinder',
-                           GITHUB_SERVER_URL='https://github.com', GITHUB_RUN_ID='123',
+                           GITHUB_SERVER_URL='https://github.com', GITHUB_RUN_ID='12345678901',
+                           BUILD_DATE='2026-01-01 12:34 UTC',
                            TEST_TAG=tag, ARM_ARTIFACT=prefix + '-arm64', INTEL_ARTIFACT=intel)
                 body = subprocess.check_output(
                     [sys.executable, 'Tools/Prerelease.py'], cwd=ROOT, env=env, text=True)
-                self.assertIn(f'**Cinder {version}**', body)
+                self.assert_release_layout(body, version, notes, sha)
                 self.assertNotRegex(body, r'(?i)(?:build|빌드|ビルド)\s*\d+')
                 self.assertIn('Cinder (Beta)', body)
                 self.assertEqual('Intel' in body, bool(intel))
-                for label in ('Intel Beta (x86_64)', 'Intel 베타', 'Intel ベータ版',
+                for label in ('Intel Beta (macOS 14–26)', 'Intel 베타', 'Intel ベータ版',
                               'Legacy', '레거시', 'レガシー'):
                     self.assertEqual(label in body, bool(intel), label)
                 self.assertEqual(body.count('macOS 28'), 3 if intel else 0)
+                self.assertIn('CLI preview', body)
                 self.assertNotIn('experimental', re.sub(r'https://[^ )]+', '', body))
                 self.assertEqual(body.count('/releases/download/'), 4 if intel else 2)
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):
                     for suffix in ['zip', 'dmg']:
                         self.assertIn(f'/releases/download/{tag}/{name}.{suffix})', body)
-                for section in notes.split('\n## ')[1:]:
-                    for line in section.splitlines()[1:]:
-                        if line.strip():
-                            self.assertIn(line, body)
-                self.assertNotIn(' · ', body)
-                self.assertEqual(re.findall(r'^## (.+)$', body, re.M),
-                                 ['Downloads', 'Changelog', 'Installation and testing'])
-                self.assertLess(body.index(notes.split('## en\n\n')[1].splitlines()[0]), body.index('## Downloads'))
-                previous = re.search(r'^Previous commit (\w+)$', notes, re.M)
-                if previous:
-                    self.assertIn('/compare/' + previous[1] + '...' + sha, body)
-                self.assertIn('/actions/runs/123', body)
-                self.assertIn('/commit/' + sha, body)
-                self.assertIn(f'/blob/{sha}/RELEASE-NOTES.md', body)
-                index = '[All versions](https://github.com/alienatiz/Cinder/blob/dev/Docs/RELEASES.md)'
-                self.assertEqual(body.count(index), 1)
-                self.assertNotIn('/blob/dev/', body.replace(index, ''))
-                self.assertEqual(body.count('<details>'), 2)
-                self.assertEqual(body.count('</details>'), 2)
+
+    def assert_release_layout(self, body, version, notes, sha):
+        self.assertTrue(body.startswith(f'- **Version:** {version}\n- **Build date:** 2026-01-01 12:34 UTC\n\n'))
+        self.assertNotIn('|', body)
+        self.assertNotIn(' · ', body)
+        self.assertLess(len(body), 10000)
+        self.assertEqual(re.findall(r'^## (.+)$', body, re.M), ['Downloads', 'Changelog'])
+        self.assertEqual(body.count('<details>'), 8)
+        self.assertEqual(body.count('</details>'), 8)
+        summaries = re.findall(r'<summary>(.+?)</summary>', body)
+        self.assertEqual(summaries[:6], ['All features in this version', '한국어', '전체 기능',
+                                        '日本語', 'すべての機能', 'Installation and updates'])
+        self.assertEqual(summaries[-1], 'Guides and build details')
+        self.assertLess(body.index(summaries[0]), body.index('## Downloads'))
+        self.assertLess(body.index(notes.split('## en\n\n')[1].splitlines()[0]), body.index('## Downloads'))
+        for section in notes.split('\n## ')[1:]:
+            for line in section.splitlines()[1:]:
+                if line.strip() and line != '### Installation':
+                    self.assertIn(line, body)
+        previous = re.search(r'^Previous commit (\w+)$', notes, re.M)[1]
+        count = subprocess.check_output(['git', 'rev-list', '--count', f'{previous}..{sha}'],
+                                        cwd=ROOT, text=True).strip()
+        self.assertTrue(summaries[6].startswith(count + ' commit'))
+        self.assertIn(f'/compare/{previous}...{sha}', body)
+        self.assertIn('/actions/runs/12345678901', body)
+        self.assertIn('/commit/' + sha, body)
+        self.assertIn(f'/blob/{sha}/RELEASE-NOTES.md', body)
+        index = '[All versions](https://github.com/alienatiz/Cinder/blob/dev/Docs/RELEASES.md)'
+        self.assertEqual(body.count(index), 1)
+        self.assertNotIn('/blob/dev/', body.replace(index, ''))
+
+    def test_reject_missing_or_inconsistent_highlights_and_features(self):
+        path = ROOT / 'Docs/PRERELEASE.md'
+        notes = path.read_text()
+        version = notes.splitlines()[0][2:]
+        for text in [notes.replace('## ja', '## ko'), notes.replace('### Installation', '### Test', 1),
+                     notes.replace('### Installation', '- Extra\n- Extra\n- Extra\n### Installation', 1)]:
+            with patch.object(Path, 'read_text', return_value=text), self.assertRaises(ValueError):
+                Prerelease.read_notes(path, version)
+        features = (ROOT / 'Docs/RELEASE-FEATURES.md').read_text()
+        with patch.object(Path, 'read_text', return_value=features.replace('- **DAC**', 'DAC', 1)):
+            with self.assertRaisesRegex(ValueError, 'Feature counts differ'):
+                Prerelease.read_features()
+
+    def test_prerelease_uses_mac_build_date_and_full_history(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        self.assertIn("date -u '+%Y-%m-%d %H:%M UTC'", workflow)
+        self.assertIn('build_date: ${{ steps.built.outputs.date }}', workflow)
+        job = workflow.split('\n  test-release:\n')[1].split('\n  release:\n')[0]
+        self.assertIn('fetch-depth: 0', job)
+        self.assertIn('BUILD_DATE: ${{ needs.macos.outputs.build_date }}', job)
+        self.assertIn('python3 Tools/Prerelease.py > "$RUNNER_TEMP/test-release-notes.md"', job)
+        self.assertIn('--draft --prerelease --latest=false', job)
 
     def test_version_index_is_descending_and_links_to_the_matching_packages(self):
         index = ROOT / 'Docs/RELEASES.md'
