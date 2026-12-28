@@ -137,6 +137,50 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(model.activeEarphone?.name, "Renamed")
     }
 
+    @MainActor func testLinkAndUnlinkDoNotApplyGainOrSelectAnotherProfile() throws {
+        let presets = GainPresetStore(directory: store.directory)
+        let preset = GainPreset(name: "Portable", gainDB: -10, outputUID: "other", outputName: "Travel DAC")
+        try presets.save(GainPresetLibrary().adding(preset))
+        try store.saveGainDefault(-54)
+        try manage(["add", "B90"], ["", "-45"])
+        try manage(["add", "Other"], ["", ""])
+        let result = try manage(["gain"], ["1", "1"])
+        XCTAssertTrue(result.contains("Portable"))
+        XCTAssertTrue(result.contains("Travel DAC"))
+        let linked = try history.load().earphones
+        XCTAssertEqual(linked?.profiles.first?.gainPresetID, preset.id)
+        XCTAssertEqual(linked?.selected?.name, "Other")
+        XCTAssertThrowsError(try manage(["gain", "B90"], ["q"]))
+        XCTAssertEqual(try history.load().earphones, linked)
+        try manage(["gain", "B90"], ["2"])
+        XCTAssertNil(try history.load().earphones?.profiles.first?.gainPresetID)
+        XCTAssertEqual(try presets.load().presets, [preset])
+        XCTAssertEqual(try store.load().gainDB, -54)
+    }
+
+    @MainActor func testOwnerRejectsChangedPresetAndBusyLink() throws {
+        try manage(["add", "B90"], ["", ""])
+        let preset = GainPreset(name: "Studio", gainDB: -45)
+        let presets = GainPresetStore(directory: store.directory)
+        try presets.save(GainPresetLibrary().adding(preset))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let profile = try XCTUnwrap(model.activeEarphone)
+        let request = TerminalEarphones.link(.init(profile, selectedID: profile.id), preset)
+        let command = try TerminalControl(request.request)
+        model.state = .paused
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        model.state = .idle
+        model.gainPresetLibrary.presets[0].gainDB = -30
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertNil(model.linkedGainPreset)
+        model.gainPresetLibrary.presets[0] = preset
+        _ = try model.controlBurnIn(command)
+        XCTAssertEqual(try history.load().earphones?.selected?.gainPresetID, preset.id)
+        XCTAssertEqual(model.linkedGainPreset, preset)
+        XCTAssertEqual(model.settings.gainDB, GainPolicy.initial)
+    }
+
     @MainActor func testOwnerPersistsOnlyWhenIdle() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

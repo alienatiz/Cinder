@@ -8,6 +8,8 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
     case add(Fields)
     case edit(Choice, Fields)
     case delete(Choice)
+    case presets
+    case link(Choice, GainPreset?)
     case select(UUID, String)
     case apply(Review)
 
@@ -91,6 +93,17 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             return profile
         }
 
+        func update(_ profile: EarphoneProfile) throws {
+            try persist {
+                try $0.save(profile)
+                $0.selectedID = library.selectedID
+            }
+        }
+
+        func presets() throws -> GainPresetLibrary {
+            try model?.gainPresetLibrary ?? GainPresetStore(directory: store.directory).load()
+        }
+
         // Rebuild the offer from the owner's current settings, including after a prompt.
         let id: UUID
         let name: String
@@ -110,15 +123,23 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             profile.name = fields.name
             profile.targetMinutes = fields.minutes
             profile.maximumGainDB = fields.limit
-            try persist {
-                try $0.save(profile)
-                $0.selectedID = library.selectedID
-            }
+            try update(profile)
             return "Updated  \(profile.name)"
         case .delete(let choice):
             let profile = try current(choice)
             try persist { $0.remove(profile.id) }
             return "Deleted  \(profile.name)"
+        case .presets:
+            return try Self.encode(presets().presets)
+        case .link(let choice, let preset):
+            var profile = try current(choice)
+            if let preset, try !presets().presets.contains(preset) {
+                throw CinderError.audio("The gain preset changed. Review it again.")
+            }
+            profile.gainPresetID = preset?.id
+            try update(profile)
+            guard let preset else { return "Unlinked gain preset from \(profile.name)." }
+            return "Linked \(preset.name) to \(profile.name). Use cinder set-iem to review and apply the gain."
         case .select(let selected, let label): (id, name) = (selected, label)
         case .apply(let review): (id, name) = (review.id, review.name)
         }
@@ -130,8 +151,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         var preset: GainPreset?
         var output: TerminalOutput?
         if let key = profile.gainPresetID {
-            let presets = try model?.gainPresetLibrary ?? GainPresetStore(directory: store.directory).load()
-            preset = presets.presets.first { $0.id == key }
+            preset = try presets().presets.first { $0.id == key }
             let uid = try model?.selectedUID ?? store.loadUI()?.outputUID
             let devices = try model?.devices ?? outputs()
             if let device = devices.first(where: { $0.uid == uid && !$0.uid.isEmpty }) {

@@ -140,6 +140,13 @@ Wait until Cinder is idle. These commands also work in the CLI-only edition.
   confirmation. Only `y` or `yes` removes it. Session records and gain presets
   stay on this Mac. Deleting the selected profile clears the selection.
 
+### Gain presets
+
+Use `cinder iem gain [NAME]` to choose a profile and link a saved preset.
+The list shows each preset’s gain and original output. **Unlink preset**
+removes the link and keeps the preset. Linking leaves the selected earphones
+and app gain unchanged. Use `cinder set-iem` to review and apply the gain.
+
 ## Choose an earphone profile
 
 Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved

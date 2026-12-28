@@ -8,9 +8,9 @@ extension CinderEntry {
                           store: SettingsStore = SettingsStore(),
                           outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
         let action = args.first ?? "list"
-        guard args.count <= 2, ["list", "add", "edit", "delete"].contains(action),
+        guard args.count <= 2, ["list", "add", "edit", "delete", "gain"].contains(action),
               action != "list" || args.count <= 1 else {
-            throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME] | delete [NAME]")
+            throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME] | delete [NAME] | gain [NAME]")
         }
         func send(_ request: TerminalEarphones) throws -> String {
             try earphoneRequest(request, store: store, outputs: outputs)
@@ -30,6 +30,12 @@ extension CinderEntry {
             return
         }
         let profile = try input.earphone(profiles, name: name)
+        if action == "gain" {
+            let presets = try JSONDecoder().decode([GainPreset].self, from: Data(send(.presets).utf8))
+            let change = try input.gainLink(profile, presets: presets)
+            input.write(try send(change) + "\n")
+            return
+        }
         if action == "delete" {
             input.write(profile.description + "\nSession history and gain presets will be kept.\n")
             let answer = try input.ask("Delete this profile, target and total? [y/N]")
@@ -54,6 +60,17 @@ extension TerminalInput {
         }
         let selected = profiles.firstIndex(where: \.selected)
         return try profiles[choice("Earphones", labels: profiles.map(\.description), selected: selected)]
+    }
+
+    func gainLink(_ profile: TerminalEarphones.Choice, presets: [GainPreset]) throws -> TerminalEarphones {
+        var labels = presets.map { preset in
+            "\(preset.name)  \(GainPolicy.display(preset.gainDB))  \(preset.outputName ?? "No output")"
+        }
+        let linked = presets.firstIndex { $0.id == profile.presetID }
+        if profile.presetID != nil { labels.append("Unlink preset") }
+        guard !labels.isEmpty else { throw CinderError.audio("No saved gain presets.") }
+        let index = try choice("Gain preset for \(profile.name)", labels: labels, selected: linked)
+        return .link(profile, index < presets.count ? presets[index] : nil)
     }
 
     func profileFields(name: String, previous: TerminalEarphones.Choice? = nil) throws -> TerminalEarphones.Fields {
