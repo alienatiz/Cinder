@@ -42,6 +42,17 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
 | Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
+## 1.2.0 target for CLI scheduling
+
+The internal preview calculates one-time and repeating starts from a playback
+plan and a local scheduling preset. It checks the output identity and the
+earphone gain limit. No Terminal command can register a schedule yet.
+
+Before enabling it, review the proposed times and gain with the user, recheck
+the device and profile at each start, and test cancellation, sleep, missed
+starts and conflicts with app sessions. Never switch to another output when
+the selected DAC disconnects.
+
 ## Implementation and release validation
 
 | Area | Current state | Remaining before stable release |
