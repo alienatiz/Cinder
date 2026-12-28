@@ -80,7 +80,8 @@ struct TerminalPlan {
         return try TerminalInput.namedOutput(output, in: devices)
     }
 
-    static func resolve(_ arguments: [String], store: SettingsStore, prompt: TerminalInput?,
+    static func resolve(_ arguments: [String], store: SettingsStore,
+                        prompt: TerminalInput? = isatty(STDIN_FILENO) == 1 ? TerminalInput() : nil,
                         outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws -> Self {
         try Self(arguments) {
             let devices = try outputs()
@@ -294,9 +295,7 @@ struct TerminalPlan {
                 print(try TerminalPort.send(args, directory: directory))
                 return
             }
-            let interactive = fromPrompt || isatty(STDIN_FILENO) == 1
-            let plan = try TerminalPlan.resolve(Array(args.dropFirst()), store: SettingsStore(),
-                                                prompt: interactive ? TerminalInput() : nil)
+            let plan = try TerminalPlan.resolve(Array(args.dropFirst()), store: SettingsStore())
             try standalone { try plan.configure($0) }
         }
     }

@@ -81,6 +81,16 @@ final class TerminalDefaultsTests: XCTestCase {
         XCTAssertNil(model.sessionRecorder)
     }
 
+    func testRedirectedPromptKeepsTheNextCommandWhenNoOutputIsSaved() throws {
+        try XCTSkipIf(isatty(STDIN_FILENO) == 1, "Requires a noninteractive test runner.")
+        XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store) { [other] }) { error in
+            XCTAssertTrue(error.localizedDescription.contains("--device"), error.localizedDescription)
+        }
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        let plan = try TerminalPlan.resolve(options, store: store) { [other, dac] }
+        XCTAssertEqual(try plan.device(in: [other, dac]), dac)
+    }
+
     func testNoImplicitSpeakerFallbackForScriptsAndNoAmbiguousUIDs() throws {
         XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store, prompt: nil) { [other] })
         try store.saveUI(UIPreferences(outputUID: dac.uid))
