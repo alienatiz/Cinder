@@ -15,8 +15,8 @@ final class TerminalUpdateTests: XCTestCase {
     }
 
     private let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
-    private let release = ReleaseUpdate(version: "1.1.0-dev", published: .now, tag: "test-1.1.0-dev-5.7.0-aaaaaaa",
-        filename: "Cinder-staging-1.1.0-dev-aaaaaaa-arm64.dmg", size: 123, digest: nil, build: "5.7.0", archiveSize: 50)
+    private let release = ReleaseUpdate(version: "1.1.0-beta0", published: .now, tag: "test-1.1.0-beta0-aaaaaaa",
+        filename: "Cinder-staging-1.1.0-beta0-aaaaaaa-arm64.dmg", size: 123, digest: nil, build: "101.0.1", archiveSize: 50)
 
     override func tearDown() {
         try? FileManager.default.removeItem(at: store.directory)
@@ -114,6 +114,7 @@ final class TerminalUpdateTests: XCTestCase {
     }
 
     @MainActor func testBusyOrChangedSelectionNeverInstallsOrStopsPlayback() async throws {
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
         let release = self.release
         let updates = UpdateCheck { _ in .available(release) }
         let model = AppModel(storage: store, updates: updates, terminal: true)

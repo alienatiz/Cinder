@@ -4,6 +4,7 @@ import importlib.util
 import plistlib
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,9 +14,30 @@ spec.loader.exec_module(tool)
 
 
 class SigningTests(unittest.TestCase):
+    @patch.object(tool.subprocess, 'run')
+    def test_stable_bundle_uses_unsuffixed_name_and_the_same_identity(self, ancestry):
+        ancestry.return_value.returncode = 0
+        identity = dict(tool.read_identity(ROOT), PUBLIC_VERSION='1.1.0', RELEASE_CHANNEL='stable',
+                        BUILD_VERSION='101.0.99', APP_NAME='Cinder')
+        sha = 'a' * 40
+        info = dict(CFBundleIdentifier=identity['BUNDLE_ID'], CinderPublicVersion='1.1.0',
+                    CFBundleVersion='101.0.99', CinderSourceRevision=sha, CinderReleaseChannel='stable',
+                    LSArchitecturePriority=['arm64'], SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'],
+                    LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'Cinder-v1.1.0-arm64.zip'
+            with zipfile.ZipFile(file, 'w') as archive:
+                archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
+            digest = hashlib.sha256(file.read_bytes()).hexdigest()
+            file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
+            self.assertEqual(tool.checked_tag(file, identity, sha), 'v1.1.0')
+            for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
+                with self.assertRaises(ValueError):
+                    tool.checked_tag(file, dict(identity, **invalid), sha)
+
     def test_only_exact_build_and_architecture_with_matching_checksum(self):
         identity = dict(PUBLIC_VERSION='1.1.0-beta0', BUILD_VERSION='101.0.1', RELEASE_CHANNEL='beta',
-                        BUNDLE_ID='test', APP_NAME='Cinder', SPARKLE_PUBLIC_KEY='key', MINIMUM_MACOS='14.0')
+                        BUNDLE_ID='test', APP_NAME='Cinder (Beta)', SPARKLE_PUBLIC_KEY='key', MINIMUM_MACOS='14.0')
         sha = 'a' * 40
         with tempfile.TemporaryDirectory() as directory:
             for arch, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64-experimental')]:
@@ -24,7 +46,7 @@ class SigningTests(unittest.TestCase):
                             CinderSourceRevision=sha, CinderReleaseChannel='beta', LSArchitecturePriority=[arch],
                             SUPublicEDKey='key', LSMinimumSystemVersion='14.0')
                 with zipfile.ZipFile(file, 'w') as archive:
-                    archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
+                    archive.writestr('Cinder (Beta).app/Contents/Info.plist', plistlib.dumps(info))
                 digest = hashlib.sha256(file.read_bytes()).hexdigest()
                 file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
                 self.assertEqual(tool.checked_tag(file, identity, sha), 'test-1.1.0-beta0-aaaaaaa')

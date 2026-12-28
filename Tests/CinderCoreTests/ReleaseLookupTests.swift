@@ -15,9 +15,7 @@ final class ReleaseLookupTests: XCTestCase {
 
     private func check(_ items: [[String: Any]], _ channel: UpdateChannel = .beta,
                        version: String = "1.0.0-dev", package: String = "arm64") throws -> ReleaseStatus {
-        let lookup = ReleaseLookup(version: version, revision: String(repeating: "a", count: 7) + String(repeating: "0", count: 33),
-                                   timestamp: ISO8601DateFormatter().date(from: "2026-11-15T00:00:00Z"),
-                                   package: package, build: "5.3.0")
+        let lookup = ReleaseLookup(version: version, package: package)
         return try lookup.status(JSONSerialization.data(withJSONObject: items), channel: channel)
     }
 
@@ -69,34 +67,74 @@ final class ReleaseLookupTests: XCTestCase {
         XCTAssertEqual(try check([mismatch]), .noRelease)
     }
 
-    func testDirectUpgradeAcrossDevelopmentSeriesUsesTheLatestCompleteApp() throws {
-        for package in ["arm64", "x86_64-experimental"] {
-            let stem = "Cinder-staging-1.1.0-dev-ccccccc-\(package)"
-            var next = entry("1.1.0", sha: "ccccccc", package: package, build: "5.6.0")
-            next["assets"] = ["dmg", "xml", "zip"].map {
-                ["name": "\(stem).\($0)", "state": "uploaded", "size": 4200] as [String: Any]
-            }
-            let previous = entry(package: package, build: "5.5.0")
-            let listing = try JSONSerialization.data(withJSONObject: [previous, next])
-            for build in ["5.4.0", "5.5.0"] {
-                let lookup = ReleaseLookup(version: "1.0.0-dev", revision: "older", timestamp: nil,
-                                           package: package, build: build)
-                guard case let .available(update) = try lookup.status(listing, channel: .beta) else {
-                    return XCTFail("Expected an upgrade from \(build)")
-                }
-                XCTAssertEqual(update.displayVersion, "1.1.0-dev (5.6.0)")
-                XCTAssertEqual(update.filename, stem + ".dmg")
-                XCTAssertEqual(update.archive.lastPathComponent, stem + ".zip")
-                XCTAssertEqual(update.archiveSize, 4200)
-            }
+    func testChannelsExcludeDevAndEachOtherEvenWhenTheOtherVersionIsNewer() throws {
+        let stable = entry("1.1.0", sha: nil)
+        let dev = entry("9.0.0", build: "999.0.0")
+        let preview = beta("1.2.0-beta")
+        for installed in ["1.1.0-dev", "1.1.0-beta", "1.1.0-beta0", "1.1.0-beta2"] {
+            let mixed = [stable, dev, preview]
+            guard case .available(let final) = try check(mixed, .stable, version: installed),
+                  case .available(let test) = try check(mixed, .beta, version: installed) else { return XCTFail() }
+            XCTAssertEqual(final.displayVersion, "1.1.0")
+            XCTAssertEqual(final.filename, "Cinder-v1.1.0-arm64.dmg")
+            XCTAssertEqual(test.displayVersion, "1.2.0-beta")
+            XCTAssertEqual(try check([dev, stable], version: installed), .noRelease)
+            XCTAssertEqual(try check([dev, preview], .stable, version: installed), .noRelease)
         }
+        XCTAssertEqual(try check([beta("1.1.0-beta2")], version: "1.1.0"), .current)
+        XCTAssertEqual(try check([entry("01.1.0", sha: nil)], .stable), .noRelease)
+        XCTAssertEqual(try check([stable, preview], .stable, package: "x86_64-experimental"), .incompatible)
+    }
+
+    @MainActor func testBranchMembershipAndExactBetaRevision() async throws {
+        let lookup = ReleaseLookup(version: "1.1.0-beta", package: "arm64")
+        let stable = entry("1.1.0", sha: nil)
+        let next = beta("1.2.0-beta")
+        let listing = try JSONSerialization.data(withJSONObject: [stable, next, beta("1.1.0-beta0")])
+        let sha = try XCTUnwrap(next["target_commitish"] as? String)
+        @Sendable func comparison(_ base: String, _ mergeBase: String) throws -> Data {
+            try JSONSerialization.data(withJSONObject: ["base_commit": ["sha": base], "merge_base_commit": ["sha": mergeBase]])
+        }
+        let final = try await lookup.check(.stable) { url in
+            if url == ReleaseLookup.endpoint { return listing }
+            XCTAssertEqual(url.lastPathComponent, "v1.1.0...main")
+            return try comparison(sha, sha)
+        }
+        guard case .available(let release) = final else { return XCTFail() }
+        XCTAssertEqual(release.version, "1.1.0")
+        for wrongCommit in [false, true] {
+            let result = try await lookup.check(.beta) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                XCTAssertTrue(url.lastPathComponent.hasSuffix("...beta"))
+                if url.lastPathComponent.contains("1.2.0") {
+                    let different = String(repeating: "d", count: 40)
+                    return try comparison(wrongCommit ? different : sha, different)
+                }
+                return try comparison(sha, sha)
+            }
+            guard case .available(let update) = result else { return XCTFail() }
+            XCTAssertEqual(update.version, "1.1.0-beta0")
+        }
+        let onlyBeta = try JSONSerialization.data(withJSONObject: [next])
+        let empty = try await lookup.check(.stable) { url in
+            XCTAssertEqual(url, ReleaseLookup.endpoint)
+            return onlyBeta
+        }
+        XCTAssertEqual(empty, .noRelease)
+        do {
+            _ = try await lookup.check(.beta) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                throw URLError(.notConnectedToInternet)
+            }
+            XCTFail("An unverified tag must not be offered")
+        } catch let error as URLError { XCTAssertEqual(error.code, .notConnectedToInternet) }
     }
 
     func testOnlyMatchingUploadedFeedAndArchiveOfferInstallation() throws {
         for package in ["arm64", "x86_64-experimental"] {
-            var listing = entry(package: package, build: "5.5.0")
-            let stem = "Cinder-staging-1.0.0-dev-bbbbbbb-\(package)"
-            let assets = try XCTUnwrap(listing["assets"] as? [[String: Any]])
+            var listing = beta("1.1.0-beta", package: package)
+            let stem = "Cinder-staging-1.1.0-beta-bbbbbbb-\(package)"
+            let assets = Array(try XCTUnwrap(listing["assets"] as? [[String: Any]]).prefix(1))
             let zip: [String: Any] = ["name": stem + ".zip", "state": "uploaded", "size": 4200]
             let feed: [String: Any] = ["name": stem + ".xml", "state": "uploaded", "size": 450]
             for missing in [[], [zip], [feed], [zip, ["name": "other.xml", "state": "uploaded", "size": 1]],
@@ -108,34 +146,11 @@ final class ReleaseLookupTests: XCTestCase {
             listing["assets"] = assets + [zip, feed]
             guard case .available(let update) = try check([listing], package: package) else { return XCTFail() }
             XCTAssertEqual(update.feed.lastPathComponent, stem + ".xml")
-            XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.0.0-dev", build: "5.5.0"))
-            XCTAssertFalse(update.matches(archive: update.download, size: 4200, version: "1.0.0-dev", build: "5.5.0"))
-            XCTAssertFalse(update.matches(archive: update.archive, size: 4200, version: "1.0.0-dev", build: "5.6.0"))
-            XCTAssertFalse(update.matches(archive: update.archive, size: 1, version: "1.0.0-dev", build: "5.5.0"))
+            XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.1.0-beta", build: "101.0.0"))
+            XCTAssertFalse(update.matches(archive: update.download, size: 4200, version: "1.1.0-beta", build: "101.0.0"))
+            XCTAssertFalse(update.matches(archive: update.archive, size: 4200, version: "1.1.0-beta", build: "101.0.1"))
+            XCTAssertFalse(update.matches(archive: update.archive, size: 1, version: "1.1.0-beta", build: "101.0.0"))
         }
-    }
-
-    func testSamePublicVersionUsesSourceOrderAndExactPackage() throws {
-        let result = try check([entry(sha: "ccccccc", date: 11), entry(), entry("2.0.0", draft: true), entry("3.0.0", sha: nil)])
-        guard case .available(let update) = result else { return XCTFail() }
-        XCTAssertEqual(update.version, "1.0.0-dev")
-        XCTAssertEqual(update.download.absoluteString, "https://github.com/alienatiz/Cinder/releases/download/test-1.0.0-dev-bbbbbbb/Cinder-staging-1.0.0-dev-bbbbbbb-arm64.dmg")
-        XCTAssertEqual(try check([entry(sha: "aaaaaaa")]), .current)
-        XCTAssertEqual(try check([entry(date: 10)]), .current)
-        XCTAssertEqual(try check([entry(date: 15)]), .current)
-        XCTAssertEqual(try check([entry()], version: "1.0.0"), .current)
-        XCTAssertEqual(try check([entry("0.9.9")]), .current)
-    }
-
-    func testBundleBuildOrderWinsOverDateAndLegacyTags() throws {
-        XCTAssertEqual(Identity.displayVersion, Identity.version)
-        XCTAssertEqual(try check([entry(build: "5.2.0")]), .current)
-        XCTAssertEqual(try check([entry(build: "5.3.0")]), .current)
-        let releases = [entry(date: 21), entry(build: "5.9.0"), entry(sha: "ddddddd", date: 10, build: "5.10.0")]
-        guard case .available(let update) = try check(releases) else { return XCTFail() }
-        XCTAssertEqual(update.displayVersion, "1.0.0-dev (5.10.0)")
-        XCTAssertEqual(update.filename, "Cinder-staging-1.0.0-dev-ddddddd-arm64.dmg")
-        XCTAssertEqual(try check([entry(build: "5.10")]), .noRelease)
     }
 
     func testStableIsSeparateAndUsesNumericOrdering() throws {
@@ -149,15 +164,15 @@ final class ReleaseLookupTests: XCTestCase {
     }
 
     func testRejectsForeignTagsUnpublishedAndWrongArchitecture() throws {
-        var bad = entry()
-        bad["tag_name"] = "test-1.0.0-dev-bbbbbbb/other"
-        var mismatch = entry()
+        var bad = beta("1.1.0-beta")
+        bad["tag_name"] = "test-1.1.0-beta-bbbbbbb/other"
+        var mismatch = beta("1.1.0-beta")
         mismatch["target_commitish"] = "dev"
-        var unpublished = entry()
+        var unpublished = beta("1.1.0-beta")
         unpublished["published_at"] = NSNull()
         XCTAssertEqual(try check([bad, mismatch, unpublished]), .noRelease)
-        XCTAssertEqual(try check([entry(package: "x86_64-experimental")]), .incompatible)
-        XCTAssertEqual(try check([entry()], package: "x86_64-experimental"), .incompatible)
+        XCTAssertEqual(try check([beta("1.1.0-beta", package: "x86_64-experimental")]), .incompatible)
+        XCTAssertEqual(try check([beta("1.1.0-beta")], package: "x86_64-experimental"), .incompatible)
         XCTAssertThrowsError(try ReleaseLookup().status(Data("{}".utf8), channel: .beta))
     }
 }

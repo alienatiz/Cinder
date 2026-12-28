@@ -18,15 +18,16 @@ final class UpdateChannelTests: XCTestCase {
     }
 
     private func availableUpdate() -> ReleaseUpdate {
-        ReleaseUpdate(version: "1.0.0-dev", published: .now, tag: "test-1.0.0-dev-5.6.0-aaaaaaa",
-                      filename: "Cinder-staging-1.0.0-dev-aaaaaaa-arm64.dmg", size: 123, digest: nil,
-                      build: "5.6.0", archiveSize: 50)
+        ReleaseUpdate(version: "1.1.0-beta0", published: .now, tag: "test-1.1.0-beta0-aaaaaaa",
+                      filename: "Cinder-staging-1.1.0-beta0-aaaaaaa-arm64.dmg", size: 123, digest: nil,
+                      build: "101.0.1", archiveSize: 50)
     }
 
-    @MainActor func testInstallRequiresIdleAndOneCurrentExplicitRequest() async {
+    @MainActor func testInstallRequiresIdleAndOneCurrentExplicitRequest() async throws {
         let release = availableUpdate()
         let updates = UpdateCheck { _ in .available(release) }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
         let model = AppModel(storage: store, updates: updates)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         let installer = Installer()
@@ -79,10 +80,11 @@ final class UpdateChannelTests: XCTestCase {
     }
     #endif
 
-    @MainActor func testLaunchOffersOnceAndLaterPreservesManualInstall() async {
+    @MainActor func testLaunchOffersOnceAndLaterPreservesManualInstall() async throws {
         let release = availableUpdate()
         let updates = UpdateCheck { channel in channel == .beta ? .available(release) : .noRelease }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
         let model = AppModel(storage: store, updates: updates)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         let installer = Installer()
@@ -147,6 +149,7 @@ final class UpdateChannelTests: XCTestCase {
         let model = AppModel(storage: store)
         let installedChannel = Identity.releaseChannel, installedVersion = Identity.version
         XCTAssertEqual(model.updateChannel, .installedDefault)
+        model.selectUpdateChannel(.beta)
         model.selectUpdateChannel(.stable)
         XCTAssertEqual(try store.loadUpdatePreferences().channel, .stable)
         model.shutdown()

@@ -239,8 +239,9 @@ intercept other players' global media keys.
 ## Updates
 
 Cinder checks GitHub once at launch. Choose **Later** to keep working without
-downloading the update. In **Settings → Updates**, choose Beta for public test builds or Stable
-for official releases. Stable has no published version yet. For releases with a
+downloading the update. In **Settings → Updates**, Beta checks only published betas.
+Choose Stable for official releases, including the move from `1.1.0-beta` to `1.1.0`.
+Stable has no published version yet. For releases with a
 signed update, **Install Now** downloads and verifies the app, replaces it and
 reopens Cinder. Finish playback and cancel pending sessions first.
 

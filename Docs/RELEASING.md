@@ -143,8 +143,12 @@ preferences stay on Stable. Changing channels keeps playback and schedules intac
 
 Cinder checks GitHub at launch. **Later** defers the download. Beta recognizes
 published `test-X.Y.Z-betaN-<sha>` releases, including the initial unnumbered
-beta. Stable recognizes published `vX.Y.Z` releases only. Drafts and Actions
-artifacts are excluded. Legacy `1.0.0-dev` clients need a manual first beta
+beta. Stable recognizes published `vX.Y.Z` releases only. For a newer version,
+the app and CLI compare the release tag with `beta` or `main` on GitHub. A
+tag outside the selected branch is skipped. Drafts, old dev tags and Actions
+artifacts are excluded. Switch to Stable for an upgrade from `1.1.0-beta2` to
+`1.1.0`. The app name can change because the bundle identifier stays the same.
+When no stable release exists, the app reports an empty channel. Legacy `1.0.0-dev` clients need a manual first beta
 install because their updater only recognizes the old test tags.
 
 **Download DMG** requests the matching release asset only on demand. Cinder checks
