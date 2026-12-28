@@ -8,6 +8,31 @@ import CinderStorage
 @testable import CinderApp
 
 final class MusicTransportTests: XCTestCase {
+    @MainActor func testPlayerGainStepsFitAndRespectProfileWithoutChangingBurnInGain() throws {
+        _ = NSApplication.shared
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        try model.saveEarphone(id: nil, name: "IEM", targetMinutes: 60, captureSetup: false, maximumGainDB: -42)
+        let player = model.musicTransport
+        player.open(model, tracks: [], selected: 0)
+        let prior = model.settings.gainDB
+        player.setGain(player.gain + 1)
+        XCTAssertEqual(player.gain, -42)
+        player.setGain(player.gain - 1)
+        XCTAssertEqual(player.gain, -43)
+        player.setGain(GainPolicy.minimum - 1)
+        XCTAssertEqual(player.gain, GainPolicy.minimum)
+        XCTAssertEqual(model.settings.gainDB, prior)
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            let host = NSHostingView(rootView: PlayerGainControl(model: model, transport: player).controlSize(.large))
+            let minimum = host.fittingSize
+            XCTAssertLessThanOrEqual(minimum.width, 388, language)
+            XCTAssertLessThanOrEqual(minimum.height, 38, language)
+        }
+    }
+
     @MainActor func testPlaylistSourcePickerLeavesRoomForPlayerButton() throws {
         _ = NSApplication.shared
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

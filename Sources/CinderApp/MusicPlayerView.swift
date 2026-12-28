@@ -122,15 +122,46 @@ struct MusicPlayerView: View {
                     .font(.headline).lineLimit(1).truncationMode(.middle).help(transport.title)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 MusicButtons(model: model, transport: transport, compact: false)
-                HStack {
-                    Text(model.t("Player gain"))
-                    Slider(value: Binding(get: { transport.gain }, set: { transport.setGain($0) }),
-                           in: GainPolicy.minimum...max(GainPolicy.minimum + 1, model.maximumAppGain), step: 1)
-                        .disabled(model.maximumAppGain == GainPolicy.minimum)
-                        .accessibilityLabel(model.t("Player gain")).frame(maxWidth: 156)
-                    Text(GainPolicy.display(transport.gain)).monospacedDigit().frame(minWidth: 70, alignment: .trailing)
-                }.frame(maxWidth: .infinity, alignment: .trailing)
+                PlayerGainControl(model: model, transport: transport)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }.controlSize(.large)
         }
+    }
+}
+
+struct PlayerGainControl: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var transport: MusicTransport
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(model.t("Player gain")).fixedSize()
+            step(-1)
+            Slider(value: Binding(get: { transport.gain }, set: { transport.setGain($0) }),
+                   in: GainPolicy.minimum...max(GainPolicy.minimum + 1, model.maximumAppGain), step: 1)
+                .disabled(model.maximumAppGain == GainPolicy.minimum)
+                .accessibilityLabel(model.t("Player gain"))
+                .frame(minWidth: 64, maxWidth: 140)
+            step(1)
+            Text(GainPolicy.display(transport.gain)).monospacedDigit()
+                .fixedSize().frame(minWidth: 65, alignment: .trailing)
+        }
+    }
+
+    private func step(_ delta: Double) -> some View {
+        let label = model.t("Player gain") + (delta < 0 ? " −1 dB" : " +1 dB")
+        return Button { transport.setGain(transport.gain + delta) } label: {
+            Image(systemName: delta < 0 ? "minus" : "plus").font(.body.weight(.semibold))
+                .frame(width: 32, height: 30)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                .padding(4).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.disabled)
+        .accessibilityLabel(label)
+        .accessibilityValue(GainPolicy.display(transport.gain))
+        .help(label)
+        .disabled(delta < 0 ? transport.gain <= GainPolicy.minimum : transport.gain >= model.maximumAppGain)
+        .padding(-4)
     }
 }
