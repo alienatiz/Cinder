@@ -2,133 +2,85 @@
   "schema_version": 2,
   "releases": [
     {
-      "version": "1.1.0-beta",
-      "change_count": 10,
+      "version": "1.1.0-beta0",
+      "change_count": 6,
       "changes": {
         "ko": [
           {
-            "type": "빠른 시작과 예약",
-            "text": "시간을 직접 정하거나 40시간을 한 번에 또는 나눠 실행하세요. 반복 예약도 가능합니다. 시작할 수 없으면 이유를 표시합니다. 10분이 넘는 번인 목록도 다음 음악 구간에서 이어서 재생합니다."
+            "type": "USB DAC 출력",
+            "text": "지원되는 스테레오 USB DAC를 분리할 때 번인 신호가 잠시 내장 스피커로 넘어가던 문제를 수정했습니다. 연결이 끊기면 실행 계획이 종료되고 다시 연결해도 자동 재생되지 않습니다."
           },
           {
-            "type": "이어폰 프로필과 프리셋",
-            "text": "이어폰마다 최대 게인을 정하고 프리셋을 연결하세요. 빠른 시작에서 남은 목표만 실행을 고르면 휴식과 일시정지를 제외한 신호 시간이 목표에 도달할 때 멈춥니다."
+            "type": "터미널에서 시작한 번인",
+            "text": "메인 창이나 컴팩트 플레이어를 연 직후 터미널을 닫아도 재생이 이어집니다. 분할 번인 휴식 중에도 cinder stop으로 남은 회차를 취소할 수 있습니다."
           },
           {
-            "type": "게인 초기화와 장치 전환",
-            "text": "기본값이 없을 때 초기화하면 0 dB로 올라가던 문제를 수정했습니다. 이제 −30 dB로 돌아갑니다. 직접 저장한 값은 0 dB여도 유지합니다. 같은 DAC에서도 이어폰을 바꿔 게인이 달라지면 적용 전에 묻습니다."
+            "type": "CLI Preview",
+            "text": "설정 → 터미널에서 명령어 등록 없이 실행할 수 있습니다. quickset은 대기 중인 앱의 출력과 게인을 기본값으로 사용합니다. 장치 이름이 겹치면 다시 선택하도록 안내합니다."
           },
           {
-            "type": "출력 점검과 실시간 조절",
-            "text": "개별 점검 9개와 새 이어폰 점검을 지원합니다. 6개 항목을 30초간 듣고 결과를 프로필에 저장하세요. 재생 중에는 저음, 중음, 고음 중 한 대역을 1~6 dB 강조하고 스펙트럼에서 확인할 수 있습니다."
+            "type": "테마와 재생 버튼",
+            "text": "시스템, 라이트, 다크 테마는 파란색을 사용합니다. 재생 버튼을 더 쉽게 구분할 수 있도록 대비를 조정하고, 테마를 바꿔도 버튼 크기와 게인 위치가 유지되도록 했습니다."
           },
           {
-            "type": "음악과 출력 정보",
-            "text": "Mac 스피커로 다른 앱의 소리를 들으면서 USB DAC로만 번인하세요. DAC를 분리하면 실행 계획이 중단됩니다. 음악에서 원본과 출력 PCM을 비교하세요. DAC 설정을 유지하며 최대 384 kHz로 재생합니다."
+            "type": "구간과 게인 조절",
+            "text": "전체 사이클의 구간을 누르면 재생 위치를 바꾸지 않고 시간을 확인할 수 있습니다. 음악 플레이어에서 버튼으로 게인을 1 dB씩 조절할 수 있습니다."
           },
           {
-            "type": "실행 기록과 끊김 진단",
-            "text": "설정 → 실행 기록에서 최근 500건을 확인하고 중단된 계획을 마지막 저장 지점부터 이어서 실행할 수 있습니다. 끊김이 들리면 Cinder에서 ⌥⌘G로 표시하고 실행 요약에서 자동 진단 기록과 비교하세요."
-          },
-          {
-            "type": "메뉴 막대와 위젯",
-            "text": "메뉴 막대나 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 표시합니다. 설정 → 터미널에서 등록 없이 CLI Preview를 열거나 실행 명령을 복사하세요."
-          },
-          {
-            "type": "디자인과 조작",
-            "text": "시스템, 라이트, 다크는 파란색을, Cinder 테마는 주황색을 사용합니다. 테마와 미터를 바꿔도 버튼 크기와 게인 위치가 유지됩니다. 상단 탭이 겹치던 문제도 수정했습니다."
-          },
-          {
-            "type": "재생 안정성",
-            "text": "핑크 노이즈와 대역 제한 노이즈를 실시간으로 생성합니다. 스윕이 방향을 바꿀 때 소리가 작아지지 않도록 개선했습니다. 실제 출력 장치에서의 연속 재생은 계속 확인 중입니다."
-          },
-          {
-            "type": "업데이트와 알림",
-            "text": "실행할 때 새 버전을 확인합니다. 지금 설치를 누르면 검증과 설치 후 앱이 다시 열립니다. 나중에 설정에서 설치하거나 DMG를 받을 수도 있습니다. 재생 완료와 오류는 무음 알림으로 받을 수 있습니다."
+            "type": "업데이트",
+            "text": "개발판과 정식판의 새 버전 표기를 인식합니다. 설정 → 업데이트에서 선택한 채널의 새 버전만 확인합니다."
           }
         ],
         "en": [
           {
-            "type": "Quick Play and schedules",
-            "text": "Set a custom time, run 40 hours or split the plan. Start shows what to fix. Burn-in playlists now work beyond 10 minutes. Each music stage picks up where the last one ended."
+            "type": "USB DAC output",
+            "text": "Fixed a brief switch to the built-in speakers when unplugging a supported stereo USB DAC. Disconnecting ends the plan. Reconnecting leaves playback stopped."
           },
           {
-            "type": "Earphone profiles and presets",
-            "text": "Set a gain limit and link a preset for each pair. Choose Until goal in Quick Play to stop at the remaining signal time. Rests and pauses do not count."
+            "type": "Sessions started in Terminal",
+            "text": "Playback continues if you close Terminal immediately after opening the main window or Compact Player. Use cinder stop during a split rest to cancel the remaining sessions."
           },
           {
-            "type": "Gain reset and switching earphones",
-            "text": "Reset now returns to −30 dB when no default is saved. An explicit default still applies, even at 0 dB. Cinder asks before changing gain when you switch profiles, even on the same DAC."
+            "type": "CLI Preview",
+            "text": "Open the prompt in Settings → Terminal without registering a command. quickset uses the idle app’s output and gain. Ambiguous device names require a more specific selection."
           },
           {
-            "type": "Output checks and live controls",
-            "text": "Run any of nine checks or play six in 30 seconds and save your observations to the profile. Boost bass, mids or treble by 1–6 dB during playback and see the selected band in the spectrum."
+            "type": "Themes and playback controls",
+            "text": "System, Light and Dark use blue accents. Playback buttons have clearer contrast. Switching themes preserves button sizes and the gain control position."
           },
           {
-            "type": "Music and output details",
-            "text": "Use your Mac’s speakers for other apps while burn-in stays on the USB DAC. Unplugging it stops the plan. Compare source and output PCM in Music. Cinder keeps the DAC rate unchanged up to 384 kHz."
+            "type": "Stage times and gain",
+            "text": "Tap a full-cycle stage to see its duration without seeking. The music player’s gain buttons adjust the level in 1 dB steps."
           },
           {
-            "type": "History and diagnostics",
-            "text": "Search the latest 500 runs in Settings → Session history. Continue an interrupted plan from its last checkpoint. Press ⌥⌘G in Cinder to mark an audible gap and compare it with events in the session summary."
-          },
-          {
-            "type": "Menu bar and widgets",
-            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Open CLI Preview or copy its command in Settings → Terminal without registration."
-          },
-          {
-            "type": "Design and controls",
-            "text": "System, Light and Dark use blue. Cinder themes use orange. Button sizes and gain controls stay in place across themes and meters. Tabs no longer overlap."
-          },
-          {
-            "type": "Playback reliability",
-            "text": "Pink and band-limited noise now stream without repeating a short loop. Sweeps keep their level through each turn. Continuous output on physical devices still needs testing."
-          },
-          {
-            "type": "Updates and notifications",
-            "text": "Cinder checks for updates at launch. Install Now verifies the update and reopens Cinder. Choose Later to update in Settings or download a DMG. Silent alerts report completion and playback errors."
+            "type": "Updates",
+            "text": "Cinder recognizes the new beta and stable version tags and checks only the channel selected in Settings → Updates."
           }
         ],
         "ja": [
           {
-            "type": "クイック再生と予約",
-            "text": "時間指定と40時間の連続再生や分割再生に対応。開始できない理由を表示します。10分を超える曲も選べます。次の音楽区間では前回の続きから再生します。"
+            "type": "USB DAC 出力",
+            "text": "対応するステレオ USB DAC を外したときに、一瞬だけ内蔵スピーカーに音が流れる問題を修正しました。接続が切れるとプランが終了し、再接続しても自動再生されません。"
           },
           {
-            "type": "イヤホンとプリセット",
-            "text": "イヤホンごとにゲインの上限とプリセットを設定できます。クイック再生で「目標まで」を選ぶと、休憩と一時停止を除いた信号再生時間が目標に達すると停止します。"
+            "type": "ターミナルからの再生",
+            "text": "メインウインドウやコンパクトプレーヤーを開いた直後にターミナルを閉じても再生が続きます。分割再生の休憩中も cinder stop で残りのセッションを取り消せます。"
           },
           {
-            "type": "ゲインのリセットと切り替え",
-            "text": "デフォルト未保存時に 0 dB に戻る問題を修正し、−30 dB に戻るようにしました。保存済みの値は 0 dB でも優先します。同じ DAC でもプロファイル変更時にゲインが変わる場合は確認します。"
+            "type": "CLI Preview",
+            "text": "設定 → ターミナルからコマンド登録なしで起動できます。quickset は待機中のアプリの出力とゲインを初期値に使います。同名の機器は区別して選択できます。"
           },
           {
-            "type": "出力確認とリアルタイム調整",
-            "text": "9種類の個別確認に加え、6項目を30秒で確認し、結果をプロファイルに保存できます。再生中は低音、中音、高音のいずれかを 1〜6 dB 強調し、スペクトラムで確認できます。"
+            "type": "テーマと再生ボタン",
+            "text": "システム、ライト、ダークのアクセントを青に統一しました。再生ボタンのコントラストを調整し、テーマを変更してもボタンの大きさとゲインの位置を保ちます。"
           },
           {
-            "type": "音楽と出力情報",
-            "text": "Macのスピーカーでほかのアプリの音を聴きながら、USB DACでバーンインできます。DACを外すとプランが停止します。「音楽」で音源と出力のPCMを比較できます。DACの設定を保ち、最大384 kHzで再生します。"
+            "type": "区間とゲインの操作",
+            "text": "フルサイクルの区間をタップすると、再生位置を変えずに長さを確認できます。音楽プレーヤーのボタンでゲインを 1 dB ずつ調整できます。"
           },
           {
-            "type": "実行履歴と診断",
-            "text": "設定 → 実行履歴で直近500件を検索し、中断したプランを最後の保存位置から再開できます。音切れに気づいたら Cinder で ⌥⌘G を押し、実行結果で自動診断の記録と比較してください。"
-          },
-          {
-            "type": "メニューバーとウィジェット",
-            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版のウィジェットにはイヤホン別の累計時間が表示されます。設定 → ターミナルで登録せずに CLI Preview を開くか、起動コマンドをコピーできます。"
-          },
-          {
-            "type": "デザインと操作",
-            "text": "システム、ライト、ダークは青、Cinderのテーマはオレンジです。テーマやメーターを変えてもボタンの大きさとゲインの位置は変わりません。タブの重なりも修正しました。"
-          },
-          {
-            "type": "再生の安定性",
-            "text": "ピンクノイズと帯域制限ノイズを連続生成します。スイープの折り返しで音量が下がらないようにしました。実機での連続再生は引き続き検証中です。"
-          },
-          {
-            "type": "更新と通知",
-            "text": "起動時に更新を確認します。「今すぐインストール」で検証と更新後に再起動します。「あとで」を選ぶと設定から更新や DMG の取得ができます。再生完了やエラーは無音で通知できます。"
+            "type": "アップデート",
+            "text": "ベータ版と正式版の新しいバージョン表記に対応しました。設定 → アップデートで選択したチャンネルの更新のみを確認します。"
           }
         ]
       }

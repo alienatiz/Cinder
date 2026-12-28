@@ -1,5 +1,16 @@
 # Cinder validation status
 
+## 1.1.0-beta0 release candidate, 2026-12-29
+
+The release review covered 50 development commits after `1fedf8a` through
+`e82fc21`. On macOS 27.3 arm64 with Xcode and SDK 27.3 and Swift 6.4.4,
+both the default Swift 5 build and the Swift 6 check passed 138 core and
+211 app tests each. These included the single-page changelog check for
+English, Korean and Japanese. All 41 release tooling tests passed.
+
+The automated checks do not cover long playback on a physical DAC, an
+installed app update and relaunch, or playback on Intel hardware.
+
 ## Update compatibility before 1.1.0-beta0, 2026-12-29
 
 On macOS 27.3 arm64 with Swift 6.4.4 and SDK 27.3, the published 5.5.1

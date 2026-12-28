@@ -1,4 +1,4 @@
-# 1.1.0-beta
+# 1.1.0-beta0
 
 Previous commit 1fedf8a3498878aa8ad8fabeec818f2d561f4af8
 - 17f61957580d3c59c193028f63b77bc4ad78cb5a Update compatibility and release links

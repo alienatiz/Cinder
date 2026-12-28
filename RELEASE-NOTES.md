@@ -1,4 +1,4 @@
-# Cinder 1.1.0-beta
+# Cinder 1.1.0-beta0
 
 Cinder is an audio burn-in app for earphones and headphones on Mac. Choose an
 output, check the gain and run a session with noise, frequency sweeps or music.
@@ -18,7 +18,7 @@ Changing the default during playback leaves Cinder on the selected DAC.
 - **Check both outputs.** The **Output** tab shows the Mac’s default and Cinder’s selection side by side. **Output changes** lists the last 30 default switches and device disconnections recorded on this Mac. Clearing it leaves session history intact.
 - **If the DAC disconnects**, Cinder ends the plan and cancels pending split sessions. After reconnecting, select the DAC again and start or resume manually.
 
-**In the development build**, native stereo burn-in on supported USB DACs
+In this beta, native stereo burn-in on supported USB DACs
 now goes directly to the selected device. This fixes a brief switch to the
 speaker route observed when unplugging a NICEHCK PureAural. The
 [routing tests](VALIDATION.md#independent-output) also covered 30 seconds of simultaneous

@@ -44,7 +44,7 @@ Mac 내장 스피커로 음악을 들으면서 USB DAC에 연결한 이어폰만
 
 </details>
 
-현재 버전은 **1.1.0-beta**이며 **macOS 14 Sonoma 이상을 실행하는 Apple Silicon Mac**을 대상으로 합니다.
+현재 버전은 **1.1.0-beta0**이며 **macOS 14 Sonoma 이상을 실행하는 Apple Silicon Mac**을 대상으로 합니다.
 첫 정식 출시를 준비하는 베타입니다. [변경 기록(영문)](../../RELEASE-NOTES.md)에서 기능과 개선 사항을 확인할 수 있습니다.
 macOS 14, 15, 26에서의 호환성 검증은 진행 중입니다.
 [현재 제한 사항과 검증 범위(영문)](../../VALIDATION.md)를 확인하세요.
