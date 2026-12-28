@@ -29,6 +29,13 @@ int cinder_music(CinderKernel *kernel, const float *left, const float *right, ui
 int cinder_music_take(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 /* Preparation only. Takes malloc-owned mono loop on success; caller owns it on failure. */
 int cinder_music_mono_take(CinderKernel *kernel, float *mono, uint32_t frames);
+/* Attach after seeking, before rendering. The kernel owns this single-producer ring. */
+int cinder_stream_init(CinderKernel *kernel, uint32_t capacity);
+uint64_t cinder_stream_offset(const CinderKernel *kernel);
+uint64_t cinder_stream_length(const CinderKernel *kernel);
+uint32_t cinder_stream_space(const CinderKernel *kernel);
+int cinder_stream_write(CinderKernel *kernel, const float *left, const float *right, uint32_t frames);
+int cinder_stream_underrun(const CinderKernel *kernel);
 /* Preparation only. Includes the live filter boost during transitions. */
 int cinder_gain_limit(CinderKernel *kernel, double gain_db);
 void cinder_gain(CinderKernel *kernel, double gain_db);

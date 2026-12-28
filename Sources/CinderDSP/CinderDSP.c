@@ -55,6 +55,11 @@ struct CinderKernel {
     Sweep sweep;
     float *music_left, *music_right;
     uint32_t music_count;
+    uint32_t capacity, read_index;
+    uint64_t cursor, available;
+    int starved;
+    _Atomic uint64_t consumed, produced;
+    _Atomic int underrun;
     float *music_mono;
     uint32_t mono_count;
     int program, output_check;
@@ -272,6 +277,9 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
     k->smoothing=1-exp(-1/(rate*.02));
     atomic_init(&k->target,(float)pow(10,db/20));atomic_init(&k->peak,0);atomic_init(&k->rms,0);
     atomic_init(&k->published_frames,0);atomic_init(&k->published_sound,0);
+    atomic_init(&k->produced, 0);
+    atomic_init(&k->consumed, 0);
+    atomic_init(&k->underrun, 0);
     atomic_init(&k->requested,0);atomic_init(&k->paused,0);atomic_init(&k->finished,0);
     prepare_boost(&k->boost, rate);
     atomic_init(&k->spectrum.filling, 0);
@@ -287,7 +295,7 @@ CinderKernel *cinder_create_for_program(double rate,double hours,double db,int s
 }
 void cinder_destroy(CinderKernel *k){if(k){free(k->music_left);free(k->music_right);free(k->music_mono);free(k);}}
 int cinder_music(CinderKernel *k,const float *left,const float *right,uint32_t n) {
-    if(!k||k->frame||!left||!right||!n||(uint64_t)n*8>256000000) return 0;
+    if(!k||k->capacity||k->frame||!left||!right||!n||(uint64_t)n*8>256000000) return 0;
     for(uint32_t i=0;i<n;i++) if(!isfinite(left[i])||!isfinite(right[i])||fabsf(left[i])>.50001f||fabsf(right[i])>.50001f)return 0;
     float *a=malloc((size_t)n*sizeof(float)),*b=malloc((size_t)n*sizeof(float));
     if(!a||!b){free(a);free(b);return 0;}
@@ -296,18 +304,63 @@ int cinder_music(CinderKernel *k,const float *left,const float *right,uint32_t n
     free(k->music_left);free(k->music_right);k->music_left=a;k->music_right=b;k->music_count=n;return 1;
 }
 int cinder_music_take(CinderKernel *k,float *left,float *right,uint32_t n) {
-    if(!k||k->frame||!left||!right||left==right||!n||(uint64_t)n*8>256000000)return 0;
+    if(!k||k->capacity||k->frame||!left||!right||left==right||!n||(uint64_t)n*8>256000000)return 0;
     for(uint32_t i=0;i<n;i++)if(!isfinite(left[i])||!isfinite(right[i])||fabsf(left[i])>.50001f||fabsf(right[i])>.50001f)return 0;
     free(k->music_mono);k->music_mono=NULL;k->mono_count=0;
     free(k->music_left);free(k->music_right);
     k->music_left=left;k->music_right=right;k->music_count=n;return 1;
 }
 int cinder_music_mono_take(CinderKernel *k,float *mono,uint32_t n) {
-    if(!k||k->frame||!mono||!n||(uint64_t)n*sizeof(float)>256000000)return 0;
+    if(!k||k->capacity||k->frame||!mono||!n||(uint64_t)n*sizeof(float)>256000000)return 0;
     for(uint32_t i=0;i<n;i++)if(!isfinite(mono[i])||fabsf(mono[i])>.50001f)return 0;
     free(k->music_left);free(k->music_right);k->music_left=NULL;k->music_right=NULL;k->music_count=0;
     free(k->music_mono);k->music_mono=mono;k->mono_count=n;return 1;
 }
+int cinder_stream_init(CinderKernel *k, uint32_t capacity) {
+    if (!k || k->capacity || k->music_count || k->mono_count || k->output_check ||
+        (k->program != 3 && k->program != -1) || !capacity || capacity > 2 * k->rate) return 0;
+    float *left = calloc(capacity, sizeof(float)), *right = calloc(capacity, sizeof(float));
+    if (!left || !right) { free(left); free(right); return 0; }
+    k->music_left = left;
+    k->music_right = right;
+    k->capacity = capacity;
+    return 1;
+}
+
+// The sweep consumes another 50 ms of music while the two stages overlap.
+static uint64_t music_frames(const CinderKernel *k, uint64_t frame) {
+    if (k->program == 3) return frame;
+    if (k->program != -1) return 0;
+    uint64_t begin = k->lengths[0] + k->lengths[1] + k->lengths[2];
+    uint64_t duration = k->lengths[3] + (uint64_t)(k->rate * .05);
+    uint64_t position = frame % k->cycle;
+    uint64_t played = position > begin ? position - begin : 0;
+    return frame / k->cycle * duration + (played < duration ? played : duration);
+}
+
+uint64_t cinder_stream_offset(const CinderKernel *k) { return music_frames(k, k->frame); }
+uint64_t cinder_stream_length(const CinderKernel *k) { return music_frames(k, k->total); }
+int cinder_stream_underrun(const CinderKernel *k) { return atomic_load(&k->underrun); }
+
+uint32_t cinder_stream_space(const CinderKernel *k) {
+    uint64_t end = atomic_load_explicit(&k->produced, memory_order_relaxed);
+    return k->capacity - (uint32_t)(end - atomic_load_explicit(&k->consumed, memory_order_acquire));
+}
+
+int cinder_stream_write(CinderKernel *k, const float *left, const float *right, uint32_t frames) {
+    if (!k || !left || !right || !frames || frames > cinder_stream_space(k)) return 0;
+    uint64_t end = atomic_load_explicit(&k->produced, memory_order_relaxed);
+    uint32_t index = (uint32_t)(end % k->capacity);
+    uint32_t first = k->capacity - index;
+    if (first > frames) first = frames;
+    memcpy(k->music_left + index, left, first * sizeof(float));
+    memcpy(k->music_right + index, right, first * sizeof(float));
+    memcpy(k->music_left, left + first, (frames - first) * sizeof(float));
+    memcpy(k->music_right, right + first, (frames - first) * sizeof(float));
+    atomic_store_explicit(&k->produced, end + frames, memory_order_release);
+    return 1;
+}
+
 int cinder_gain_limit(CinderKernel *k, double db) {
     if (!k || k->frame || !isfinite(db) || db < -60 || db > 0) return 0;
     k->gain_limit = pow(10, db / 20);
@@ -315,7 +368,7 @@ int cinder_gain_limit(CinderKernel *k, double db) {
 }
 void cinder_gain(CinderKernel *k,double db){if(k&&isfinite(db)&&db>=-60&&db<=0)atomic_store(&k->target,(float)pow(10,db/20));}
 int cinder_program(CinderKernel *k,int step) {
-    if(!k||k->frame||(step!=-1&&step!=0&&step!=2&&step!=3&&step!=4))return 0;
+    if(!k||k->capacity||k->frame||(step!=-1&&step!=0&&step!=2&&step!=3&&step!=4))return 0;
     k->pink = prepare_noise(k->rate, 1);
     k->band = prepare_noise(k->rate, 0);
     prepare_sweep(k, 0);
@@ -323,12 +376,12 @@ int cinder_program(CinderKernel *k,int step) {
 }
 int cinder_end_at(CinderKernel *k, double seconds) {
     // At most 1,000 signal hours plus the full cycle's internal rests.
-    if (!k || k->frame || k->output_check || !isfinite(seconds) || seconds <= 0 || seconds > 1200 * 3600) return 0;
+    if (!k || k->capacity || k->frame || k->output_check || !isfinite(seconds) || seconds <= 0 || seconds > 1200 * 3600) return 0;
     k->total = (uint64_t)ceil(seconds * k->rate);
     return 1;
 }
 int cinder_seek(CinderKernel *k, double seconds) {
-    if (!k || k->frame || !isfinite(seconds) || seconds < 0 || seconds >= k->total / k->rate) return 0;
+    if (!k || k->capacity || k->frame || !isfinite(seconds) || seconds < 0 || seconds >= k->total / k->rate) return 0;
     uint64_t frame = (uint64_t)llround(seconds * k->rate);
     if (frame >= k->total) frame = k->total - 1;
     k->frame = frame;
@@ -451,6 +504,20 @@ void cinder_observe_render(CinderKernel *k, double sample_time, uint64_t ns, uin
 static inline void signal_sample(CinderKernel *k, int step, uint64_t position, float *left, float *right) {
     if (k->output_check) {
         check_sample(k, left, right);
+    } else if (step == 3 && k->capacity) {
+        if (k->cursor == k->available) {
+            k->available = atomic_load_explicit(&k->produced, memory_order_acquire);
+            if (k->cursor == k->available) {
+                k->starved = 1;
+                atomic_store(&k->underrun, 1);
+                return;
+            }
+        }
+        const size_t index = k->read_index++;
+        if (k->read_index == k->capacity) k->read_index = 0;
+        k->cursor++;
+        *left = k->music_left[index];
+        *right = k->music_right[index];
     } else if (step == 3 && k->music_count) {
         const size_t index = position % k->music_count;
         *left = k->music_left[index];
@@ -520,7 +587,12 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
                 value *= scale;
                 other *= scale;
             }
-            k->frame++;if(step!=1&&step!=5)k->sound++;
+            if (k->starved) {
+                value = other = 0;
+                finished = 1;
+            } else {
+                k->frame++;if(step!=1&&step!=5)k->sound++;
+            }
             if(k->frame>=k->total)finished=1;
         }
         // Fixed 100 ms measurement window, independent of UI polling.
@@ -535,6 +607,7 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
         }
         left[i]=value;right[i]=other;peak=fmaxf(peak,fmaxf(fabsf(value),fabsf(other)));
     }
+    if (k->capacity) atomic_store_explicit(&k->consumed, k->cursor, memory_order_release);
     capture_spectrum(&k->spectrum, left, right, count);
     // Retain every block's peak until the UI consumes it.
     float previous=atomic_load(&k->peak);
