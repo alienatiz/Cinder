@@ -52,6 +52,47 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(try history.load(), before)
     }
 
+    @MainActor func testEditingKeepsTotalsChecksPresetSetupAndSelection() throws {
+        try manage(["add", "B90"], ["90", "-44"])
+        var saved = try history.load()
+        var original = try XCTUnwrap(saved.earphones?.selected)
+        original.lastCheck = EarphoneCheckResult(verdict: .clear, note: "Left and right")
+        original.gainPresetID = UUID().uuidString
+        try saved.earphones?.save(original)
+        var run = SessionRecord(startedAt: Date(), outputName: "DAC", settings: SessionSettings(), earphone: original)
+        run.signalSeconds = 45
+        run.elapsedSeconds = 60
+        saved.upsert(run)
+        _ = saved.recoverInterrupted()
+        try history.save(saved)
+        try manage(["add", "Other"], ["", ""])
+        let before = try history.load()
+        try manage(["edit"], ["1", "B90 Blue", "9:05", ""])
+        let after = try history.load()
+        var expected = try XCTUnwrap(before.earphones?.profiles.first)
+        expected.name = "B90 Blue"
+        expected.targetMinutes = 545
+        XCTAssertEqual(after.earphones?.profiles.first, expected)
+        XCTAssertEqual(after.records, before.records)
+        XCTAssertEqual(after.earphones?.selected?.name, "Other")
+        try manage(["edit", "B90 Blue"], ["", "", "none"])
+        XCTAssertNil(try history.load().earphones?.profiles.first?.maximumGainDB)
+    }
+
+    @MainActor func testStaleEditAndDuplicateRenameAreRejected() throws {
+        try manage(["add", "B90"], ["", ""])
+        let choice = TerminalEarphones.Choice(try XCTUnwrap(history.load().earphones?.selected), selectedID: nil)
+        try manage(["add", "Other"], ["", ""])
+        try manage(["edit", "B90"], ["", "30", "-45"])
+        let before = try history.load()
+        let change = TerminalEarphones.edit(choice, .init(name: "Old", minutes: 30, limit: nil))
+        XCTAssertThrowsError(try change.perform(store: store))
+        XCTAssertThrowsError(try manage(["edit", "B90"], ["other", "", ""]))
+        XCTAssertThrowsError(try manage(["edit", "Missing"]))
+        XCTAssertThrowsError(try manage(["edit", "Other"], ["", "", "q"]))
+        XCTAssertEqual(try history.load(), before)
+    }
+
     @MainActor func testOwnerPersistsOnlyWhenIdle() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

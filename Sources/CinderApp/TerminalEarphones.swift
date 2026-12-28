@@ -6,6 +6,7 @@ import CinderStorage
 enum TerminalEarphones: Codable, Equatable, Sendable {
     case list
     case add(Fields)
+    case edit(Choice, Fields)
     case select(UUID, String)
     case apply(Review)
 
@@ -81,6 +82,14 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             }
         }
 
+        func current(_ choice: Choice) throws -> EarphoneProfile {
+            guard let profile = library.profiles.first(where: { $0.id == choice.id }),
+                  Choice(profile, selectedID: library.selectedID) == choice else {
+                throw CinderError.audio("The profile changed. Review it again.")
+            }
+            return profile
+        }
+
         // Rebuild the offer from the owner's current settings, including after a prompt.
         let id: UUID
         let name: String
@@ -95,6 +104,16 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             profile.maximumGainDB = fields.limit
             try persist { try $0.save(profile) }
             return "Selected  \(profile.name)"
+        case .edit(let choice, let fields):
+            var profile = try current(choice)
+            profile.name = fields.name
+            profile.targetMinutes = fields.minutes
+            profile.maximumGainDB = fields.limit
+            try persist {
+                try $0.save(profile)
+                $0.selectedID = library.selectedID
+            }
+            return "Updated  \(profile.name)"
         case .select(let selected, let label): (id, name) = (selected, label)
         case .apply(let review): (id, name) = (review.id, review.name)
         }
@@ -149,18 +168,7 @@ extension CinderEntry {
             try earphoneRequest(request, store: store, outputs: outputs)
         }
         let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
-        guard !profiles.isEmpty else { throw CinderError.audio("Create a profile with cinder iem add first.") }
-        let profile: TerminalEarphones.Choice
-        if let name = args.first {
-            guard let match = profiles.first(where: { $0.name == name }) else {
-                throw CinderError.audio("Unknown profile. Run cinder set-iem to choose by number.")
-            }
-            profile = match
-        } else {
-            let selected = profiles.firstIndex(where: \.selected)
-            let index = try input.choice("Earphones", labels: profiles.map(\.name), selected: selected)
-            profile = profiles[index]
-        }
+        let profile = try input.earphone(profiles, name: args.first)
         let result = try send(.select(profile.id, profile.name))
         let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(result.utf8))
         input.write("Earphones  \(review.name)  App gain  \(GainPolicy.display(review.current))\n")

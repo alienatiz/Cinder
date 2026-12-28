@@ -8,9 +8,9 @@ extension CinderEntry {
                           store: SettingsStore = SettingsStore(),
                           outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
         let action = args.first ?? "list"
-        guard args.count <= 2, ["list", "add"].contains(action),
+        guard args.count <= 2, ["list", "add", "edit"].contains(action),
               action != "list" || args.count <= 1 else {
-            throw CinderError.audio("Usage: cinder iem list | add [NAME]")
+            throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME]")
         }
         func send(_ request: TerminalEarphones) throws -> String {
             try earphoneRequest(request, store: store, outputs: outputs)
@@ -23,24 +23,46 @@ extension CinderEntry {
             }
             return
         }
-        let name = try args.dropFirst().first ?? input.ask("Earphone name (q to cancel)")
-        let fields = try input.profileFields(name: name)
-        input.write(try send(.add(fields)) + "\n")
+        let name = args.dropFirst().first
+        if action == "add" {
+            let label = try name ?? input.ask("Earphone name (q to cancel)")
+            input.write(try send(.add(input.profileFields(name: label))) + "\n")
+            return
+        }
+        let profile = try input.earphone(profiles, name: name)
+        let label = try input.ask("Earphone name [\(profile.name)]")
+        let fields = try input.profileFields(name: label.isEmpty ? profile.name : label, previous: profile)
+        input.write(try send(.edit(profile, fields)) + "\n")
     }
 }
 
 extension TerminalInput {
-    func profileFields(name: String) throws -> TerminalEarphones.Fields {
+    func earphone(_ profiles: [TerminalEarphones.Choice], name: String?) throws -> TerminalEarphones.Choice {
+        guard !profiles.isEmpty else { throw CinderError.audio("Create a profile with cinder iem add first.") }
+        if let name {
+            guard let match = profiles.first(where: { $0.name == name }) else {
+                throw CinderError.audio("Unknown profile. Run cinder iem list to see saved names.")
+            }
+            return match
+        }
+        let selected = profiles.firstIndex(where: \.selected)
+        return try profiles[choice("Earphones", labels: profiles.map(\.description), selected: selected)]
+    }
+
+    func profileFields(name: String, previous: TerminalEarphones.Choice? = nil) throws -> TerminalEarphones.Fields {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard EarphoneProfile.validName(trimmed) else { throw CinderError.audio("Enter a name of 1–64 characters.") }
-        let target = PlaybackPlan.targetMinutes
-        let duration = try ask("Target in minutes or H:MM [\(target / 60):00]")
+        let target = previous?.minutes ?? PlaybackPlan.targetMinutes
+        let duration = try ask("Target in minutes or H:MM [\(target / 60):\(String(format: "%02d", target % 60))]")
         guard let minutes = duration.isEmpty ? target : TerminalQuick.duration(duration) else {
             throw CinderError.audio("Enter a target of 1 to 60000 minutes.")
         }
-        let reply = try ask("Maximum app gain in dB (-60 to 0) [none]")
+        let existing = previous?.limit.map { String($0) } ?? "none"
+        let reply = try ask("Maximum app gain in dB (-60 to 0, none to clear) [\(existing)]")
         let limit: Double?
-        if reply.isEmpty || reply.lowercased() == "none" {
+        if reply.isEmpty {
+            limit = previous?.limit
+        } else if reply.lowercased() == "none" {
             limit = nil
         } else {
             guard let value = Double(reply) else { throw CinderError.invalidGain }

@@ -132,6 +132,10 @@ Wait until Cinder is idle. These commands also work in the CLI-only edition.
   `quickset` and `run`. The target tracks progress across sessions.
 - `cinder iem list` shows the accumulated signal time, target and any gain limit.
   An asterisk marks the selected profile. Enter `q` at a prompt to cancel.
+- `cinder iem edit [NAME]` lets you rename a profile, adjust the target or
+  change the gain limit. Omit the name to pick from a list. Return keeps a
+  field unchanged. Type `none` to clear the limit. Editing preserves the
+  selection, signal time, saved setup, check result and preset link.
 
 ## Choose an earphone profile
 
