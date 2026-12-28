@@ -124,44 +124,73 @@ struct TerminalPlan {
 @main @MainActor enum CinderEntry {
     private(set) static var launch = InterfaceLaunch(window: .main)
 
-    static func usage(interactive: Bool) -> String {
+    static func usage(interactive: Bool, topic: String = "") -> String {
         let prefix = interactive ? "" : "cinder "
         #if CINDER_CLI_ONLY
-        let entry = interactive ? "exit (leave the prompt)" : "cinder or cinder cli (interactive prompt)"
-        let windows = "Window controls require the app package."
+        let entry = "cinder or cinder cli (interactive prompt)"
+        let windows: [String] = []
         let run = "Run in the foreground. Use another shell for playback controls."
         let update = "check app releases, update CLI packages manually"
         #else
-        let entry = interactive ? "exit (leave the prompt)" : "cinder (open the app)\ncinder cli (interactive prompt)"
-        let windows = "\(prefix)ui [quick|music|output|settings|theme]\n\(prefix)compact | hide"
+        let entry = "cinder (open the app)\ncinder cli (interactive prompt)"
+        let windows = ["ui [quick|music|output|settings|theme]", "compact", "hide"]
         let run = "Run in the foreground. Use cinder ui in another shell to control the same run."
         let update = "review updates or just check the selected channel"
         #endif
-        return """
-        \(TerminalPrompt.notice)
-        \(entry)
-        \(windows)
-        \(prefix)devices
-        \(prefix)set-dac [NAME] (choose with ↑/↓ and Space, or use an exact name)
-        \(prefix)set-iem [NAME] (select saved earphones and review linked gain)
-        \(prefix)iem (browse profiles and actions with ↑/↓ and Space)
-        \(prefix)iem list | iem add [NAME] | iem edit [NAME] | iem delete [NAME]
-        \(prefix)iem gain [NAME] (create, link or unlink a gain preset)
-        \(prefix)update [--check] (\(update))
-        \(prefix)quickset (choose output, gain, signal, music and duration)
-        \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
-        \(prefix)status | pause | resume | stop
-        \(prefix)start --device NAME
-        \(prefix)--version
+        let commands = windows + [
+            "devices",
+            "set-dac [NAME] (choose with ↑/↓ and Space, or use an exact name)",
+            "set-iem [NAME] (select saved earphones and review linked gain)",
+            "iem (browse profiles and actions with ↑/↓ and Space)",
+            "iem list", "iem add [NAME]", "iem edit [NAME]", "iem delete [NAME]",
+            "iem gain [NAME] (create, link or unlink a gain preset)",
+            "update [--check] (\(update))",
+            "quickset (choose output, gain, signal, music and duration)",
+            "run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]",
+            "status", "pause", "resume", "stop",
+            "start --device NAME (start the open app’s plan at -30 dB or lower)",
+            "help [COMMAND]", "--version"
+        ]
+        var lines = [TerminalPrompt.notice]
+        if topic.isEmpty || topic == "cli" {
+            if !interactive || topic == "cli" { lines.append(entry) }
+            if interactive { lines.append("exit (leave the prompt)") }
+            if windows.isEmpty { lines.append("Window controls require the app package.") }
+        }
+        for command in commands where topic.isEmpty || command == topic || command.hasPrefix(topic + " ") {
+            lines.append(prefix + command)
+        }
+        if topic.isEmpty || topic == "run" || topic == "quickset" {
+            lines.append("""
 
-        run uses the saved Cinder output unless you pass --device. If unavailable,
-        choose an output in Terminal. Both run and quickset use the selected earphones.
-        \(run)
-        Press Control-C to stop. Choose 1 to 60000 minutes
-        (at least 60 for fullCycle). The default signal is pink. Music uses the
-        built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
-        Remove earphones and lower the Mac and DAC volume before playback.
-        """
+            run uses the saved Cinder output unless you pass --device. If unavailable,
+            choose an output in Terminal. Both run and quickset use the selected earphones.
+            \(run)
+            Press Control-C to stop. Choose 1 to 60000 minutes
+            (at least 60 for fullCycle). The default signal is pink. Music uses the
+            built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
+            Remove earphones and lower the Mac and DAC volume before playback.
+            """)
+        }
+        return lines.count == 1 ? "" : lines.joined(separator: "\n")
+    }
+
+    static func help(_ args: [String], interactive: Bool) throws -> String? {
+        let topic: [String]
+        if args.first == "help" {
+            topic = Array(args.dropFirst())
+        } else if args.last == "--help" || args.last == "-h" {
+            topic = Array(args.dropLast())
+        } else {
+            return nil
+        }
+        guard topic.count <= (topic.first == "iem" ? 2 : 1),
+              topic.allSatisfy({ !$0.isEmpty && !$0.contains(where: \.isWhitespace) }) else {
+            throw CinderError.audio("Use cinder help followed by a command.")
+        }
+        let result = usage(interactive: interactive, topic: topic.joined(separator: " "))
+        guard !result.isEmpty else { throw CinderError.audio("Unknown command. See cinder --help.") }
+        return result
     }
 
     static func main() {
@@ -224,9 +253,12 @@ struct TerminalPlan {
     }
 
     static func terminal(_ args: [String], fromPrompt: Bool = false) throws {
+        if let text = try help(args, interactive: fromPrompt) {
+            print(text)
+            return
+        }
         switch args {
         case ["cli"]: TerminalPrompt.run { try terminal($0, fromPrompt: true) }
-        case ["--help"], ["-h"], ["help"]: print(usage(interactive: fromPrompt))
         case ["--version"]: print(Identity.displayVersion)
         case ["quickset"]:
             let store = SettingsStore()

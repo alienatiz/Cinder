@@ -25,6 +25,31 @@ final class TerminalPromptTests: XCTestCase {
         #endif
     }
 
+    @MainActor func testHelpIsHandledBeforeNamedActionsInBothEditions() throws {
+        let common = ["cli", "devices", "set-dac", "set-iem", "iem", "iem list", "iem add",
+                      "iem edit", "iem delete", "iem gain", "update", "quickset", "run",
+                      "status", "start", "pause", "resume", "stop"]
+        #if CINDER_CLI_ONLY
+        let topics = common
+        XCTAssertThrowsError(try CinderEntry.help(["ui", "--help"], interactive: false))
+        #else
+        let topics = common + ["ui", "compact", "hide"]
+        #endif
+        for topic in topics {
+            let args = topic.components(separatedBy: " ")
+            let help = try XCTUnwrap(CinderEntry.help(["help"] + args, interactive: false))
+            XCTAssertTrue(help.contains("cinder " + topic), topic)
+            XCTAssertEqual(try CinderEntry.help(args + ["--help"], interactive: false), help)
+            XCTAssertEqual(try CinderEntry.help(args + ["-h"], interactive: false), help)
+            XCTAssertNotNil(try CinderEntry.help(args + ["--help"], interactive: true))
+            XCTAssertNil(try CinderEntry.help(args, interactive: false))
+        }
+        for args in [["help", ""], ["help", "unknown"], ["help", "iem", "bad"], ["help", "schedule"], ["stop", "all", "-h"]] {
+            XCTAssertThrowsError(try CinderEntry.help(args, interactive: false))
+        }
+        XCTAssertNil(try CinderEntry.help(["iem", "add", "Help"], interactive: false))
+    }
+
     @MainActor func testPreviewLabelFollowsInstalledBuildForBothHelpFormats() {
         let beta = Identity.releaseChannel == "beta"
         XCTAssertEqual(TerminalPrompt.isPreview, beta)

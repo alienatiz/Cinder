@@ -2,7 +2,10 @@
 
 **CLI Preview** covers every command listed here. The 1.1.0 beta includes
 the CLI by default. Type `help` at the prompt to see which commands your
-edition supports. Commands and output may change before official support.
+edition supports. Use `help run` or `iem add --help` for one command. In a
+shell, use `cinder help run` or `cinder iem add --help`. A trailing `-h` or
+`--help` displays usage without starting playback or changing settings.
+Commands and output may change before official support.
 
 The 1.0.0-dev downloads predate the CLI. The [build guide](BUILDING.md#terminal-only-build) describes two
 local installation options for Apple Silicon.
