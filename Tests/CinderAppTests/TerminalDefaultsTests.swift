@@ -60,6 +60,27 @@ final class TerminalDefaultsTests: XCTestCase {
         XCTAssertNil(model.sessionRecorder)
     }
 
+    @MainActor func testExplicitOutputCannotResolveToAnotherDeviceWithTheSameUID() throws {
+        let alias = OutputDevice(id: 2, uid: dac.uid, name: "Another output", transport: 0)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [other, alias, dac]
+        model.selectedUID = other.uid
+        let plan = try TerminalPlan(options + ["--device", dac.name])
+        XCTAssertThrowsError(try plan.configure(model))
+        XCTAssertEqual(model.selectedUID, other.uid)
+        let quick = TerminalQuick(deviceID: dac.id, uid: dac.uid, name: dac.name, profileID: nil,
+                                  gain: -45, program: .pink, music: nil, minutes: 10)
+        XCTAssertThrowsError(try quick.configure(model))
+        let input = TerminalInput(read: { "3" }, write: { _ in })
+        XCTAssertThrowsError(try input.output(model.devices, savedUID: nil))
+        model.selectedUID = alias.uid
+        // Cancel any unexpected start before the asynchronous preparation task can run.
+        defer { if model.canStop { model.stop() } }
+        XCTAssertThrowsError(try model.controlBurnIn(.start(alias.name)))
+        XCTAssertNil(model.sessionRecorder)
+    }
+
     func testNoImplicitSpeakerFallbackForScriptsAndNoAmbiguousUIDs() throws {
         XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store, prompt: nil) { [other] })
         try store.saveUI(UIPreferences(outputUID: dac.uid))

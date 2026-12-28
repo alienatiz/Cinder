@@ -106,7 +106,7 @@ extension AppModel {
             guard canStart, !musicTransport.busy, error == nil, historyWritable else {
                 throw CinderError.audio(startIssue ?? error ?? historyError ?? "Cinder is busy.")
             }
-            guard device?.name == name, devices.filter({ $0.name == name }).count == 1 else {
+            guard device?.name == name, try TerminalInput.namedOutput(name, in: devices).uid == selectedUID else {
                 throw CinderError.audio("Confirm the selected output in Cinder and use its exact name.")
             }
             guard settings.gainDB <= GainPolicy.initial else {

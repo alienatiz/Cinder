@@ -50,6 +50,15 @@ struct TerminalInput {
         return matches.first
     }
 
+    static func namedOutput(_ name: String, in devices: [OutputDevice]) throws -> OutputDevice {
+        let matches = devices.filter { $0.name == name }
+        guard matches.count == 1, let match = matches.first,
+              let device = try savedOutput(in: devices, uid: match.uid) else {
+            throw CinderError.audio("Use an exact, unique name from cinder devices or choose from the list with cinder set-dac.")
+        }
+        return device
+    }
+
     func output(_ devices: [OutputDevice], savedUID: String?) throws -> OutputDevice {
         guard !devices.isEmpty else { throw CinderError.noDevice }
         let labels = devices.map { device in
@@ -58,6 +67,8 @@ struct TerminalInput {
             return "\(prefix)\(device.name)  \(device.connectionLabel)" + (duplicate ? "  \(device.uid)" : "")
         }
         let selected = try Self.savedOutput(in: devices, uid: savedUID).flatMap { devices.firstIndex(of: $0) }
-        return try devices[choice("Output", labels: labels, selected: selected)]
+        let device = try devices[choice("Output", labels: labels, selected: selected)]
+        guard try Self.savedOutput(in: devices, uid: device.uid) != nil else { throw CinderError.deviceChanged }
+        return device
     }
 }

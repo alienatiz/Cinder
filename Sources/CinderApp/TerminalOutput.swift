@@ -27,11 +27,7 @@ extension CinderEntry {
         let devices = try outputs()
         let device: OutputDevice
         if let name = args.first {
-            let matches = devices.filter { $0.name == name }
-            guard matches.count == 1, let match = matches.first else {
-                throw CinderError.audio("Use an exact, unique output name or run cinder set-dac to choose from the list.")
-            }
-            device = match
+            device = try TerminalInput.namedOutput(name, in: devices)
         } else {
             device = try input.output(devices, savedUID: saved)
         }

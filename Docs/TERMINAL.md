@@ -247,8 +247,9 @@ its windows keeps playback running. When the run ends, its windows close and
 the original command returns.
 
 Only one process can own the session history. A second run, an ambiguous
-explicit output name or a disconnected target causes an error. Cinder never
-falls back to the macOS default output.
+explicit output name or a disconnected target causes an error.
+If two outputs report the same unique ID, Cinder refuses to use either one,
+even if their names differ. Cinder never falls back to the macOS default output.
 
 - Choose 1 to 60,000 minutes. A nine-hour session takes `--minutes 540`.
 - Use `pink` (default), `band`, `sweep`, `music` or `fullCycle`. A full cycle

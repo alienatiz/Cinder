@@ -77,11 +77,7 @@ struct TerminalPlan {
             }
             return current
         }
-        let matches = devices.filter { $0.name == output }
-        guard matches.count == 1, let device = matches.first else {
-            throw CinderError.audio("Choose a unique output name from Cinder devices.")
-        }
-        return device
+        return try TerminalInput.namedOutput(output, in: devices)
     }
 
     static func resolve(_ arguments: [String], store: SettingsStore, prompt: TerminalInput?,
