@@ -126,15 +126,25 @@ struct TerminalPlan {
 
     static func usage(interactive: Bool) -> String {
         let prefix = interactive ? "" : "cinder "
+        #if CINDER_CLI_ONLY
+        let entry = interactive ? "exit (leave the prompt)" : "cinder or cinder cli (interactive prompt)"
+        let windows = "Window controls require the app package."
+        let run = "Run in the foreground. Use another shell for playback controls."
+        let update = "check app releases, update CLI packages manually"
+        #else
+        let entry = interactive ? "exit (leave the prompt)" : "cinder (open the app)\ncinder cli (interactive prompt)"
+        let windows = "\(prefix)ui [quick|music|output|settings|theme]\n\(prefix)compact | hide"
+        let run = "Run in the foreground. Use cinder ui in another shell to control the same run."
+        let update = "review updates or just check the selected channel"
+        #endif
         return """
         \(TerminalPrompt.notice)
-        \(interactive ? "exit (leave the prompt)" : "cinder (open the app)\ncinder cli (interactive prompt)")
-        \(prefix)ui [quick|music|output|settings|theme]
-        \(prefix)compact | hide
+        \(entry)
+        \(windows)
         \(prefix)devices
         \(prefix)set-dac [NAME] (save the Cinder output while idle)
         \(prefix)set-iem [NAME] (select saved earphones and review linked gain)
-        \(prefix)update [--check] (review updates or just check the selected channel)
+        \(prefix)update [--check] (\(update))
         \(prefix)quickset (choose output, gain, signal, music and duration)
         \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
         \(prefix)status | pause | resume | stop
@@ -143,7 +153,7 @@ struct TerminalPlan {
 
         run uses the saved Cinder output unless you pass --device. If unavailable,
         choose an output in Terminal. Both run and quickset use the selected earphones.
-        Run in the foreground. Use cinder ui in another shell to control the same run.
+        \(run)
         Press Control-C to stop. Choose 1 to 60000 minutes
         (at least 60 for fullCycle). The default signal is pink. Music uses the
         built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
@@ -153,26 +163,35 @@ struct TerminalPlan {
 
     static func main() {
         let args = Array(CommandLine.arguments.dropFirst())
+        #if !CINDER_CLI_ONLY
         let gui = args.isEmpty || ["-psn_", "-NS", "-Apple"].contains { args.first?.hasPrefix($0) == true }
+        #endif
         do {
+            #if !CINDER_CLI_ONLY
             if gui {
                 try openInterface(.main, arguments: ["ui"])
-            } else {
-                try terminal(args)
+                return
             }
+            #endif
+            try terminal(args.isEmpty ? ["cli"] : args)
         } catch is CancellationError {
             print("Cancelled.")
         } catch {
             FileHandle.standardError.write(Data(("Cinder: " + error.localizedDescription + "\n").utf8))
+            #if !CINDER_CLI_ONLY
             if gui {
                 _ = NSApplication.shared
                 NSAlert(error: error).runModal()
             }
+            #endif
             exit(EXIT_FAILURE)
         }
     }
 
     static func openInterface(_ destination: TerminalWindow, arguments: [String], fromPrompt: Bool = false) throws {
+        #if CINDER_CLI_ONLY
+        throw CinderError.audio("Window controls require the Cinder app package.")
+        #else
         let directory = SettingsStore().directory
         if try TerminalPort.sendIfRunning(arguments, directory: directory.appendingPathComponent("Terminal")) != nil {
             return
@@ -193,6 +212,7 @@ struct TerminalPlan {
         let owner = try SessionOwner(directory: directory)
         launch = InterfaceLaunch(window: destination)
         withExtendedLifetime(owner) { CinderApp.main() }
+        #endif
     }
 
     private static var hasOtherInstance: Bool {
@@ -291,10 +311,13 @@ struct TerminalPlan {
     }
 
     static func follow(_ model: AppModel) throws {
+        #if !CINDER_CLI_ONLY
         var requested: TerminalWindow?
         model.presentWindow = { requested = $0 == .hide ? nil : $0 }
+        #endif
         var lastState: PlaybackState?
         while model.state.locksSettings {
+            #if !CINDER_CLI_ONLY
             // Enter SwiftUI only after the control port has sent its reply.
             if let requested {
                 launch = InterfaceLaunch(window: requested, session: model)
@@ -316,6 +339,7 @@ struct TerminalPlan {
                 withExtendedLifetime(completion) { CinderApp.main() }
                 return
             }
+            #endif
             if lastState != model.state {
                 print(model.state.rawValue)
                 lastState = model.state

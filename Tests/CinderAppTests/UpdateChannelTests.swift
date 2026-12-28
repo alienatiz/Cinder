@@ -65,6 +65,11 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertFalse(model.isLocked)
     }
 
+    #if CINDER_CLI_ONLY
+    @MainActor func testStandaloneCLIHasNoAppInstaller() {
+        XCTAssertFalse(UpdateInstaller.supportsCurrentBundle)
+    }
+    #else
     @MainActor func testSparkleDelegateHooksAreVisibleToObjectiveC() {
         let driver = UpdateInstaller()
         for hook in ["feedURLStringForUpdater:", "updater:shouldProceedWithUpdate:updateCheck:error:",
@@ -72,6 +77,7 @@ final class UpdateChannelTests: XCTestCase {
             XCTAssertTrue(driver.responds(to: NSSelectorFromString(hook)), hook)
         }
     }
+    #endif
 
     @MainActor func testLaunchOffersOnceAndLaterPreservesManualInstall() async {
         let release = availableUpdate()

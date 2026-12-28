@@ -1,11 +1,22 @@
 import CinderCore
 import Foundation
-import Sparkle
 
 @MainActor protocol UpdateInstalling {
     var supported: Bool { get }
     func install(_ release: ReleaseUpdate, completion: @escaping () -> Void) throws
 }
+
+#if CINDER_CLI_ONLY
+@MainActor struct UpdateInstaller: UpdateInstalling {
+    static let supportsCurrentBundle = false
+    var supported: Bool { false }
+
+    func install(_ release: ReleaseUpdate, completion: @escaping () -> Void) throws {
+        throw CinderError.audio("Install the CLI package manually.")
+    }
+}
+#else
+import Sparkle
 
 /// Cinder already collected consent for one release. Keep Sparkle's native
 /// download progress, cancellation and error UI without a second install prompt.
@@ -73,3 +84,4 @@ import Sparkle
         clear()
     }
 }
+#endif

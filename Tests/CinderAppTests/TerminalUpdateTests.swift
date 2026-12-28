@@ -48,7 +48,12 @@ final class TerminalUpdateTests: XCTestCase {
             let lookup = UpdateCheck { _ in .available(item) }
             try TerminalUpdate.run(checkOnly: false, store: store, input: input,
                                    check: lookup, supported: item.archiveSize == nil) { XCTFail("Unexpected launch") }
+            #if CINDER_CLI_ONLY
+            XCTAssertTrue(text.contains("standalone CLI"))
+            XCTAssertFalse(text.contains(item.filename))
+            #else
             XCTAssertTrue(text.contains("Manual installation"))
+            #endif
             XCTAssertTrue(text.contains(item.page.absoluteString))
         }
         let offline = UpdateCheck { _ in throw URLError(.notConnectedToInternet) }

@@ -76,6 +76,13 @@ require an explicit first-launch exception; see [installation instructions](INST
 Developer ID signing, notarization, and installation checks remain requirements
 for Cinder's stable release.
 
+## Terminal-only build
+
+The `CINDER_CLI_ONLY` compilation condition removes the app entry point,
+window handoff and Sparkle installer. The executable shares the app’s audio
+engine, preferences, history and resources. Keep `Cinder_CinderApp.bundle`
+beside the executable. Use a separate build directory for this configuration.
+
 ## Intel Beta package
 
 Cinder 1.1.0's official release target remains macOS 14 or later on Apple Silicon.

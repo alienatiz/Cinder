@@ -11,6 +11,19 @@ final class TerminalPromptTests: XCTestCase {
         XCTAssertThrowsError(try TerminalControl(TerminalPrompt.arguments("start --device ''")))
     }
 
+    @MainActor func testHelpMatchesInstalledEdition() {
+        let help = CinderEntry.usage(interactive: false)
+        #if CINDER_CLI_ONLY
+        XCTAssertFalse(help.contains("cinder ui"))
+        XCTAssertFalse(help.contains("open the app"))
+        XCTAssertThrowsError(try CinderEntry.terminal(["ui"]))
+        XCTAssertThrowsError(try CinderEntry.terminal(["compact"]))
+        #else
+        XCTAssertTrue(help.contains("cinder ui"))
+        XCTAssertTrue(help.contains("open the app"))
+        #endif
+    }
+
     @MainActor func testQuicksetInShellAndInteractiveHelp() {
         XCTAssertTrue(CinderEntry.usage(interactive: false).contains("\ncinder quickset "))
         XCTAssertTrue(CinderEntry.usage(interactive: true).contains("\nquickset "))

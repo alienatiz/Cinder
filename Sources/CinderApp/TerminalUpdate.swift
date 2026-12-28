@@ -34,6 +34,9 @@ import CinderStorage
                         try CinderEntry.openInterface(.main, arguments: ["ui"], fromPrompt: true)
                     }) throws {
         let channel = try store.loadUpdatePreferences().channel
+        #if CINDER_CLI_ONLY
+        input.write("Checking app releases. Update the standalone CLI with its own package.\n")
+        #endif
         input.write("Cinder \(Identity.displayVersion)  Checking \(channel.rawValue)…\n")
         let lookup = check ?? UpdateCheck()
         lookup.check(channel)
@@ -52,7 +55,9 @@ import CinderStorage
             input.write("Available  \(release.displayVersion)\n\(release.page.absoluteString)\n")
             guard !checkOnly else { return }
             guard release.archiveSize != nil, supported ?? UpdateInstaller.supportsCurrentBundle else {
+                #if !CINDER_CLI_ONLY
                 input.write("Manual installation required. Download \(release.filename) from the release page.\n")
+                #endif
                 return
             }
 

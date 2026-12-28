@@ -1,3 +1,4 @@
+#if !CINDER_CLI_ONLY
 import SwiftUI
 import AppKit
 import CinderCore
@@ -93,3 +94,4 @@ private struct WindowCommands: ViewModifier {
         }
     }
 }
+#endif
