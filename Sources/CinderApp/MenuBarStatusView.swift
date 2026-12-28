@@ -60,7 +60,7 @@ import CinderCore
                 MenuQuickPlaySettings(model: model, editingDuration: $editingDuration, secondary: secondary)
                 signalAndGain(model.t(model.settings.selectedProgram.label))
                 if model.settings.selectedProgram.usesMusic, model.musicProblem != model.musicSummary {
-                    let fallback = model.settings.selectedMusicSource == .library && model.playbackMusic.isEmpty
+                    let fallback = model.settings.selectedMusicSource == .library && model.selectedMusic.isEmpty
                     Text(fallback ? model.t("Pink noise in step 4") : model.musicSummary)
                         .font(.callout).foregroundStyle(secondary)
                         .lineLimit(2).help(model.musicSummary)

@@ -25,13 +25,13 @@ extension AppModel {
         if settings.selectedMusicSource == .preset {
             return settings.selectedMusicPreset.label
         }
-        if playbackMusic.isEmpty {
+        if selectedMusic.isEmpty {
             return t(settings.selectedProgram == .music ? "Choose tracks or Preset Music in Music." : "No tracks selected: step 4 uses pink noise.")
         }
         return playlistSummary
     }
     var playlistSummary: String {
-        String(format: t("Tracks %d"), playbackMusic.count) + "  " + Cycle.time(musicSeconds)
+        String(format: t("Tracks %d"), selectedMusic.count) + "  " + Cycle.time(musicSeconds)
     }
     func selectMusic(_ path: String, included: Bool) {
         guard !isLocked, music.contains(path) else { return }
@@ -43,16 +43,18 @@ extension AppModel {
     }
     func selectPlayableMusic() {
         guard !isLocked else { return }
-        selectedMusic = Set(musicInspection.filter { $0.issue == nil }.map(\.path))
+        selectedMusic = Set(musicInspection.lazy.filter { $0.issue == nil }.map(\.path))
         saveMusicLibrary()
     }
     func moveMusic(_ path: String, offset: Int) {
-        guard !isLocked, let index = playbackMusic.firstIndex(of: path) else { return }
-        let target = index + offset
-        guard playbackMusic.indices.contains(target), let a = music.firstIndex(of: path),
-              let b = music.firstIndex(of: playbackMusic[target]) else { return }
+        guard !isLocked else { return }
+        let indices = music.indices.filter { selectedMusic.contains(music[$0]) }
+        guard let index = indices.firstIndex(where: { music[$0] == path }),
+              indices.indices.contains(index + offset) else { return }
+        let a = indices[index], b = indices[index + offset]
+        guard musicInspection.indices.contains(max(a, b)) else { return }
         music.swapAt(a, b)
-        musicInspection.sort { music.firstIndex(of: $0.path)! < music.firstIndex(of: $1.path)! }
+        musicInspection.swapAt(a, b)
         saveMusicLibrary()
     }
     func saveMusicLibrary() {

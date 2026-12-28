@@ -18,7 +18,6 @@ struct AdvancedMusicView: View {
     @State private var playlistPage = 0
     @Environment(\.colorScheme) private var scheme
     @Environment(\.cinderTheme) private var theme
-    private var playlistPages: Int { max(1, (model.playbackMusic.count + 4) / 5) }
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -94,7 +93,9 @@ struct AdvancedMusicView: View {
     }
 
     private var library: some View {
-        HStack(alignment: .top, spacing: 20) {
+        let tracks = model.playbackMusic
+        let playlistPages = max(1, (tracks.count + 4) / 5)
+        return HStack(alignment: .top, spacing: 20) {
             Panel(title: model.t("Music library"), compact: true) {
                 HStack {
                     Button(action: model.chooseMusic) { Label(model.t("Add music…"), systemImage: "plus") }
@@ -115,13 +116,13 @@ struct AdvancedMusicView: View {
                     Button(model.t("Deselect all")) { model.selectedMusic = []; model.saveMusicLibrary() }
                 }.disabled(model.isLocked)
                 PagedRows(page: $playlistPage, count: playlistPages) { page in
-                    playlist(on: page)
+                    playlist(tracks, on: page)
                 }.frame(height: 190, alignment: .top)
                 if playlistPages > 1 { PageControls(model: model, page: $playlistPage, count: playlistPages) }
                 Divider()
                 MusicOutputRate(model: model)
                 if model.settings.selectedProgram == .fullCycle {
-                    Text(model.playbackMusic.isEmpty ? model.musicSummary : model.t("Burn-in playlist order"))
+                    Text(tracks.isEmpty ? model.musicSummary : model.t("Burn-in playlist order"))
                 }
                 if let issue = model.musicProblem, issue != model.musicSummary {
                     Label(issue, systemImage: "exclamationmark.triangle")
@@ -136,12 +137,13 @@ struct AdvancedMusicView: View {
         }
     }
 
-    private func playlist(on page: Int) -> some View {
+    private func playlist(_ tracks: [String], on page: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if model.playbackMusic.isEmpty {
+            if tracks.isEmpty {
                 ContentUnavailableView(model.t("Select tracks in the library"), systemImage: "waveform")
             }
-            ForEach(Array(model.playbackMusic.enumerated()).dropFirst(page * 5).prefix(5), id: \.offset) { index, path in
+            ForEach(tracks.indices.dropFirst(page * 5).prefix(5), id: \.self) { index in
+                let path = tracks[index]
                 HStack {
                     Text("\(index + 1). " + URL(fileURLWithPath: path).lastPathComponent).lineLimit(1).truncationMode(.middle).help(path)
                     Spacer()
@@ -153,7 +155,7 @@ struct AdvancedMusicView: View {
                     Button { model.moveMusic(path, offset: 1) } label: {
                         Image(systemName: "arrow.down").accessibilityLabel(model.t("Move down"))
                     }
-                    .disabled(model.isLocked || index == model.playbackMusic.count - 1)
+                    .disabled(model.isLocked || index == tracks.count - 1)
                     .help(model.t("Move down"))
                 }.controlSize(.large)
             }

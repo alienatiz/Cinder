@@ -153,6 +153,26 @@ final class MenuQuickPlayTests: XCTestCase {
         XCTAssertNotNil(model.error)
     }
 
+    @MainActor func testMovingAcrossPagesPreservesUncheckedTracksAndMetadata() throws {
+        let (model, store) = try fixture()
+        defer { cleanup(model, store) }
+        let paths = (0..<100).map { "/test/\($0).flac" }
+        model.music = paths
+        model.musicInspection = paths.map {
+            MusicInspection(path: $0, format: "FLAC", seconds: 240, sampleRate: 96000,
+                            channels: 2, bits: 24, issue: nil, detail: "")
+        }
+        model.selectedMusic = Set(paths).subtracting([paths[5]])
+        model.moveMusic(paths[4], offset: 1)
+        XCTAssertEqual(Array(model.playbackMusic[4...5]), [paths[6], paths[4]])
+        XCTAssertEqual(model.music[5], paths[5])
+        XCTAssertEqual(model.musicInspection.map(\.path), model.music)
+        XCTAssertEqual(model.musicSeconds, 99 * 240)
+        model.moveMusic(paths[4], offset: -1)
+        XCTAssertEqual(model.music, paths)
+        XCTAssertEqual(model.musicInspection.map(\.path), paths)
+    }
+
     @MainActor func testStartGuidanceTracksCustomDurationAndPlaylistIndependently() throws {
         let (model, store) = try fixture()
         defer { cleanup(model, store) }

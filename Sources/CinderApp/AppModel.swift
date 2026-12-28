@@ -376,7 +376,7 @@ import CinderStorage
         do { try settings.validatePlayback() } catch { return t(error.localizedDescription) }
         guard settings.selectedProgram.usesMusic else { return nil }
         if settings.selectedMusicSource == .preset { return nil }
-        if settings.selectedProgram == .music && playbackMusic.isEmpty { return t("Choose tracks or Preset Music in Music.") }
+        if settings.selectedProgram == .music && selectedMusic.isEmpty { return t("Choose tracks or Preset Music in Music.") }
         if musicInspection.contains(where: { selectedMusic.contains($0.path) && $0.issue != nil }) { return t("Remove unsupported files before starting.") }
         return nil
     }

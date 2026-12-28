@@ -95,9 +95,7 @@ extension AppModel {
                 setGain(Double(value.gain_db))
                 if !usingPresetMusic {
                     music = combined.paths; selectedMusic = combined.selected
-                    musicInspection = musicInspection.filter { !combined.selected.contains($0.path) } + inspection
-                    // Keep the library display and playback order consistent.
-                    musicInspection.sort { music.firstIndex(of: $0.path)! < music.firstIndex(of: $1.path)! }
+                    musicInspection = inspection + musicInspection.filter { !combined.selected.contains($0.path) }
                     saveMusicLibrary()
                 }
                 saveMusicPreference()
