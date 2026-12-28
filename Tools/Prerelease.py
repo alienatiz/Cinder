@@ -29,7 +29,7 @@ def render(*, version, date, repo, sha, tag, run, arm, intel, sections, warning,
     if intel:
         guides += f" | [Intel Beta guide]({source}/Docs/INSTALLING-INTEL.md)"
 
-    return f"""**Cinder {version}** | macOS pre-release | {date}
+    return f"""**Cinder {version}** | macOS pre-release | {date} | [All versions]({repo}/blob/dev/Docs/RELEASES.md)
 
 {highlight}\n\n## Downloads
 

@@ -53,7 +53,7 @@ macOS 14, 15, 26에서의 호환성 검증은 진행 중입니다.
 **Intel 베타**는 macOS 14~26용입니다. Apple Silicon의 Rosetta에서만 테스트했으며
 실제 Intel Mac에서의 동작은 확인하지 못했습니다. macOS 28이 정식 출시되면 마지막
 Intel 빌드를 **Intel 레거시**로 전환하고 다운로드는 계속 제공합니다.
-[베타 다운로드](https://github.com/alienatiz/Cinder/releases) | [Intel 설치 안내(영문)](../INSTALLING-INTEL.md)
+[베타 다운로드](https://github.com/alienatiz/Cinder/releases) | [버전별 다운로드](../RELEASES.md) | [Intel 설치 안내(영문)](../INSTALLING-INTEL.md)
 
 ## 처음 시작하기
 

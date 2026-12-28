@@ -60,9 +60,39 @@ class PrereleaseTests(unittest.TestCase):
                 self.assertIn('/actions/runs/123', body)
                 self.assertIn('/commit/' + sha, body)
                 self.assertIn(f'/blob/{sha}/RELEASE-NOTES.md', body)
-                self.assertNotIn('/blob/dev/', body)
+                index = '[All versions](https://github.com/alienatiz/Cinder/blob/dev/Docs/RELEASES.md)'
+                self.assertEqual(body.count(index), 1)
+                self.assertNotIn('/blob/dev/', body.replace(index, ''))
                 self.assertEqual(body.count('<details>'), 2)
                 self.assertEqual(body.count('</details>'), 2)
+
+    def test_version_index_is_descending_and_links_to_the_matching_packages(self):
+        index = ROOT / 'Docs/RELEASES.md'
+        for filename in ['README.md', 'Docs/Locales/README.ko.md', 'Docs/Locales/README.ja.md']:
+            page = ROOT / filename
+            self.assertIn(f']({os.path.relpath(index, page.parent)})', page.read_text())
+
+        releases = 'https://github.com/alienatiz/Cinder/releases'
+        order = []
+        for row in index.read_text().splitlines():
+            if not row.startswith('| ['):
+                continue
+            link = re.match(r'\| \[([^]]+)\]\(([^)]+)\)', row)
+            self.assertIsNotNone(link, row)
+            label, url = link.groups()
+            self.assertTrue(url.startswith(f'{releases}/tag/'), row)
+            tag = url.split('/')[-1]
+            version, _, build = label.partition(' (')
+            base, _, channel = version.partition('-')
+            stage = 0 if channel == 'dev' else 1 if channel.startswith('beta') else 2
+            number = build or channel.removeprefix('beta')
+            order.append((tuple(map(int, base.split('.'))), stage, tuple(map(int, re.findall(r'\d+', number)))))
+            packages = re.findall(r'\[DMG\]\(([^)]+)\)', row)
+            self.assertTrue(packages, row)
+            for package in packages:
+                self.assertTrue(package.startswith(f'{releases}/download/{tag}/'), row)
+        self.assertTrue(order)
+        self.assertEqual(order, sorted(set(order), reverse=True))
 
     def test_draft_rejects_notes_from_another_build(self):
         env = dict(os.environ, VERSION="1.0.0-dev", BUILD_VERSION="0.0.0")

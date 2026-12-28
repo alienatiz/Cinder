@@ -83,6 +83,12 @@ installation steps, signing and hardware limits, feedback links and a comparison
 with the previous test. Check the date and links before publishing.
 Changes to the draft template do not modify published releases.
 
+After publication, add the release and its available DMGs to
+[All versions](RELEASES.md) on `dev`. Use the UTC publication date and the
+published URLs. Sort by version, then by numeric build for older development
+releases. Keep the index link on `dev` so older release pages show new versions.
+Keep each release’s own notes, source and downloads pinned to that release.
+
 ## Release tags
 
 | Distribution | Git tag | Release title |

@@ -54,7 +54,7 @@ macOS 14、15、26での互換性検証は進行中です。
 **Intel ベータ版**の対象は macOS 14〜26 です。Apple Silicon の Rosetta 環境でのみテストしており、
 Intel Mac 実機での動作は未確認です。macOS 28 の正式リリース時に、最後の Intel ビルドを
 **Intel レガシー版**として引き続きダウンロードできるようにします。
-[ベータ版のダウンロード](https://github.com/alienatiz/Cinder/releases) | [Intel 版のインストール手順（英語）](../INSTALLING-INTEL.md)
+[ベータ版のダウンロード](https://github.com/alienatiz/Cinder/releases) | [バージョン別ダウンロード](../RELEASES.md) | [Intel 版のインストール手順（英語）](../INSTALLING-INTEL.md)
 
 ## はじめに
 

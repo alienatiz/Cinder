@@ -33,6 +33,8 @@ requires no account or internet connection.
 
 ## Installation and updates
 
+[All versions](https://github.com/alienatiz/Cinder/blob/dev/Docs/RELEASES.md)
+
 For Apple Silicon Macs running macOS 14 or later. Choose English, Korean or
 Japanese in Settings. Download the DMG, open it and drag Cinder to Applications.
 If you already use Cinder, let playback finish and quit with ⌘Q before replacing

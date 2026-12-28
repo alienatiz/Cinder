@@ -54,8 +54,7 @@ Compatibility testing on macOS 14, 15, and 26 is still in progress. See the
 **Intel Beta** targets macOS 14–26. We test it with Rosetta on Apple Silicon
 and have not verified it on an Intel Mac. When Apple releases macOS 28 to the
 public, the last Intel build will remain available as **Intel Legacy**.
-[Download a beta](https://github.com/alienatiz/Cinder/releases) or read the
-[Intel installation guide](Docs/INSTALLING-INTEL.md).
+[Download a beta](https://github.com/alienatiz/Cinder/releases) | [All versions](Docs/RELEASES.md) | [Intel installation guide](Docs/INSTALLING-INTEL.md)
 
 ## Getting started
 
