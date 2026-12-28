@@ -91,15 +91,26 @@ Keep historical tags and packages intact.
 
 ### Write the GitHub release post
 
-Use [PRERELEASE.md](PRERELEASE.md) for beta drafts. Match its title to
+Use [PRERELEASE.md](PRERELEASE.md) for beta drafts and
+[RELEASE-DRAFT.md](RELEASE-DRAFT.md) for stable drafts. Match the selected title to
 `VERSION`. Start each language with a short introduction and any essential
 upgrade step. Give two to four highlights in a single list. Keep setup and
 compatibility details under `### Installation`. Update the three translations
 in [RELEASE-FEATURES.md](RELEASE-FEATURES.md) when capabilities change.
-Keep preview commands in the `### Beta` section.
+Keep preview commands in the `### Beta` section. The stable renderer omits
+those items, the Terminal guide and Intel Beta packages.
+
+Preview either draft offline with `python3 Tools/Prerelease.py` or add
+`--stable`. Supply `VERSION`, `BUILD_DATE` (`YYYY-MM-DD HH:MM UTC`),
+`GITHUB_SERVER_URL`, `GH_REPO`, `GITHUB_SHA`, `GITHUB_RUN_ID` and
+`ARM_ARTIFACT`. Set `TEST_TAG` and optionally `INTEL_ARTIFACT` for a beta,
+or `RELEASE_TAG` equal to `VERSION` for stable. Use a checkout with full
+history. The renderer prints Markdown and does not upload anything.
 
 Set `Previous commit` to the full SHA of the last public build on this line
-of development. Each line below it names the last commit in a topic and
+of development. For the first stable draft, use the last distributed beta.
+For subsequent stable drafts, use the previous stable release.
+Each line below the previous commit names the last commit in a topic and
 the link label. Use `HEAD` for the final group. The renderer checks ancestry,
 counts the commits in each range and links to the exact comparison. Use a
 single group for a small fix. Never include the raw commit log in the highlights.
@@ -331,12 +342,12 @@ and commits that are not included in `main`.
 
 Automated builds currently use ad-hoc signing. Review device results and release
 notes, then prepare Developer ID signed and notarized files before publishing.
-The [release body](RELEASE-DRAFT.md) begins with an introduction to Cinder as an
+The [stable draft](RELEASE-DRAFT.md) introduces Cinder as an
 audio burn-in app. Check the description against that version's actual features,
 explain how to install and upgrade, and list known limitations and feedback links.
-For later releases, lead with the most important changes since the previous stable
-version and group the details by task. Verify device playback, scheduling, upgrades,
-long sessions and the seven built-in tracks against the roadmap before publication.
+For later releases, summarize changes since the previous stable version in the
+highlights. Verify device playback, scheduling, upgrades, long sessions and the
+seven built-in tracks against the roadmap before publication.
 Replace the ad hoc packages with reviewed distribution packages.
 
 ## Beta numbering

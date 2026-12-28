@@ -1,4 +1,5 @@
 """Render a reviewed multilingual GitHub draft using the packaged revision."""
+import argparse
 from datetime import datetime
 import os
 from pathlib import Path
@@ -45,12 +46,14 @@ def read_notes(path, version):
     return notes, history
 
 
-def read_features():
+def read_features(*, stable=False):
     _, sections = translations(DOCS / 'RELEASE-FEATURES.md')
     counts = set()
     for lang, text in sections.items():
         shared, _, preview = text.partition('\n### Beta\n')
-        sections[lang] = shared.strip() + '\n' + preview.strip()
+        sections[lang] = shared.strip()
+        if not stable and preview.strip():
+            sections[lang] += '\n' + preview.strip()
         groups = re.split(r'^\*\*.+\*\*$', sections[lang], flags=re.M)
         sizes = tuple(group.count('\n- ') for group in groups[1:])
         if len(sizes) != 3 or not all(sizes):
@@ -65,19 +68,21 @@ def details(title, body):
     return f'<details>\n<summary>{title}</summary>\n\n{body}\n\n</details>'
 
 
-def render(env):
+def render(env, *, stable=False):
     version = env['VERSION']
-    notes, history = read_notes(DOCS / 'PRERELEASE.md', version)
-    if parse_version(version)[0] != 'beta':
-        raise ValueError('Expected a beta version')
-    features = read_features()
+    path = DOCS / ('RELEASE-DRAFT.md' if stable else 'PRERELEASE.md')
+    notes, history = read_notes(path, version)
+    tag = env['RELEASE_TAG' if stable else 'TEST_TAG']
+    if (parse_version(version)[0] == 'stable') != stable or (stable and tag != version):
+        raise ValueError('The release channel or tag does not match the public version')
+    features = read_features(stable=stable)
     build_date = env['BUILD_DATE']
     datetime.strptime(build_date, '%Y-%m-%d %H:%M UTC')
     repo = f"{env['GITHUB_SERVER_URL']}/{env['GH_REPO']}"
     sha = env['GITHUB_SHA']
     source = f'{repo}/blob/{sha}'
-    files = f"{repo}/releases/download/{env['TEST_TAG']}"
-    app = 'Cinder (Beta)'
+    files = f'{repo}/releases/download/{tag}'
+    app = 'Cinder' if stable else 'Cinder (Beta)'
 
     def package(label, filename):
         base = f'{files}/{filename}'
@@ -93,7 +98,7 @@ def render(env):
         'ja': (f'再生終了後に **⌘Q** で終了し、{app} を「アプリケーション」にコピーします。'
                'イヤホンを外し、Mac と DAC の音量を下げてください。ゲインのリセット時は保存値を使い、未設定なら −30 dB に戻ります。'),
     }
-    if env.get('INTEL_ARTIFACT'):
+    if not stable and env.get('INTEL_ARTIFACT'):
         downloads.append(package('Intel Beta (macOS 14–26)', env['INTEL_ARTIFACT']))
         install['en'] += (f'\n- [Intel Beta]({source}/Docs/INSTALLING-INTEL.md) was tested only under Rosetta. '
                           'It moves to Legacy when macOS 28 ships.')
@@ -108,9 +113,10 @@ def render(env):
         ]))
 
     intro, changes, steps = notes['en']
-    guides = '\n'.join([
-        f'- [User guide]({source}/README.md)',
-        f'- [Terminal guide]({source}/Docs/TERMINAL.md)',
+    guides = [f'- [User guide]({source}/README.md)']
+    if not stable:
+        guides.append(f'- [Terminal guide]({source}/Docs/TERMINAL.md)')
+    guides.extend([
         f'- [Release notes]({source}/RELEASE-NOTES.md)',
         f'- [Source]({repo}/commit/{sha})',
         f"- [Test logs]({repo}/actions/runs/{env['GITHUB_RUN_ID']})",
@@ -124,7 +130,7 @@ def render(env):
         localized('ja', '日本語', 'すべての機能', '使い方'),
         details('Installation and updates', steps + '\n' + install['en']),
         details(*commit_links(repo, sha, history)),
-        details('Guides and build details', guides),
+        details('Guides and build details', '\n'.join(guides)),
         f'- [All versions]({repo}/blob/dev/Docs/RELEASES.md)\n- [Report a problem]({repo}/issues)',
     ])
     if '|' in body or ' · ' in body or len(body) > 9900:
@@ -133,4 +139,6 @@ def render(env):
 
 
 if __name__ == '__main__':
-    print(render(os.environ))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stable', action='store_true', help='Use the stable release notes and package')
+    print(render(os.environ, stable=parser.parse_args().stable))

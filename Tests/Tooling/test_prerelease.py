@@ -105,6 +105,37 @@ class PrereleaseTests(unittest.TestCase):
         self.assertIn('python3 Tools/Prerelease.py > "$RUNNER_TEMP/test-release-notes.md"', job)
         self.assertIn('--draft --prerelease --latest=false', job)
 
+    def test_stable_draft_matches_beta_layout_without_preview_or_intel(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        job = workflow.split('\n  release:\n')[1]
+        self.assertIn('fetch-depth: 0', job)
+        self.assertIn('BUILD_DATE: ${{ needs.macos.outputs.build_date }}', job)
+        self.assertIn('python3 Tools/Prerelease.py --stable > "$RUNNER_TEMP/release-notes.md"', job)
+        self.assertIn('--notes-file "$RUNNER_TEMP/release-notes.md"', job)
+        self.assertIn('--verify-tag --draft --title "$VERSION"', job)
+        notes = (ROOT / 'Docs/RELEASE-DRAFT.md').read_text()
+        version = notes.splitlines()[0].removeprefix('# ')
+        current = (ROOT / 'VERSION').read_text().strip()
+        if '-beta' not in current:
+            self.assertEqual(version, current)
+        sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        name = f'Cinder-v{version}-arm64'
+        env = dict(os.environ, VERSION=version, RELEASE_TAG=version, GITHUB_SHA=sha,
+                   GH_REPO='alienatiz/Cinder', GITHUB_SERVER_URL='https://github.com',
+                   GITHUB_RUN_ID='12345678901', BUILD_DATE='2026-01-01 12:34 UTC',
+                   ARM_ARTIFACT=name, INTEL_ARTIFACT='unavailable')
+        body = subprocess.check_output(
+            [sys.executable, 'Tools/Prerelease.py', '--stable'], cwd=ROOT, env=env, text=True)
+        self.assert_release_layout(body, version, notes, sha)
+        self.assertEqual(body.count('/releases/download/'), 2)
+        for ext in ['dmg', 'zip']:
+            self.assertIn(f'/releases/download/{version}/{name}.{ext})', body)
+        for label in ['CLI preview', 'CLI 미리 보기', 'CLI プレビュー', 'Intel', 'Cinder (Beta)', '-stable']:
+            self.assertNotIn(label, body)
+        for invalid in [dict(RELEASE_TAG=version + '-stable'), dict(BUILD_DATE='')]:
+            with self.assertRaises(ValueError):
+                Prerelease.render(dict(env, **invalid), stable=True)
+
     def test_version_index_is_descending_and_links_to_the_matching_packages(self):
         index = ROOT / 'Docs/RELEASES.md'
         for filename in ['README.md', 'Docs/Locales/README.ko.md', 'Docs/Locales/README.ja.md']:
