@@ -67,8 +67,12 @@ def validate(source=ROOT, *, sync_docs=False):
     plist=plistlib.loads(string.Template(match.group(1)).substitute(fields).encode('utf-8'))
     if plist.get('CinderSourceRevision')!=fields['source_revision'] or plist.get('CinderSourceTimestamp')!=fields['source_timestamp']:
         raise ValueError('Missing source identity for development update checks')
-    for key,value in [('CFBundleShortVersionString',identity['MARKETING_VERSION']),('CFBundleVersion',identity['BUILD_VERSION']),('CinderPublicVersion',version),('LSMinimumSystemVersion',identity['MINIMUM_MACOS'])]:
-        if plist[key]!=value:raise ValueError(f'Bundle metadata mismatch: {key}')
+    expected = dict(CFBundleName=identity['APP_NAME'], CFBundleDisplayName=identity['APP_NAME'],
+                    CFBundleShortVersionString=identity['MARKETING_VERSION'], CFBundleVersion=identity['BUILD_VERSION'],
+                    CinderPublicVersion=version, CinderReleaseChannel=channel, LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
+    for key, value in expected.items():
+        if plist.get(key) != value:
+            raise ValueError(f'Bundle metadata mismatch: {key}')
     if plist['LSArchitecturePriority']!=['arm64']:raise ValueError('Bundle architecture mismatch')
     if plist.get('SUPublicEDKey') != identity['SPARKLE_PUBLIC_KEY'] or plist.get('SUSignedFeedFailureExpirationInterval') != 0:
         raise ValueError('Missing update signing key or strict feed verification')

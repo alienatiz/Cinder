@@ -21,6 +21,7 @@ class SigningTests(unittest.TestCase):
                         BUILD_VERSION='101.0.99', APP_NAME='Cinder')
         sha = 'a' * 40
         info = dict(CFBundleIdentifier=identity['BUNDLE_ID'], CinderPublicVersion='1.1.0',
+                    CFBundleName='Cinder', CFBundleDisplayName='Cinder',
                     CFBundleVersion='101.0.99', CinderSourceRevision=sha, CinderReleaseChannel='stable',
                     LSArchitecturePriority=['arm64'], SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'],
                     LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
@@ -49,12 +50,21 @@ class SigningTests(unittest.TestCase):
             for arch, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64-experimental')]:
                 file = Path(directory) / f'Cinder-staging-{version}-aaaaaaa-{suffix}.zip'
                 info = dict(CFBundleIdentifier='test', CinderPublicVersion=version, CFBundleVersion=build,
+                            CFBundleName='Cinder (Beta)', CFBundleDisplayName='Cinder (Beta)',
                             CinderSourceRevision=sha, CinderReleaseChannel='beta', LSArchitecturePriority=[arch],
                             SUPublicEDKey='key', LSMinimumSystemVersion='14.0')
-                with zipfile.ZipFile(file, 'w') as archive:
-                    archive.writestr('Cinder (Beta).app/Contents/Info.plist', plistlib.dumps(info))
-                digest = hashlib.sha256(file.read_bytes()).hexdigest()
-                file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
+
+                def write_package(metadata):
+                    with zipfile.ZipFile(file, 'w') as archive:
+                        archive.writestr('Cinder (Beta).app/Contents/Info.plist', plistlib.dumps(metadata))
+                    digest = hashlib.sha256(file.read_bytes()).hexdigest()
+                    file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
+
+                for key in ['CFBundleName', 'CFBundleDisplayName']:
+                    write_package({**info, key: 'Cinder (Dev)'})
+                    with self.assertRaisesRegex(ValueError, 'ZIP metadata'):
+                        tool.checked_tag(file, identity, sha)
+                write_package(info)
                 self.assertEqual(tool.checked_tag(file, identity, sha), tag)
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):

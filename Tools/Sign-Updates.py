@@ -50,6 +50,7 @@ def checked_tag(path, identity, revision):
             raise ValueError('Expected a single Cinder application')
         info = plistlib.loads(archive.read(name))
     required = dict(CFBundleIdentifier=identity['BUNDLE_ID'], CinderPublicVersion=version,
+                    CFBundleName=identity['APP_NAME'], CFBundleDisplayName=identity['APP_NAME'],
                     CFBundleVersion=plan['build'], CinderSourceRevision=revision,
                     CinderReleaseChannel=identity['RELEASE_CHANNEL'], LSArchitecturePriority=[arch],
                     SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'], LSMinimumSystemVersion=identity['MINIMUM_MACOS'])

@@ -247,6 +247,9 @@ intercept other players' global media keys.
 
 Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
 
+If Finder still shows **Cinder (Dev)**, check **Settings → Updates → Installed app**.
+An update can keep the [old filename](Docs/INSTALLING.md#if-finder-still-shows-cinder-dev).
+
 Cinder checks GitHub once at launch. Choose **Later** to keep working without
 downloading the update. In **Settings → Updates**, Beta checks only published betas.
 Choose Stable for official releases, including the move from `1.1.0-beta` to `1.1.0`.

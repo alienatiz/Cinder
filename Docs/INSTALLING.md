@@ -23,6 +23,19 @@ stable release.
 
 Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
 
+### If Finder still shows Cinder (Dev)
+
+An in-place update can keep the old filename. Check **Settings → Updates → Installed app**.
+If you see **Cinder (Beta)** and the expected beta version, the update succeeded.
+Renaming the app is optional.
+
+1. Wait until playback is idle and no session is scheduled. If you registered
+   the command in Cinder, choose **Settings → Terminal → Remove Command** first.
+   The launcher stores the app's path.
+2. Quit with **⌘Q**. In Applications, rename **Cinder (Dev)** to **Cinder (Beta)**.
+   If that name is already in use, leave both copies in place and check their versions.
+3. Open the renamed app. If you removed the command, choose **Register Command** again.
+
 ## Install and open
 
 1. Download the DMG for your Mac's processor from the selected build in
