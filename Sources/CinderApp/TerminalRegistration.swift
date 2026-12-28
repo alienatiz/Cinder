@@ -11,12 +11,20 @@ struct TerminalRegistration {
         Self(home: FileManager.default.homeDirectoryForCurrentUser, executable: Bundle.main.executableURL)
     }
 
-    // Resolve the app location at registration time. The executable needs its bundle for resources.
-    private var launcher: Data? {
+    private var quotedPath: String? {
         guard let executable, executable.isFileURL,
               FileManager.default.isExecutableFile(atPath: executable.path) else { return nil }
-        let path = executable.path.replacingOccurrences(of: "'", with: "'\\''")
-        return Data("#!/bin/sh\n# Cinder CLI launcher\nexec '\(path)' \"$@\"\n".utf8)
+        return "'" + executable.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    var promptCommand: String? {
+        guard let quotedPath, quotedPath.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+        return quotedPath + " cli"
+    }
+
+    private var launcher: Data? {
+        guard let quotedPath else { return nil }
+        return Data("#!/bin/sh\n# Cinder CLI launcher\nexec \(quotedPath) \"$@\"\n".utf8)
     }
 
     var status: Status {

@@ -6,6 +6,7 @@ struct TerminalSettingsView: View {
     @State private var opening = false
     var registration: TerminalRegistration = .current
     @State private var status: TerminalRegistration.Status = .available
+    @State private var promptCommand: String?
     @State private var registrationFailed = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -15,11 +16,16 @@ struct TerminalSettingsView: View {
                 Text(model.t("CLI support notice")).foregroundStyle(.secondary)
                 Text(model.t("Terminal prompt help"))
                     .fixedSize(horizontal: false, vertical: true)
-                Button(action: openPrompt) {
-                    Label(model.t("Open in Terminal"), systemImage: "terminal")
+                HStack(spacing: 12) {
+                    Button(action: openPrompt) {
+                        Label(model.t("Open in Terminal"), systemImage: "terminal")
+                    }
+                    .disabled(opening)
+                    if let command = promptCommand {
+                        CopyCommandButton(title: model.t("Copy CLI command"), copied: model.t("Copied"), command: command)
+                    }
                 }
                 .controlSize(.large)
-                .disabled(opening)
                 if launchFailed {
                     Label(model.t("Terminal launch failed"), systemImage: "exclamationmark.triangle")
                         .fixedSize(horizontal: false, vertical: true)
@@ -53,15 +59,24 @@ struct TerminalSettingsView: View {
                 Text(model.t(registrationMessage)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if status == .registered {
-                    Text(verbatim: #"export PATH="$PATH:$HOME/.local/bin""#)
-                        .monospaced().textSelection(.enabled)
+                    let path = #"export PATH="$PATH:$HOME/.local/bin""#
+                    HStack {
+                        Text(verbatim: path).monospaced().textSelection(.enabled)
+                        CopyCommandButton(title: model.t("Copy PATH command"), copied: model.t("Copied"), command: path)
+                    }
                 }
             }
         }
-        .onAppear { status = registration.status }
+        .onAppear(perform: refreshRegistration)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { status = registration.status; registrationFailed = false }
+            if phase == .active { refreshRegistration() }
         }
+    }
+
+    private func refreshRegistration() {
+        promptCommand = registration.promptCommand
+        status = registration.status
+        registrationFailed = false
     }
 
     private var registrationMessage: String {
@@ -95,6 +110,30 @@ struct TerminalSettingsView: View {
                 _ = try await workspace.open([script], withApplicationAt: terminal,
                                              configuration: NSWorkspace.OpenConfiguration())
             } catch { launchFailed = true }
+        }
+    }
+}
+
+private struct CopyCommandButton: View {
+    let title: String
+    let copied: String
+    let command: String
+    @State private var didCopy = false
+
+    var body: some View {
+        Button {
+            let board = NSPasteboard.general
+            board.clearContents()
+            didCopy = board.setString(command, forType: .string)
+        } label: {
+            Label(title, systemImage: didCopy ? "checkmark" : "doc.on.doc")
+        }
+        .help(command)
+        .accessibilityValue(Text(didCopy ? copied : ""))
+        .task(id: didCopy) {
+            guard didCopy else { return }
+            try? await Task.sleep(for: .seconds(2))
+            didCopy = false
         }
     }
 }

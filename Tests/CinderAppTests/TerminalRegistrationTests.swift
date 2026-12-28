@@ -8,6 +8,30 @@ final class TerminalRegistrationTests: XCTestCase {
         if FileManager.default.fileExists(atPath: home.path) { try FileManager.default.removeItem(at: home) }
     }
 
+    func testCopyingThePromptCommandRequiresNoRegistrationOrSearchPath() throws {
+        let executable = home.appendingPathComponent("Kim's $(echo hi) (Beta).app/Contents/MacOS/Cinder")
+        let files = FileManager.default
+        try files.createDirectory(at: executable.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try files.createSymbolicLink(at: executable, withDestinationURL: URL(fileURLWithPath: "/bin/echo"))
+        let registration = TerminalRegistration(home: home, executable: executable)
+        let command = try XCTUnwrap(registration.promptCommand)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-f", "-c", command]
+        process.environment = ["PATH": "/usr/bin:/bin"]
+        let output = Pipe()
+        process.standardOutput = output
+        try process.run()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        XCTAssertEqual(output.fileHandleForReading.readDataToEndOfFile(), Data("cli\n".utf8))
+        XCTAssertEqual(registration.status, .available)
+        XCTAssertNil(TerminalRegistration(home: home, executable: nil).promptCommand)
+        let multiline = home.appendingPathComponent("two\nlines")
+        try files.createSymbolicLink(at: multiline, withDestinationURL: executable)
+        XCTAssertNil(TerminalRegistration(home: home, executable: multiline).promptCommand)
+    }
+
     func testRegisterExecuteAndRemoveOnlyOwnLauncher() throws {
         let executable = home.appendingPathComponent("Kim's $(echo hi) (Dev).app/Contents/MacOS/Cinder")
         let registration = TerminalRegistration(home: home, executable: executable)

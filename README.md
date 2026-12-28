@@ -158,10 +158,9 @@ long sessions, and installation are still being evaluated. See the
 
 ## Terminal
 
-**Official command-line interface (CLI) support is planned for a future release.**
-The public `1.0.0-dev` downloads do not include the CLI. You can preview it
-in a [local build](#build-locally) from the `dev` branch. Commands may change
-before release.
+**The 1.1.0 beta includes a preview of the command-line interface (CLI).**
+Official support is planned for a future release. Commands may change.
+The 1.0.0-dev downloads do not include the CLI.
 
 [Local installers](Docs/BUILDING.md#terminal-only-build) offer the app with
 CLI or a standalone CLI. The standalone edition opens a prompt and has no
@@ -170,9 +169,11 @@ window controls. The instructions below cover the app edition.
 - **Try it without registration.** Open **Settings → Terminal → Open in Terminal**.
   At the `cinder>` prompt, type `help` or `status`. Type `exit` to leave the
   prompt while the app keeps playing.
-- **Use your own shell.** Choose **Register Command** in the same pane to create
-  `~/.local/bin/cinder`. If your shell cannot find it, follow the PATH instructions
-  in Settings. Choose **Remove Command** to undo registration.
+- **Run `cinder` or `cinder cli` from your shell.** Installing the app leaves these
+  commands unregistered. In **Settings → Terminal**, choose **Register Command**.
+  If you see `command not found`, run `export PATH="$PATH:$HOME/.local/bin"`
+  in that window and try `cinder --version`. Cinder leaves shell settings unchanged.
+  [Terminal guide](Docs/TERMINAL.md#register-the-command-for-your-account)
 
 | Shell command | What it does |
 |---|---|

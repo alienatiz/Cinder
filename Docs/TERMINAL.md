@@ -3,7 +3,7 @@
 **Official CLI support is planned for a future release.** Commands and
 output may change before then.
 
-These commands are in the 1.1.0 beta source. The 1.0.0-dev downloads
+The 1.1.0 beta app includes these commands. The 1.0.0-dev downloads
 predate them. The [build guide](BUILDING.md#terminal-only-build) describes two
 local installation options for Apple Silicon.
 
@@ -20,11 +20,18 @@ local installation options for Apple Silicon.
 Both editions share local settings and history. You can manage earphone
 profiles in either edition. Only one process can own playback.
 
-For the app edition, run these commands from the project directory or
-replace the path with the location of your build.
+## Open the prompt without registration
+
+Choose **Settings → Terminal → Open in Terminal**. If **Copy CLI Command**
+is available, paste the copied command into an existing Terminal window
+to start the prompt from this copy of Cinder. Neither option changes PATH.
+
+To use the installed beta directly, run the following in Terminal. If Finder
+shows a different name, substitute the actual app path. For a local build,
+use `$PWD/dist` in place of `/Applications`.
 
 ```sh
-cinder="$PWD/dist/Cinder (Beta).app/Contents/MacOS/Cinder"
+cinder="/Applications/Cinder (Beta).app/Contents/MacOS/Cinder"
 "$cinder" --version
 "$cinder" devices
 ```
@@ -33,14 +40,16 @@ cinder="$PWD/dist/Cinder (Beta).app/Contents/MacOS/Cinder"
 
 Keep the app at its usual location. In **Settings → Terminal**, choose
 **Register Command**. This creates `~/.local/bin/cinder` for your account.
-It leaves shell startup files alone. If your shell cannot find the command,
-run this line in Terminal. To keep it for new zsh windows, add it to `~/.zshrc`.
+Cinder leaves shell startup files alone. Check the launcher with
+`~/.local/bin/cinder --version`. If that works but `cinder --version` gives
+`command not found`, run this line in the same Terminal window. To keep it
+for new zsh windows, add the line to `~/.zshrc`.
 
 ```sh
 export PATH="$PATH:$HOME/.local/bin"
 ```
 
-Try `cinder --version`. You can now use `cinder` in place of `"$cinder"` below.
+Check `command -v cinder` and `cinder --version`. You can now use `cinder` in place of `"$cinder"` below.
 Use `cinder` to open the main window or `cinder cli` for the prompt.
 The first GUI launch from the shell occupies that terminal until you quit
 the app. Use another window for commands or open a prompt from Settings.

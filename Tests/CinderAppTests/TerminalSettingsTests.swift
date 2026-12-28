@@ -12,18 +12,24 @@ final class TerminalSettingsTests: XCTestCase {
         model.state = .paused
         model.snapshot.elapsed = 321
         let registration = TerminalRegistration(home: store.directory, executable: URL(fileURLWithPath: "/bin/echo"))
-        try registration.register()
-        XCTAssertEqual(registration.status, .registered)
-        for language in ["en", "ko", "ja"] {
-            model.language = language
-            for scheme in [ColorScheme.light, .dark] {
-                let host = NSHostingView(rootView: TerminalSettingsView(model: model, registration: registration)
-                    .environment(\.colorScheme, scheme)
-                    .buttonStyle(PlaybackButtonStyle())
-                    .frame(width: 850).fixedSize(horizontal: false, vertical: true))
-                host.layoutSubtreeIfNeeded()
-                XCTAssertGreaterThan(host.fittingSize.height, 100)
-                XCTAssertLessThanOrEqual(host.fittingSize.height, 536, language)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 850, height: 536),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        defer { window.contentView = nil }
+        for registered in [false, true] {
+            if registered { try registration.register() }
+            XCTAssertEqual(registration.status, registered ? .registered : .available)
+            for language in ["en", "ko", "ja"] {
+                model.language = language
+                for scheme in [ColorScheme.light, .dark] {
+                    let host = NSHostingView(rootView: TerminalSettingsView(model: model, registration: registration)
+                        .environment(\.colorScheme, scheme)
+                        .buttonStyle(PlaybackButtonStyle())
+                        .frame(width: 850).fixedSize(horizontal: false, vertical: true))
+                    window.contentView = host
+                    host.layoutSubtreeIfNeeded()
+                    XCTAssertGreaterThan(host.fittingSize.height, 100)
+                    XCTAssertLessThanOrEqual(host.fittingSize.height, 536, language)
+                }
             }
         }
         XCTAssertEqual(model.state, .paused)
