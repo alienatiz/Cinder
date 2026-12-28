@@ -8,6 +8,9 @@ public struct OutputDevice: Identifiable, Equatable, Sendable {
     public let uid: String
     public let name: String
     public let transport: UInt32
+    public func matches(_ other: OutputDevice?) -> Bool {
+        id == other?.id && uid == other?.uid
+    }
     public var builtInHeadphones: Bool { transport == kAudioDeviceTransportTypeBuiltIn && name.lowercased().contains("headphone") }
     public var connectionLabel: String {
         switch transport {
@@ -133,7 +136,7 @@ public enum AudioDevices {
         }
     }
     public static func validate(_ device: OutputDevice) throws {
-        guard try outputs().contains(where: { $0.id == device.id && $0.uid == device.uid }) else { throw CinderError.deviceChanged }
+        guard try outputs().contains(where: device.matches) else { throw CinderError.deviceChanged }
     }
 }
 

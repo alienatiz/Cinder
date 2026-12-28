@@ -387,7 +387,7 @@ import CinderStorage
     private func devicesChanged() {
         let previous = device
         refreshDevices()
-        if state.locksSettings || armed != nil || checkingOutput, let previous, !devices.contains(previous) { fail(CinderError.deviceChanged) }
+        if state.locksSettings || armed != nil || checkingOutput, let previous, !previous.matches(device) { fail(CinderError.deviceChanged) }
         if device == nil { selectedUID = ""; saveUI() }
     }
     func applyHours(_ hours: Double) {

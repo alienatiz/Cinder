@@ -95,7 +95,7 @@ import UniformTypeIdentifiers
             self.source = result
             self.phase = .ready
             if autoplay {
-                guard original == self.owner?.device, original != nil else { self.deviceChanged(); return }
+                guard original?.matches(self.owner?.device) == true else { self.deviceChanged(); return }
                 self.toggle()
             }
         }
@@ -168,7 +168,7 @@ import UniformTypeIdentifiers
 
     func validate(_ current: OutputDevice?, rate: Double?) {
         guard let route else { return }
-        if route != current || (rate != nil && rate != outputRate) { deviceChanged() }
+        if !route.matches(current) || (rate != nil && rate != outputRate) { deviceChanged() }
     }
 
     private func deviceChanged() { fail(CinderError.deviceChanged) }

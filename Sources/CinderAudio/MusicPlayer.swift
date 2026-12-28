@@ -8,7 +8,7 @@ import CinderPlatform
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     private let file: AVAudioFile
-    private let device: OutputDevice?
+    private let pin: PinnedOutput?
     private var notification: NSObjectProtocol?
     private var segment = 0
     private var startFrame: AVAudioFramePosition = 0
@@ -34,7 +34,6 @@ import CinderPlatform
             throw CinderError.audio("Unsupported player file")
         }
         duration = Double(file.length) / rate
-        device = output
         if let output {
             try AudioDevices.validate(output)
             try AudioEngineCompatibility.selectOutput(output.id, on: engine.outputNode)
@@ -46,6 +45,7 @@ import CinderPlatform
             throw CinderError.audio("Unsupported device rate")
         }
         outputRate = actual.sampleRate
+        pin = output.map { PinnedOutput(device: $0, rate: actual.sampleRate, channels: actual.channelCount) }
         engine.attach(node)
         try AudioEngineCompatibility.connect(node, to: engine.mainMixerNode, in: engine, format: file.processingFormat)
         if let offline {
@@ -58,7 +58,8 @@ import CinderPlatform
             notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange,
                                                                    object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor [weak self] in
-                    guard let self, self.notification != nil else { return }
+                    guard let self, self.notification != nil, let pin = self.pin,
+                          !pin.remainsValid(on: self.engine) else { return }
                     self.onDeviceChange?()
                 }
             }
@@ -66,12 +67,7 @@ import CinderPlatform
     }
 
     private func validateRoute() throws {
-        guard let device else { return }
-        try AudioDevices.validate(device)
-        guard engine.outputNode.outputFormat(forBus: 0).sampleRate == outputRate,
-              AudioEngineCompatibility.currentOutput(on: engine.outputNode) == device.id else {
-            throw CinderError.deviceChanged
-        }
+        try pin?.validate(engine)
     }
 
     public var position: Double {

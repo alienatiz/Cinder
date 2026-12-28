@@ -120,6 +120,7 @@ final class RenderKernel: @unchecked Sendable {
 
 @MainActor public final class PlaybackEngine {
     private var engine: AVAudioEngine?
+    private var suspended = false
     private var source: AVAudioSourceNode?
     private var kernel: RenderKernel?
     private var analyzer: OutputSpectrum?
@@ -179,6 +180,7 @@ final class RenderKernel: @unchecked Sendable {
         let candidate = AVAudioEngine()
         try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
         let output = candidate.outputNode.outputFormat(forBus: 0)
+        let pin = PinnedOutput(device: device, rate: output.sampleRate, channels: output.channelCount)
         let deviceRate = output.sampleRate
         guard PlaybackRate(device: deviceRate) != nil else { throw CinderError.audio("Unsupported device rate") }
         if let temporary, temporary.device != deviceRate { throw CinderError.deviceChanged }
@@ -198,18 +200,17 @@ final class RenderKernel: @unchecked Sendable {
         defer { if generation == ticket { preparation = nil } }
         let (prepared, plan) = try await task.value
         guard generation == ticket else { throw CancellationError() }
-        try AudioDevices.validate(device)
-        guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
-        if requiresStereo, candidate.outputNode.outputFormat(forBus: 0).channelCount < 2 { throw CinderError.deviceChanged }
+        try pin.validate(candidate)
         let node = try prepared.connect(to: candidate, plan: plan)
         candidate.prepare()
-        guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
+        try pin.validate(candidate)
         try candidate.start()
         streaming = prepared.startStreaming()
         engine = candidate; source = node; kernel = prepared; activePlan = plan
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.generation == ticket else { return }
+                guard let self, self.generation == ticket, let engine = self.engine,
+                      !pin.remainsValid(on: engine, suspended: self.suspended) else { return }
                 self.configurationChanged?()
             }
         }
@@ -223,12 +224,13 @@ final class RenderKernel: @unchecked Sendable {
     }
     public func pause() { if let kernel { cinder_pause(kernel.pointer, 1) } }
     /// Called only after the DSP fade has acknowledged pause.
-    public func suspendAfterPause() { engine?.pause() }
+    public func suspendAfterPause() { suspended = true; engine?.pause() }
     public func resume() throws {
         guard let kernel, let engine else { throw CinderError.audio("No paused audio engine.") }
         _ = cinder_metrics(kernel.pointer) // Discard the peak retained before suspension.
         cinder_pause(kernel.pointer, 0)
         try engine.start()
+        suspended = false
     }
     public func stop() { if let kernel { cinder_stop(kernel.pointer) } else { shutdown() } }
     public func spectrum() -> [Float]? {
@@ -257,6 +259,7 @@ final class RenderKernel: @unchecked Sendable {
         preparation?.cancel(); preparation = nil
         if let notification { NotificationCenter.default.removeObserver(notification) }
         notification = nil
+        suspended = false
         engine?.stop()
         if let source { engine?.detach(source) }
         source = nil; engine = nil; kernel = nil; activePlan = nil
