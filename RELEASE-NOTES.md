@@ -10,15 +10,16 @@ default of 0 dB remains 0 dB.
 
 ## Terminal
 
-**CLI Preview** is available by default in the beta. Type `help` at the prompt to see the commands available in your edition. Commands may change before official support.
+**CLI Preview** is available by default in the beta. Type `help` for the command list or `help run` for one command. A trailing `--help` displays usage without changing a profile. Commands may change before official support.
 
 - **Open the prompt.** In Settings → Terminal, choose Open in Terminal or Copy CLI Command. The copied command opens the prompt in your current shell without registration.
 - **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If you see `command not found`, copy the PATH command and run it in that Terminal window. Choose Remove Command to undo registration.
 - **Show a running session.** Use `ui` or `compact` to control a foreground run in the app. Closing a window keeps playback going.
 
 - **Manage earphones.** Run `cinder iem` and use ↑/↓ and Space to add, select, edit or delete profiles and link gain presets. Use `cinder set-dac` to choose a connected output without changing the system output.
-- **Set up a run interactively.** Use `cinder quickset` to pick an output, gain, signal, music and duration. Check the summary before you start. An idle app runs the plan once and restores its previous choices.
-- **Run without a window.** Use `run --minutes 15` with the saved output or pass `--device NAME` to choose a different one. The session shares the app’s history and earphone gain limit.
+- **Identify matching DACs.** If two outputs have the same name, match the device ID in `cinder devices` to the one in `set-dac`. Cinder rejects ambiguous identifiers and out-of-range menu numbers.
+- **Set up a run interactively.** Use `cinder quickset` to choose an output, gain, signal, music and duration. The prompt uses the idle app’s current output and gain, subject to the gain limits. When the run ends, the previous plan returns with its clock at zero. The session summary keeps the actual time.
+- **Run without a window.** Use `run --minutes 15` with the saved output or pass `--device NAME` to choose a different one. The session shares the app’s history and earphone gain limit. If no saved output is connected, `run` asks for a device in Terminal. In a script it reports the missing output and leaves the next line untouched.
 - **Control the current session.** Use `status`, `pause`, `resume` or `stop` from another terminal. Use `start` with the selected output name to run the app’s current plan. See [Terminal commands](Docs/TERMINAL.md).
 
 ## Quick Play and scheduling

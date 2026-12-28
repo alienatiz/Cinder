@@ -1,5 +1,29 @@
 # Cinder validation status
 
+## CLI command audit before 1.1.0-beta0, 2026-12-28
+
+Source `f288948` on macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift
+6.4.4. Swift 5 and Swift 6 language modes each passed 346 tests (136 core
+and 210 app). The CLI-only configuration passed 77 focused tests covering
+Terminal and update channels. No compiler warnings were reported. All 35
+tooling tests passed.
+
+- Each debug executable passed 116 process checks with temporary
+  settings. These covered command help, prompt input, profile changes,
+  cancellation, missing outputs, invalid arguments and edition-specific
+  window support. Pseudo-terminal tests covered arrow keys, Space, numeric
+  input, preset links and cancellation.
+- A temporary local receiver verified delivery of `start`, `pause`, `resume`,
+  `stop` and `status` from both executables. The app edition also sent the
+  default launch request, all five tab destinations, `compact` and `hide`.
+  Model tests covered plan restoration, session ownership and split rests.
+- Both editions read the installed beta’s status, listed the USB DAC and
+  built-in speakers, and reached the GitHub beta channel with `update` and
+  `update --check`. A nine-hour `quickset` was canceled at confirmation.
+  Update installation paths used simulated responses.
+- Still open for installed builds are foreground playback with GUI handoff,
+  physical pause and resume, output continuity and a real update and restart.
+
 ## CLI Preview, themes and touch controls, 2026-12-28
 
 Source `0446837` on macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift

@@ -57,8 +57,9 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 ## Before 1.1.0-beta1
 
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
-Use `beta0` to check both editions. Repeat each reported failure with a
-regression test and confirm the fix on an installed copy where applicable.
+The [pre-beta0 command audit](VALIDATION.md#cli-command-audit-before-110-beta0-2026-12-28)
+covered both debug executables. Repeat the applicable checks on installed
+copies of each edition. Add a regression test for each reported failure.
 
 - Run with and without a registered command or saved DAC. Check invalid
   options, canceled prompts, simultaneous launches and profile gain limits.
