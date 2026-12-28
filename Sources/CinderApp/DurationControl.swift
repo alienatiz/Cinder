@@ -40,12 +40,14 @@ import CinderCore
                     time
                         .background(Color.primary.opacity(hovering ? 0.10 : (dial ? 0 : 0.05)),
                                     in: RoundedRectangle(cornerRadius: 9))
+                        .padding(dial ? 0 : 4)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .onHover { hovering = $0 }
                 .onDisappear { hovering = false }
                 .help(model.t("Click the time to set playback duration."))
+                .padding(dial ? 0 : -4)
             } else { time }
         }
         .accessibilityLabel(Text(title))

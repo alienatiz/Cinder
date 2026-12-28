@@ -27,6 +27,7 @@ struct NumberControl<Content: View>: View {
                 .font(.body.weight(.semibold))
                 .frame(width: 32, height: 30)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                .padding(4)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -35,5 +36,6 @@ struct NumberControl<Content: View>: View {
         .accessibilityValue(Text(value.formatted()))
         .help(label)
         .disabled(delta < 0 ? value <= range.lowerBound : value >= range.upperBound)
+        .padding(-4)
     }
 }

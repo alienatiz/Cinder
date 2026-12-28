@@ -109,6 +109,7 @@ private struct GainStepButton: View {
             }
             .frame(width: iconOnly ? 36 : 56, height: 30)
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            .padding(4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -117,6 +118,7 @@ private struct GainStepButton: View {
         .accessibilityValue(Text(GainPolicy.display(current)))
         .help(action)
         .disabled(model.gainControlsDisabled || (step < 0 ? current <= GainPolicy.minimum : current >= model.maximumAppGain))
+        .padding(-4)
     }
 }
 

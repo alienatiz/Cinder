@@ -31,6 +31,7 @@ struct InfoHelpTag: NSViewRepresentable {
             Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(tint)
                 .frame(width: 28, height: 28)
                 .background(Color.primary.opacity(hovering || visible ? 0.09 : 0), in: Circle())
+                .padding(4)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -45,6 +46,7 @@ struct InfoHelpTag: NSViewRepresentable {
                 .onExitCommand { visible = false }
         }
         .onDisappear { visible = false; hovering = false }
+        .padding(-4)
     }
 }
 

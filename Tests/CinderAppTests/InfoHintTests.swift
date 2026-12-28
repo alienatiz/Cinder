@@ -6,6 +6,14 @@ import CinderStorage
 @testable import CinderApp
 
 final class InfoHintTests: XCTestCase {
+    @MainActor func testHelpTargetUsesTheMarginWithoutExpandingTheRow() throws {
+        _ = NSApplication.shared
+        let host = NSHostingView(rootView: InfoHint(summary: "Details", text: "Details").fixedSize())
+        host.frame.size = host.fittingSize
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(host.fittingSize, CGSize(width: 28, height: 28))
+    }
+
     @MainActor func testInformationTooltipsAreBriefAndLocalized() {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store)
@@ -61,8 +69,13 @@ final class InfoHintTests: XCTestCase {
                     let text = model.t(key)
                     XCTAssertNotEqual(text, key)
                     let target = try XCTUnwrap(tag(in: host, for: text), "\(language) \(key)")
-                    XCTAssertGreaterThanOrEqual(target.bounds.width, 28)
-                    XCTAssertGreaterThanOrEqual(target.bounds.height, key == "Stereo check help" ? 12 : 28)
+                    if key == "Stereo check help" || key == "About Cinder help" {
+                        XCTAssertGreaterThanOrEqual(target.bounds.width, 28)
+                        XCTAssertGreaterThanOrEqual(target.bounds.height, key == "Stereo check help" ? 12 : 28)
+                    } else {
+                        XCTAssertGreaterThanOrEqual(target.bounds.width, 36, key)
+                        XCTAssertGreaterThanOrEqual(target.bounds.height, 36, key)
+                    }
                 }
             }
         }
