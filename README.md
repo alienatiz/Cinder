@@ -157,11 +157,36 @@ long sessions, and installation are still being evaluated. See the
 
 ## Terminal
 
-The CLI is in development and has no official support yet. Choose Settings → Terminal → Open in Terminal to try it. Register Command lets you open the app with `cinder` or the prompt with `cinder cli`.
+**Official command-line interface (CLI) support is planned for a future release.**
+The public `1.0.0-dev` downloads do not include the CLI. You can preview it
+in a [local build](#build-locally) from the `dev` branch. Commands may change
+before release.
 
-Use `cinder quickset` to choose the output, gain, signal and duration. For music, you can also pick a track. Confirm the summary to start.
+- **Try it without registration.** Open **Settings → Terminal → Open in Terminal**.
+  At the `cinder>` prompt, type `help` or `status`. Type `exit` to leave the
+  prompt while the app keeps playing.
+- **Use your own shell.** Choose **Register Command** in the same pane to create
+  `~/.local/bin/cinder`. If your shell cannot find it, follow the PATH instructions
+  in Settings. Choose **Remove Command** to undo registration.
 
-The [Terminal guide](Docs/TERMINAL.md) explains how to run burn-in without a window and check, pause, resume or stop an existing session. This requires a build from the 1.1.0 development source.
+| Shell command | What it does |
+|---|---|
+| `cinder` | Open the main window. |
+| `cinder cli` | Open the interactive prompt. |
+| `cinder devices` | List available audio outputs and connection types. |
+| `cinder quickset` | Choose an output, gain, signal, track if needed, and duration. Review the summary before starting. |
+| `cinder status` | Check elapsed time, duration, signal, gain and output during burn-in. |
+| `cinder pause` or `cinder resume` | Pause or continue the current session. |
+| `cinder ui` or `cinder compact` | Show the same session in the main window or Compact Player. |
+| `cinder stop` | End the active burn-in and cancel the rest of its plan. |
+
+**Example for a nine-hour session.** At `cinder>`, enter `quickset` and choose
+your DAC. Enter `9:00` or `540` for the duration. Remove your earphones and lower
+the Mac and DAC volume before confirming with `y`. Enter `q` to cancel setup.
+
+If you start a windowless session with `cinder run`, use a second Terminal window
+to run `cinder ui` without restarting playback. See the [Terminal guide](Docs/TERMINAL.md)
+for standalone runs, gain limits and device selection.
 
 ## Build locally
 
