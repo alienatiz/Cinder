@@ -111,10 +111,15 @@ persistent background service.
 
 ## Choose Cinder’s output
 
-Run `cinder set-dac "USB DAC"` with the exact name from `cinder devices`.
-Use `cinder set-dac` without a name to choose by number, especially when
-two outputs share a name. Press Return to keep a connected saved output
-or enter `q` to cancel.
+Run `cinder set-dac` to see the connected outputs. Use **↑** and **↓** to move,
+then press **Space** to save the highlighted output. An asterisk marks the
+saved output. Press Return to keep it, or **q** or **Esc** to cancel. If two
+devices have the same name, check their device IDs.
+
+You can also enter a number and press Return. Small terminals and redirected
+input use the numbered prompt. The same controls work in `set-iem`, profile
+menus and `quickset`. To skip the menu, use an exact, unique name from
+`cinder devices`, as in `cinder set-dac "USB DAC"`.
 
 The choice applies to Cinder and is saved even when the app is closed.
 It leaves the macOS default output and DAC sample rate unchanged. Wait for
@@ -156,8 +161,8 @@ needed. A new preset keeps the previous one available to other profiles.
 ## Choose an earphone profile
 
 Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved
-profile by number. The selection is saved immediately. It keeps the current output and
-plan, and the profile’s gain limit takes effect.
+profile from the list. The selection is saved immediately. It keeps the
+current output and plan, and the profile’s gain limit takes effect.
 
 If the profile has a linked gain preset and the output is connected, review
 the proposed change. Cinder identifies presets saved for another output.
@@ -207,7 +212,7 @@ standalone run. Remove earphones and lower the volume on the Mac and DAC.
 `cinder run --minutes 15` starts immediately on the connected output saved
 by `set-dac`. It identifies the device by its unique ID, even if another DAC
 has the same name. Without a connected saved device, Terminal asks you to
-pick one by number or cancel with `q`. Scripts fail in that case.
+pick one from the list or cancel with `q`. Scripts fail in that case.
 
 For a single run on a different device, pass its exact, unique name from
 `cinder devices`.

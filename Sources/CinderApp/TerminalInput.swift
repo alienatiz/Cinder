@@ -3,8 +3,19 @@ import CinderCore
 import CinderPlatform
 
 struct TerminalInput {
-    var read: () -> String? = { readLine() }
-    var write: (String) -> Void = { print($0, terminator: "") }
+    let read: () -> String?
+    let write: (String) -> Void
+    let picker: TerminalPicker?
+
+    init() {
+        self.init(read: { readLine() }, write: { print($0, terminator: "") }, picker: .interactive)
+    }
+
+    init(read: @escaping () -> String?, write: @escaping (String) -> Void, picker: TerminalPicker? = nil) {
+        self.read = read
+        self.write = write
+        self.picker = picker
+    }
 
     func ask(_ question: String) throws -> String {
         write(question + " ")
@@ -16,6 +27,10 @@ struct TerminalInput {
     }
 
     func choice(_ title: String, labels: [String], selected: Int? = nil) throws -> Int {
+        let labels = labels.map(TerminalPicker.singleLine)
+        if let result = try picker?.choose(title, labels: labels, selected: selected, write: write) {
+            return result
+        }
         write(title + " (q to cancel)\n")
         for (index, label) in labels.enumerated() {
             write("  \(index + 1)  \(label)" + (index == selected ? " [saved]" : "") + "\n")
@@ -39,7 +54,8 @@ struct TerminalInput {
         guard !devices.isEmpty else { throw CinderError.noDevice }
         let labels = devices.map { device in
             let duplicate = devices.filter { $0.name == device.name }.count > 1
-            return "\(device.name)  \(device.connectionLabel)" + (duplicate ? "  \(device.uid)" : "")
+            let prefix = duplicate ? "#\(device.id)  " : ""
+            return "\(prefix)\(device.name)  \(device.connectionLabel)" + (duplicate ? "  \(device.uid)" : "")
         }
         let selected = try Self.savedOutput(in: devices, uid: savedUID).flatMap { devices.firstIndex(of: $0) }
         return try devices[choice("Output", labels: labels, selected: selected)]

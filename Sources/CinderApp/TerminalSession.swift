@@ -142,7 +142,7 @@ struct TerminalPlan {
         \(entry)
         \(windows)
         \(prefix)devices
-        \(prefix)set-dac [NAME] (save the Cinder output while idle)
+        \(prefix)set-dac [NAME] (choose with ↑/↓ and Space, or use an exact name)
         \(prefix)set-iem [NAME] (select saved earphones and review linked gain)
         \(prefix)iem list | iem add [NAME] | iem edit [NAME] | iem delete [NAME]
         \(prefix)iem gain [NAME] (create, link or unlink a gain preset)

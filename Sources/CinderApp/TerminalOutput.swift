@@ -29,7 +29,7 @@ extension CinderEntry {
         if let name = args.first {
             let matches = devices.filter { $0.name == name }
             guard matches.count == 1, let match = matches.first else {
-                throw CinderError.audio("Use an exact, unique output name or run cinder set-dac to choose by number.")
+                throw CinderError.audio("Use an exact, unique output name or run cinder set-dac to choose from the list.")
             }
             device = match
         } else {
@@ -43,6 +43,6 @@ extension CinderEntry {
             try store.saveUI(ui)
             return output.name
         }
-        input.write("Cinder output  \(name)\n")
+        input.write("Cinder output  \(TerminalPicker.singleLine(name))\n")
     }
 }
