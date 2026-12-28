@@ -2,20 +2,20 @@ name: Build
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, beta, main]
     tags: ['v*']
   pull_request:
-    branches: [dev, main]
+    branches: [dev, beta, main]
   workflow_dispatch:
     # Run manually when accumulated dev work is ready for staging validation.
     inputs:
       test_release:
-        description: Prepare a test release draft (dev only)
+        description: Prepare a test release draft (beta only)
         type: boolean
         required: false
         default: false
       intel_experimental:
-        description: Include Intel Beta build (macOS 14-26, dev only)
+        description: Include Intel Beta build (macOS 14-26, beta only)
         type: boolean
         required: false
         default: false
@@ -157,7 +157,7 @@ jobs:
 
   test-release:
     name: Prepare test release draft
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.test_release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta' && inputs.test_release
     needs: [source, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 10

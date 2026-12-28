@@ -4,6 +4,8 @@ Source version **1.1.0-beta** on the `beta` channel for macOS 14.0+.
 
 The first stable release targets **1.1.0** on Apple Silicon. The current public
 test stays on 1.0.0-dev. No stable release date has been set.
+Develop on `dev` and promote reviewed commits to `beta` for test releases.
+The Stable channel stays empty until the first reviewed stable release.
 
 [Intel Beta](Docs/BUILDING.md#intel-beta-package) targets 64-bit Intel Macs running
 macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel Mac

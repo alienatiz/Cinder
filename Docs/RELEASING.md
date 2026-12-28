@@ -6,31 +6,24 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 | Stage | Source | Automated result |
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
-| Staging validation | Manual run on `dev` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
-| Test distribution | Manual `dev` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
+| Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
+| Test distribution | Manual `beta` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
 | Release point | A tag such as `v1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
-| Change review | Pull request targeting `dev` or `main` | Lightweight source checks only |
+| Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
 
-Development commits do not each produce a Mac build or Release. Staging is a
-manual validation step at a selected commit, not a branch. Do not add `latest`,
-`stable`, or `beta` branches. Publish only approved versions in GitHub Releases.
-Current development source is published on `dev`; create `main` when promoting
-the first stable release.
+Use `dev` for development and pull requests. Promote only the reviewed commit
+to `beta` with a fast-forward push. Subsequent development on `dev` stays
+out of that release. Create `main` when promoting the first stable release.
 
 ## Build the current development version
 
-Use `dev` to test the integrated application. A separate branch is not needed
-just to produce a build. For an independent feature or experiment, create a
-working branch from `dev`, test locally, and submit a pull request to `dev` before
-using this shared build workflow. Manual CI app builds accept `dev` and `main`
-only; pull requests still receive source checks.
-
-1. Commit and push the changes to `dev` after their checks pass.
-2. Open **Actions → Build → Run workflow** and select **dev**.
-3. Leave **Prepare a test release draft (dev only)** unchecked for an Actions-only
-   build. Check it when preparing files for a test distribution.
-   On `dev`, also select **Include Intel Beta build (macOS 14-26, dev only)**
+1. Push the tested changes to `dev`. For beta distribution, run
+   `git push origin <reviewed-commit>:refs/heads/beta`. Never force this update.
+2. Open **Actions → Build → Run workflow** and select **beta**. Select **dev**
+   only for an Actions-only Apple Silicon staging build without a release draft.
+3. Select **Prepare a test release draft (beta only)** for distribution.
+   Select **Include Intel Beta build (macOS 14-26, beta only)**
    to add Intel packages alongside Apple Silicon packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
@@ -49,9 +42,9 @@ If GitHub CLI is installed and authenticated with repository write access:
 # Build files only.
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev
 # Also prepare a test release draft.
-gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
+gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=true
 # Prepare one test draft containing Apple Silicon and Intel Beta files.
-gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
+gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=true -f intel_experimental=true
 ```
 
 Use the exact public version as the GitHub release title, for example
@@ -102,7 +95,7 @@ Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
 on the beta channel. Tests run through Rosetta on Apple Silicon. Physical
 Intel Mac compatibility remains unverified.
 
-For an Intel Beta draft, select both manual options on `dev`. Selecting only
+For an Intel Beta draft, select both manual options on `beta`. Selecting only
 the Intel option keeps both packages in Actions. Automatic runs, `main` and
 stable tags exclude Intel. A failed Intel build or test blocks the combined draft.
 The workflow input `intel_experimental`, local command
@@ -179,8 +172,8 @@ within that image. The app itself is built on the `xcode-27` macOS runner.
 2. Prepare dependencies on GitHub's `xcode-27` arm64 runner.
 3. Run the separate Swift 6 check, default-mode XCTest, and release-configuration app build.
 4. Create and verify a DMG; store it alongside an app ZIP preserving executable permissions, checksums, and build identification in Actions.
-   When requested on `dev`, repeat the default-mode tests and packaging for Intel Beta.
-5. Create a Release draft for a stable version tag, or a pre-release draft when explicitly requested on `dev`. Never publish either automatically.
+   When requested on `beta`, repeat the default-mode tests and packaging for Intel Beta.
+5. Create a Release draft for a stable version tag, or a pre-release draft when explicitly requested on `beta`. Never publish either automatically.
 
 New push/PR checks cancel older checks of the same event kind and branch. A manual
 or tag build already in progress is allowed to finish. Logs are
@@ -229,7 +222,7 @@ per public version.
 
 ## Promoting a version
 
-`dev` is the source branch for betas. Reserve `main` for reviewed stable versions.
+`beta` is the distribution branch for reviewed commits from `dev`. Reserve `main` for reviewed stable versions.
 Keep the public `1.0.0-dev` packages intact. Use `1.1.0-beta` for the first beta,
 then `1.1.0-beta0`, `1.1.0-beta1` and `1.1.0-beta2`. Each new series starts
 with an unnumbered beta. Keep the app identifier `local.chu.cinder` and

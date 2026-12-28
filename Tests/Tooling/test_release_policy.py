@@ -25,12 +25,12 @@ class ReleasePolicyTests(unittest.TestCase):
 
     def test_development_builds_are_not_releases(self):
         result = self.plan()
-        self.assertEqual(result['channel'], 'beta')
-        self.assertEqual(result['artifact'], 'Cinder-beta-1.1.0-beta-aaaaaaa-arm64')
+        self.assertEqual(result['channel'], 'dev')
+        self.assertEqual(result['artifact'], 'Cinder-dev-1.1.0-beta-aaaaaaa-arm64')
         self.assertEqual(self.plan(event='workflow_dispatch')['channel'], 'staging')
         for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta2']:
             with self.subTest(version=version):
-                self.assertEqual(self.plan(version=version)['channel'], 'beta')
+                self.assertEqual(self.plan(version=version, ref='refs/heads/beta')['channel'], 'beta')
         with self.assertRaises(ValueError):
             self.plan(version='1.0.0')
 
@@ -41,13 +41,13 @@ class ReleasePolicyTests(unittest.TestCase):
 
     def test_test_release_is_opt_in_and_identifies_version_branch_and_commit(self):
         self.assertNotIn('test_tag', self.plan(event='workflow_dispatch'))
-        options = dict(event='workflow_dispatch', test_release=True)
+        options = dict(ref='refs/heads/beta', event='workflow_dispatch', test_release=True)
         result = self.plan(**options)
         self.assertEqual(result['channel'], 'staging')
         self.assertEqual(result['version'], '1.1.0-beta')
         self.assertEqual(result['test_tag'], 'test-1.1.0-beta-aaaaaaa')
         self.assertEqual(result['test_tag'], self.plan(**options)['test_tag'])
-        other_commit = policy.build_plan('1.1.0-beta', 'refs/heads/dev', 'workflow_dispatch', '', 'b' * 40,
+        other_commit = policy.build_plan('1.1.0-beta', 'refs/heads/beta', 'workflow_dispatch', '', 'b' * 40,
                                          test_release=True)
         self.assertNotEqual(result['test_tag'], other_commit['test_tag'])
 
@@ -57,17 +57,28 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assertEqual([policy.parse_version(v)[1] for v in versions],
                          ['101.0.0', '101.0.1', '101.0.2', '101.0.3', '101.0.11', '101.0.99', '101.1.0', '102.0.0'])
 
+    def test_only_beta_branch_can_make_beta_drafts(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        draft = workflow.split('  test-release:', 1)[1].split('  release:', 1)[0]
+        self.assertIn("github.ref == 'refs/heads/beta'", draft)
+        self.assertIn('--target "$GITHUB_SHA"', draft)
+        self.assertIn('branches: [dev, beta, main]', workflow)
+        self.assertEqual(self.plan(ref='refs/pull/12/merge', event='pull_request', base='beta')['channel'], 'review')
+        with self.assertRaises(ValueError):
+            self.plan('1.1.0', ref='refs/heads/beta')
+
     def test_test_tag_uses_exact_public_version(self):
         for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.1-beta', '1.2.0-beta']:
             with self.subTest(version=version):
-                result = self.plan(version=version, event='workflow_dispatch', test_release=True)
+                result = self.plan(version=version, ref='refs/heads/beta', event='workflow_dispatch', test_release=True)
                 self.assertEqual(result['test_tag'], f'test-{version}-aaaaaaa')
                 self.assertEqual(result['version'], version)
 
     def test_test_release_rejects_automatic_runs_and_other_refs(self):
         for options in [
-            dict(event='push'),
+            dict(event='push', ref='refs/heads/beta'),
             dict(event='local'),
+            dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
             dict(event='workflow_dispatch', ref='refs/tags/v1.0.0', version='1.0.0', on_main=True),
@@ -81,24 +92,25 @@ class ReleasePolicyTests(unittest.TestCase):
         for run_id, attempt in [('123', '1'), ('123', '2'), ('124', '1')]:
             with self.subTest(run_id=run_id, attempt=attempt):
                 with patch.dict(policy.os.environ, GITHUB_RUN_ID=run_id, GITHUB_RUN_ATTEMPT=attempt):
-                    result = self.plan(event='workflow_dispatch', test_release=True)
+                    result = self.plan(ref='refs/heads/beta', event='workflow_dispatch', test_release=True)
                     self.assertEqual(result['test_tag'], 'test-1.1.0-beta-aaaaaaa')
 
     def test_intel_is_optional_and_keeps_arm64_artifacts_and_test_tags(self):
         self.assertNotIn('intel_artifact', self.plan(event='workflow_dispatch'))
         for test_release in [False, True]:
             with self.subTest(test_release=test_release):
-                options = dict(event='workflow_dispatch', test_release=test_release)
+                options = dict(ref='refs/heads/beta', event='workflow_dispatch', test_release=test_release)
                 standard = self.plan(**options)
                 intel = self.plan(**options, intel_experimental=True)
                 self.assertEqual(intel.pop('intel_artifact'),
                                  'Cinder-staging-1.1.0-beta-aaaaaaa-x86_64-experimental')
                 self.assertEqual(intel, standard)
 
-    def test_intel_rejects_automatic_runs_and_non_dev_refs(self):
+    def test_intel_rejects_automatic_runs_and_non_beta_refs(self):
         for options in [
-            dict(event='push'),
+            dict(event='push', ref='refs/heads/beta'),
             dict(event='local'),
+            dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
             dict(event='workflow_dispatch', ref='refs/tags/v1.0.0', version='1.0.0', on_main=True),

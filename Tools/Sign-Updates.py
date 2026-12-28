@@ -26,7 +26,7 @@ spec.loader.exec_module(policy)
 def checked_tag(path, identity, revision):
     version = identity['PUBLIC_VERSION']
     beta = identity['RELEASE_CHANNEL'] == 'beta'
-    ref = 'refs/heads/dev' if beta else f'refs/tags/v{version}'
+    ref = 'refs/heads/beta' if beta else f'refs/tags/v{version}'
     on_main = not beta and subprocess.run(
         ['git', 'merge-base', '--is-ancestor', revision, 'refs/remotes/origin/main'], cwd=ROOT
     ).returncode == 0

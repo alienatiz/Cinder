@@ -119,7 +119,7 @@ The DMG contains the [Intel installation guide](INSTALLING-INTEL.md).
 
 Intel Beta targets **macOS 14–26**. Testing uses Rosetta on Apple Silicon only.
 The last Intel beta moves to Legacy at the public release of macOS 28.
-For GitHub builds on `dev`, select **Include Intel Beta build**. The
+For GitHub builds on `beta`, select **Include Intel Beta build**. The
 [release guide](RELEASING.md#intel-beta-and-legacy) explains the transition.
 
 The default GitHub build and the PKG command remain arm64-only.
@@ -150,7 +150,7 @@ python3 Tools/Package-Source.py
 ```
 
 CI also runs `python3 Tools/Check-Release.py` against the pull request's target
-branch. For local use, this policy check expects a committed `dev` or `main`
+branch. For local use, this policy check expects a committed `dev`, `beta` or `main`
 checkout; it rejects arbitrary feature branch names. Run the source checks and
 relevant tests on your feature branch, then let PR CI validate its target.
 

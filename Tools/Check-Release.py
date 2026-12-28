@@ -39,24 +39,24 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
             branch = ref.removeprefix('refs/heads/')
         else:
             raise ValueError('Unsupported build event or ref')
-        if branch not in {'dev', 'main'}:
-            raise ValueError('Builds target dev or main only')
-        if branch == 'dev' and not prerelease:
-            raise ValueError('dev requires a development/prerelease version')
+        if branch not in {'dev', 'beta', 'main'}:
+            raise ValueError('Builds target dev, beta or main only')
+        if branch in {'dev', 'beta'} and not prerelease:
+            raise ValueError('dev and beta require a beta version')
         if branch == 'main' and prerelease:
             raise ValueError('main is reserved for reviewed stable versions')
         channel = ('staging' if event == 'workflow_dispatch' else
                    'review' if event == 'pull_request' else
-                   'beta' if branch == 'dev' else 'candidate')
+                   'candidate' if branch == 'main' else branch)
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
     if intel_experimental:
-        if event != 'workflow_dispatch' or ref != 'refs/heads/dev':
-            raise ValueError('Intel Beta packages require a manual dev build')
+        if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
+            raise ValueError('Intel Beta packages require a manual beta build')
         result['intel_artifact'] = f'Cinder-staging-{version}-{sha[:7]}-x86_64-experimental'
     if test_release:
-        if event != 'workflow_dispatch' or ref != 'refs/heads/dev':
-            raise ValueError('Test release drafts require a manual dev build')
+        if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
+            raise ValueError('Test release drafts require a manual beta build')
         result['test_tag'] = f'test-{version}-{sha[:7]}'
     return result
 
