@@ -22,7 +22,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### Control a running session
 
-- Use `cinder --quick` to choose an output, gain, signal, track and duration. Confirm the summary before playback.
+- Use `cinder quickset` to choose an output, gain, signal, track and duration. Confirm the summary before playback.
 - Register the command in Settings → Terminal (WIP). Use `cinder` to open the app and `cinder cli` for the prompt. The button in Settings works without registration.
 - Use `./Cinder status` to check the elapsed time, gain and output. Use `pause`, `resume` or `stop` for an active burn-in.
 - To run the plan configured in the app, choose the output in Cinder, set gain to −30 dB or lower, then use `./Cinder start --device "USB DAC"` with the matching name. Check the status again after preparation.
@@ -47,7 +47,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### 진행 중인 번인 제어
 
-- `cinder --quick`으로 출력 장치, 게인, 신호, 곡과 시간을 고르고 마지막에 확인하면 번인이 시작됩니다.
+- `cinder quickset`으로 출력 장치, 게인, 신호, 곡과 시간을 고르고 마지막에 확인하면 번인이 시작됩니다.
 - 설정 → 터미널(WIP)에서 명령어를 등록하면 `cinder`로 앱을, `cinder cli`로 명령줄을 엽니다. 등록 없이 설정의 버튼으로도 열 수 있습니다.
 - `./Cinder status`로 경과 시간과 게인, 출력을 확인하세요. 번인 중에는 `pause`, `resume`, `stop`으로 일시정지, 재개, 정지할 수 있습니다.
 - 앱에서 설정한 계획을 실행하려면 게인을 −30 dB 이하로 낮추고 `./Cinder start --device "USB DAC"`에 앱에서 선택한 장치 이름을 입력하세요. 준비가 끝나면 상태를 다시 확인하세요.
@@ -72,7 +72,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### 実行中のセッションを操作
 
-- `cinder --quick` で出力先、ゲイン、信号、曲、時間を選び、内容を確認してから開始できます。
+- `cinder quickset` で出力先、ゲイン、信号、曲、時間を選び、内容を確認してから開始できます。
 - 設定 → ターミナル（WIP）でコマンドを登録すると、`cinder` でアプリを、`cinder cli` でコマンド入力を開けます。設定のボタンは登録なしで使えます。
 - `./Cinder status` で経過時間、ゲイン、出力先を確認します。再生中は `pause`、`resume`、`stop` で一時停止、再開、停止できます。
 - アプリのプランを開始するときはゲインを −30 dB 以下にし、`./Cinder start --device "USB DAC"` に選択中の出力名を指定してください。準備が終わったら状態を確認してください。

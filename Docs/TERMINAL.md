@@ -96,7 +96,7 @@ persistent background service.
 
 ## Quick setup
 
-Enter `cinder --quick` in your shell or `--quick` at the Cinder prompt.
+Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.
 Choose an output, app gain and signal. For Music or Full cycle, choose a
 built-in track, a library track or a local file path. Enter the duration in
 minutes or hours and minutes (`540` and `9:00` both mean nine hours).

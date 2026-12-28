@@ -159,7 +159,7 @@ long sessions, and installation are still being evaluated. See the
 
 The CLI is in development and has no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal to try it. Register Command lets you open the app with `cinder` or the prompt with `cinder cli`.
 
-Use `cinder --quick` to choose the output, gain, signal and duration. For music, you can also pick a track. Confirm the summary to start.
+Use `cinder quickset` to choose the output, gain, signal and duration. For music, you can also pick a track. Confirm the summary to start.
 
 The [Terminal guide](Docs/TERMINAL.md) explains how to run burn-in without a window and check, pause, resume or stop an existing session. This requires a build from the 1.1.0 development source.
 

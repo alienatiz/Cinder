@@ -31,7 +31,7 @@ struct TerminalSettingsView: View {
                 }
                 Divider()
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 8) {
-                    example("--quick", "Quick Play")
+                    example("quickset", "Quick Play")
                     example("status", "Terminal status example")
                     example("ui", "Terminal main example")
                     example("compact", "Compact Player")

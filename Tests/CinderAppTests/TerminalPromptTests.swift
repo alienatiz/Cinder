@@ -11,6 +11,15 @@ final class TerminalPromptTests: XCTestCase {
         XCTAssertThrowsError(try TerminalControl(TerminalPrompt.arguments("start --device ''")))
     }
 
+    @MainActor func testQuicksetInShellAndInteractiveHelp() {
+        XCTAssertTrue(CinderEntry.usage(interactive: false).contains("\ncinder quickset "))
+        XCTAssertTrue(CinderEntry.usage(interactive: true).contains("\nquickset "))
+        XCTAssertThrowsError(try CinderEntry.terminal(["quickset", "extra"]))
+        XCTAssertThrowsError(try CinderEntry.terminal(["quick-plan"])) { error in
+            XCTAssertTrue(error.localizedDescription.contains("quickset"))
+        }
+    }
+
     @MainActor func testInteractiveExitAndErrorsDoNotEndPlayback() {
         var input = ["  ", "cli", "start --device 'unclosed", "bad", "ui output", "status", "exit", "stop"].makeIterator()
         var commands: [TerminalControl] = []

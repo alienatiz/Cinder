@@ -121,7 +121,7 @@ struct TerminalPlan {
         \(prefix)ui [quick|music|output|settings|theme]
         \(prefix)compact | hide
         \(prefix)devices
-        \(prefix)--quick (choose output, gain, signal, music and duration)
+        \(prefix)quickset (choose output, gain, signal, music and duration)
         \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
         \(prefix)status | pause | resume | stop
         \(prefix)start --device NAME
@@ -193,7 +193,7 @@ struct TerminalPlan {
         case ["cli"]: TerminalPrompt.run { try terminal($0, fromPrompt: true) }
         case ["--help"], ["-h"], ["help"]: print(usage(interactive: fromPrompt))
         case ["--version"]: print(Identity.displayVersion)
-        case ["--quick"]:
+        case ["quickset"]:
             let store = SettingsStore()
             let port = store.directory.appendingPathComponent("Terminal")
             let appReady = try TerminalPort.sendIfRunning(["quick-ready"], directory: port) != nil
@@ -209,7 +209,7 @@ struct TerminalPlan {
             }
         default:
             guard args.first == "run" else {
-                guard args.first != "quick-plan", args.first != "quick-ready" else { throw CinderError.audio("Use --quick to confirm playback.") }
+                guard args.first != "quick-plan", args.first != "quick-ready" else { throw CinderError.audio("Use quickset to confirm playback.") }
                 if case let .window(destination) = try TerminalControl(args) {
                     try openInterface(destination, arguments: args, fromPrompt: fromPrompt)
                     return
