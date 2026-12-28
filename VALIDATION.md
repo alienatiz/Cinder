@@ -21,11 +21,35 @@ for the test process. These checks did not capture the analog signal.
   interrupted record and its earphone profile both retained the last
   checkpoint of 5.112 seconds. The second profile stayed at zero.
   Signal time since the last checkpoint can be lost.
-- Before the direct USB output change, unplugging the DAC stopped the
-  session, but two process samples showed the built-in speakers as the
-  output. The new callback silenced a mismatched device or invalid buffer
-  in tests. The first hardware retest ended without a disconnect. Repeat
-  the unplug test during playback before clearing this release check.
+
+### Independent output
+
+The MacBook Pro speakers and the USB DAC appeared as separate outputs.
+These checks used the direct stereo output path in the development build.
+The public `1.1.0-beta` package predates the USB disconnect fix.
+
+| Check | Observed result |
+|---|---|
+| Play media in another app during burn-in | The speakers stayed at 48 kHz and the PureAural at 384 kHz. During 30 seconds of simultaneous playback, all 6,808 route observations placed Cinder on the DAC alone. No other app was observed using the DAC. |
+| Switch the macOS default from DAC to speakers | Cinder stayed on the DAC for all 10,003 observations over the next 20 seconds. The session continued without a pause or restart. |
+| Unplug during playback | Cinder stopped at 56.884 seconds of signal time. No speaker route was observed. Reconnecting the DAC left playback stopped for the 15-second observation period. |
+| Unplug while paused | Signal time stayed at 1.810 seconds. The 13.282 seconds paused before disconnection did not count toward the earphone total. Reconnecting did not resume playback. |
+| Unplug during a split rest | After one minute of playback, the DAC was unplugged during a two-minute rest. The profile retained 60 seconds. The next session did not start, even 10 seconds past its original start time. |
+
+All three disconnects ended the session with `deviceChanged` and cleared the
+output selection. Before the fix, two observations had shown Cinder on the
+built-in speakers after unplugging. The callback tests also verified that a
+device or buffer mismatch produced silence without advancing the timer.
+
+During simultaneous playback, the listener heard no interruptions or burn-in
+noise on the speakers. Core Audio reported no overloads or abnormal stops.
+Cinder recorded no timeline jumps, delays of 50 ms or more, or silent noise
+intervals of 50 ms or more.
+
+The rates above are device settings. The external monitor could not read the
+hardware clocks. A few observations during startup or unplugging lacked a
+destination. None were missing during simultaneous playback. These short
+checks do not establish analog isolation or long-session continuity.
 
 ## CLI command audit before 1.1.0-beta0, 2026-12-28
 
@@ -127,8 +151,8 @@ warnings. The 25 tooling tests passed.
   and both displayed the same app icon. The output selector was checked
   with a long device name in English, Korean and Japanese.
 - A read-only device query reported the NICEHCK PureAural at 384 kHz.
-  Live default switching, disconnection and speaker isolation still need
-  physical testing. No device settings were changed for these checks.
+  See the [later playback checks](#independent-output) for default output
+  changes, simultaneous playback and disconnection.
 
 ## Terminal sessions on Apple Silicon, 2026-12-28
 
@@ -141,8 +165,8 @@ gain limits, invalid durations, busy states, repeated pause, pending schedules
 and private control directories. A separate client process queried and stopped
 a simulated paused session in a temporary directory. Device enumeration listed
 the internal speakers and a USB DAC separately. No sound was played in these
-checks. Physical routing during system output changes, live resume, long
-sessions and installation of a signed successor still need verification.
+checks. The [USB DAC tests](#independent-output) cover routing on a later
+build. Long sessions and installation of a signed successor remain open.
 
 ## Local playlist streaming on Apple Silicon, 2026-12-28
 
@@ -290,7 +314,9 @@ do not establish the quality of the arrangements.
 ## Remaining validation
 
 - Runtime checks on macOS 14, 15, and 26; actual audio output on the compatibility path.
-- Jack, USB, and Bluetooth output; device changes/disconnection; actual listening.
+- Repeat the [independent output checks](#independent-output) on an installed
+  build, other USB DACs, the headphone jack and Bluetooth outputs. Check
+  rate conversion and listen for interruptions on the selected output.
 - Play, pause, resume, stop, preparation cancellation, and varied session lengths.
 - Lite popup layout in all three languages, keyboard access, output/time selection, playback controls, open window, and quit.
 - Automatic starts/cancellation for schedules and split rests with the window closed; time zones, DST, and wake from sleep.
