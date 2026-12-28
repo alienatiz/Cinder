@@ -180,8 +180,10 @@ The reset value and the preset itself stay unchanged.
 ## Check for updates
 
 `cinder update --check` shows the installed version and checks the channel
-selected in **Settings → Updates**. You can use it during playback. It
-doesn't open Cinder or download an installer.
+selected in **Settings → Updates**. Beta checks only published betas. Choose
+Stable to check for the official release, even if you installed a beta with
+the same base version. Checking during playback leaves the session running
+and does not open a window or download an installer.
 
 Use `cinder update` to review the version and GitHub release page. Press
 Return to defer. If automatic installation is available, enter `y` or

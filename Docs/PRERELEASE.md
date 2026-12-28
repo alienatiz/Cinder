@@ -9,6 +9,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### Moving to Beta
 
 - Download this beta manually if you use `1.0.0-dev`. Finish playback and quit the previous copy before installing. Your settings and session history carry over.
+- Choose Beta in Settings → Updates for published betas only. To move to `1.1.0` when it ships, choose Stable. Changing channels leaves playback running.
 - Run `cinder iem` to add, use, edit or delete profiles and link gain presets. Use ↑/↓ and Space to select a profile or an output in `cinder set-dac`.
 
 ### Separate audio outputs
@@ -39,6 +40,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### 베타로 전환
 
 - `1.0.0-dev`에서는 이번 베타를 직접 내려받으세요. 재생을 마치고 기존 앱을 종료한 뒤 설치하면 설정과 실행 기록이 유지됩니다.
+- 설정 → 업데이트에서 베타를 선택하면 공개된 베타 버전만 확인합니다. `1.1.0`이 출시되면 정식판을 선택해 업데이트하세요. 채널을 바꿔도 재생은 계속됩니다.
 - `cinder iem`에서 이어폰 프로필을 추가, 선택, 수정, 삭제하거나 게인 프리셋을 연결할 수 있습니다. 프로필과 `cinder set-dac`의 출력 장치는 방향키와 스페이스바로 선택합니다.
 
 ### 출력 장치 고정
@@ -69,6 +71,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### ベータ版への移行
 
 - `1.0.0-dev` をお使いの場合は、このベータ版を手動でダウンロードしてください。再生を終えて以前のアプリを終了してからインストールします。設定と履歴は引き継がれます。
+- 設定 → 更新 でベータ版を選ぶと、公開済みのベータ版だけを確認します。`1.1.0` の公開後に移行するには正式版を選びます。切り替えても再生は続きます。
 - `cinder iem` でプロファイルを追加、選択、編集、削除し、ゲインプリセットを関連付けられます。プロファイルや `cinder set-dac` の出力先は矢印キーとスペースキーで選びます。
 
 ### 出力先を固定

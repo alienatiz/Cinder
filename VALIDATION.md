@@ -1,5 +1,21 @@
 # Cinder validation status
 
+## 1.1.0-beta release checks, 2026-12-28
+
+On macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift 6.4.4, Swift 5
+and Swift 6 language modes each passed 323 tests (134 core and 189 app)
+without compiler warnings. The standalone CLI configuration passed 63
+focused tests. Both debug executables reported `1.1.0-beta`.
+All 33 tooling tests passed.
+
+- A pseudo-terminal exercised earphone selection, creation, editing, gain
+  preset linking, cancellation and confirmation before deletion.
+- Simulated GitHub responses covered Beta and Stable isolation, branch
+  ancestry, version ordering, wrong-processor packages and a final release
+  with the same base version. Archive tests checked both app names.
+- A published signed upgrade, playback on physical hardware, Intel hardware
+  and earlier supported macOS versions still need verification.
+
 ## Terminal controls and quick setup, 2026-12-28
 
 Source 1bcad5a, 1.1.0-dev (5.6.0). On macOS 27.3 arm64, Xcode 27.3
