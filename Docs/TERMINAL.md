@@ -106,6 +106,20 @@ It leaves the macOS default output and DAC sample rate unchanged. Wait for
 playback, output checks and scheduled sessions to finish before changing
 the output. Selecting a device never starts playback.
 
+## Choose an earphone profile
+
+Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved
+profile by number. Create profiles in the app first. Wait until Cinder is
+idle. The selection is saved immediately. It keeps the current output and
+plan, and the profile’s gain limit takes effect.
+
+If the profile has a linked gain preset and the output is connected, review
+the proposed change. Cinder identifies presets saved for another output.
+Only `y` or `yes` applies and saves the displayed burn-in gain. Press Return
+to keep the profile without applying the preset. The gain applied through
+Terminal is capped at −30 dB or the profile limit, whichever is lower.
+The reset value and the preset itself stay unchanged.
+
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.

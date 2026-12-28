@@ -1,0 +1,98 @@
+import XCTest
+import CinderCore
+import CinderStorage
+@testable import CinderApp
+@testable import CinderPlatform
+
+final class TerminalEarphoneTests: XCTestCase {
+    private let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    private let dac = OutputDevice(id: 0, uid: "dac", name: "USB DAC", transport: 0)
+    private var history: SessionHistoryStore { SessionHistoryStore(directory: store.directory) }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: store.directory)
+        super.tearDown()
+    }
+
+    private func prepare(limit: Double = -40) throws -> EarphoneProfile {
+        let preset = GainPreset(name: "Travel", gainDB: -12, outputUID: "other", outputName: "Portable DAC")
+        try GainPresetStore(directory: store.directory).save(GainPresetLibrary().adding(preset))
+        var target = EarphoneProfile(name: "My IEM", targetMinutes: 540, settings: SessionSettings())
+        target.maximumGainDB = limit
+        target.gainPresetID = preset.id
+        var library = EarphoneLibrary()
+        try library.save(target)
+        try library.save(EarphoneProfile(name: "Other", targetMinutes: 90, settings: SessionSettings()))
+        var saved = SessionHistory()
+        saved.earphones = library
+        try history.save(saved)
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        try store.saveGainDefault(-55)
+        return target
+    }
+
+    @MainActor func testExplicitConsentAndLimitsWithoutChangingResetGain() throws {
+        let profile = try prepare()
+        for answer in ["", "n", "q", nil] {
+            var output = ""
+            let input = TerminalInput(read: { answer }, write: { output += $0 })
+            try CinderEntry.setIEM([profile.name], input: input, store: store) { [dac] }
+            XCTAssertTrue(output.contains("Portable DAC"))
+            XCTAssertTrue(output.contains("USB DAC"))
+            XCTAssertTrue(output.contains("-40 dB"))
+            XCTAssertEqual(try history.load().earphones?.selected, profile)
+            XCTAssertEqual(try store.load().gainDB, -55)
+        }
+        var lines = ["1", "yes"].makeIterator()
+        try CinderEntry.setIEM([], input: TerminalInput(read: { lines.next() }, write: { _ in }), store: store) { [dac] }
+        XCTAssertEqual(try store.load().gainDB, -40)
+        XCTAssertEqual(try store.load().resetGainDB, -55)
+        XCTAssertEqual(try store.loadUI()?.outputUID, dac.uid)
+    }
+
+    @MainActor func testStaleAndMissingOutputsCannotApplyGain() throws {
+        XCTAssertThrowsError(try CinderEntry.setIEM([], store: store))
+        let profile = try prepare()
+        XCTAssertThrowsError(try CinderEntry.setIEM(["missing"], store: store))
+        XCTAssertThrowsError(try CinderEntry.setIEM([], input: TerminalInput(read: { "q" }, write: { _ in }), store: store))
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
+        let input = TerminalInput(read: { XCTFail("No output to confirm"); return "yes" }, write: { _ in })
+        try CinderEntry.setIEM([profile.name], input: input, store: store) { [] }
+        var connected = true
+        let confirm = TerminalInput(read: { connected = false; return "yes" }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setIEM([profile.name], input: confirm, store: store) { connected ? [dac] : [] })
+        XCTAssertEqual(try store.load().gainDB, -55)
+    }
+
+    @MainActor func testRunningOwnerRejectsStaleConsentAndBusyChanges() throws {
+        let profile = try prepare(limit: -5)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        let command = try TerminalControl(TerminalEarphones.select(profile.id, profile.name).request)
+        model.state = .playing
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertEqual(model.activeEarphone?.name, "Other")
+        model.state = .idle
+        let reply = try model.controlBurnIn(command)
+        XCTAssertEqual(try history.load().earphones?.selected, profile)
+        let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(reply.utf8))
+        let apply = try TerminalControl(TerminalEarphones.apply(review).request)
+        model.state = .paused
+        XCTAssertThrowsError(try model.controlBurnIn(apply))
+        XCTAssertEqual(model.state, .paused)
+        model.state = .idle
+        model.settings.gainDB = -54
+        XCTAssertThrowsError(try model.controlBurnIn(apply))
+        model.settings.gainDB = -55
+        let presets = model.gainPresetLibrary
+        model.gainPresetLibrary.presets[0].gainDB = -50
+        XCTAssertThrowsError(try model.controlBurnIn(apply))
+        model.gainPresetLibrary = presets
+        XCTAssertEqual(try model.controlBurnIn(apply), "-30 dB")
+        XCTAssertEqual(model.settings.gainDB, -30)
+        XCTAssertEqual(try store.load().gainDB, -30)
+        XCTAssertThrowsError(try model.controlBurnIn(apply))
+    }
+}

@@ -33,6 +33,9 @@ public final class SessionHistoryWriter: Sendable {
             catch { completion(false) }
         }
     }
+    public func saveAndWait(_ history: SessionHistory) throws {
+        try queue.sync { try store.save(history) }
+    }
     /// A profile edit must follow queued history writes and finish before the editor closes.
     public func save(_ history: SessionHistory, replacing library: GainPresetLibrary,
                      with updated: GainPresetLibrary) throws {

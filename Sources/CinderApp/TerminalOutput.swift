@@ -3,7 +3,7 @@ import CinderCore
 import CinderPlatform
 import CinderStorage
 
-struct TerminalOutput: Equatable, Sendable {
+struct TerminalOutput: Codable, Equatable, Sendable {
     let id: UInt32
     let uid: String
     let name: String

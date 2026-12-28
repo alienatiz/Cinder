@@ -1,0 +1,144 @@
+import Foundation
+import CinderCore
+import CinderPlatform
+import CinderStorage
+
+enum TerminalEarphones: Codable, Equatable, Sendable {
+    case list
+    case select(UUID, String)
+    case apply(Review)
+
+    struct Choice: Codable {
+        let id: UUID
+        let name: String
+        let selected: Bool
+        let linked: Bool
+    }
+
+    struct Review: Codable, Equatable, Sendable {
+        let id: UUID
+        let name: String
+        let limit: Double
+        let current: Double
+        let preset: GainPreset?
+        let output: TerminalOutput?
+
+        var proposed: Double? {
+            guard let preset, output != nil else { return nil }
+            let value = min(preset.gainDB, limit, GainPolicy.initial)
+            return value == current ? nil : value
+        }
+    }
+
+    var request: [String] {
+        get throws { ["_earphones", try Self.encode(self)] }
+    }
+
+    private static func encode(_ value: some Encodable) throws -> String {
+        String(decoding: try JSONEncoder().encode(value), as: UTF8.self)
+    }
+
+    @MainActor func perform(store: SettingsStore, model: AppModel? = nil,
+                            outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws -> String {
+        let file = SessionHistoryStore(directory: store.directory)
+        var history = try model?.sessionHistory ?? file.load()
+        let library = history.earphones ?? EarphoneLibrary()
+
+        // Rebuild the offer from the owner's current settings, including after a prompt.
+        let id: UUID
+        let name: String
+        switch self {
+        case .list:
+            return try Self.encode(library.profiles.map {
+                Choice(id: $0.id, name: $0.name, selected: $0.id == library.selectedID, linked: $0.gainPresetID != nil)
+            })
+        case .select(let selected, let label): (id, name) = (selected, label)
+        case .apply(let review): (id, name) = (review.id, review.name)
+        }
+        guard let profile = library.profiles.first(where: { $0.id == id && $0.name == name }) else {
+            throw CinderError.audio("The profile changed. Run cinder set-iem again.")
+        }
+        let settings = try model?.settings ?? store.load()
+        let limit = profile.maximumGainDB ?? GainPolicy.maximum
+        var preset: GainPreset?
+        var output: TerminalOutput?
+        if let key = profile.gainPresetID {
+            let presets = try model?.gainPresetLibrary ?? GainPresetStore(directory: store.directory).load()
+            preset = presets.presets.first { $0.id == key }
+            let uid = try model?.selectedUID ?? store.loadUI()?.outputUID
+            let devices = try model?.devices ?? outputs()
+            if let device = devices.first(where: { $0.uid == uid && !$0.uid.isEmpty }) {
+                output = TerminalOutput(id: device.id, uid: device.uid, name: device.name)
+                try output?.validate(in: devices)
+            }
+        }
+        let review = Review(id: id, name: name, limit: limit, current: min(settings.gainDB, limit),
+                            preset: preset, output: output)
+        if case .apply(let consent) = self {
+            guard library.selectedID == id, consent == review, let gain = review.proposed else {
+                throw CinderError.audio("The profile, gain or output changed. Review the preset again.")
+            }
+            var saved = try store.load()
+            saved.gainDB = gain
+            try store.save(saved)
+            model?.setGain(gain)
+            return GainPolicy.display(gain)
+        }
+
+        if let model {
+            try model.selectEarphoneAndWait(id)
+        } else {
+            history.earphones?.selectedID = id
+            try file.save(history)
+        }
+        return try Self.encode(review)
+    }
+}
+
+extension CinderEntry {
+    static func setIEM(_ args: [String], input: TerminalInput = TerminalInput(),
+                       store: SettingsStore = SettingsStore(),
+                       outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
+        guard args.count <= 1, args.first != "" else { throw CinderError.audio("Usage: cinder set-iem [NAME]") }
+        func send(_ request: TerminalEarphones) throws -> String {
+            try preferenceRequest(request.request, store: store) {
+                try request.perform(store: store, outputs: outputs)
+            }
+        }
+        let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
+        guard !profiles.isEmpty else { throw CinderError.audio("Create an earphone profile in Cinder first.") }
+        let profile: TerminalEarphones.Choice
+        if let name = args.first {
+            guard let match = profiles.first(where: { $0.name == name }) else {
+                throw CinderError.audio("Unknown profile. Run cinder set-iem to choose by number.")
+            }
+            profile = match
+        } else {
+            let selected = profiles.firstIndex(where: \.selected)
+            let index = try input.choice("Earphones", labels: profiles.map(\.name), selected: selected)
+            profile = profiles[index]
+        }
+        let result = try send(.select(profile.id, profile.name))
+        let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(result.utf8))
+        input.write("Earphones  \(review.name)  App gain  \(GainPolicy.display(review.current))\n")
+        guard let preset = review.preset else {
+            if profile.linked { input.write("Linked gain preset unavailable.\n") }
+            return
+        }
+        guard let output = review.output else {
+            input.write("Choose an output with cinder set-dac before applying the preset.\n")
+            return
+        }
+        if preset.gainDB > min(review.limit, GainPolicy.initial) {
+            input.write("Terminal and earphone limit  \(GainPolicy.display(min(review.limit, GainPolicy.initial)))\n")
+        }
+        guard let gain = review.proposed else { return }
+        if preset.outputUID != output.uid {
+            input.write("Different output. Preset saved for \(preset.outputName ?? "an unknown output").\n")
+        }
+        input.write("Preset  \(preset.name)  \(GainPolicy.display(preset.gainDB))  Output  \(output.name)\n")
+        let question = "Apply and save \(GainPolicy.display(gain)) for burn-in? [y/N]"
+        guard let answer = try? input.ask(question), ["y", "yes"].contains(answer.lowercased()) else { return }
+        input.write("App gain  \(try send(.apply(review)))\n")
+    }
+}

@@ -19,6 +19,7 @@ enum TerminalControl: Equatable, Sendable {
     case status, pause, resume, stop, start(String), window(TerminalWindow)
     case quickReady, quick(TerminalQuick)
     case savedOutput, setOutput(TerminalOutput)
+    case earphones(TerminalEarphones)
 
     init(_ args: [String]) throws {
         switch args {
@@ -34,6 +35,8 @@ enum TerminalControl: Equatable, Sendable {
         case let args where args.count == 4 && args[0] == "_set-output":
             guard let id = UInt32(args[1]), !args[2].isEmpty, !args[3].isEmpty else { throw CinderError.deviceChanged }
             self = .setOutput(TerminalOutput(id: id, uid: args[2], name: args[3]))
+        case let args where args.count == 2 && args[0] == "_earphones":
+            self = .earphones(try JSONDecoder().decode(TerminalEarphones.self, from: Data(args[1].utf8)))
         case ["quick-ready"]: self = .quickReady
         case let args where args.count == 2 && args[0] == "quick-plan":
             guard let data = Data(base64Encoded: args[1]) else { throw CinderError.audio("Invalid quick setup.") }
@@ -81,6 +84,10 @@ extension AppModel {
             selectedUID = output.uid
             refreshOutputInfo()
             return output.name
+        case .earphones(let request):
+            try requireIdleForPreferences()
+            guard canChangeEarphones else { throw CinderError.audio(historyError ?? "Earphones unavailable.") }
+            return try request.perform(store: storage, model: self)
         case .status: break
         case .quickReady:
             try checkQuickReadiness()
