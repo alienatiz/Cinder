@@ -231,9 +231,9 @@ struct TerminalPlan {
         case ["quickset"]:
             let store = SettingsStore()
             let port = store.directory.appendingPathComponent("Terminal")
-            let appReady = try TerminalPort.sendIfRunning(["quick-ready"], directory: port) != nil
-            let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store)
-            if appReady {
+            let owner = try TerminalPort.sendIfRunning(["quick-ready"], directory: port)
+            let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store, owner: owner)
+            if owner != nil {
                 print(try TerminalPort.send(quick.request, directory: port))
             } else {
                 try standalone { try quick.configure($0) }

@@ -55,6 +55,45 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertEqual(try store.load(), SessionSettings())
     }
 
+    @MainActor func testQuicksetUsesTheIdleOwnersLiveOutputAndQuieterGain() throws {
+        let old = OutputDevice(id: 1, uid: "previous", name: "Previous DAC", transport: 0)
+        try store.saveUI(UIPreferences(outputUID: old.uid))
+        try store.saveGainDefault(-32)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [old, dac]
+        model.selectedUID = dac.uid
+        model.setGain(-54)
+        let reply = try model.controlBurnIn(.quickReady)
+        var lines = ["", "", "1", "15", "yes"].makeIterator()
+        let input = TerminalInput(read: { lines.next() }, write: { _ in })
+        let plan = try TerminalQuick.prompt(input, devices: model.devices, store: store, owner: reply)
+        XCTAssertEqual(plan.uid, dac.uid)
+        XCTAssertEqual(plan.gain, -54)
+        XCTAssertEqual(try store.loadUI()?.outputUID, old.uid)
+        XCTAssertEqual(try store.load().gainDB, -32)
+
+        model.selectedUID = ""
+        var choose = ["", "2", "-48", "2", "60", "yes"].makeIterator()
+        let explicit = try TerminalQuick.prompt(TerminalInput(read: { choose.next() }, write: { _ in }),
+                                                devices: model.devices, store: store,
+                                                owner: model.controlBurnIn(.quickReady))
+        XCTAssertEqual(explicit.uid, dac.uid)
+        XCTAssertEqual(explicit.gain, -48)
+        model.setGain(-5)
+        var replies = ["2", "", "1", "1", "y"].makeIterator()
+        let capped = try TerminalQuick.prompt(TerminalInput(read: { replies.next() }, write: { _ in }),
+                                              devices: model.devices, store: store,
+                                              owner: model.controlBurnIn(.quickReady))
+        XCTAssertEqual(capped.gain, -30)
+        var legacy = ["", "", "1", "10", "yes"].makeIterator()
+        let saved = try TerminalQuick.prompt(TerminalInput(read: { legacy.next() }, write: { _ in }),
+                                             devices: model.devices, store: store, owner: "ready")
+        XCTAssertEqual(saved.uid, old.uid)
+        XCTAssertEqual(saved.gain, -32)
+        XCTAssertThrowsError(try TerminalQuick.prompt(input, devices: model.devices, store: store, owner: "invalid"))
+    }
+
     @MainActor func testIdleAppRunsConfirmedPlanOnceAndRestoresUnsavedChanges() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }
@@ -66,7 +105,7 @@ final class TerminalQuickTests: XCTestCase {
         let quick = try prompt(["1", "-47", "4", "1", "20", "yes"])
         let request = try TerminalControl(quick.request)
         XCTAssertEqual(request, .quick(quick))
-        XCTAssertEqual(try model.controlBurnIn(.quickReady), "ready")
+        XCTAssertNoThrow(try model.controlBurnIn(.quickReady))
         // Stay in the same main-actor turn and cancel before audio preparation gets a chance to run.
         XCTAssertTrue(try model.controlBurnIn(request).hasPrefix("preparing"))
         XCTAssertEqual(model.settings.gainDB, -47)

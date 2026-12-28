@@ -26,11 +26,27 @@ struct TerminalQuick: Equatable, Codable, Sendable {
     let music: Music?
     let minutes: Int
 
-    static func prompt(_ input: TerminalInput, devices: [OutputDevice], store: SettingsStore) throws -> Self {
-        let output = try input.output(devices, savedUID: store.loadUI()?.outputUID)
-        let profile = try SessionHistoryStore(directory: store.directory).load().earphones?.selected
-        let limit = min(GainPolicy.initial, profile?.maximumGainDB ?? GainPolicy.initial)
-        let preferred = min(try store.load().gainDB, limit)
+    struct Defaults: Codable {
+        let outputUID: String
+        let gain: Double
+        let profile: TerminalEarphones.Choice?
+    }
+
+    static func prompt(_ input: TerminalInput, devices: [OutputDevice], store: SettingsStore,
+                       owner: String? = nil) throws -> Self {
+        let defaults: Defaults
+        // The first beta replies with "ready" and keeps its defaults on disk.
+        if let owner, owner != "ready" {
+            defaults = try JSONDecoder().decode(Defaults.self, from: Data(owner.utf8))
+        } else {
+            let library = try SessionHistoryStore(directory: store.directory).load().earphones
+            defaults = try Defaults(outputUID: store.loadUI()?.outputUID ?? "", gain: store.load().gainDB,
+                                    profile: library?.selected.map { .init($0, selectedID: $0.id) })
+        }
+        let output = try input.output(devices, savedUID: defaults.outputUID)
+        let profile = defaults.profile
+        let limit = min(GainPolicy.initial, profile?.limit ?? GainPolicy.initial)
+        let preferred = min(defaults.gain, limit)
         if let profile { input.write("Earphones  \(profile.name)\n") }
         let gain: Double
         while true {

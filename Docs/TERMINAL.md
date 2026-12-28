@@ -207,8 +207,10 @@ an automatic update package show the GitHub page for manual installation.
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.
-Press Return to accept the saved output and gain, or choose different values
-for this session. The selected earphone profile and its gain limit apply to
+When the app is idle, Return accepts its current output and gain, including
+unsaved changes. With the app closed, the prompt uses saved settings. The
+suggested gain never exceeds −30 dB. You can override either value for this
+session. The selected earphone profile and its gain limit apply to
 both `quickset` and `run`. Selecting a profile never reapplies a declined
 preset. Choose a signal. For Music or Full cycle, choose a
 built-in track, a library track or a local file path. Enter the duration in
