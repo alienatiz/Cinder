@@ -35,7 +35,7 @@ distribution validation.
 
 | Feature | Current state | Required scope and acceptance criteria |
 |---|---|---|
-| Terminal | [Standalone playback and interactive controls](TERMINAL.md) are available in development builds. Official support is planned for a future release | Run a timed burn-in without a window. Query and control an existing session without creating a second player or overwriting its history. Keep device and gain safeguards in both paths. |
+| Terminal | [CLI Preview](TERMINAL.md) is included in the beta. Standalone CLI installers are available locally. Scheduling in Terminal remains a 1.2.0 target | Run a timed burn-in without a window. Query and control an existing session without creating a second player or overwriting its history. Keep device and gain safeguards in both paths. |
 | A1. Continuous playback and transitions | Implemented; automated checks passed; device validation open | Highest reliability priority. Check physical output for unintended gaps or pops at loops, start/pause/resume/stop, and signal changes. Distinguish planned rests from dropouts |
 | A2. Output and gain | Output selection, initial −30 dB, manual −60 to 0 dB gain, meters, stop on device change | Test jack/USB/Bluetooth disconnect/reconnect and format changes without unexpected playback on another output. Show device, signal, duration, and gain before Start. Never present app gain as actual sound pressure |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks | Confirm stereo routing on physical devices, automatic stop, unchanged burn-in records and gain |
@@ -97,8 +97,8 @@ release requirements. Gapless album playback and new genres can wait.
 |---|---|
 | Full/single signals; gain/playback/schedule presets; JSON/YAML import/export | Allow a simple default start; put preset management and file formats in detail views |
 | Mac/DAC specs, UID, PCM/sample-rate information | Always show the output name; expand for reference specs, identifiers, and technical details. Do not derive gain automatically from specs |
-| Theme editing, color tokens, needle meters | Default to system appearance and group under personalization; defer more themes |
-| Dev/Stable selection | Keep in Updates with clear release/installer availability. Do not add it to the playback view |
+| Theme editing, color tokens, needle meters | Keep System as the default. The editor imports and exports JSON. Preview before applying a shared theme is a [1.2.0 target](../ROADMAP.md#120-theme-editor-and-sharing) |
+| Beta/Stable selection | Show releases from the selected channel in Updates. Stable stays empty until the first stable release |
 | Changelog | One screen per public version under Settings → About Cinder, separate from session history |
 
 Do not remove implemented features merely because they belong in advanced settings.
@@ -112,7 +112,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | Gapless queues and ReplayGain | Need separate transition and loudness policies for the listening player |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
 | Unattended installation | Keep installation under user control. Protect playback and pending schedules, and retain manual upgrades for widget builds |
-| Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The compiler is already 6.4; this is unrelated to Dev/Stable |
+| Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The Swift 6.4 compiler supports both language modes on either release channel |
 
 ## D. Excluded from 1.1.0
 

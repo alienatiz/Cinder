@@ -54,6 +54,37 @@ After `1.1.0-beta`, allow `beta0`, `beta1` and `beta2`. Move routine fixes to
 `1.1.1` and larger changes to `1.2.0`. Only a critical bug can extend a beta
 series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
+## Before 1.1.0-beta1
+
+Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
+Use `beta0` to check both editions. Repeat each reported failure with a
+regression test and confirm the fix on an installed copy where applicable.
+
+- Run with and without a registered command or saved DAC. Check invalid
+  options, canceled prompts, simultaneous launches and profile gain limits.
+- Attach the app and compact window to a Terminal session. Close and reopen
+  them, pause and resume, then stop during a split rest. Verify one history
+  entry, no unintended restart and no change to the output or sample rate.
+- Switch between System, Light, Dark, Cinder Light, Cinder Dark, High Contrast
+  and Custom. Reopen the app and check the saved palette, button contrast,
+  disabled states and meter alignment in English, Korean and Japanese.
+- Check the 1180 × 740 window, menu bar and Compact Player with a keyboard,
+  pointer and direct touch. Verify access to help and stage times without
+  hovering, and precise gain and band adjustments without dragging.
+
+Hold promotion for reproducible failures that lose settings or history,
+interrupt playback, change the output or gain unexpectedly, or prevent
+someone from reading or using a core control.
+
+## 1.2.0 theme editor and sharing
+
+Settings → Language & Appearance already includes a color editor and JSON
+import and export. A valid import immediately replaces the Custom palette.
+For sharing, preview a third-party theme before applying it and let the user
+cancel without losing their colors. Check readability across playback states.
+Round-trip the exported JSON on a second Mac. Reject invalid files and
+unsupported versions without changing the active or saved theme.
+
 ## 1.2.0 target for CLI scheduling
 
 The scheduling code calculates one-time and repeating starts from a playback
@@ -64,6 +95,14 @@ Before enabling it, review the proposed times and gain with the user, recheck
 the device and profile at each start, and test cancellation, sleep, missed
 starts and conflicts with app sessions. Never switch to another output when
 the selected DAC disconnects.
+
+## 1.3.0 keyboard navigation
+
+The Playback menu already binds ⌘1 to Quick Play, ⌘2 to Music, ⌘3 to Output
+and ⌘4 to Settings. Keep these shortcuts available. Document each mapping in
+all three languages and verify focus from text fields, the Compact Player
+and a closed main window. Switching tabs must preserve the active session
+and leave modal confirmations intact.
 
 ## Implementation and release validation
 

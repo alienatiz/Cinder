@@ -1,5 +1,21 @@
 # Cinder validation status
 
+## CLI Preview, themes and touch controls, 2026-12-28
+
+Source `0446837` on macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift
+6.4.4. Swift 5 and Swift 6 language modes each passed 336 tests (136 core
+and 200 app) without compiler warnings. The standalone CLI passed 67 focused
+tests. All 35 tooling tests passed.
+
+- Invalid run options no longer consume input for the next command. In a
+  simulated split rest, stopping cleared the next session. A pending first
+  start remained protected.
+- Layout checks covered English, Korean and Japanese. Offscreen renders at
+  1180 × 740 covered Quick Play in Dark, Cinder Light and High Contrast and
+  Music in Light and Cinder Dark. They used simulated playback state.
+- Physical touch input, installed app and CLI interaction during a long run,
+  DAC signal continuity and listening quality still need device tests.
+
 ## 1.1.0-beta release checks, 2026-12-28
 
 On macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift 6.4.4, Swift 5
