@@ -20,11 +20,10 @@ import CinderCore
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model: AppModel
     init() {
-        let model = AppModel()
-        model.selectWindow(CinderEntry.initialWindow)
+        let model = CinderEntry.launch.model()
         _model = StateObject(wrappedValue: model)
     }
-    private let compactFirst = CinderEntry.initialWindow == .compact
+    private let compactFirst = CinderEntry.launch.window == .compact
 
     var body: some Scene {
         window(compact: compactFirst)
@@ -57,8 +56,6 @@ import CinderCore
             .frame(minWidth: 1180, minHeight: 740)
             .onAppear {
                 model.mainWindowVisible(true)
-                model.applyNativeAppearance()
-                NSApp.activate()
             }
             .onDisappear { model.mainWindowVisible(false) }
             .onChange(of: model.language) { _, _ in model.saveUI() }
@@ -84,7 +81,15 @@ private struct WindowCommands: ViewModifier {
                 openWindow(id: destination == .compact ? "compact" : "main")
                 NSApp.activate()
             }
-            delegate.model = model
+            if delegate.model !== model {
+                delegate.model = model
+                model.applyNativeAppearance()
+                // A terminal launch may receive no macOS open-application event.
+                DispatchQueue.main.async {
+                    openWindow(id: CinderEntry.launch.window == .compact ? "compact" : "main")
+                    NSApp.activate()
+                }
+            }
         }
     }
 }

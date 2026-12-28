@@ -18,6 +18,39 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertNoThrow(try SessionOwner(directory: dir))
     }
 
+    @MainActor func testAttachingWindowsKeepsTheForegroundSessionAndControls() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.devices = [OutputDevice(id: 0, uid: "demo", name: "USB DAC", transport: 0)]
+        try TerminalPlan(options + ["--gain", "-48"]).configure(model)
+        try model.listenForTerminalCommands()
+        let port = try XCTUnwrap(model.terminalPort)
+        model.state = .playing
+        model.snapshot.elapsed = 321
+        model.beginSessionRecord()
+        let id = try XCTUnwrap(model.sessionRecorder?.record.id)
+        let gui = InterfaceLaunch(window: .output, session: model).model()
+        try gui.listenForTerminalCommands()
+        XCTAssertTrue(gui === model)
+        XCTAssertTrue(gui.terminalPort === port)
+        XCTAssertEqual(gui.tab, 2)
+        XCTAssertEqual(gui.state, .playing)
+        XCTAssertEqual(gui.snapshot.elapsed, 321)
+        XCTAssertEqual(gui.selectedUID, "demo")
+        XCTAssertEqual(gui.settings.gainDB, -48)
+        XCTAssertEqual(gui.sessionRecorder?.record.id, id)
+        gui.togglePause()
+        XCTAssertEqual(model.state, .pausing)
+        model.state = .paused
+        let compact = InterfaceLaunch(window: .compact, session: model).model()
+        XCTAssertEqual(CompactClock(model: compact, now: Date()).seconds, 32400 - 321)
+        compact.stop()
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertEqual(model.sessionHistory.records.map(\.id), [id])
+        XCTAssertNil(try store.loadUI())
+    }
+
     func testParseAndRejectUnsafeOrAmbiguousPlans() throws {
         let plan = try TerminalPlan(options + ["--signal", "fullCycle", "--gain", "-48"])
         XCTAssertEqual(plan.program, .fullCycle)

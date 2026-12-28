@@ -60,8 +60,14 @@ Replace the example name with the exact output name printed by `devices`.
 "$cinder" run --device "USB DAC" --minutes 15 --signal pink --gain -45
 ```
 
-The session runs in the foreground. Keep Terminal open and press Control-C to
-stop. Only one process can own the session history. A second run, an ambiguous
+The session runs in the foreground. Press Control-C to stop. From a second
+Terminal window, run `"$cinder" ui` or `"$cinder" compact` to control that same
+session. The original process opens a window with its live clock, output and
+gain. You can pause, resume or stop in either place. Hiding the app or closing
+its windows keeps playback running. When the run ends, its windows close and
+the original command returns.
+
+Only one process can own the session history. A second run, an ambiguous
 output name or a missing device causes an error. No default output is selected.
 
 - Choose 1 to 60,000 minutes. A nine-hour session takes `--minutes 540`.

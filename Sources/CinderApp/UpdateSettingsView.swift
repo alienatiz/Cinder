@@ -8,7 +8,7 @@ struct LaunchUpdateOffer: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onAppear { updates.checkAtLaunch(model.updateChannel) }
+            .onAppear { if !model.terminal { updates.checkAtLaunch(model.updateChannel) } }
             .alert(model.t("Update available"), isPresented: $updates.showingLaunchOffer,
                    presenting: updates.available) { update in
                 if update.archiveSize != nil && model.updateInstaller.supported {

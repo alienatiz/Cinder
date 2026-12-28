@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import CinderCore
 import CinderPlatform
 import CinderStorage
@@ -83,8 +84,19 @@ struct TerminalPlan {
     }
 }
 
+@MainActor struct InterfaceLaunch {
+    let window: TerminalWindow
+    var session: AppModel?
+
+    func model() -> AppModel {
+        let model = session ?? AppModel()
+        model.selectWindow(window)
+        return model
+    }
+}
+
 @main @MainActor enum CinderEntry {
-    static var initialWindow = TerminalWindow.main
+    private(set) static var launch = InterfaceLaunch(window: .main)
 
     static let usage = """
     Cinder ui [quick|music|output|settings|theme]
@@ -95,7 +107,8 @@ struct TerminalPlan {
     Cinder start --device NAME
     Cinder --version
 
-    Run in the foreground. Press Control-C to stop. Choose 1 to 60000 minutes
+    Run in the foreground. Use Cinder ui in another shell to control the same run.
+    Press Control-C to stop. Choose 1 to 60000 minutes
     (at least 60 for fullCycle). The default signal is pink. Music uses the
     built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
     Remove earphones and lower the Mac and DAC volume before playback.
@@ -130,7 +143,7 @@ struct TerminalPlan {
             throw CinderError.audio("A running Cinder instance is not accepting window commands.")
         }
         let owner = try SessionOwner(directory: directory)
-        initialWindow = destination
+        launch = InterfaceLaunch(window: destination)
         withExtendedLifetime(owner) { CinderApp.main() }
     }
 
@@ -175,7 +188,10 @@ struct TerminalPlan {
         let sources = [SIGINT, SIGTERM, SIGHUP].map { number in
             signal(number, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
-            source.setEventHandler { if model.canStop { model.stop() } }
+            source.setEventHandler {
+                if number == SIGHUP && launch.session != nil { return }
+                if model.canStop { model.stop() }
+            }
             source.resume()
             return source
         }
@@ -183,14 +199,45 @@ struct TerminalPlan {
         print(plan.output, plan.program.label, Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()
+        try follow(model)
+    }
+
+    static func follow(_ model: AppModel) throws {
+        var requested: TerminalWindow?
+        model.presentWindow = { requested = $0 == .hide ? nil : $0 }
         var lastState: PlaybackState?
         while model.state.locksSettings {
+            // Enter SwiftUI only after the control port has sent its reply.
+            if let requested {
+                launch = InterfaceLaunch(window: requested, session: model)
+                model.presentWindow = nil
+                signal(SIGPIPE, SIG_IGN)
+                let completion = model.$state.first { !$0.locksSettings }.sink { _ in
+                    // Let the current playback transition finish writing the session record.
+                    DispatchQueue.main.async {
+                        do {
+                            try report(model)
+                            NSApp.terminate(nil)
+                        } catch {
+                            model.shutdown()
+                            FileHandle.standardError.write(Data(("Cinder: " + error.localizedDescription + "\n").utf8))
+                            exit(EXIT_FAILURE)
+                        }
+                    }
+                }
+                withExtendedLifetime(completion) { CinderApp.main() }
+                return
+            }
             if lastState != model.state {
                 print(model.state.rawValue)
                 lastState = model.state
             }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
         }
+        try report(model)
+    }
+
+    private static func report(_ model: AppModel) throws {
         if let error = model.error { throw CinderError.audio(error) }
         print(model.state == .completed ? "completed" : "stopped", Cycle.time(model.snapshot.elapsed))
     }

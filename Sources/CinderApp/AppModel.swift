@@ -228,7 +228,7 @@ import CinderStorage
     @Published var editingTheme = false
     var presentWindow: ((TerminalWindow) throws -> Void)?
     var terminalPort: TerminalPort?
-    private let terminal: Bool
+    let terminal: Bool
     private let audio = PlaybackEngine()
     private let monitor = DeviceMonitor()
     let awake = SleepPrevention()
