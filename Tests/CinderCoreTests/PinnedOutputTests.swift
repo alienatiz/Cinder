@@ -1,5 +1,6 @@
 import XCTest
 import CoreAudio
+import CinderCore
 import CinderDSP
 @testable import CinderPlatform
 @testable import CinderAudio
@@ -21,6 +22,24 @@ final class PinnedOutputTests: XCTestCase {
             XCTAssertGreaterThan(cinder_render(kernel.pointer, &left, &right, 1024), 0)
             XCTAssertEqual(cinder_metrics(kernel.pointer).frames, before + 1024)
         }
+    }
+
+    func testDirectOutputRequiresNativeInterleavedStereo() throws {
+        let plan = try XCTUnwrap(PlaybackRate(device: 384000))
+        let converted = try XCTUnwrap(PlaybackRate(device: 384000, compatibility: true))
+        var format = AudioStreamBasicDescription(mSampleRate: 384000, mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kAudioFormatFlagsNativeFloatPacked, mBytesPerPacket: 8, mFramesPerPacket: 1,
+            mBytesPerFrame: 8, mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0)
+        XCTAssertTrue(StereoDeviceOutput.accepts(format, plan: plan))
+        XCTAssertFalse(StereoDeviceOutput.accepts(format, plan: converted))
+        format.mSampleRate = 48000
+        XCTAssertFalse(StereoDeviceOutput.accepts(format, plan: plan))
+        format.mSampleRate = 384000
+        format.mChannelsPerFrame = 1
+        XCTAssertFalse(StereoDeviceOutput.accepts(format, plan: plan))
+        format.mChannelsPerFrame = 2
+        format.mFormatFlags |= kAudioFormatFlagIsNonInterleaved
+        XCTAssertFalse(StereoDeviceOutput.accepts(format, plan: plan))
     }
 
     func testDeviceCallbackStopsOnAReplacedDeviceOrInvalidLayout() throws {

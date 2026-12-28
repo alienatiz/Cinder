@@ -488,6 +488,7 @@ import CinderStorage
                                                   now: Date(), uptime: ProcessInfo.processInfo.systemUptime)
                 let deadline = ContinuousClock.now + .seconds(checkDuration + 3)
                 while !Task.isCancelled {
+                    if audio.outputBufferInvalid { throw CinderError.deviceChanged }
                     let sample = audio.snapshot()
                     audio.collectDiagnostics(into: &diagnostics)
                     observation?.observe(sample, diagnostics: diagnostics.record.diagnostics)
@@ -714,6 +715,7 @@ import CinderStorage
         updateSessionRecord(snapshot: audio.snapshot(), force: true, markGap: true)
     }
     private func tick() {
+        if audio.outputBufferInvalid { fail(CinderError.deviceChanged); return }
         var value = audio.snapshot()
         if value.paused { value.peakDB = -.infinity; value.rmsDB = -.infinity }
         snapshot = value

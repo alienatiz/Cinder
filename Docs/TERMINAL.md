@@ -263,7 +263,7 @@ its windows close and the original command returns.
 Only one process can own the session history. A second run, an ambiguous
 explicit output name or a disconnected target causes an error.
 If two outputs report the same unique ID, Cinder refuses to use either one,
-even if their names differ. Cinder never falls back to the macOS default output.
+even if their names differ.
 
 - Choose 1 to 60,000 minutes. A nine-hour session takes `--minutes 540`.
 - Use `pink` (default), `band`, `sweep`, `music` or `fullCycle`. A full cycle
@@ -275,5 +275,11 @@ even if their names differ. Cinder never falls back to the macOS default output.
 
 For separate listening and burn-in, choose speakers in macOS Sound settings
 and a USB DAC for Cinder. They must appear as separate outputs. Cinder does
-not change the system default or the DAC sample rate. A device disconnection
-or audio engine reconfiguration can end playback.
+not change the system default or the DAC sample rate.
+
+For native-rate burn-in on a USB DAC with a single stereo Float32 output
+stream and no inputs, Cinder sends audio directly to that device. If it
+disconnects, reconnect it, select the output again and restart the session.
+Reconnecting alone does not resume playback. Other formats, devices with
+inputs and sessions using rate conversion use the audio engine. Stop
+playback before unplugging those devices.

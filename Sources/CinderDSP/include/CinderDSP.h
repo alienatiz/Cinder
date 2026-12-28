@@ -73,5 +73,6 @@ int cinder_device_valid(const CinderDeviceOutput *output);
 OSStatus cinder_device_render(AudioDeviceID device, const AudioTimeStamp *now,
                               const AudioBufferList *input, const AudioTimeStamp *inputTime,
                               AudioBufferList *buffers, const AudioTimeStamp *outputTime, void *context);
+static inline AudioDeviceIOProc cinder_device_proc(void) { return cinder_device_render; }
 #endif
 #endif

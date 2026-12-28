@@ -120,6 +120,8 @@ final class RenderKernel: @unchecked Sendable {
 
 @MainActor public final class PlaybackEngine {
     private var engine: AVAudioEngine?
+    private var direct: StereoDeviceOutput?
+    public var outputBufferInvalid: Bool { direct?.invalidBuffer == true }
     private var pin: PinnedOutput?
     private var suspended = false
     private var source: AVAudioSourceNode?
@@ -130,7 +132,7 @@ final class RenderKernel: @unchecked Sendable {
     /// The stereo source format of the running session, independent of the device's nominal rate.
     public var renderSampleRate: Double? { activePlan?.render }
     private var generation = 0
-    private var preparation: Task<(RenderKernel, PlaybackRate), Error>?
+    private var preparation: Task<RenderKernel, Error>?
     private var streaming: Task<Void, Never>?
     public var musicInterrupted: Bool { kernel.map { cinder_stream_underrun($0.pointer) != 0 } ?? false }
     deinit { streaming?.cancel() }
@@ -178,37 +180,52 @@ final class RenderKernel: @unchecked Sendable {
         shutdown()
         try AudioDevices.validate(device)
         let ticket = generation
-        let candidate = AVAudioEngine()
-        try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
-        let output = candidate.outputNode.outputFormat(forBus: 0)
-        let pin = PinnedOutput(device: device, rate: output.sampleRate, channels: output.channelCount)
-        let deviceRate = output.sampleRate
-        guard PlaybackRate(device: deviceRate) != nil else { throw CinderError.audio("Unsupported device rate") }
+        let deviceRate = AudioDevices.sampleRate(device)
         if let temporary, temporary.device != deviceRate { throw CinderError.deviceChanged }
-        if requiresStereo, output.channelCount < 2 {
-            throw CinderError.audio("This check requires stereo output.")
+        guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility, temporary: temporary) else {
+            throw CinderError.audio("Unsupported device rate")
         }
+        let useDirectOutput = StereoDeviceOutput.supports(device, plan: plan)
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility, temporary: temporary) else {
-                throw CinderError.audio("Unsupported device rate")
-            }
             let result = try prepare(plan.render)
             try Task.checkCancellation()
-            return (result, plan)
+            return result
         }
         preparation = task
         defer { if generation == ticket { preparation = nil } }
-        let (prepared, plan) = try await task.value
+        let prepared = try await task.value
         guard generation == ticket else { throw CancellationError() }
+        try AudioDevices.validate(device)
+        if useDirectOutput {
+            let output = try StereoDeviceOutput(device: device, plan: plan, kernel: prepared)
+            try output.start()
+            direct = output
+        } else {
+            try startEngine(device: device, plan: plan, prepared: prepared, requiresStereo: requiresStereo, ticket: ticket)
+        }
+        streaming = prepared.startStreaming()
+        kernel = prepared
+        activePlan = plan
+    }
+
+    private func startEngine(device: OutputDevice, plan: PlaybackRate, prepared: RenderKernel,
+                             requiresStereo: Bool, ticket: Int) throws {
+        let candidate = AVAudioEngine()
+        try AudioEngineCompatibility.selectOutput(device.id, on: candidate.outputNode)
+        let output = candidate.outputNode.outputFormat(forBus: 0)
+        let pin = PinnedOutput(device: device, rate: plan.device, channels: output.channelCount)
+        if requiresStereo, output.channelCount < 2 {
+            throw CinderError.audio("This check requires stereo output.")
+        }
         try pin.validate(candidate)
         let node = try prepared.connect(to: candidate, plan: plan)
         cinder_block_output(prepared.pointer, 1)
         candidate.prepare()
         try startVerified(candidate, pin: pin, kernel: prepared)
         self.pin = pin
-        streaming = prepared.startStreaming()
-        engine = candidate; source = node; kernel = prepared; activePlan = plan
+        engine = candidate
+        source = node
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == ticket else { return }
@@ -229,6 +246,14 @@ final class RenderKernel: @unchecked Sendable {
     }
 
     public func verifyOutput() {
+        if let direct {
+            do { try direct.validate() }
+            catch {
+                direct.stop()
+                configurationChanged?()
+            }
+            return
+        }
         guard let engine, let pin, let kernel, !pin.remainsValid(on: engine, suspended: suspended) else { return }
         cinder_block_output(kernel.pointer, 1)
         engine.stop()
@@ -244,12 +269,22 @@ final class RenderKernel: @unchecked Sendable {
     }
     public func pause() { if let kernel { cinder_pause(kernel.pointer, 1) } }
     /// Called only after the DSP fade has acknowledged pause.
-    public func suspendAfterPause() { suspended = true; engine?.pause() }
+    public func suspendAfterPause() {
+        suspended = true
+        direct?.stop()
+        engine?.pause()
+    }
     public func resume() throws {
-        guard let kernel, let engine, let pin else { throw CinderError.audio("No paused audio engine.") }
+        guard let kernel else { throw CinderError.audio("No paused audio engine.") }
         _ = cinder_metrics(kernel.pointer) // Discard the peak retained before suspension.
-        cinder_block_output(kernel.pointer, 1)
-        try startVerified(engine, pin: pin, kernel: kernel)
+        if let direct {
+            try direct.start()
+        } else if let engine, let pin {
+            cinder_block_output(kernel.pointer, 1)
+            try startVerified(engine, pin: pin, kernel: kernel)
+        } else {
+            throw CinderError.audio("No paused audio engine.")
+        }
         cinder_pause(kernel.pointer, 0)
         suspended = false
     }
@@ -281,6 +316,8 @@ final class RenderKernel: @unchecked Sendable {
         if let notification { NotificationCenter.default.removeObserver(notification) }
         notification = nil
         suspended = false
+        direct?.stop()
+        direct = nil
         pin = nil
         engine?.stop()
         if let source { engine?.detach(source) }
