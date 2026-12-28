@@ -126,7 +126,9 @@ persistent background service.
 Run `cinder set-dac` to see the connected outputs. Use **↑** and **↓** to move,
 then press **Space** to save the highlighted output. An asterisk marks the
 saved output. Press Return to keep it, or **q** or **Esc** to cancel. If two
-devices have the same name, check their device IDs.
+outputs have the same display name, `cinder devices` shows their device IDs
+in a third column. Match the ID to the `#` number in the `set-dac` menu.
+Use the menu to select one of these outputs. A name alone is ambiguous.
 
 You can also enter a number and press Return. Small terminals and redirected
 input use the numbered prompt. The same controls work in `set-iem`, profile

@@ -280,8 +280,8 @@ struct TerminalPlan {
         case ["update"], ["update", "--check"]:
             try TerminalUpdate.run(checkOnly: args.count == 2)
         case ["devices"]:
-            for device in try AudioDevices.outputs() {
-                print(TerminalPicker.singleLine(device.name), device.connectionLabel, separator: "\t")
+            for row in try TerminalInput.outputLabels(AudioDevices.outputs(), forMenu: false) {
+                print(row)
             }
         default:
             guard args.first == "run" else {

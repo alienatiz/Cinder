@@ -52,21 +52,32 @@ struct TerminalInput {
     }
 
     static func namedOutput(_ name: String, in devices: [OutputDevice]) throws -> OutputDevice {
-        let matches = devices.filter { $0.name == name }
-        guard matches.count == 1, let match = matches.first,
+        let label = TerminalPicker.singleLine(name)
+        let matches = devices.filter { TerminalPicker.singleLine($0.name) == label }
+        guard matches.count == 1, let match = matches.first, match.name == name,
               let device = try savedOutput(in: devices, uid: match.uid) else {
             throw CinderError.audio("Use an exact, unique name from cinder devices or choose from the list with cinder set-dac.")
         }
         return device
     }
 
-    func output(_ devices: [OutputDevice], savedUID: String?) throws -> OutputDevice {
-        guard !devices.isEmpty else { throw CinderError.noDevice }
-        let labels = devices.map { device in
-            let duplicate = devices.filter { $0.name == device.name }.count > 1
-            let prefix = duplicate ? "#\(device.id)  " : ""
-            return "\(prefix)\(device.name)  \(device.connectionLabel)" + (duplicate ? "  \(device.uid)" : "")
+    static func outputLabels(_ devices: [OutputDevice], forMenu: Bool) throws -> [String] {
+        guard !devices.isEmpty else { throw CinderError.audio("No connected audio outputs found.") }
+        let names = devices.map { TerminalPicker.singleLine($0.name) }
+        let groups = Dictionary(grouping: names, by: { $0 })
+        return zip(devices, names).map { device, name in
+            let duplicate = (groups[name]?.count ?? 0) > 1
+            if forMenu {
+                let label = "\(name)  \(device.connectionLabel)"
+                return duplicate ? "#\(device.id)  \(label)  \(TerminalPicker.singleLine(device.uid))" : label
+            }
+            let row = "\(name)\t\(device.connectionLabel)"
+            return duplicate ? "\(row)\t#\(device.id)" : row
         }
+    }
+
+    func output(_ devices: [OutputDevice], savedUID: String?) throws -> OutputDevice {
+        let labels = try Self.outputLabels(devices, forMenu: true)
         let selected = try Self.savedOutput(in: devices, uid: savedUID).flatMap { devices.firstIndex(of: $0) }
         let device = try devices[choice("Output", labels: labels, selected: selected)]
         guard try Self.savedOutput(in: devices, uid: device.uid) != nil else { throw CinderError.deviceChanged }

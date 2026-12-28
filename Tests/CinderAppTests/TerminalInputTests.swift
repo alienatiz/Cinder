@@ -8,6 +8,31 @@ final class TerminalInputTests: XCTestCase {
     private let a = OutputDevice(id: 1, uid: "a", name: "DAC", transport: 0)
     private let b = OutputDevice(id: 2, uid: "b", name: "DAC", transport: 0)
 
+    func testListedOutputsMatchMenuIDsAndKeepUniqueRowsInTwoColumns() throws {
+        let unique = OutputDevice(id: 3, uid: "unique", name: "Speakers", transport: 0)
+        let devices = [a, b, unique]
+        let rows = try TerminalInput.outputLabels(devices, forMenu: false)
+        let menu = try TerminalInput.outputLabels(devices, forMenu: true)
+        XCTAssertEqual(rows[2], "Speakers\t\(unique.connectionLabel)")
+        for i in 0...1 {
+            XCTAssertTrue(rows[i].hasSuffix("\t#\(devices[i].id)"))
+            XCTAssertTrue(menu[i].hasPrefix("#\(devices[i].id)  DAC"))
+        }
+        XCTAssertThrowsError(try TerminalInput.outputLabels([], forMenu: false))
+    }
+
+    func testVisuallyIdenticalOutputsCannotBeSelectedByDisplayName() throws {
+        let first = OutputDevice(id: 10, uid: "one", name: "USB\tDAC", transport: 0)
+        let second = OutputDevice(id: 11, uid: "two", name: "USB DAC", transport: 0)
+        let devices = [first, second]
+        let rows = try TerminalInput.outputLabels(devices, forMenu: false)
+        XCTAssertTrue(rows[0].hasPrefix("USB DAC\t"))
+        XCTAssertTrue(rows[0].hasSuffix("\t#10"))
+        XCTAssertThrowsError(try TerminalInput.namedOutput("USB DAC", in: devices))
+        let input = TerminalInput(read: { "2" }, write: { _ in })
+        XCTAssertEqual(try input.output(devices, savedUID: nil), second)
+    }
+
     func testPromptAndNumberedMenuTitlesCannotBreakTheirRows() throws {
         var text = ""
         let input = TerminalInput(read: { "1" }, write: { text += $0 })
