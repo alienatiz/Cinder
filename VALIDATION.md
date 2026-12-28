@@ -1,5 +1,29 @@
 # Cinder validation status
 
+## Terminal controls and quick setup (WIP), 2026-12-28
+
+Source 1bcad5a, 1.1.0-dev (5.6.0). On macOS 27.3 arm64, Xcode 27.3
+(27C47), SDK 27.3 and Swift 6.4.4, Swift 5 and Swift 6 language modes
+each passed 288 XCTest cases (132 core and 156 app) without compiler
+warnings. All 26 tooling tests passed.
+
+- An isolated process opened main and compact windows for a simulated
+  paused session. Selecting tabs, hiding and reopening preserved the
+  record, control port, 00:05:21 elapsed time, nine-hour plan and −48 dB gain.
+- Quick setup covered missing and duplicate outputs, a changed earphone
+  profile, gain limits, duration, confirmation, a local file, app contention
+  and restoring the prior settings on stop, completion or error.
+- Temporary launchers covered paths with spaces and quotes, command removal,
+  modified files and broken symlinks. The Terminal pane fit the available
+  space in English, Korean and Japanese.
+- In a separate clone, reverting quick setup in reverse order reproduced
+  the exact preceding tree after every step. After removing the idle-app
+  integration, the remaining 19 Terminal tests passed.
+
+These checks used temporary preferences and simulated playback. Test live
+pause, resume, window attachment and audible continuity on a physical DAC,
+and opening Terminal from the distributed app before offering CLI support.
+
 ## Output routing and meter layout on Apple Silicon, 2026-12-28
 
 Source 0e4bcc4, 1.1.0-dev (5.6.0). macOS 27.3 arm64, Xcode 27.3
