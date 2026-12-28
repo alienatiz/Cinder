@@ -8,6 +8,19 @@ macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel M
 compatibility is unverified. Intel stays in beta until the public release of macOS 28,
 when the final Intel build becomes [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy).
 
+## Feedback and next checks
+
+| Priority | What users experienced | What to verify next |
+|---|---|---|
+| Before release | A nine-hour full cycle could not start with four tracks totaling 17:55. The duration cap is gone and the next music stage continues the playlist. | Run nine hours at 384 kHz with the main window closed. Check playlist position, memory, energy, pauses and interruption records across cycles. |
+| Before release | Noise occasionally sounds interrupted even when the timer continues. | Listen on a physical DAC through boost changes, pause and resume, and long runs. Compare listener marks with render timing and silence events. |
+| Before release | The seven built-in arrangements need more variation. | Listen to each full loop, identify repetitive passages and review revisions with listeners. |
+| Before release | Selecting tracks could obscure the player button. | Check the smallest window in three languages, including long filenames, paging and trackpad controls. |
+| Before release | Replacing the app manually made test updates difficult. | Test **Later**, signed **Install Now**, restart and the manual DMG path with a published update. Verify that active playback continues undisturbed. |
+
+See the [playback glossary](GLOSSARY.md) and [release review](Docs/RELEASING.md#public-change-history).
+Keep an item open until its acceptance check has evidence in [validation](VALIDATION.md).
+
 ## Feature scope
 
 The [1.0 scope](Docs/RELEASE-SCOPE.md) draws on official feature descriptions of
@@ -21,25 +34,26 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Plan recovery | Manually continue interrupted sessions and split plans from history after reviewing output and gain |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
 | Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
-| After release | More burn-in signals, longer music queues, media keys, actual automatic updates |
-| Excluded from 1.0 | Streaming/accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
+| Local music | Stream up to 100 tracks during burn-in. The separate listening player has its own queue and gain |
+| After release | More burn-in signals, gapless listening, media keys and unattended updates |
+| Excluded from 1.0 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
 ## Implementation and release validation
 
 | Area | Current state | Remaining before stable release |
 |---|---|---|
-| Build | Local builds: 94 tests in each language mode. GitHub staging at `bc444ab`: 91 tests per mode, downloaded arm64 archive and ad-hoc signature verified | Verify the signed distribution build and installation |
+| Build | Source checks on push and manual staging for macOS | Verify the signed distribution build and installation |
 | OS compatibility | Deployment target macOS 14; Xcode 27 / Swift 6.4 build tools retained | Run on macOS 14, 15, and 26; prioritize oldest/latest OS physical playback, menu/window, settings and sleep/wake checks |
-| Swift 6 | Separate-mode build and 94 tests passed; default remains Swift 5 | Review concurrency/resource lifetimes before deciding on the default mode |
-| Audio | Noise loop boundaries and offline source-node/mixer checks passed | Continuous real-device output, jack/USB/Bluetooth, device changes/disconnection |
-| Music | Revision 5 arrangements, dynamics, and instrumentation; loop/conversion checks passed | Listening evaluation and further arrangement refinement |
+| Swift 6 | Swift 5 mode with complete concurrency diagnostics and a separate Swift 6 check | Review concurrency and resource lifetimes before changing the default |
+| Audio | Continuous noise generation and offline source-node checks | Listen on wired, USB and Bluetooth outputs. Test switches and disconnections |
+| Music | Offline tests cover playlist continuation, file loss and preset conversion | Measure streaming on a physical DAC and review the seven arrangements |
 | UI/settings | Four main areas, pagination, offline help, playback shortcuts, Quick Play Lite implemented | Menu popup use, three languages, themes, minimum window, VoiceOver, errors, upgrades |
 | Scheduling | One-time/repeating schedules and presets implemented | Time zones, DST, wake from sleep, cancellation on quit |
 | Long sessions | Continuous/split 40-hour plans and custom duration; simulated transitions/rests passed | 1/8/40-hour playback, device output after rests, CPU/memory/energy, repeated cancellation |
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
-| Update channel | Settings checks public GitHub releases for the chosen channel and processor | Verify signed in-app installation and manual upgrades from published packages on supported systems |
+| Update channel | Launch check, deferral, manual download and user-approved installation with a signed feed | Verify upgrades on supported systems. Widget builds use the manual path |
 
 Automated signal tests do not establish listening quality on physical outputs.
 Real-device noise continuity and all seven arrangements remain open release items.

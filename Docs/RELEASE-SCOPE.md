@@ -45,7 +45,7 @@ distribution validation.
 | A7. Music and basic signals | Pink-like, Band-limited, sweep, external music, seven built-in tracks | Keep current signals/tracks. Revision 5 adds development/dynamics/instrumentation; listening and loop-quality evaluation remain open. Explain external music limits/processing and test read failure/cancellation. Defer new genres/signals |
 | A8. Scheduling, rests, and sleep | One-time/repeating schedules and split rests; simulated-time checks passed | Check real rest/resume, sleep/wake, time zones, and late cancellation. Restore history only on relaunch, without autoplay or reactivating schedules. Explain that continued execution requires the app to remain running |
 | A9. Settings, accessibility, and help | Three languages, persistence, music inspection, themes, offline help, playback shortcuts; full UI checks open | Keep core controls visible at minimum size. Check keyboard/VoiceOver/contrast/errors, settings upgrades, and corrupt files. Explain offline core features, supported formats, minimum OS, and support routes |
-| A10. Installation and distribution | Local ad-hoc app; Dev/Stable preference only | Developer ID signing/notarization; fresh install, overwrite, settings retention, relocation. Provide a manual route to approved releases and notes. Do not imply channel selection has replaced the app |
+| A10. Installation and distribution | Release checks, deferral, verified DMG and user-approved installation with a signed feed | Developer ID signing/notarization; fresh install, overwrite, settings retention, relocation. Provide a manual route to approved releases and notes. Do not imply channel selection has replaced the app |
 
 Long-session validation includes 1/8/40-hour playback and resume after split rests.
 Measure CPU, memory, energy, and resource recovery after repeated preparation and
@@ -110,7 +110,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | White/Brown signals and custom cycles | Validate continuity of current signals first. More noise types do not imply stronger effects |
 | Gapless queues and ReplayGain | Need separate transition and loudness policies for the listening player |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
-| Automatic installation and restart | Settings checks GitHub and downloads a verified DMG on request. Automatic replacement requires distribution signing and an upgrade policy |
+| Unattended installation | Keep installation under user control. Protect playback and pending schedules, and retain manual upgrades for widget builds |
 | Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The compiler is already 6.4; this is unrelated to Dev/Stable |
 
 ## D. Excluded from 1.0

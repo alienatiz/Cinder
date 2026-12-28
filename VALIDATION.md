@@ -1,9 +1,23 @@
-# 1.0.0-dev validation status
+# Cinder validation status
 
-Evidence includes the **2026-10-07** experimental Intel and arm64 package checks,
-the **2026-10-03** deployment compatibility build, and
-**2026-09-25** local/GitHub automated checks and local app inspection.
-Stable distribution and full device validation remain in progress.
+## Local playlist streaming on Apple Silicon, 2026-12-28
+
+Source `db426bd`, 1.0.0-dev (5.5.0). macOS 27.3 arm64, Xcode 27.3 (27C47),
+macOS SDK 27.3 and Swift 6.4.4. Both the default Swift 5 mode and the Swift 6
+check passed 253 XCTest cases each (128 core and 125 app) without compiler warnings.
+
+- The start check accepted a nine-hour full cycle with four 96 kHz tracks
+  totaling 17:55 and a 384 kHz output plan.
+- Offline rendering covered a 604-second mono file, 96 kHz stereo FLAC
+  converted to 384 kHz, a playlist wrap and a seek to the second music stage.
+  The first 10,000 rendered frames matched the expected playlist position.
+- Removing a temporary file stopped the stream on the next read without
+  counting missing frames. A 100-track library retained selection and file
+  metadata when moving a track across a page boundary.
+
+The nine-hour case checked start eligibility. Physical playback, long-run
+memory and energy, and listening tests for all seven arrangements remain open.
+This source check produced no distribution package.
 
 ## Experimental Intel package and arm64 regression - 2026-10-07
 
