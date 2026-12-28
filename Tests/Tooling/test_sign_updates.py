@@ -5,6 +5,7 @@ import plistlib
 import tempfile
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +15,26 @@ spec.loader.exec_module(tool)
 
 
 class SigningTests(unittest.TestCase):
+    def check_feed(self, archive, identity, sha, tag):
+        # Exercise release validation and XML generation without a signing key.
+        with patch.object(tool.subprocess, 'check_output', return_value='zip-signature\n'), \
+                patch.object(tool.subprocess, 'run') as command, patch('builtins.print'):
+            command.return_value.returncode = 0
+            tool.sign(archive, identity, sha)
+
+        sparkle = '{http://www.andymatuschak.org/xml-namespaces/sparkle}'
+        channel = ET.parse(archive.with_suffix('.xml')).find('channel')
+        self.assertEqual(channel.findtext(sparkle + 'bundleIdentifier'), identity['BUNDLE_ID'])
+        item, = channel.findall('item')
+        self.assertEqual(item.findtext(sparkle + 'version'), identity['BUILD_VERSION'])
+        self.assertEqual(item.findtext(sparkle + 'shortVersionString'), identity['PUBLIC_VERSION'])
+        self.assertEqual(item.findtext(sparkle + 'minimumSystemVersion'), identity['MINIMUM_MACOS'])
+        enclosure, = item.findall('enclosure')
+        base = 'https://github.com/alienatiz/Cinder/releases/download'
+        self.assertEqual(enclosure.get('url'), f'{base}/{tag}/{archive.name}')
+        self.assertEqual(enclosure.get('length'), str(archive.stat().st_size))
+        self.assertEqual(enclosure.get(sparkle + 'edSignature'), 'zip-signature')
+
     @patch.object(tool.subprocess, 'run')
     def test_stable_bundle_uses_unsuffixed_name_and_the_same_identity(self, ancestry):
         ancestry.return_value.returncode = 0
@@ -31,7 +52,7 @@ class SigningTests(unittest.TestCase):
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
             file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-            self.assertEqual(tool.checked_tag(file, identity, sha), '1.1.0')
+            self.check_feed(file, identity, sha, '1.1.0')
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
                 with self.assertRaises(ValueError):
                     tool.checked_tag(file, dict(identity, **invalid), sha)
@@ -65,7 +86,7 @@ class SigningTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'ZIP metadata'):
                         tool.checked_tag(file, identity, sha)
                 write_package(info)
-                self.assertEqual(tool.checked_tag(file, identity, sha), tag)
+                self.check_feed(file, identity, sha, tag)
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):
                         tool.checked_tag(file, dict(identity, **{key: '9.0.0'}), sha)

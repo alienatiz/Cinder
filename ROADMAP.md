@@ -21,7 +21,7 @@ when the final Intel build becomes [Intel Legacy](Docs/RELEASING.md#intel-beta-a
 | Before release | Noise occasionally sounds interrupted even when the timer continues. | Listen on a physical DAC through boost changes, pause and resume, and long runs. Compare listener marks with render timing and silence events. |
 | Before release | The seven built-in arrangements need more variation. | Listen to each full loop, identify repetitive passages and review revisions with listeners. |
 | Before release | Selecting tracks could obscure the player button. | Check the smallest window in three languages, including long filenames, paging and trackpad controls. |
-| Before release | Replacing the app manually made test updates difficult. | Test **Later**, signed **Install Now**, restart and the manual DMG path with a published update. Verify that active playback continues undisturbed. |
+| Before release | [Simulated updates](VALIDATION.md#update-compatibility-before-110-beta0-2026-12-29) covered the move to version-only tags through `1.1.0-beta0`. | Repeat the [upgrade checks](Docs/RELEASING.md#release-tags) with published packages. Verify **Later**, signed **Install Now**, restart, saved preferences and manual DMG installation. Confirm playback continues undisturbed. |
 
 See the [playback glossary](GLOSSARY.md) and [release review](Docs/RELEASING.md#public-change-history).
 Keep an item open until its acceptance check has evidence in [validation](VALIDATION.md).

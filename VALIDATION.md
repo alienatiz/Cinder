@@ -1,5 +1,24 @@
 # Cinder validation status
 
+## Update compatibility before 1.1.0-beta0, 2026-12-29
+
+On macOS 27.3 arm64 with Swift 6.4.4 and SDK 27.3, the published 5.5.1
+and first beta ZIPs and XML feeds matched GitHub's SHA-256 digests for both
+architectures. All eight signatures verified with the public key in the apps.
+Sparkle 2.11.1 ordered the bundle versions from `5.5.1` through `101.0.0`,
+`101.0.1`, `101.0.2` and `101.0.99`.
+
+The release lookup code from `11a24de` and `1fedf8a` selected `1.1.0-beta0`
+even with later versions in the simulated GitHub listing. With the release
+policy at `e5b8495`, both architectures found `1.1.0-beta1` from `1.1.0-beta0`.
+On Stable, only Apple Silicon found `1.1.0` from either numbered beta.
+The launch and install handlers offered each update once, allowed deferral
+and blocked busy or duplicate requests with a simulated installer.
+
+These checks used generated feeds with a mock signer for future versions.
+Installing the published updates, relaunching, retaining settings and testing
+on physical Intel hardware remain open.
+
 ## USB DAC and CLI sessions, 2026-12-29
 
 Source `7f45fc1` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4.
