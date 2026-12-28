@@ -6,6 +6,40 @@ import CinderStorage
 @testable import CinderApp
 
 final class ThemeSwitchTests: XCTestCase {
+    @MainActor func testCustomColorsRemainSelectableAfterSwitchingAndRelaunching() throws {
+        let app = NSApplication.shared
+        let original = app.appearance
+        defer { app.appearance = original }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = SettingsStore(directory: directory)
+        let first = AppModel(storage: store, terminal: true)
+        first.chooseTheme("cinder-light")
+        first.editColor("#335577")
+        first.persistTheme()
+        first.shutdown()
+
+        let second = AppModel(storage: store, terminal: true)
+        XCTAssertEqual(second.themeState.choice, "custom")
+        second.chooseTheme("high-contrast")
+        XCTAssertEqual(second.customTheme?.id, "high-contrast")
+        second.chooseTheme("system")
+        XCTAssertNil(second.customTheme)
+        second.persistTheme()
+        second.shutdown()
+
+        let restored = AppModel(storage: store, terminal: true)
+        defer { restored.shutdown() }
+        XCTAssertNil(restored.customTheme)
+        restored.chooseTheme("custom")
+        XCTAssertEqual(restored.themeState.choice, "custom")
+        XCTAssertEqual(restored.customTheme?.colors["accent"], "#335577")
+        restored.editColor("#123456")
+        restored.chooseTheme("cinder-dark")
+        restored.chooseTheme("custom")
+        XCTAssertEqual(restored.customTheme?.colors["accent"], "#123456")
+    }
+
     @MainActor func testSystemAccentsAndExportMatchBothAppearancesWithoutRecoloringCustomThemes() throws {
         let app = NSApplication.shared
         let original = app.appearance

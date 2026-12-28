@@ -111,7 +111,7 @@ struct SettingsView: View {
                     Text(model.t("Light")).tag("light")
                     Text(model.t("Dark")).tag("dark")
                     ForEach(model.themes) { theme in Text(theme.name).tag(theme.id) }
-                    if model.themeState.choice == "custom" { Text(model.t("Custom")).tag("custom") }
+                    if model.themeState.customPalette != nil { Text(model.t("Custom")).tag("custom") }
                 }
                 Button(model.t("Theme Editor")) { model.editingTheme = true }
                 Divider()

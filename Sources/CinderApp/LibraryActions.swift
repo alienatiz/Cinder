@@ -7,7 +7,16 @@ import CinderAudio
 import CinderPlatform
 import CryptoKit
 
-struct ThemeState: Codable { var choice: String; var theme: ThemeDocument?; var audiophile: Bool }
+struct ThemeState: Codable {
+    var choice: String
+    var theme: ThemeDocument?
+    var audiophile: Bool
+    var inactiveCustomTheme: ThemeDocument?
+
+    var customPalette: ThemeDocument? {
+        choice == "custom" ? theme : inactiveCustomTheme
+    }
+}
 
 extension AppModel {
     func openJSON(yaml: Bool = false) -> URL? {
@@ -142,6 +151,7 @@ extension AppModel {
             do {
                 var saved = try Documents.read(ThemeState.self, at: file)
                 try saved.theme?.validate()
+                try saved.inactiveCustomTheme?.validate()
                 if saved.theme == nil { saved.choice = appearance }
                 themeState = saved
             } catch { self.error = error.localizedDescription }
@@ -181,7 +191,7 @@ extension AppModel {
     }
     func chooseTheme(_ choice: String) {
         guard choice != themeState.choice else { return }
-        let theme = themes.first { $0.id == choice }
+        let theme = choice == "custom" ? themeState.customPalette : themes.first { $0.id == choice }
         guard theme != nil || ["system", "light", "dark"].contains(choice) else { return }
         applyTheme(theme, choice: choice)
     }
@@ -190,7 +200,8 @@ extension AppModel {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) {
-            themeState = ThemeState(choice: choice, theme: theme, audiophile: audiophile)
+            themeState = ThemeState(choice: choice, theme: theme, audiophile: audiophile,
+                                    inactiveCustomTheme: choice == "custom" ? nil : themeState.customPalette)
             if previousAppearance != appearance {
                 applyNativeAppearance()
                 saveUI()

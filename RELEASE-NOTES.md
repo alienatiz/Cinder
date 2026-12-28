@@ -81,6 +81,7 @@ default of 0 dB remains 0 dB.
 
 - **Switch themes without moving the controls.** Buttons keep their size across themes. Peak/RMS bars, needles and the spectrum share the same height in Quick Play and Output, so the gain controls stay in place.
 - **Choose a theme.** System, Light and Dark use blue for the progress ring, playback buttons, Peak/RMS meters and spectrum. Cinder Light and Cinder Dark keep their orange accents.
+- **Return to Custom.** Switching to another theme keeps your last edited or imported colors available in Language & Appearance, even after you reopen Cinder.
 
 - **Drag to select.** On macOS 26 or later, the main tabs, session plan, band boost and Peak/RMS or spectrum selector share a Liquid Glass control. Release over an option to select it, or outside the control to cancel. Moving across several bands leaves the sound unchanged until you release. The selected band keeps its boost level.
 - **Read the selected option.** A light gray capsule marks the selection. Higher contrast adds an underline. The controls respect Reduce Motion and Reduce Transparency. Earlier versions of macOS use standard segmented controls.
