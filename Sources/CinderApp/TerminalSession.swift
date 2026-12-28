@@ -144,6 +144,7 @@ struct TerminalPlan {
         \(prefix)devices
         \(prefix)set-dac [NAME] (save the Cinder output while idle)
         \(prefix)set-iem [NAME] (select saved earphones and review linked gain)
+        \(prefix)iem list | iem add [NAME] (manage earphone profiles)
         \(prefix)update [--check] (\(update))
         \(prefix)quickset (choose output, gain, signal, music and duration)
         \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
@@ -239,6 +240,8 @@ struct TerminalPlan {
             try setDAC(Array(args.dropFirst()))
         case let args where args.first == "set-iem":
             try setIEM(Array(args.dropFirst()))
+        case let args where args.first == "iem":
+            try manageIEM(Array(args.dropFirst()))
         case ["update"], ["update", "--check"]:
             try TerminalUpdate.run(checkOnly: args.count == 2)
         case ["devices"]:

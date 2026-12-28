@@ -5,14 +5,40 @@ import CinderStorage
 
 enum TerminalEarphones: Codable, Equatable, Sendable {
     case list
+    case add(Fields)
     case select(UUID, String)
     case apply(Review)
 
-    struct Choice: Codable {
+    struct Fields: Codable, Equatable, Sendable {
+        let name: String
+        let minutes: Int
+        let limit: Double?
+    }
+
+    struct Choice: Codable, Equatable, Sendable {
         let id: UUID
         let name: String
         let selected: Bool
-        let linked: Bool
+        let minutes: Int
+        let limit: Double?
+        let seconds: Double
+        let presetID: String?
+
+        init(_ profile: EarphoneProfile, selectedID: UUID?) {
+            id = profile.id
+            name = profile.name
+            selected = id == selectedID
+            minutes = profile.targetMinutes
+            limit = profile.maximumGainDB
+            seconds = profile.signalSeconds
+            presetID = profile.gainPresetID
+        }
+
+        var description: String {
+            let target = Cycle.time(Double(minutes * 60))
+            let gain = limit.map { "  Max \(GainPolicy.display($0))" } ?? ""
+            return "\(name)  \(Cycle.time(seconds)) / \(target)\(gain)" + (presetID == nil ? "" : "  [preset]")
+        }
     }
 
     struct Review: Codable, Equatable, Sendable {
@@ -44,14 +70,31 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         var history = try model?.sessionHistory ?? file.load()
         let library = history.earphones ?? EarphoneLibrary()
 
+        func persist(_ edit: (inout EarphoneLibrary) throws -> Void) throws {
+            if let model {
+                try model.changeEarphones(waitForSave: true, edit)
+            } else {
+                var updated = library
+                try edit(&updated)
+                history.earphones = updated
+                try file.save(history)
+            }
+        }
+
         // Rebuild the offer from the owner's current settings, including after a prompt.
         let id: UUID
         let name: String
         switch self {
         case .list:
             return try Self.encode(library.profiles.map {
-                Choice(id: $0.id, name: $0.name, selected: $0.id == library.selectedID, linked: $0.gainPresetID != nil)
+                Choice($0, selectedID: library.selectedID)
             })
+        case .add(let fields):
+            let settings = try model?.settings ?? store.load()
+            var profile = EarphoneProfile(name: fields.name, targetMinutes: fields.minutes, settings: settings)
+            profile.maximumGainDB = fields.limit
+            try persist { try $0.save(profile) }
+            return "Selected  \(profile.name)"
         case .select(let selected, let label): (id, name) = (selected, label)
         case .apply(let review): (id, name) = (review.id, review.name)
         }
@@ -85,28 +128,28 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             return GainPolicy.display(gain)
         }
 
-        if let model {
-            try model.selectEarphoneAndWait(id)
-        } else {
-            history.earphones?.selectedID = id
-            try file.save(history)
-        }
+        try persist { $0.selectedID = id }
         return try Self.encode(review)
     }
 }
 
 extension CinderEntry {
+    static func earphoneRequest(_ request: TerminalEarphones, store: SettingsStore,
+                                outputs: () throws -> [OutputDevice]) throws -> String {
+        try preferenceRequest(request.request, store: store) {
+            try request.perform(store: store, outputs: outputs)
+        }
+    }
+
     static func setIEM(_ args: [String], input: TerminalInput = TerminalInput(),
                        store: SettingsStore = SettingsStore(),
                        outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
         guard args.count <= 1, args.first != "" else { throw CinderError.audio("Usage: cinder set-iem [NAME]") }
         func send(_ request: TerminalEarphones) throws -> String {
-            try preferenceRequest(request.request, store: store) {
-                try request.perform(store: store, outputs: outputs)
-            }
+            try earphoneRequest(request, store: store, outputs: outputs)
         }
         let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
-        guard !profiles.isEmpty else { throw CinderError.audio("Create an earphone profile in Cinder first.") }
+        guard !profiles.isEmpty else { throw CinderError.audio("Create a profile with cinder iem add first.") }
         let profile: TerminalEarphones.Choice
         if let name = args.first {
             guard let match = profiles.first(where: { $0.name == name }) else {
@@ -122,7 +165,7 @@ extension CinderEntry {
         let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(result.utf8))
         input.write("Earphones  \(review.name)  App gain  \(GainPolicy.display(review.current))\n")
         guard let preset = review.preset else {
-            if profile.linked { input.write("Linked gain preset unavailable.\n") }
+            if profile.presetID != nil { input.write("Linked gain preset unavailable.\n") }
             return
         }
         guard let output = review.output else {

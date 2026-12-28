@@ -179,6 +179,7 @@ window controls. The instructions below cover the app edition.
 | `cinder cli` | Open the interactive prompt. |
 | `cinder devices` | List available audio outputs and connection types. |
 | `cinder set-dac [NAME]` | Save Cinder’s output by name or choose it by number. The macOS output and DAC sample rate stay the same. |
+| `cinder iem add [NAME]` | Create and select a profile with a target time and optional gain limit. Use `cinder iem list` to see totals. |
 | `cinder set-iem [NAME]` | Select a saved earphone profile. Review the output and gain before applying its linked preset. |
 | `cinder update [--check]` | Check the selected release channel. Use `--check` for lookup only, or confirm installation when idle. |
 | `cinder quickset` | Choose an output, gain, signal, track if needed, and duration. Review the summary before starting. |

@@ -17,8 +17,8 @@ local installation options for Apple Silicon.
   no windows or app installer. `update` checks app releases only. Use a
   new CLI package to upgrade after your session ends.
 
-Both editions use the same local settings and history. Create earphone
-profiles in the app before using `set-iem`. Only one process can own playback.
+Both editions share local settings and history. You can manage earphone
+profiles in either edition. Only one process can own playback.
 
 For the app edition, run these commands from the project directory or
 replace the path with the location of your build.
@@ -121,11 +121,22 @@ It leaves the macOS default output and DAC sample rate unchanged. Wait for
 playback, output checks and scheduled sessions to finish before changing
 the output. Selecting a device never starts playback.
 
+## Manage earphone profiles
+
+Wait until Cinder is idle. These commands also work in the CLI-only edition.
+
+- `cinder iem add` asks for a name, a target in minutes or H:MM and an optional
+  maximum app gain from −60 to 0 dB. You can pass the name directly, as in
+  `cinder iem add "My IEM"`. Press Return twice to use 40 hours and no profile
+  limit. The new profile captures the current setup and becomes the default for
+  `quickset` and `run`. The target tracks progress across sessions.
+- `cinder iem list` shows the accumulated signal time, target and any gain limit.
+  An asterisk marks the selected profile. Enter `q` at a prompt to cancel.
+
 ## Choose an earphone profile
 
 Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved
-profile by number. Create profiles in the app first. Wait until Cinder is
-idle. The selection is saved immediately. It keeps the current output and
+profile by number. The selection is saved immediately. It keeps the current output and
 plan, and the profile’s gain limit takes effect.
 
 If the profile has a linked gain preset and the output is connected, review

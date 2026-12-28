@@ -46,8 +46,8 @@ extension AppModel {
                                       otherProfileIDs: others.map(\.id))
     }
 
-    private func changeEarphones(saving presets: GainPresetLibrary? = nil, waitForSave: Bool = false,
-                                 _ edit: (inout EarphoneLibrary) throws -> Void) throws {
+    func changeEarphones(saving presets: GainPresetLibrary? = nil, waitForSave: Bool = false,
+                         _ edit: (inout EarphoneLibrary) throws -> Void) throws {
         guard canChangeEarphones else { throw CinderError.audio("Earphone profiles are unavailable right now.") }
         let previousID = earphones.selectedID
         var library = earphones
@@ -80,10 +80,6 @@ extension AppModel {
         }
         enforceEarphoneGain()
         widgetPublisher?.changed(self)
-    }
-
-    func selectEarphoneAndWait(_ id: UUID) throws {
-        try changeEarphones(waitForSave: true) { $0.selectedID = id }
     }
 
     @discardableResult
