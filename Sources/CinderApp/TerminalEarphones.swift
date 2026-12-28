@@ -7,6 +7,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
     case list
     case add(Fields)
     case edit(Choice, Fields)
+    case delete(Choice)
     case select(UUID, String)
     case apply(Review)
 
@@ -114,6 +115,10 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
                 $0.selectedID = library.selectedID
             }
             return "Updated  \(profile.name)"
+        case .delete(let choice):
+            let profile = try current(choice)
+            try persist { $0.remove(profile.id) }
+            return "Deleted  \(profile.name)"
         case .select(let selected, let label): (id, name) = (selected, label)
         case .apply(let review): (id, name) = (review.id, review.name)
         }

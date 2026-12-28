@@ -93,6 +93,50 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(try history.load(), before)
     }
 
+    @MainActor func testDeleteRequiresConsentAndRetainsRecordsAndPresets() throws {
+        try manage(["add", "A"], ["", ""])
+        try manage(["add", "B"], ["", ""])
+        let presets = GainPresetStore(directory: store.directory)
+        let gain = GainPreset(name: "Travel", gainDB: -46)
+        try presets.save(GainPresetLibrary().adding(gain))
+        var saved = try history.load()
+        var profile = try XCTUnwrap(saved.earphones?.selected)
+        profile.gainPresetID = gain.id
+        try saved.earphones?.save(profile)
+        saved.upsert(SessionRecord(startedAt: Date(), outputName: "DAC", settings: SessionSettings(), earphone: profile))
+        _ = saved.recoverInterrupted()
+        try history.save(saved)
+        let before = try history.load()
+        for replies in [[], [""], ["n"], ["q"], ["maybe"]] {
+            XCTAssertThrowsError(try manage(["delete", "B"], replies))
+            XCTAssertEqual(try history.load(), before)
+        }
+        try manage(["delete"], ["1", "y"])
+        XCTAssertEqual(try history.load().earphones?.selected?.id, profile.id)
+        try manage(["delete", "B"], ["yes"])
+        let after = try history.load()
+        XCTAssertNil(after.earphones?.selectedID)
+        XCTAssertEqual(after.earphones?.profiles, [])
+        XCTAssertEqual(after.records, before.records)
+        XCTAssertEqual(try presets.load().presets, [gain])
+    }
+
+    @MainActor func testOwnerRejectsStaleDeleteAndPlaybackDuringConfirmation() throws {
+        try manage(["add", "B90"], ["", ""])
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let profile = try XCTUnwrap(model.activeEarphone)
+        let request = TerminalEarphones.delete(.init(profile, selectedID: profile.id))
+        let command = try TerminalControl(request.request)
+        model.state = .playing
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertEqual(model.state, .playing)
+        model.state = .idle
+        try model.saveEarphone(id: profile.id, name: "Renamed", targetMinutes: 90, captureSetup: false)
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertEqual(model.activeEarphone?.name, "Renamed")
+    }
+
     @MainActor func testOwnerPersistsOnlyWhenIdle() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

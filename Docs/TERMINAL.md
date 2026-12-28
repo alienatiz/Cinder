@@ -136,6 +136,9 @@ Wait until Cinder is idle. These commands also work in the CLI-only edition.
   change the gain limit. Omit the name to pick from a list. Return keeps a
   field unchanged. Type `none` to clear the limit. Editing preserves the
   selection, signal time, saved setup, check result and preset link.
+- `cinder iem delete [NAME]` shows the profile and total before asking for
+  confirmation. Only `y` or `yes` removes it. Session records and gain presets
+  stay on this Mac. Deleting the selected profile clears the selection.
 
 ## Choose an earphone profile
 

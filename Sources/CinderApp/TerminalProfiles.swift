@@ -8,9 +8,9 @@ extension CinderEntry {
                           store: SettingsStore = SettingsStore(),
                           outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
         let action = args.first ?? "list"
-        guard args.count <= 2, ["list", "add", "edit"].contains(action),
+        guard args.count <= 2, ["list", "add", "edit", "delete"].contains(action),
               action != "list" || args.count <= 1 else {
-            throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME]")
+            throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME] | delete [NAME]")
         }
         func send(_ request: TerminalEarphones) throws -> String {
             try earphoneRequest(request, store: store, outputs: outputs)
@@ -30,6 +30,13 @@ extension CinderEntry {
             return
         }
         let profile = try input.earphone(profiles, name: name)
+        if action == "delete" {
+            input.write(profile.description + "\nSession history and gain presets will be kept.\n")
+            let answer = try input.ask("Delete this profile, target and total? [y/N]")
+            guard ["y", "yes"].contains(answer.lowercased()) else { throw CancellationError() }
+            input.write(try send(.delete(profile)) + "\n")
+            return
+        }
         let label = try input.ask("Earphone name [\(profile.name)]")
         let fields = try input.profileFields(name: label.isEmpty ? profile.name : label, previous: profile)
         input.write(try send(.edit(profile, fields)) + "\n")
