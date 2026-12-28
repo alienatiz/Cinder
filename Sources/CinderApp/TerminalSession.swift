@@ -111,6 +111,19 @@ struct TerminalPlan {
     }
 }
 
+@MainActor final class TerminalHandoff {
+    private(set) var window: TerminalWindow?
+
+    func request(_ destination: TerminalWindow) {
+        // The terminal can close as soon as the client receives the window reply.
+        window = destination == .hide ? nil : destination
+    }
+
+    func shouldStop(on signal: Int32) -> Bool {
+        signal != SIGHUP || window == nil
+    }
+}
+
 @MainActor struct InterfaceLaunch {
     let window: TerminalWindow
     var session: AppModel?
@@ -323,12 +336,12 @@ struct TerminalPlan {
         defer { model.shutdown() }
         try configure(model)
         try model.listenForTerminalCommands()
+        let handoff = TerminalHandoff()
         let sources = [SIGINT, SIGTERM, SIGHUP].map { number in
             let previous = signal(number, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
             source.setEventHandler {
-                if number == SIGHUP && launch.session != nil { return }
-                if model.canStop { model.stop() }
+                if handoff.shouldStop(on: number), model.canStop { model.stop() }
             }
             source.resume()
             return (number, source, previous)
@@ -344,19 +357,18 @@ struct TerminalPlan {
               Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()
-        try follow(model)
+        try follow(model, handoff: handoff)
     }
 
-    static func follow(_ model: AppModel) throws {
+    private static func follow(_ model: AppModel, handoff: TerminalHandoff) throws {
         #if !CINDER_CLI_ONLY
-        var requested: TerminalWindow?
-        model.presentWindow = { requested = $0 == .hide ? nil : $0 }
+        model.presentWindow = handoff.request
         #endif
         var lastState: PlaybackState?
         while model.state.locksSettings {
             #if !CINDER_CLI_ONLY
             // Enter SwiftUI only after the control port has sent its reply.
-            if let requested {
+            if let requested = handoff.window {
                 launch = InterfaceLaunch(window: requested, session: model)
                 model.presentWindow = nil
                 signal(SIGPIPE, SIG_IGN)

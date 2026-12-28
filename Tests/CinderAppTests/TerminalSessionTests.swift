@@ -18,6 +18,25 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertNoThrow(try SessionOwner(directory: dir))
     }
 
+    @MainActor func testWindowReplyProtectsForegroundRunBeforeTheGUIOpens() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let handoff = TerminalHandoff()
+        model.presentWindow = handoff.request
+        XCTAssertTrue(handoff.shouldStop(on: SIGHUP))
+        for destination in [TerminalWindow.main, .compact, .output] {
+            XCTAssertEqual(try model.controlBurnIn(.window(destination)), destination.rawValue)
+            XCTAssertEqual(handoff.window, destination)
+            XCTAssertFalse(handoff.shouldStop(on: SIGHUP))
+            XCTAssertTrue(handoff.shouldStop(on: SIGINT))
+            XCTAssertTrue(handoff.shouldStop(on: SIGTERM))
+        }
+        _ = try model.controlBurnIn(.window(.hide))
+        XCTAssertTrue(handoff.shouldStop(on: SIGHUP))
+        XCTAssertTrue(TerminalHandoff().shouldStop(on: SIGHUP))
+    }
+
     @MainActor func testAttachingWindowsKeepsTheForegroundSessionAndControls() throws {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store, terminal: true)

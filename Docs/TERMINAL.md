@@ -252,10 +252,13 @@ For a single run on a different device, pass its exact, unique name from
 
 The session runs in the foreground. Press Control-C to stop. From a second
 Terminal window, run `"$cinder" ui` or `"$cinder" compact` to control that same
-session. The original process opens a window with its live clock, output and
-gain. You can pause, resume or stop in either place. Hiding the app or closing
-its windows keeps playback running. When the run ends, its windows close and
-the original command returns.
+session. Once `ui` or `compact` succeeds, closing the original terminal
+keeps playback running, even while the window opens. Without a window
+request, closing the controlling terminal stops the foreground run.
+
+You can pause, resume or stop from either window or another shell. Hiding
+the app or closing its windows keeps playback running. When the run ends,
+its windows close and the original command returns.
 
 Only one process can own the session history. A second run, an ambiguous
 explicit output name or a disconnected target causes an error.
