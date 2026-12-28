@@ -38,21 +38,7 @@ import CinderCore
             VStack(spacing: 8) {
                 if fullCycle {
                     Text(model.stageName(step)).font(.title2.weight(.semibold))
-                    Text("\(step + 1)/6")
-                        .help("\(model.t("Cycle")) \(Int(position / 3600) + 1)")
-                        .accessibilityHint(Text("\(model.t("Cycle")) \(Int(position / 3600) + 1)"))
-                        .foregroundStyle(.secondary).monospacedDigit()
-                    HStack(spacing: 5) {
-                        ForEach(Cycle.seconds.indices, id: \.self) { index in
-                            let description = model.stageName(index) + " " + Cycle.time(Double(Cycle.seconds[index]))
-                            Capsule().fill(index == step ? accent : Color.secondary.opacity(0.25))
-                                .frame(height: index == step ? 8 : 4)
-                                .frame(height: 18).contentShape(Rectangle())
-                                .help(description)
-                                .accessibilityElement().accessibilityLabel(description)
-                                .accessibilityAddTraits(index == step ? .isSelected : [])
-                        }
-                    }
+                    CycleStageButton(model: model, step: step, cycle: Int(position / 3600) + 1, accent: accent)
                 } else {
                     Text(model.t(model.settings.selectedProgram.label)).font(.title2.weight(.semibold))
                 }
@@ -86,6 +72,61 @@ import CinderCore
             Text(model.t(name)).font(.callout).foregroundStyle(.secondary)
             Text(value).font(.headline.monospacedDigit())
         }.frame(maxWidth: .infinity).accessibilityElement(children: .combine)
+    }
+}
+
+@MainActor struct CycleStageButton: View {
+    @ObservedObject var model: AppModel
+    let step: Int
+    let cycle: Int
+    let accent: Color
+    @State private var showingStages = false
+
+    private var title: String { "\(model.t("Cycle")) \(cycle)" }
+    private var progress: String { "\(step + 1)/\(Cycle.seconds.count)" }
+
+    var body: some View {
+        Button { showingStages.toggle() } label: {
+            VStack(spacing: 8) {
+                HStack(spacing: 5) {
+                    Text(progress).monospacedDigit()
+                    Image(systemName: "info.circle")
+                }
+                .foregroundStyle(.secondary)
+                .help(title)
+                HStack(spacing: 5) {
+                    ForEach(Cycle.seconds.indices, id: \.self) { index in
+                        Capsule().fill(index == step ? accent : Color.secondary.opacity(0.25))
+                            .frame(height: index == step ? 8 : 4)
+                            .frame(height: 18).contentShape(Rectangle())
+                            .help(model.stageName(index) + " " + Cycle.time(Double(Cycle.seconds[index])))
+                    }
+                }
+            }
+            .frame(minHeight: 42).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(progress + " " + model.stageName(step) + " " + Cycle.time(Double(Cycle.seconds[step])))
+        .popover(isPresented: $showingStages) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title).font(.headline)
+                ForEach(Cycle.seconds.indices, id: \.self) { index in
+                    HStack(spacing: 8) {
+                        Image(systemName: "chevron.right")
+                            .opacity(index == step ? 1 : 0).accessibilityHidden(true)
+                        Text("\(index + 1). " + model.stageName(index))
+                        Spacer(minLength: 16)
+                        Text(Cycle.time(Double(Cycle.seconds[index]))).monospacedDigit()
+                    }
+                    .fontWeight(index == step ? .semibold : .regular)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(index == step ? .isSelected : [])
+                }
+            }
+            .fixedSize().padding(16)
+            .onExitCommand { showingStages = false }
+        }
     }
 }
 

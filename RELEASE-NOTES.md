@@ -24,6 +24,7 @@ default of 0 dB remains 0 dB.
 ## Quick Play and scheduling
 
 - **Choose a signal.** Play pink noise, band-limited noise, a gentle sweep or music alone. The 60-minute full cycle combines signals, music and rests. Without a selected track, only its music stage falls back to pink noise.
+- **Check the six stages.** Tap the stage counter or the bar below it to see each signal and rest, its duration and the current stage. Playback stays in place.
 - **Set a duration.** Run 40 hours continuously, split 40 hours into sessions with your own rest intervals, or enter a duration from 1 minute to 1,000 hours. The full cycle requires at least 60 minutes per session, including the last one. The 40-hour options are presets. You can choose a shorter or longer plan.
 - **See why Start is unavailable.** The playback bar points to the setting that needs attention. Check the output, signal and duration before starting.
 - **See when the plan will finish.** Quick Play counts down to the next signal, rest or session end. Open **Time breakdown** to compare signal time and rests. Rests within a cycle count toward session time. Breaks between sessions extend the plan. The last session uses the remaining time.
