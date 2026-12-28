@@ -181,6 +181,68 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(model.settings.gainDB, GainPolicy.initial)
     }
 
+    @MainActor func testCreateFromEmptyLibraryThenApplyOnlyWithConsent() throws {
+        let dac = OutputDevice(id: 1, uid: "usb", name: "Fake DAC", transport: 0)
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        try store.saveGainDefault(-32)
+        try manage(["add", "IEM"], ["", "-45"])
+        let file = GainPresetStore(directory: store.directory)
+        func create(_ answers: [String]) throws {
+            var lines = answers.makeIterator()
+            let input = TerminalInput(read: { lines.next() }, write: { _ in })
+            try CinderEntry.manageIEM(["gain", "IEM"], input: input, store: store) { [dac] }
+        }
+        XCTAssertThrowsError(try manage(["gain", "IEM"], ["1"]))
+        XCTAssertThrowsError(try create(["1", "", "-35"]))
+        XCTAssertThrowsError(try create(["1", "", "q"]))
+        XCTAssertTrue(try file.load().presets.isEmpty)
+        try create(["1", "", ""])
+        let first = try XCTUnwrap(file.load().presets.first)
+        XCTAssertEqual(first.name, "IEM")
+        XCTAssertEqual(first.gainDB, -45)
+        XCTAssertEqual(first.outputUID, dac.uid)
+        XCTAssertEqual(try history.load().earphones?.selected?.gainPresetID, first.id)
+        XCTAssertThrowsError(try create(["3", "iem", "-49"]))
+        try create(["3", "", "-49"])
+        let saved = try file.load().presets
+        XCTAssertEqual(saved.count, 2)
+        XCTAssertEqual(saved.first, first)
+        XCTAssertEqual(saved.last?.name, "IEM (2)")
+        XCTAssertEqual(try history.load().earphones?.selected?.gainPresetID, saved.last?.id)
+        XCTAssertEqual(try store.load().gainDB, -32)
+        let consent = TerminalInput(read: { "yes" }, write: { _ in })
+        try CinderEntry.setIEM(["IEM"], input: consent, store: store) { [dac] }
+        XCTAssertEqual(try store.load().gainDB, -49)
+        XCTAssertEqual(try store.load().resetGainDB, -32)
+    }
+
+    @MainActor func testOwnerRechecksOutputGainAndProfileLimitBeforeCreatingPreset() throws {
+        try manage(["add", "B90"], ["", "-45"])
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let dac = OutputDevice(id: 2, uid: "usb", name: "Fake DAC", transport: 0)
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        let profile = try XCTUnwrap(model.activeEarphone)
+        let choice = TerminalEarphones.Choice(profile, selectedID: profile.id)
+        let output = TerminalOutput(id: dac.id, uid: dac.uid, name: dac.name)
+        let reviewed = TerminalEarphones.GainSource(output: output, current: model.settings.gainDB)
+        let request = TerminalEarphones.create(choice, reviewed, "Test", -50)
+        let command = try TerminalControl(request.request)
+        XCTAssertThrowsError(try model.controlBurnIn(.earphones(.create(choice, reviewed, "Test", -35))))
+        model.devices = []
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        model.devices = [dac]
+        model.settings.gainDB = -55
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertTrue(model.gainPresetLibrary.presets.isEmpty)
+        model.settings.gainDB = reviewed.current
+        _ = try model.controlBurnIn(command)
+        XCTAssertEqual(model.linkedGainPreset?.gainDB, -50)
+        XCTAssertEqual(model.settings.gainDB, reviewed.current)
+        XCTAssertEqual(try GainPresetStore(directory: store.directory).load(), model.gainPresetLibrary)
+    }
+
     @MainActor func testOwnerPersistsOnlyWhenIdle() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

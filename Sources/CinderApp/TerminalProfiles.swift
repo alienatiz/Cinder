@@ -31,8 +31,8 @@ extension CinderEntry {
         }
         let profile = try input.earphone(profiles, name: name)
         if action == "gain" {
-            let presets = try JSONDecoder().decode([GainPreset].self, from: Data(send(.presets).utf8))
-            let change = try input.gainLink(profile, presets: presets)
+            let options = try JSONDecoder().decode(TerminalEarphones.GainOptions.self, from: Data(send(.presets).utf8))
+            let change = try input.gainLink(profile, options: options)
             input.write(try send(change) + "\n")
             return
         }
@@ -62,15 +62,30 @@ extension TerminalInput {
         return try profiles[choice("Earphones", labels: profiles.map(\.description), selected: selected)]
     }
 
-    func gainLink(_ profile: TerminalEarphones.Choice, presets: [GainPreset]) throws -> TerminalEarphones {
+    func gainLink(_ profile: TerminalEarphones.Choice, options: TerminalEarphones.GainOptions) throws -> TerminalEarphones {
+        let presets = options.library.presets
         var labels = presets.map { preset in
             "\(preset.name)  \(GainPolicy.display(preset.gainDB))  \(preset.outputName ?? "No output")"
         }
         let linked = presets.firstIndex { $0.id == profile.presetID }
         if profile.presetID != nil { labels.append("Unlink preset") }
-        guard !labels.isEmpty else { throw CinderError.audio("No saved gain presets.") }
+        let create = labels.count
+        labels.append("Create and link a new preset")
         let index = try choice("Gain preset for \(profile.name)", labels: labels, selected: linked)
-        return .link(profile, index < presets.count ? presets[index] : nil)
+        if index != create { return .link(profile, index < presets.count ? presets[index] : nil) }
+
+        guard let source = options.source else {
+            throw CinderError.audio("Choose a connected output with cinder set-dac first.")
+        }
+        let suggested = options.library.availableName(forEarphone: profile.name)
+        let name = try ask("Preset name [\(suggested)]")
+        let limit = min(profile.limit ?? GainPolicy.initial, GainPolicy.initial)
+        let preferred = min(source.current, limit)
+        let value = try ask("\(source.output.name)  Gain in dB (-60 to \(limit)) [\(preferred)]")
+        guard let gain = value.isEmpty ? preferred : Double(value), (GainPolicy.minimum...limit).contains(gain) else {
+            throw CinderError.audio("Enter a gain within the displayed range.")
+        }
+        return .create(profile, source, name.isEmpty ? suggested : name, gain)
     }
 
     func profileFields(name: String, previous: TerminalEarphones.Choice? = nil) throws -> TerminalEarphones.Fields {

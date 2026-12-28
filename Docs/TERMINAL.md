@@ -147,6 +147,12 @@ The list shows each preset’s gain and original output. **Unlink preset**
 removes the link and keeps the preset. Linking leaves the selected earphones
 and app gain unchanged. Use `cinder set-iem` to review and apply the gain.
 
+To create a preset without installing the app, choose a connected output with
+`cinder set-dac`, then use **Create and link a new preset** in `cinder iem gain`.
+Return accepts the suggested name and the current app gain capped at −30 dB or
+the profile limit, whichever is lower. Enter a lower value down to −60 dB if
+needed. A new preset keeps the previous one available to other profiles.
+
 ## Choose an earphone profile
 
 Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved

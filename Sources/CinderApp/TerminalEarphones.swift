@@ -9,9 +9,20 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
     case edit(Choice, Fields)
     case delete(Choice)
     case presets
+    case create(Choice, GainSource, String, Double)
     case link(Choice, GainPreset?)
     case select(UUID, String)
     case apply(Review)
+
+    struct GainSource: Codable, Equatable, Sendable {
+        let output: TerminalOutput
+        let current: Double
+    }
+
+    struct GainOptions: Codable {
+        let library: GainPresetLibrary
+        let source: GainSource?
+    }
 
     struct Fields: Codable, Equatable, Sendable {
         let name: String
@@ -74,14 +85,20 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         var history = try model?.sessionHistory ?? file.load()
         let library = history.earphones ?? EarphoneLibrary()
 
-        func persist(_ edit: (inout EarphoneLibrary) throws -> Void) throws {
+        typealias PresetChange = (original: GainPresetLibrary, updated: GainPresetLibrary)
+        func persist(saving changes: PresetChange? = nil, _ edit: (inout EarphoneLibrary) throws -> Void) throws {
             if let model {
-                try model.changeEarphones(waitForSave: true, edit)
+                try model.changeEarphones(saving: changes?.updated, waitForSave: true, edit)
             } else {
                 var updated = library
                 try edit(&updated)
                 history.earphones = updated
-                try file.save(history)
+                if let changes {
+                    let writer = SessionHistoryWriter(directory: store.directory)
+                    try writer.save(history, replacing: changes.original, with: changes.updated)
+                } else {
+                    try file.save(history)
+                }
             }
         }
 
@@ -93,8 +110,8 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             return profile
         }
 
-        func update(_ profile: EarphoneProfile) throws {
-            try persist {
+        func update(_ profile: EarphoneProfile, saving changes: PresetChange? = nil) throws {
+            try persist(saving: changes) {
                 try $0.save(profile)
                 $0.selectedID = library.selectedID
             }
@@ -102,6 +119,20 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
 
         func presets() throws -> GainPresetLibrary {
             try model?.gainPresetLibrary ?? GainPresetStore(directory: store.directory).load()
+        }
+
+        func selectedOutput() throws -> TerminalOutput? {
+            let uid = try model?.selectedUID ?? store.loadUI()?.outputUID
+            guard let uid, !uid.isEmpty else { return nil }
+            let devices = try model?.devices ?? outputs()
+            guard let device = try TerminalInput.savedOutput(in: devices, uid: uid) else { return nil }
+            return TerminalOutput(id: device.id, uid: device.uid, name: device.name)
+        }
+
+        func source() throws -> GainSource? {
+            guard let output = try selectedOutput() else { return nil }
+            let settings = try model?.settings ?? store.load()
+            return GainSource(output: output, current: settings.gainDB)
         }
 
         // Rebuild the offer from the owner's current settings, including after a prompt.
@@ -130,7 +161,18 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             try persist { $0.remove(profile.id) }
             return "Deleted  \(profile.name)"
         case .presets:
-            return try Self.encode(presets().presets)
+            return try Self.encode(GainOptions(library: presets(), source: source()))
+        case .create(let choice, let reviewed, let label, let gain):
+            var profile = try current(choice)
+            guard try source() == reviewed else { throw CinderError.deviceChanged }
+            let limit = min(profile.maximumGainDB ?? GainPolicy.initial, GainPolicy.initial)
+            guard (GainPolicy.minimum...limit).contains(gain) else { throw CinderError.invalidGain }
+            let preset = GainPreset(name: label, gainDB: gain, outputUID: reviewed.output.uid,
+                                    outputName: reviewed.output.name)
+            profile.gainPresetID = preset.id
+            let original = try presets()
+            try update(profile, saving: (original, original.adding(preset)))
+            return "Linked \(preset.name) to \(profile.name). Use cinder set-iem to review and apply the gain."
         case .link(let choice, let preset):
             var profile = try current(choice)
             if let preset, try !presets().presets.contains(preset) {
@@ -152,12 +194,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         var output: TerminalOutput?
         if let key = profile.gainPresetID {
             preset = try presets().presets.first { $0.id == key }
-            let uid = try model?.selectedUID ?? store.loadUI()?.outputUID
-            let devices = try model?.devices ?? outputs()
-            if let device = devices.first(where: { $0.uid == uid && !$0.uid.isEmpty }) {
-                output = TerminalOutput(id: device.id, uid: device.uid, name: device.name)
-                try output?.validate(in: devices)
-            }
+            output = try selectedOutput()
         }
         let review = Review(id: id, name: name, limit: limit, current: min(settings.gainDB, limit),
                             preset: preset, output: output)
