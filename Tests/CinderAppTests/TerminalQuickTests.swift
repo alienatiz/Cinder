@@ -33,6 +33,28 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertNil(pink.music)
     }
 
+    @MainActor func testConfirmationKeepsDeviceAndPathOnSingleLinesWithoutChangingThePlan() throws {
+        let device = OutputDevice(id: 0, uid: "usb", name: "USB\nDAC\u{1B}[2J", transport: 0)
+        let path = "/Music/Mix\u{1B}[2J.flac"
+        var replies = ["1", "-42", "4", "8", path, "15", "y"].makeIterator()
+        var summary = ""
+        let input = TerminalInput(read: { replies.next() }, write: { summary += $0 })
+        let plan = try TerminalQuick.prompt(input, devices: [device], store: store)
+        XCTAssertEqual(plan.name, device.name)
+        XCTAssertEqual(plan.music, .track(path))
+        XCTAssertFalse(summary.contains("\u{1B}"))
+        XCTAssertFalse(summary.contains("USB\nDAC"))
+        XCTAssertTrue(summary.contains("USB DAC"))
+        XCTAssertTrue(summary.contains("Mix"))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [device]
+        model.selectedUID = device.uid
+        let status = try model.controlBurnIn(.status)
+        XCTAssertFalse(status.contains("\n"))
+        XCTAssertFalse(status.contains("\u{1B}"))
+    }
+
     @MainActor func testQuickSetupRequiresSafeGainAndAtLeastAnHourForFullCycle() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

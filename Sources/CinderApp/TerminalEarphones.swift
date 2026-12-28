@@ -252,9 +252,9 @@ extension CinderEntry {
         }
         guard let gain = review.proposed else { return }
         if preset.outputUID != output.uid {
-            input.write("Different output. Preset saved for \(preset.outputName ?? "an unknown output").\n")
+            input.write("Different output. Preset saved for \(TerminalPicker.singleLine(preset.outputName ?? "an unknown output")).\n")
         }
-        input.write("Preset  \(preset.name)  \(GainPolicy.display(preset.gainDB))  Output  \(output.name)\n")
+        input.write("Preset  \(preset.name)  \(GainPolicy.display(preset.gainDB))  Output  \(TerminalPicker.singleLine(output.name))\n")
         let question = "Apply and save \(GainPolicy.display(gain)) for burn-in? [y/N]"
         guard let answer = try? input.ask(question), ["y", "yes"].contains(answer.lowercased()) else { return }
         input.write("App gain  \(try send(.apply(review)))\n")

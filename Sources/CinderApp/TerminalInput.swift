@@ -18,7 +18,7 @@ struct TerminalInput {
     }
 
     func ask(_ question: String) throws -> String {
-        write(question + " ")
+        write(TerminalPicker.singleLine(question) + " ")
         fflush(nil)
         guard let line = read() else { throw CancellationError() }
         let value = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -27,6 +27,7 @@ struct TerminalInput {
     }
 
     func choice(_ title: String, labels: [String], selected: Int? = nil) throws -> Int {
+        let title = TerminalPicker.singleLine(title)
         let labels = labels.map(TerminalPicker.singleLine)
         if let result = try picker?.choose(title, labels: labels, selected: selected, write: write) {
             return result

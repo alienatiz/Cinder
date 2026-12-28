@@ -133,7 +133,7 @@ extension AppModel {
         if checkingOutput { return "output check" }
         if armed != nil { return planRun?.nextStart == nil ? "scheduled" : "resting" }
         let phase = state == .completed && planRun?.phase == .cancelled ? "idle" : state.rawValue
-        let output = device?.name ?? "no output"
+        let output = device.map { TerminalPicker.singleLine($0.name) } ?? "no output"
         return "\(phase)  \(Cycle.time(snapshot.elapsed)) / \(Cycle.time(sessionDurationSeconds))  " +
             "\(settings.selectedProgram.label)  \(GainPolicy.display(settings.gainDB))  \(output)"
     }

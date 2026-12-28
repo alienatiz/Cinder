@@ -280,7 +280,7 @@ struct TerminalPlan {
             try TerminalUpdate.run(checkOnly: args.count == 2)
         case ["devices"]:
             for device in try AudioDevices.outputs() {
-                print(device.name, device.connectionLabel, separator: "\t")
+                print(TerminalPicker.singleLine(device.name), device.connectionLabel, separator: "\t")
             }
         default:
             guard args.first == "run" else {
@@ -341,7 +341,8 @@ struct TerminalPlan {
             }
         }
         if let profile = model.activeEarphone { print("Earphones  " + profile.name) }
-        print(model.device?.name ?? "", model.settings.selectedProgram.label, Cycle.time(model.sessionDurationSeconds),
+        print(TerminalPicker.singleLine(model.device?.name ?? ""), model.settings.selectedProgram.label,
+              Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()
         try follow(model)

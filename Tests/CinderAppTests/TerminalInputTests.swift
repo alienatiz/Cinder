@@ -8,6 +8,17 @@ final class TerminalInputTests: XCTestCase {
     private let a = OutputDevice(id: 1, uid: "a", name: "DAC", transport: 0)
     private let b = OutputDevice(id: 2, uid: "b", name: "DAC", transport: 0)
 
+    func testPromptAndNumberedMenuTitlesCannotBreakTheirRows() throws {
+        var text = ""
+        let input = TerminalInput(read: { "1" }, write: { text += $0 })
+        XCTAssertEqual(try input.ask("A\nB\u{1B}"), "1")
+        XCTAssertEqual(try input.choice("C\rD", labels: ["X\tY"]), 0)
+        XCTAssertTrue(text.contains("A B"))
+        XCTAssertTrue(text.contains("C D"))
+        XCTAssertTrue(text.contains("X Y"))
+        XCTAssertFalse(text.contains("\u{1B}"))
+    }
+
     func testInvalidRunDoesNotAskForAnOutputOrConsumeTheNextCommand() {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         defer { try? FileManager.default.removeItem(at: store.directory) }

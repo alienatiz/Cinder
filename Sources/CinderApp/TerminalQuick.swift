@@ -72,9 +72,9 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         }
         let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
                         gain: gain, program: program, music: music, minutes: minutes)
-        input.write("\n\(output.name)  \(output.connectionLabel)  \(GainPolicy.display(gain))\n")
+        input.write("\n\(TerminalPicker.singleLine(output.name))  \(output.connectionLabel)  \(GainPolicy.display(gain))\n")
         input.write("\(program.label)  \(Cycle.time(Double(minutes * 60)))\n")
-        if let music { input.write(music.label + "\n") }
+        if let music { input.write(TerminalPicker.singleLine(music.label) + "\n") }
         input.write("Remove earphones and lower the Mac and DAC volume before playback.\n")
         guard ["y", "yes"].contains(try input.ask("Start burn-in? [y/N]").lowercased()) else {
             throw CancellationError()
