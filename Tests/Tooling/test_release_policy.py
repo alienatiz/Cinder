@@ -166,6 +166,17 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.plan(event='pull_request_target')
 
+    def test_anchors_distribution_to_the_exact_version_commit(self):
+        for version, ref, event in [('1.1.0-beta', 'refs/heads/beta', 'workflow_dispatch'),
+                                    ('1.1.0-beta0', 'refs/heads/beta', 'workflow_dispatch'),
+                                    ('1.1.0', 'refs/tags/v1.1.0', 'push')]:
+            policy.check_release_commit(version, ref, event, f'Prepare {version}')
+            for subject in ['Fix playback', 'Prepare 1.0.0-dev', f'Prepare {version} preview']:
+                with self.assertRaisesRegex(ValueError, 'reviewed release commit'):
+                    policy.check_release_commit(version, ref, event, subject)
+        policy.check_release_commit('1.1.0-beta', 'refs/heads/dev', 'workflow_dispatch', 'Fix playback')
+        policy.check_release_commit('1.1.0-beta', 'refs/heads/beta', 'push', 'Fix playback')
+
     def test_local_working_records_cannot_enter_tracked_tree(self):
         policy.check_tracked_files(['README.md', 'Sources/CinderApp/AppModel.swift'])
         for path in ['AGENTS.md', 'Sources/AGENTS.md', 'CHATGPT-HANDOFF.md',

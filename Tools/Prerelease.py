@@ -81,7 +81,7 @@ Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SH
 - Long sessions, physical output continuity and compatibility with macOS 14, 15 and 26 still need testing.{intel_en}
 - When reporting a problem, include this release link, your macOS version, output device and steps to reproduce it.
 
-[Current release notes]({repo}/blob/dev/RELEASE-NOTES.md) | [User guide]({source}/README.md) | {compare}[Source]({repo}/commit/{sha}) | [Test logs]({repo}/actions/runs/{run}) | [Report a problem]({repo}/issues)
+[Release notes]({source}/RELEASE-NOTES.md) | [User guide]({source}/README.md) | {compare}[Source]({repo}/commit/{sha}) | [Test logs]({repo}/actions/runs/{run}) | [Report a problem]({repo}/issues)
 """
 
 

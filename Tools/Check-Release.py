@@ -87,6 +87,13 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
 
 
+def check_release_commit(version, ref, event, subject):
+    if ref.startswith('refs/tags/v') or (ref == 'refs/heads/beta' and event == 'workflow_dispatch'):
+        expected = f'Prepare {version}'
+        if subject != expected:
+            raise ValueError(f'Build the reviewed release commit with subject "{expected}"')
+
+
 def main():
     spec = importlib.util.spec_from_file_location('source_validation', ROOT / 'Tools/Validate-Source.py')
     validator = importlib.util.module_from_spec(spec)
@@ -95,6 +102,7 @@ def main():
     version = identity['version']
     check_tracked_files(git('ls-files', '-z').split('\0'))
     ref = os.environ.get('GITHUB_REF') or git('symbolic-ref', 'HEAD')
+    check_release_commit(version, ref, os.environ.get('GITHUB_EVENT_NAME'), git('log', '-1', '--format=%s'))
     sha = git('rev-parse', 'HEAD')
     on_main = False
     if ref.startswith('refs/tags/'):

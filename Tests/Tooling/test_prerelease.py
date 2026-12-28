@@ -57,6 +57,8 @@ class PrereleaseTests(unittest.TestCase):
                     self.assertIn('/compare/' + previous[1] + '...' + sha, body)
                 self.assertIn('/actions/runs/123', body)
                 self.assertIn('/commit/' + sha, body)
+                self.assertIn(f'/blob/{sha}/RELEASE-NOTES.md', body)
+                self.assertNotIn('/blob/dev/', body)
                 self.assertEqual(body.count('<details>'), 2)
                 self.assertEqual(body.count('</details>'), 2)
 

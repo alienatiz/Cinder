@@ -16,6 +16,26 @@ Use `dev` for development and pull requests. Promote only the reviewed commit
 to `beta` with a fast-forward push. Subsequent development on `dev` stays
 out of that release. Create `main` when promoting the first stable release.
 
+## Select a release commit
+
+Complete the [release review](#public-change-history) on `dev`. Commit the
+version, release notes and validation record together with the subject
+`Prepare 1.1.0-beta` (use the exact value of `VERSION`). Push the commit to
+`dev`. Promote that same commit to `beta` without a merge commit. For example,
+
+```bash
+git push origin dev
+git push origin HEAD:refs/heads/beta
+```
+
+Dispatch the beta workflow manually on `beta`. It checks the commit subject
+against `VERSION` before allocating a Mac runner. The run, release tag, assets
+and notes refer to that commit even if `dev` advances. Do not create a new
+branch for every beta. To revise an unpublished candidate, make the fixes on
+`dev` and prepare a new commit. Once a version is distributed, advance the
+version for the next release. For a stable release in the future, put the
+`vX.Y.Z` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
+
 ## Build the current development version
 
 1. Push the tested changes to `dev`. For beta distribution, run
