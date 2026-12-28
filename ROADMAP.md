@@ -38,7 +38,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
 | Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
 | Local music | Stream up to 100 tracks during burn-in. The separate listening player has its own queue and gain |
-| Command line (WIP) | Optional interactive prompt and standalone playback. Normal launches open the app. CLI commands have no official support yet. |
+| Command line | Optional interactive prompt and standalone playback. Normal launches open the app. Official CLI support is planned for a future release. |
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
 | Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
@@ -57,7 +57,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
-| Command line (WIP) | Optional registration, interactive quick setup and window controls share the session. Device checks pending | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before removing WIP |
+| Command line | Optional registration, interactive quick setup and window controls share the session. Device checks pending | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before official CLI support |
 | Update channel | Launch check, deferral, manual download and user-approved installation with a signed feed | Verify upgrades on supported systems. Widget builds use the manual path |
 
 Automated signal tests do not establish listening quality on physical outputs.

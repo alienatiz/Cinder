@@ -143,9 +143,6 @@ struct TerminalPlan {
             if gui {
                 try openInterface(.main, arguments: ["ui"])
             } else {
-                if !["cli", "--help", "-h", "help"].contains(args[0]) {
-                    FileHandle.standardError.write(Data((TerminalPrompt.notice + "\n").utf8))
-                }
                 try terminal(args)
             }
         } catch is CancellationError {

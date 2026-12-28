@@ -155,9 +155,9 @@ This is a development build. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
 [validation status](VALIDATION.md) for confirmed checks and remaining limitations.
 
-## Terminal (WIP)
+## Terminal
 
-The CLI is in development and has no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal to try it. Register Command lets you open the app with `cinder` or the prompt with `cinder cli`.
+The CLI is in development and has no official support yet. Choose Settings → Terminal → Open in Terminal to try it. Register Command lets you open the app with `cinder` or the prompt with `cinder cli`.
 
 Use `cinder quickset` to choose the output, gain, signal and duration. For music, you can also pick a track. Confirm the summary to start.
 

@@ -2,7 +2,7 @@ import CinderCore
 import Foundation
 
 enum TerminalPrompt {
-    static let notice = "[WIP] The Cinder CLI is in development and is not officially supported yet."
+    static let notice = "Official CLI support is planned for a future release."
 
     // Split quoted device names without expanding variables or invoking a shell.
     static func arguments(_ line: String) throws -> [String] {

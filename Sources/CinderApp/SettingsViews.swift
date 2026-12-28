@@ -11,7 +11,7 @@ struct SettingsView: View {
         case playback = "Playback & Presets"
         case earphones = "Earphone profiles"
         case appearance = "Language & Appearance"
-        case terminal = "Terminal (WIP)"
+        case terminal = "Terminal"
         case updates = "Updates"
         case notifications = "Notifications"
         case history = "Session history"

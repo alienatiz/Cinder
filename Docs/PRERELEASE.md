@@ -4,7 +4,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## en
 
-**Terminal controls (WIP)** are in development and have no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
+**Terminal controls** are available to try in development builds. Official support is planned for a future release. Choose Settings → Terminal → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
 
 ### Separate audio outputs
 
@@ -23,13 +23,13 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### Control a running session
 
 - Use `cinder quickset` to choose an output, gain, signal, track and duration. Confirm the summary before playback.
-- Register the command in Settings → Terminal (WIP). Use `cinder` to open the app and `cinder cli` for the prompt. The button in Settings works without registration.
+- Register the command in Settings → Terminal. Use `cinder` to open the app and `cinder cli` for the prompt. The button in Settings works without registration.
 - Use `./Cinder status` to check the elapsed time, gain and output. Use `pause`, `resume` or `stop` for an active burn-in.
 - To run the plan configured in the app, choose the output in Cinder, set gain to −30 dB or lower, then use `./Cinder start --device "USB DAC"` with the matching name. Check the status again after preparation.
 
 ## ko
 
-**터미널 제어(WIP)**는 개발 중이며 아직 공식 지원하지 않습니다. 설정 → 터미널(WIP) → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
+**터미널 제어**는 개발 빌드에서 미리 사용할 수 있으며 향후 버전에서 정식 지원할 예정입니다. 설정 → 터미널 → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
 
 ### 출력 장치 고정
 
@@ -48,13 +48,13 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### 진행 중인 번인 제어
 
 - `cinder quickset`으로 출력 장치, 게인, 신호, 곡과 시간을 고르고 마지막에 확인하면 번인이 시작됩니다.
-- 설정 → 터미널(WIP)에서 명령어를 등록하면 `cinder`로 앱을, `cinder cli`로 명령줄을 엽니다. 등록 없이 설정의 버튼으로도 열 수 있습니다.
+- 설정 → 터미널에서 명령어를 등록하면 `cinder`로 앱을, `cinder cli`로 명령줄을 엽니다. 등록 없이 설정의 버튼으로도 열 수 있습니다.
 - `./Cinder status`로 경과 시간과 게인, 출력을 확인하세요. 번인 중에는 `pause`, `resume`, `stop`으로 일시정지, 재개, 정지할 수 있습니다.
 - 앱에서 설정한 계획을 실행하려면 게인을 −30 dB 이하로 낮추고 `./Cinder start --device "USB DAC"`에 앱에서 선택한 장치 이름을 입력하세요. 준비가 끝나면 상태를 다시 확인하세요.
 
 ## ja
 
-**ターミナル操作（WIP）**は開発中で、正式サポートの対象外です。設定 → ターミナル（WIP） → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
+**ターミナル操作**は開発版で試せます。正式サポートは今後のバージョンで予定しています。設定 → ターミナル → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
 
 ### 出力先を固定
 
@@ -73,6 +73,6 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### 実行中のセッションを操作
 
 - `cinder quickset` で出力先、ゲイン、信号、曲、時間を選び、内容を確認してから開始できます。
-- 設定 → ターミナル（WIP）でコマンドを登録すると、`cinder` でアプリを、`cinder cli` でコマンド入力を開けます。設定のボタンは登録なしで使えます。
+- 設定 → ターミナルでコマンドを登録すると、`cinder` でアプリを、`cinder cli` でコマンド入力を開けます。設定のボタンは登録なしで使えます。
 - `./Cinder status` で経過時間、ゲイン、出力先を確認します。再生中は `pause`、`resume`、`stop` で一時停止、再開、停止できます。
 - アプリのプランを開始するときはゲインを −30 dB 以下にし、`./Cinder start --device "USB DAC"` に選択中の出力名を指定してください。準備が終わったら状態を確認してください。

@@ -8,11 +8,11 @@ Cinder keeps a separate record of signal time for each pair of earphones.
 Mac and DAC. Check the app gain before pressing **Start** or **Reset**. A saved
 default of 0 dB remains 0 dB.
 
-## Terminal (WIP)
+## Terminal
 
-The CLI is still in development and has no official support yet.
+Official CLI support is planned for a future release.
 
-- **Open the prompt.** Choose Settings → Terminal (WIP) → Open in Terminal. Normal app launches still open the main window.
+- **Open the prompt.** Choose Settings → Terminal → Open in Terminal. Normal app launches still open the main window.
 - **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If needed, the panel shows how to add its folder to your PATH. Choose Remove Command to undo registration.
 - **Show a running session.** Use `ui` or `compact` to control a foreground run in the app. Closing a window keeps playback going.
 

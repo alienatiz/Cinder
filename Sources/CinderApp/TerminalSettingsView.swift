@@ -11,12 +11,7 @@ struct TerminalSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Panel(title: model.t("Terminal"), accessory: {
-                Text("WIP").font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(.quaternary, in: Capsule())
-                    .accessibilityLabel(model.t("CLI support notice"))
-            }) {
+            Panel(title: model.t("Terminal")) {
                 Text(model.t("CLI support notice")).foregroundStyle(.secondary)
                 Text(model.t("Terminal prompt help"))
                     .fixedSize(horizontal: false, vertical: true)

@@ -31,9 +31,9 @@ final class TerminalPromptTests: XCTestCase {
         XCTAssertTrue(output.contains("Close the quoted name"))
         XCTAssertTrue(output.contains("Invalid command"))
         XCTAssertTrue(output.contains("cinder> "))
-        XCTAssertTrue(output.contains("[WIP]"))
-        XCTAssertTrue(output.contains("not officially supported"))
-        XCTAssertTrue(CinderEntry.usage(interactive: false).hasPrefix("[WIP]"))
+        XCTAssertTrue(output.contains(TerminalPrompt.notice))
+        XCTAssertTrue(CinderEntry.usage(interactive: false).hasPrefix(TerminalPrompt.notice))
+        XCTAssertFalse(TerminalPrompt.notice.contains("[WIP]"))
         TerminalPrompt.run(read: { nil }, write: { _ in }) { _ in XCTFail("End of input sent a command") }
         XCTAssertTrue(CinderEntry.usage(interactive: false).contains("cinder cli"))
         XCTAssertTrue(CinderEntry.usage(interactive: true).contains("exit"))

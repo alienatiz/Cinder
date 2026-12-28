@@ -1,6 +1,6 @@
 # Cinder validation status
 
-## Terminal controls and quick setup (WIP), 2026-12-28
+## Terminal controls and quick setup, 2026-12-28
 
 Source 1bcad5a, 1.1.0-dev (5.6.0). On macOS 27.3 arm64, Xcode 27.3
 (27C47), SDK 27.3 and Swift 6.4.4, Swift 5 and Swift 6 language modes
