@@ -78,7 +78,7 @@ for Cinder's stable release.
 
 ## Intel Beta package
 
-Cinder 1.0.0's official release target remains macOS 14 or later on Apple Silicon.
+Cinder 1.1.0's official release target remains macOS 14 or later on Apple Silicon.
 Run this command on the development channel to build the Intel Beta disk image.
 
 ```bash

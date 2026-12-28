@@ -1,6 +1,6 @@
-# Cinder 1.0 feature scope
+# Cinder 1.1.0 feature scope
 
-Review date: 2026-09-24 · Baseline: 1.0.0-dev
+The initial review used 1.0.0-dev as its baseline.
 
 The first stable release centers on audio burn-in: choose an output, play defined
 signals continuously, and track session time, rests, and interruption results.
@@ -28,13 +28,14 @@ claims do not establish a required duration or guaranteed sound improvement for
 all earphones. Cinder distinguishes completing a plan from judging sound quality.
 See the [Shure KSE1500 FAQ](https://www.shure.com/en-ASIA/go/kse1500/en/faq.html).
 
-## A. Features to complete and validate for 1.0
+## A. Features to complete and validate for 1.1.0
 
 Implementation and automated checks are separate from physical-device and
 distribution validation.
 
 | Feature | Current state | Required scope and acceptance criteria |
 |---|---|---|
+| Terminal | Planned | Run a timed burn-in without a window. Query and control an existing session without creating a second player or overwriting its history. Keep device and gain safeguards in both paths. |
 | A1. Continuous playback and transitions | Implemented; automated checks passed; device validation open | Highest reliability priority. Check physical output for unintended gaps or pops at loops, start/pause/resume/stop, and signal changes. Distinguish planned rests from dropouts |
 | A2. Output and gain | Output selection, initial −30 dB, manual −60 to 0 dB gain, meters, stop on device change | Test jack/USB/Bluetooth disconnect/reconnect and format changes without unexpected playback on another output. Show device, signal, duration, and gain before Start. Never present app gain as actual sound pressure |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks | Confirm stereo routing on physical devices, automatic stop, unchanged burn-in records and gain |
@@ -103,7 +104,7 @@ release requirements. Gapless album playback and new genres can wait.
 Do not remove implemented features merely because they belong in advanced settings.
 Preserve settings compatibility and commit actual UI moves as separate changes.
 
-## C. Candidates after 1.0
+## C. Candidates after 1.1.0
 
 | Candidate | Reason to defer and conditions |
 |---|---|
@@ -113,7 +114,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | Unattended installation | Keep installation under user control. Protect playback and pending schedules, and retain manual upgrades for widget builds |
 | Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The compiler is already 6.4; this is unrelated to Dev/Stable |
 
-## D. Excluded from 1.0
+## D. Excluded from 1.1.0
 
 | Item | Reason |
 |---|---|

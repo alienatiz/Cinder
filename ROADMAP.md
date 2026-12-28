@@ -2,7 +2,8 @@
 
 Source version **1.0.0-dev (5.5.0)** on the `dev` channel for macOS 14.0+.
 
-The first stable release targets Apple Silicon. No release date has been set.
+The first stable release targets **1.1.0** on Apple Silicon. The current public
+test stays on 1.0.0-dev. No stable release date has been set.
 
 [Intel Beta](Docs/BUILDING.md#intel-beta-package) targets 64-bit Intel Macs running
 macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel Mac
@@ -24,20 +25,21 @@ Keep an item open until its acceptance check has evidence in [validation](VALIDA
 
 ## Feature scope
 
-The [1.0 scope](Docs/RELEASE-SCOPE.md) draws on official feature descriptions of
+The [1.1 scope](Docs/RELEASE-SCOPE.md) draws on official feature descriptions of
 burn-in tools and macOS players. Implementation and validation are tracked separately.
 
 | Category | Scope |
 |---|---|
-| 1.0 core | Continuous playback, output control, time/rest plans, Quick Play Lite, seven-track quality, schedules, settings, installation checks |
-| 1.0 priorities | Clear time accounting, local history and interruption reasons, summary export, optional completion/error notifications |
+| 1.1 core | Continuous playback, output control, time/rest plans, Quick Play Lite, seven-track quality, schedules, settings, installation checks |
+| 1.1 priorities | Clear time accounting, local history and interruption reasons, summary export, optional completion/error notifications |
 | Advanced settings | Theme editor, meter style, DAC reference specs, preset files, update channel, changelog |
 | Plan recovery | Manually continue interrupted sessions and split plans from history after reviewing output and gain |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
 | Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
 | Local music | Stream up to 100 tracks during burn-in. The separate listening player has its own queue and gain |
+| Command line | Run a standalone session without a window or control the session already running in the app |
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
-| Excluded from 1.0 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
+| Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
 ## Implementation and release validation
 
@@ -54,6 +56,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
+| Command line | Planned for 1.1.0 | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches and preserve active sessions, gain limits and history |
 | Update channel | Launch check, deferral, manual download and user-approved installation with a signed feed | Verify upgrades on supported systems. Widget builds use the manual path |
 
 Automated signal tests do not establish listening quality on physical outputs.

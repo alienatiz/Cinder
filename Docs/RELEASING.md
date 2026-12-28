@@ -1,15 +1,15 @@
 # Development and stable releases
 
 The current development branch is `dev`. Stable releases will use `main` and
-version tags. There is no stable 1.0.0 or LTS release yet.
+version tags. The first stable target is 1.1.0. No stable or LTS release has shipped.
 
 | Stage | Source | Automated result |
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
 | Staging validation | Manual run on `dev` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
 | Test distribution | Manual `dev` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
-| Stable preparation | `main`, for example `1.0.0` | Lightweight source checks; no app build |
-| Release point | A tag such as `v1.0.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
+| Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
+| Release point | A tag such as `v1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev` or `main` | Lightweight source checks only |
 
 Development commits do not each produce a Mac build or Release. Staging is a
@@ -210,7 +210,7 @@ and the app’s `changelog.json`. Update the relevant topic when a feature chang
 Keep the app summary to one screen in English, Korean and Japanese. Run the
 changelog layout test for all three languages. Put additional detail in the
 release notes. For the first stable release, finalize the development entry as
-`1.0.0` without listing the same changes again. Preserve prior stable entries for later versions.
+`1.1.0` without listing the same changes again. Preserve prior stable entries for later versions.
 
 Before each version build, review feedback and prepare the documents in this order.
 
@@ -238,11 +238,11 @@ per public version.
 
 ## Promoting a version
 
-Keep development at `1.0.0-dev` without a numeric suffix. Do not bump the version
-for each commit; staging artifacts use the commit hash. If separate validation
-stages become necessary, versions such as `1.0.0-beta.1` or `1.0.0-rc.1` can be
+Keep the published `1.0.0-dev` packages intact. Prepare the next development
+series as `1.1.0-dev`. Staging artifacts use the commit hash. If separate validation
+stages become necessary, versions such as `1.1.0-beta.1` or `1.1.0-rc.1` can be
 introduced deliberately. `dev` accepts prerelease versions only; `main` accepts
-stable versions such as `1.0.0` only.
+stable versions such as `1.1.0` only.
 
 For release preparation, update these together and run the source checks:
 
