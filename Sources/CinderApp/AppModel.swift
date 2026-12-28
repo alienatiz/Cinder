@@ -222,6 +222,7 @@ import CinderStorage
     var burnInBusy: Bool { installingUpdate || checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
+    private let terminal: Bool
     private let audio = PlaybackEngine()
     private let monitor = DeviceMonitor()
     let awake = SleepPrevention()
@@ -241,7 +242,8 @@ import CinderStorage
     var remaining: Double { max(0, sessionDurationSeconds - snapshot.elapsed) }
 
     init(storage: SettingsStore = SettingsStore(), notifications: (any SessionNotifying)? = nil,
-         musicTransport: MusicTransport? = nil, updates: UpdateCheck? = nil) {
+         musicTransport: MusicTransport? = nil, updates: UpdateCheck? = nil, terminal: Bool = false) {
+        self.terminal = terminal
         self.updates = updates ?? UpdateCheck()
         self.musicTransport = musicTransport ?? MusicTransport()
         self.storage = storage
@@ -296,10 +298,11 @@ import CinderStorage
         loadCustomizations()
         loadSchedulingPresets()
         loadGainPresets()
-        restoreMusicLibrary()
+        if !terminal { restoreMusicLibrary() }
         refreshOutputInfo()
         loadSessionHistory()
         enforceEarphoneGain()
+        guard !terminal else { return }
         widgetPublisher = WidgetPublisher()
         widgetPublisher?.changed(self)
         do { notificationsEnabled = try storage.loadNotificationPreferences().enabled }
@@ -606,6 +609,7 @@ import CinderStorage
         catch { self.error = error.localizedDescription }
     }
     func saveUI() {
+        guard !terminal else { return }
         uiSaveTask?.cancel()
         uiSaveTask = Task { [weak self] in
             do { try await Task.sleep(nanoseconds: 300_000_000) } catch { return }
@@ -716,8 +720,9 @@ import CinderStorage
         widgetPublisher?.shutdown(self)
         historyWriter.flush()
         libraryRevision += 1; libraryTask?.cancel(); libraryTask = nil
-        uiSaveTask?.cancel(); persistUI()
-        themeSaveTask?.cancel(); persistTheme()
+        uiSaveTask?.cancel()
+        themeSaveTask?.cancel()
+        if !terminal { persistUI(); persistTheme() }
         sessionGeneration += 1; cancelSchedule(); ticker.stop(); monitor.stop(); audio.shutdown(); awake.end()
     }
 }

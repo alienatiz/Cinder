@@ -10,7 +10,7 @@ import CinderCore
     func applicationWillTerminate(_ notification: Notification) { model?.shutdown() }
 }
 
-@main @MainActor struct CinderApp: App {
+@MainActor struct CinderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = AppModel()
     var body: some Scene {

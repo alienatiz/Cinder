@@ -154,6 +154,10 @@ This is a development build. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
 [validation status](VALIDATION.md) for confirmed checks and remaining limitations.
 
+## Terminal
+
+The [Terminal guide](Docs/TERMINAL.md) covers windowless burn-in with a specific output, duration and gain. This requires a build from the 1.1.0 development source.
+
 ## Build locally
 
 Build the development version from the `dev` branch. Building requires an
