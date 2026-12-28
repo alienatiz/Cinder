@@ -12,7 +12,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### Light themes and meters
 
-- System in light mode uses blue for the in-app icon, progress ring and meters. Cinder Light keeps orange accents. Switching between Peak/RMS and Spectrum keeps the gain controls in place.
+- System in light mode uses blue for the progress ring, playback controls and meters. Cinder Light keeps orange accents. Switching between Peak/RMS and Spectrum keeps the gain controls in place.
 
 ### Standalone burn-in
 
@@ -35,7 +35,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### 라이트 테마와 미터
 
-- 시스템 라이트에서는 앱 안의 아이콘, 진행 링과 미터가 파란색으로 표시됩니다. Cinder Light는 주황색을 유지합니다. Peak/RMS와 스펙트럼을 전환해도 게인 조절 위치가 바뀌지 않습니다.
+- 시스템 라이트에서는 진행 링과 재생 버튼, 미터가 파란색으로 표시됩니다. Cinder Light는 주황색을 유지합니다. Peak/RMS와 스펙트럼을 전환해도 게인 조절 위치가 바뀌지 않습니다.
 
 ### 창 없이 번인 실행
 
@@ -58,7 +58,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ### ライト表示とメーター
 
-- システムのライト表示では、アプリ内アイコン、進捗リング、メーターが青になります。Cinder Lightはオレンジのままです。Peak/RMSとスペクトラムを切り替えてもゲインの操作位置は変わりません。
+- システムのライト表示では、進捗リング、再生ボタン、メーターが青になります。Cinder Lightはオレンジのままです。Peak/RMSとスペクトラムを切り替えてもゲインの操作位置は変わりません。
 
 ### ウインドウなしで実行
 

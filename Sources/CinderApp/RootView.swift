@@ -13,7 +13,8 @@ struct RootView: View {
             // Equal side columns reserve space for the controls and keep the tabs centered.
             HStack(spacing: 12) {
                 HStack(spacing: 4) {
-                    CinderMark().frame(width: 40, height: 40).accessibilityHidden(true)
+                    Image(nsImage: NSApplication.shared.applicationIconImage)
+                        .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
                     Text(Identity.name).font(.title2.weight(.semibold)).lineLimit(1)
                     CompactPlayerButton(model: model).padding(.leading, 8)
                 }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)

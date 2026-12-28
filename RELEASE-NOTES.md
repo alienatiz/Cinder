@@ -72,7 +72,7 @@ default of 0 dB remains 0 dB.
 ## Design and controls
 
 - **Switch meters without moving the controls.** Peak/RMS bars, needles and the spectrum use the same height in Quick Play and Output. The gain controls stay in place.
-- **Tell the light themes apart.** Light and System in light mode use blue for the in-app icon, progress ring, playback controls and meters. Cinder Light retains its orange accents.
+- **Tell the light themes apart.** Light and System in light mode use blue for the progress ring, playback controls and meters. Cinder Light retains its orange accents.
 
 - **Drag to select.** On macOS 26 or later, the main tabs, session plan, band boost and Peak/RMS or spectrum selector share a Liquid Glass control. Release over an option to select it, or outside the control to cancel. Moving across several bands leaves the sound unchanged until you release. The selected band keeps its boost level.
 - **Read the selected option.** A light gray capsule marks the selection. Higher contrast adds an underline. The controls respect Reduce Motion and Reduce Transparency. Earlier versions of macOS use standard segmented controls.
