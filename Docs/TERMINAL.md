@@ -230,6 +230,7 @@ standalone run. Remove earphones and lower the volume on the Mac and DAC.
 by `set-dac`. It identifies the device by its unique ID, even if another DAC
 has the same name. Without a connected saved device, Terminal asks you to
 pick one from the list or cancel with `q`. Scripts fail in that case.
+Cinder checks the duration, signal and gain before asking for an output.
 
 For a single run on a different device, pass its exact, unique name from
 `cinder devices`.

@@ -8,6 +8,20 @@ final class TerminalInputTests: XCTestCase {
     private let a = OutputDevice(id: 1, uid: "a", name: "DAC", transport: 0)
     private let b = OutputDevice(id: 2, uid: "b", name: "DAC", transport: 0)
 
+    func testInvalidRunDoesNotAskForAnOutputOrConsumeTheNextCommand() {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let input = TerminalInput(read: { XCTFail("Unexpected device prompt"); return nil }, write: { _ in })
+        for args in [[], ["--minutes", "0"], ["--minutes", "15", "--signal", "fullCycle"],
+                     ["--minutes", "5", "--gain", "-5"], ["--minutes", "10", "--unknown", "x"],
+                     ["--minutes", "1", "--minutes", "2"], ["--minutes", "10", "--device"]] {
+            XCTAssertThrowsError(try TerminalPlan.resolve(args, store: store, prompt: input) {
+                XCTFail("Unexpected device query for \(args)")
+                return [a]
+            }) { XCTAssertFalse($0 is CancellationError) }
+        }
+    }
+
     func testMissingOutputRequiresExplicitSelectionAndRejectsReplacements() throws {
         var lines = ["", "0", "3", "2"].makeIterator()
         var output = ""

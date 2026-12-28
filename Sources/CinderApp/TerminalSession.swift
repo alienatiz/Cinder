@@ -24,12 +24,14 @@ final class SessionOwner {
 
 struct TerminalPlan {
     let output: String
-    private(set) var pinnedOutput: OutputDevice?
+    let pinnedOutput: OutputDevice?
     let hours: Double
     let program: PlaybackProgram
     let gain: Double?
 
-    init(_ arguments: [String]) throws {
+    init(_ arguments: [String], defaultOutput: () throws -> OutputDevice = {
+        throw CinderError.audio("Specify an output with --device NAME.")
+    }) throws {
         var options = [String: String]()
         var args = arguments.makeIterator()
         while let key = args.next() {
@@ -39,11 +41,9 @@ struct TerminalPlan {
             }
             options[key] = value
         }
-        guard let output = options["--device"], !output.isEmpty,
-              let minutes = options["--minutes"].flatMap(Int.init) else {
-            throw CinderError.audio("Specify --minutes and a valid output. See cinder --help.")
+        guard let minutes = options["--minutes"].flatMap(Int.init) else {
+            throw CinderError.audio("Specify --minutes as a whole number. See cinder --help.")
         }
-        self.output = output
         hours = try PlaybackDuration.hours(fromMinutes: minutes)
         guard let program = PlaybackProgram(rawValue: options["--signal"] ?? "pink") else {
             throw CinderError.audio("Choose pink, band, sweep, music or fullCycle.")
@@ -58,6 +58,15 @@ struct TerminalPlan {
             gain = nil
         }
         try PlaybackPlan().validatePlayback(customMinutes: minutes, program: program)
+        if let name = options["--device"] {
+            guard !name.isEmpty else { throw CinderError.audio("Specify a valid output name.") }
+            output = name
+            pinnedOutput = nil
+        } else {
+            let device = try defaultOutput()
+            output = device.name
+            pinnedOutput = device
+        }
     }
 
     func device(in devices: [OutputDevice]) throws -> OutputDevice {
@@ -77,20 +86,15 @@ struct TerminalPlan {
 
     static func resolve(_ arguments: [String], store: SettingsStore, prompt: TerminalInput?,
                         outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws -> Self {
-        if arguments.contains("--device") { return try Self(arguments) }
-        let devices = try outputs()
-        let savedUID = try store.loadUI()?.outputUID
-        let device: OutputDevice
-        if let saved = try TerminalInput.savedOutput(in: devices, uid: savedUID) {
-            device = saved
-        } else if let prompt {
-            device = try prompt.output(devices, savedUID: nil)
-        } else {
-            throw CinderError.audio("No saved output is connected. Use cinder set-dac or pass --device NAME.")
+        try Self(arguments) {
+            let devices = try outputs()
+            let savedUID = try store.loadUI()?.outputUID
+            if let saved = try TerminalInput.savedOutput(in: devices, uid: savedUID) { return saved }
+            guard let prompt else {
+                throw CinderError.audio("No saved output is connected. Use cinder set-dac or pass --device NAME.")
+            }
+            return try prompt.output(devices, savedUID: nil)
         }
-        var plan = try Self(arguments + ["--device", device.name])
-        plan.pinnedOutput = device
-        return plan
     }
 
     @MainActor func configure(_ model: AppModel) throws {
