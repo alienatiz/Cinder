@@ -65,7 +65,6 @@ extension AppModel {
                 let worker = Task.detached {
                     let results = MusicInspection.inspect(presetPaths)
                     try Task.checkCancellation()
-                    if results.allSatisfy({ $0.issue == nil }) { _ = try MusicLoader.duration(presetPaths) }
                     return results
                 }
                 let inspection = try await withTaskCancellationHandler {

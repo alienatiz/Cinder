@@ -145,7 +145,7 @@ struct RateStatus: View {
             Label(problem, systemImage: "exclamationmark.triangle")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
         } else if let plan = model.outputPlan {
-            let automatic = model.playbackRate(for: model.settings, automatic: true)
+            let automatic = model.playbackRate(automatic: true)
             let temporary = model.temporaryRate != nil
             let offerChoice = !temporary && PlaybackRate.offersChoice(plan.device) && automatic?.converted == false
             let render = model.renderSampleRate ?? plan.render

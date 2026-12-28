@@ -1,7 +1,6 @@
 /// The output clock is read-only. Only the stereo source is configured by Cinder.
 public struct PlaybackRate: Equatable, Sendable {
     public static let native = 32_000.0...384_000.0
-    public static let musicFrameLimit = 32_000_000 // 256 MB of stereo Float32 PCM
     public let device: Double
     public let render: Double
     public var converted: Bool { render != device }
@@ -34,21 +33,12 @@ public struct PlaybackRate: Equatable, Sendable {
         }
     }
 
-    public init?(device: Double, compatibility: Bool = false, musicSeconds: Double = 0,
-                 temporary: Temporary? = nil) {
+    public init?(device: Double, compatibility: Bool = false, temporary: Temporary? = nil) {
         if let temporary, temporary.device != device { return nil }
-        guard (Self.native.lowerBound...768_000).contains(device), (0...600).contains(musicSeconds) else { return nil }
+        guard (Self.native.lowerBound...768_000).contains(device) else { return nil }
         self.device = device
         let half = device > Self.native.upperBound || (compatibility && Self.offersChoice(device))
-        var source = temporary?.render ?? (half ? device / 2 : device)
-        // Keep a long local playlist within the same cache budget, including on
-        // 44.1 kHz-family DACs. The mixer converts to the existing output clock.
-        if source * musicSeconds > Double(Self.musicFrameLimit) {
-            source = Self.baseRate(device)
-            while source * 2 <= device && source * 2 * musicSeconds <= Double(Self.musicFrameLimit) {
-                source *= 2
-            }
-        }
+        let source = temporary?.render ?? (half ? device / 2 : device)
         guard Self.native.contains(source) else { return nil }
         self.render = source
     }

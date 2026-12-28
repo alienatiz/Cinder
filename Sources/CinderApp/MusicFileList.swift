@@ -14,10 +14,7 @@ extension AppModel {
 
     var musicOutputRate: Double? {
         guard device != nil else { return nil }
-        if let renderSampleRate { return renderSampleRate }
-        var music = settings
-        music.program = .music
-        return playbackRate(for: music)?.render ?? deviceRate
+        return renderSampleRate ?? outputPlan?.render ?? deviceRate
     }
 
     func conversionNote(from source: Double) -> String? {

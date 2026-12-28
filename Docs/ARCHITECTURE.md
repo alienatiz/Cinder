@@ -12,10 +12,19 @@ test fixtures are resolved through paths relative to the repository.
 | CinderPlatform | Core Audio device discovery/observation, model information, sleep prevention, main-run-loop timer |
 | CinderStorage | JSON/YAML settings, presets, themes, and resource discovery |
 
-Music preparation runs outside the render callback and checks cancellation.
-Prepared PCM ownership transfers to the C engine. The playback callback performs
-no music generation, file access, or dynamic allocation. The engine stops after
-the pause fade completes, and meters aggregate audio blocks between UI updates.
+The renderer owns the PCM for a bundled preset. For a local burn-in playlist,
+one cancellable worker decodes and resamples a quarter second at a time. It fills
+a [two-second stereo buffer](adr/0001-stream-burn-in-music.md) before playback
+and replenishes it as the renderer consumes frames. Each track keeps its filter
+history across blocks. A linked trim can reduce both channels during a track.
+The callback never reads files, allocates memory or waits for the worker.
+If decoding fails or the buffer runs dry, Cinder records a failed session and
+stops counting time. Stopping cancels the worker, which retains the kernel until
+its last write.
+
+Music advances only during the music stage and its 50 ms transition into the
+sweep. Seeking reconstructs that position from the session clock, then wraps
+it by the playlist length. Each new session starts at the first track.
 
 Each session starts with band boost off. The control thread publishes a single
 atomic request for the band and gain. The renderer mixes a stereo band-pass
@@ -79,8 +88,7 @@ opening Output or a nominal sample rate notification. No device reads run in the
 remains unknown. Physical channel counts and supported rate ranges describe the
 driver, while Cinder renders stereo at 32–384 kHz. PlaybackRate chooses the
 source clock independently of the device. For outputs over 384 and up to 768 kHz,
-or by request above 192 kHz, the source runs at half the device rate. Long
-playlists can lower this further to fit the 256 MB stereo PCM cache. The main
+or by request above 192 kHz, the source runs at half the device rate. The main
 mixer converts to the current output clock. The device rate is never written.
 A one-run rate selection is tied to the selected output and clock. It overrides the mode in memory for one plan or check, including split rests. A clock change invalidates the choice. The engine rechecks the output before starting.
 Device details keep advertised rates, bundled model tests and local playback observations separate. The local log keeps the latest completed run per device UID and actual rate pair, up to 100 entries. It requires a nonzero peak and at least five seconds of new signal stages. Cancelled and failed runs are excluded. The log contains no track paths or profile names.

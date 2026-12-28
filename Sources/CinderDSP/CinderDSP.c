@@ -316,6 +316,49 @@ int cinder_music_mono_take(CinderKernel *k,float *mono,uint32_t n) {
     free(k->music_left);free(k->music_right);k->music_left=NULL;k->music_right=NULL;k->music_count=0;
     free(k->music_mono);k->music_mono=mono;k->mono_count=n;return 1;
 }
+int cinder_condition_music(CinderMusicFilter *filter, float *left, float *right, uint32_t count,
+                           double rate, uint64_t position, uint64_t length) {
+    if (!filter || !left || !right || !count || !(rate >= 32000 && rate <= 384000) ||
+        position >= length || count > length - position) return 0;
+    const double lp = 1 - exp(-2 * pi * 14000 / rate);
+    const double hp = 1 - exp(-2 * pi * 60 / rate);
+    double energy = 0, peak = 1;
+    float *channels[] = {left, right};
+    for (int ch = 0; ch < 2; ++ch) {
+        double low = filter->low[ch], dc = filter->dc[ch];
+        for (uint32_t i = 0; i < count; ++i) {
+            const float sample = channels[ch][i];
+            if (!isfinite(sample)) return 0;
+            low += lp * (sample - low);
+            dc += hp * (low - dc);
+            double value = low - dc;
+            channels[ch][i] = (float)value;
+            peak = fmax(peak, fabs(value));
+            energy += value * value;
+        }
+        filter->low[ch] = low;
+        filter->dc[ch] = dc;
+    }
+    // Link both channels and only reduce trim within a track. Quiet passages stay quiet.
+    const double rms = sqrt(energy / (2.0 * count));
+    double target = .5 / peak;
+    if (rms * target > CINDER_SIGNAL_RMS) target = CINDER_SIGNAL_RMS / rms;
+    if (!filter->trim) filter->trim = target;
+    target = fmin(target, filter->trim);
+    const double ramp = fmin(count, rate * .01);
+    for (uint32_t i = 0; i < count; ++i) {
+        uint64_t frame = position + i;
+        double fade = fmin(1, fmin(frame, length - frame - 1) / (rate * .05));
+        double gain = fade * (filter->trim + (target - filter->trim) * fmin(1, (i + 1) / ramp));
+        left[i] = (float)fmax(-.5, fmin(.5, left[i] * gain));
+        right[i] = (float)fmax(-.5, fmin(.5, right[i] * gain));
+    }
+    filter->trim = target;
+    return 1;
+}
+
+void cinder_stream_fail(CinderKernel *k) { atomic_store(&k->underrun, 1); }
+
 int cinder_stream_init(CinderKernel *k, uint32_t capacity) {
     if (!k || k->capacity || k->music_count || k->mono_count || k->output_check ||
         (k->program != 3 && k->program != -1) || !capacity || capacity > 2 * k->rate) return 0;
@@ -540,7 +583,7 @@ float cinder_render(CinderKernel *k,float *left,float *right,uint32_t count) {
     const int request = atomic_load(&k->boost.request);
     const int band = request ? (request - 1) / max_boost : 0;
     const double weight = k->boost.weights[request - band * max_boost];
-    int paused = atomic_load(&k->paused), finished = atomic_load(&k->finished);
+    int paused = atomic_load(&k->paused), finished = atomic_load(&k->finished) || atomic_load(&k->underrun);
     for(uint32_t i=0;i<count;i++) {
         float value=0,other=0;
         k->gain+=(target-k->gain)*k->smoothing;

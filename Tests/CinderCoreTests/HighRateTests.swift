@@ -27,7 +27,7 @@ final class HighRateTests: XCTestCase {
         }
         do { try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer) }
         for rate in [352800.0, 384000] {
-            let (l, r) = try MusicLoader.prepareOwned([url.path], rate: rate)
+            let (l, r) = try renderMusic([url.path], rate: rate)
             XCTAssertEqual(l.count, r.count)
             XCTAssertEqual(Double(l.count) / rate, 1, accuracy: 0.001)
             let (a, b) = try PresetMusicLoader.prepareOwned(url, rate: rate, expectedSeconds: 1)

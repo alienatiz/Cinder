@@ -5,26 +5,17 @@ import CinderDSP
 @testable import CinderAudio
 
 final class RateConversionTests: XCTestCase {
-    func testSelectionPreservesTheDeviceClockAndMusicBudget() throws {
+    func testSelectionPreservesTheDeviceClock() throws {
         for device in [32000.0, 44100, 48000, 88200, 96000, 192000, 352800, 384000, 705600, 768000] {
             let plan = try XCTUnwrap(PlaybackRate(device: device))
             XCTAssertEqual(plan.render, device > 384000 ? device / 2 : device)
             XCTAssertEqual(plan.device, device)
             let reduced = try XCTUnwrap(PlaybackRate(device: device, compatibility: true))
             XCTAssertEqual(reduced.render, device > 192000 ? device / 2 : device)
-            for seconds in [1.0, 60, 84, 320, 600] {
-                let playlist = try XCTUnwrap(PlaybackRate(device: device, musicSeconds: seconds))
-                XCTAssertLessThanOrEqual(playlist.render * seconds, Double(PlaybackRate.musicFrameLimit))
-                XCTAssertLessThanOrEqual(playlist.render, device)
-                XCTAssertTrue(PlaybackRate.native.contains(playlist.render))
-            }
         }
-        XCTAssertEqual(PlaybackRate(device: 384000, musicSeconds: 600)?.render, 48000)
-        XCTAssertEqual(PlaybackRate(device: 352800, musicSeconds: 600)?.render, 44100)
         for bad in [Double.nan, .infinity, 8000, 31999, 768001] {
             XCTAssertNil(PlaybackRate(device: bad, compatibility: true))
         }
-        XCTAssertNil(PlaybackRate(device: 384000, musicSeconds: 601))
     }
 
     func testOneRunCanOnlyReduceTheSourceWithinItsClockFamily() throws {
@@ -42,7 +33,7 @@ final class RateConversionTests: XCTestCase {
         let plan = try XCTUnwrap(PlaybackRate(device: 384000, compatibility: true, temporary: choice))
         XCTAssertEqual(plan.device, 384000)
         XCTAssertEqual(plan.render, 96000)
-        XCTAssertEqual(PlaybackRate(device: 384000, musicSeconds: 600, temporary: choice)?.render, 48000)
+        XCTAssertEqual(PlaybackRate(device: 384000, temporary: choice)?.render, 96000)
     }
 
     func testMixerConvertsWithoutChangingTimeOrChannelRouting() throws {

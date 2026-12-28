@@ -8,7 +8,7 @@
         "ko": [
           {
             "type": "빠른 시작과 예약",
-            "text": "시간을 직접 정하거나 40시간 연속 또는 분할을 선택하세요. 반복 예약도 가능합니다. 시작할 수 없는 이유와 번인 곡 합계가 10분을 넘을 때 줄여야 할 시간을 표시합니다."
+            "text": "시간을 직접 정하거나 40시간을 한 번에 또는 나눠 실행하세요. 반복 예약도 가능합니다. 시작할 수 없으면 이유를 표시합니다. 10분이 넘는 번인 목록도 다음 음악 구간에서 이어서 재생합니다."
           },
           {
             "type": "이어폰 프로필과 프리셋",
@@ -50,7 +50,7 @@
         "en": [
           {
             "type": "Quick Play and schedules",
-            "text": "Set a custom time, split 40 hours or run continuously. Schedule once or repeat. Start shows what to fix, including how much to trim from a playlist over 10 minutes."
+            "text": "Set a custom time, run 40 hours or split the plan. Start shows what to fix. Burn-in playlists now work beyond 10 minutes. Each music stage picks up where the last one ended."
           },
           {
             "type": "Earphone profiles and presets",
@@ -92,7 +92,7 @@
         "ja": [
           {
             "type": "クイック再生と予約",
-            "text": "時間を指定するか、40時間の連続再生や分割再生を選びます。繰り返し予約にも対応。開始できない理由と、選んだ曲の合計が10分を超えたときに短くする時間を表示します。"
+            "text": "時間指定と40時間の連続再生や分割再生に対応。開始できない理由を表示します。10分を超える曲も選べます。次の音楽区間では前回の続きから再生します。"
           },
           {
             "type": "イヤホンとプリセット",

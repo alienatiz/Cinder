@@ -27,12 +27,33 @@ final class RenderKernel: @unchecked Sendable {
         }
         self.pointer = pointer
     }
-    func loadMusic(_ music: [String], rate: Double, seconds: Double) throws {
-        if !music.isEmpty {
-            let (left, right) = try MusicLoader.prepareOwned(music, rate: rate, measuredDuration: seconds)
-            try Task.checkCancellation()
-            guard cinder_music_take(pointer, left.pointer, right.pointer, UInt32(left.count)) != 0 else { throw CinderError.audio("Cannot prepare music buffer.") }
-            left.transferOwnership(); right.transferOwnership()
+    private(set) var musicStream: MusicStream?
+
+    func loadMusic(_ music: [String], rate: Double) throws {
+        let offset = cinder_stream_offset(pointer)
+        let length = cinder_stream_length(pointer)
+        guard !music.isEmpty, offset < length else { return }
+        let stream = try MusicStream(paths: music, rate: rate, offset: offset, remaining: length - offset)
+        guard cinder_stream_init(pointer, UInt32(rate * 2)) != 0 else {
+            throw CinderError.audio("Cannot prepare music buffer.")
+        }
+        try stream.fill(pointer)
+        musicStream = stream
+    }
+
+    // The worker holds the kernel until the last write, even if the engine is torn down.
+    func startStreaming() -> Task<Void, Never>? {
+        guard musicStream != nil else { return nil }
+        return Task.detached(priority: .userInitiated) { [self] in
+            guard let stream = musicStream else { return }
+            do {
+                while !stream.finished && cinder_stream_underrun(pointer) == 0 {
+                    try await Task.sleep(for: .milliseconds(250))
+                    try stream.fill(pointer)
+                }
+            } catch {
+                if !Task.isCancelled { cinder_stream_fail(pointer) }
+            }
         }
     }
     func loadPreset(_ preset: PresetMusic, rate: Double, url: URL) throws {
@@ -108,6 +129,9 @@ final class RenderKernel: @unchecked Sendable {
     public var renderSampleRate: Double? { activePlan?.render }
     private var generation = 0
     private var preparation: Task<(RenderKernel, PlaybackRate), Error>?
+    private var streaming: Task<Void, Never>?
+    public var musicInterrupted: Bool { kernel.map { cinder_stream_underrun($0.pointer) != 0 } ?? false }
+    deinit { streaming?.cancel() }
     private var notification: NSObjectProtocol?
     public var configurationChanged: (() -> Void)?
     public init() {}
@@ -119,7 +143,7 @@ final class RenderKernel: @unchecked Sendable {
     public func startOutputChecks(device: OutputDevice, gain: Double, checks: [OutputCheck],
                                   compatibility: Bool = false, temporary: PlaybackRate.Temporary? = nil) async throws {
         try await start(device: device, requiresStereo: checks.contains(where: \.requiresStereo),
-                        compatibility: compatibility, temporary: temporary) { rate, _ in
+                        compatibility: compatibility, temporary: temporary) { rate in
             try RenderKernel(checkRate: rate, gain: gain, checks: checks)
         }
     }
@@ -129,30 +153,26 @@ final class RenderKernel: @unchecked Sendable {
                       compatibility: Bool = false, temporary: PlaybackRate.Temporary? = nil) async throws {
         try settings.validatePlayback()
         let local = settings.selectedProgram.usesMusic && settings.selectedMusicSource == .library
-        try await start(device: device, compatibility: compatibility, temporary: temporary,
-                        localFiles: local ? music : []) { sampleRate, seconds in
+        try await start(device: device, compatibility: compatibility, temporary: temporary) { sampleRate in
             let result = try RenderKernel(rate: sampleRate, hours: Double(settings.durationMinutes) / 60, gain: settings.gainDB, program: settings.selectedProgram)
             try Task.checkCancellation()
             if let goalDuration, cinder_end_at(result.pointer, goalDuration) == 0 { throw CinderError.invalidDuration }
             if let gainLimit, cinder_gain_limit(result.pointer, gainLimit) == 0 { throw CinderError.invalidGain }
-            if settings.selectedProgram.usesMusic {
-                if settings.selectedMusicSource == .preset {
-                    guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }
-                    try result.loadPreset(settings.selectedMusicPreset, rate: sampleRate, url: presetURL)
-                } else {
-                    try result.loadMusic(music, rate: sampleRate, seconds: seconds)
-                }
+            if settings.selectedProgram.usesMusic && settings.selectedMusicSource == .preset {
+                guard let presetURL else { throw CinderError.audio("Missing bundled preset music.") }
+                try result.loadPreset(settings.selectedMusicPreset, rate: sampleRate, url: presetURL)
             }
             if offset != 0, cinder_seek(result.pointer, offset) == 0 {
                 throw CinderError.audio("Invalid session record.")
             }
+            if local { try result.loadMusic(music, rate: sampleRate) }
             return result
         }
     }
 
     private func start(device: OutputDevice, requiresStereo: Bool = false, compatibility: Bool,
-                       temporary: PlaybackRate.Temporary?, localFiles: [String] = [],
-                       prepare: @Sendable @escaping (Double, Double) throws -> RenderKernel) async throws {
+                       temporary: PlaybackRate.Temporary?,
+                       prepare: @Sendable @escaping (Double) throws -> RenderKernel) async throws {
         shutdown()
         try AudioDevices.validate(device)
         let ticket = generation
@@ -167,12 +187,10 @@ final class RenderKernel: @unchecked Sendable {
         }
         let task = Task.detached(priority: .userInitiated) {
             try Task.checkCancellation()
-            let seconds = try MusicLoader.duration(localFiles)
-            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility,
-                                          musicSeconds: seconds, temporary: temporary) else {
+            guard let plan = PlaybackRate(device: deviceRate, compatibility: compatibility, temporary: temporary) else {
                 throw CinderError.audio("Unsupported device rate")
             }
-            let result = try prepare(plan.render, seconds)
+            let result = try prepare(plan.render)
             try Task.checkCancellation()
             return (result, plan)
         }
@@ -187,6 +205,7 @@ final class RenderKernel: @unchecked Sendable {
         candidate.prepare()
         guard candidate.outputNode.outputFormat(forBus: 0).sampleRate == plan.device else { throw CinderError.deviceChanged }
         try candidate.start()
+        streaming = prepared.startStreaming()
         engine = candidate; source = node; kernel = prepared; activePlan = plan
         notification = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
@@ -234,6 +253,7 @@ final class RenderKernel: @unchecked Sendable {
     public func shutdown() {
         clearSpectrum()
         generation += 1
+        streaming?.cancel(); streaming = nil
         preparation?.cancel(); preparation = nil
         if let notification { NotificationCenter.default.removeObserver(notification) }
         notification = nil

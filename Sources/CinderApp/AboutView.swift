@@ -41,7 +41,7 @@ struct AboutView: View {
                     .help(model.t("Shortcut list"))
                     .accessibilityHint(Text(model.t("Shortcut list")))
                 Text(model.t("Use Session history to copy a result when reporting a problem. Nothing is uploaded automatically."))
-                Text(model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected."))
+                Text(model.t("Burn-in file formats"))
                 Text(model.t("External music is band-limited and faded for this playback path; it is not unprocessed listening playback."))
             }
         }.sheet(isPresented: $changelog) {

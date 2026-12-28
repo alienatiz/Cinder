@@ -81,16 +81,14 @@ and the latest eight events per plan. Audio samples are never logged.
 
 ### Music scope
 
-External music currently has a combined 10-minute limit, mono/stereo input at
-8–96 kHz, and a 256 MB limit after conversion to output PCM. Preparation applies
-band processing and end fades, so this path is not unprocessed or bit-perfect
-playback. Duration limits and processing must be clear during music selection.
+A burn-in playlist holds up to 100 local mono or stereo files at 8–96 kHz.
+Its duration is independent of the session timer. Check continuation across
+music stages, cancellation, storage loss and long sessions at 384 kHz. The
+burn-in path applies filtering, level trim and fades. The listening player
+has a separate queue, gain and playback position.
 
-Eliminating unintended noise-loop gaps is required by A1. Seamless album-style
-transitions between arbitrary external tracks, long-file streaming, and an
-unprocessed listening path are later scope. Improving the existing seven tracks
-remains a release requirement; it does not imply expanding genres or generating
-music in real time.
+Noise continuity and listening checks for all seven built-in tracks remain
+release requirements. Gapless album playback and new genres can wait.
 
 ## B. Features retained in advanced settings
 
@@ -110,7 +108,7 @@ Preserve settings compatibility and commit actual UI moves as separate changes.
 | Candidate | Reason to defer and conditions |
 |---|---|
 | White/Brown signals and custom cycles | Validate continuity of current signals first. More noise types do not imply stronger effects |
-| Long external files, gapless queues, ReplayGain | Require new memory, file I/O, and level policies; assess separately from the current burn-in music path |
+| Gapless queues and ReplayGain | Need separate transition and loudness policies for the listening player |
 | Media keys, Now Playing, optional launch at login | Need checks for player conflicts and unintended starts; complete Lite and app-local shortcuts first |
 | Automatic installation and restart | Settings checks GitHub and downloads a verified DMG on request. Automatic replacement requires distribution signing and an upgrade policy |
 | Default Swift 6 language mode | A maintenance/quality decision after concurrency/lifetime review. The compiler is already 6.4; this is unrelated to Dev/Stable |

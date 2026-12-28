@@ -21,7 +21,7 @@ void cinder_destroy(CinderKernel *kernel);
 int cinder_program(CinderKernel *kernel, int step);
 /* Preparation only. A profile goal can end between minutes or inside a cycle. */
 int cinder_end_at(CinderKernel *kernel, double seconds);
-/* Restore the position after loading music and setting the endpoint. */
+/* Seek after loading a preset and setting the endpoint, before attaching a stream. */
 int cinder_seek(CinderKernel *kernel, double seconds);
 /* Preparation only, before rendering starts. Copies bounded stereo buffers. */
 int cinder_music(CinderKernel *kernel, const float *left, const float *right, uint32_t frames);
@@ -29,6 +29,11 @@ int cinder_music(CinderKernel *kernel, const float *left, const float *right, ui
 int cinder_music_take(CinderKernel *kernel, float *left, float *right, uint32_t frames);
 /* Preparation only. Takes malloc-owned mono loop on success; caller owns it on failure. */
 int cinder_music_mono_take(CinderKernel *kernel, float *mono, uint32_t frames);
+/* The decoder resets this state at each track boundary. */
+typedef struct { double low[2], dc[2], trim; } CinderMusicFilter;
+int cinder_condition_music(CinderMusicFilter *filter, float *left, float *right, uint32_t count,
+                           double rate, uint64_t position, uint64_t length);
+void cinder_stream_fail(CinderKernel *kernel);
 /* Attach after seeking, before rendering. The kernel owns this single-producer ring. */
 int cinder_stream_init(CinderKernel *kernel, uint32_t capacity);
 uint64_t cinder_stream_offset(const CinderKernel *kernel);

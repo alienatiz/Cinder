@@ -82,13 +82,12 @@ struct AdvancedMusicView: View {
 
     private var musicLimits: some View {
         HStack(spacing: 4) {
-            Text(model.t("Up to 10 minutes"))
+            Text(model.t("Up to 100 tracks"))
                 .help(model.t("Supported tracks"))
                 .accessibilityHint(Text(model.t("Supported tracks")))
             InfoHint(
                 summary: model.t("Music limits tooltip"),
-                text: model.t("Music supports local files readable by macOS: mono or stereo, 8–96 kHz, up to 10 minutes selected.") + "\n" +
-                    model.t("Limits apply to selected tracks only: 10 minutes and 256 MB decoded PCM.") + "\n" +
+                text: model.t("Burn-in file formats") + "\n" +
                     model.t("Library and selection are saved automatically. Files stay in their original locations.")
             )
         }.font(.callout)
@@ -122,9 +121,9 @@ struct AdvancedMusicView: View {
                 Divider()
                 MusicOutputRate(model: model)
                 if model.settings.selectedProgram == .fullCycle {
-                    Text(model.playbackMusic.isEmpty ? model.musicSummary : model.t("Selected tracks play in this order and repeat during cycle step 4."))
+                    Text(model.playbackMusic.isEmpty ? model.musicSummary : model.t("Burn-in playlist order"))
                 }
-                if let issue = model.playlistLimitIssue ?? model.musicProblem, issue != model.musicSummary {
+                if let issue = model.musicProblem, issue != model.musicSummary {
                     Label(issue, systemImage: "exclamationmark.triangle")
                 } else {
                     musicLimits
