@@ -21,6 +21,54 @@ final class ReleaseLookupTests: XCTestCase {
         return try lookup.status(JSONSerialization.data(withJSONObject: items), channel: channel)
     }
 
+    private func beta(_ version: String, package: String = "arm64") -> [String: Any] {
+        var result = entry(package: package)
+        result["tag_name"] = "test-\(version)-bbbbbbb"
+        result["assets"] = ["dmg", "xml", "zip"].map { ext in
+            ["name": "Cinder-staging-\(version)-bbbbbbb-\(package).\(ext)", "state": "uploaded", "size": 4200] as [String: Any]
+        }
+        return result
+    }
+
+    func testBetaAndStableBundleOrder() throws {
+        let versions = ["1.1.0-beta", "1.1.0-beta0", "1.1.0-beta1", "1.1.0-beta2",
+                        "1.1.0-beta10", "1.1.0", "1.1.1-beta", "1.2.0-beta"]
+        XCTAssertEqual(versions.compactMap(ReleaseLookup.bundleVersion),
+                       ["101.0.0", "101.0.1", "101.0.2", "101.0.3", "101.0.11", "101.0.99", "101.1.0", "102.0.0"])
+        for invalid in ["1.1.0-beta.1", "1.1.0-beta01", "1.1.0-beta98", "01.1.0-beta", "1.100.0-beta"] {
+            XCTAssertNil(ReleaseLookup.bundleVersion(invalid))
+            XCTAssertEqual(try check([beta(invalid)]), .noRelease)
+        }
+        let candidates = [beta("1.1.0-beta2"), beta("1.1.0-beta10"), entry("1.1.0", build: "999.0.0")]
+        guard case .available(let newest) = try check(candidates, version: "1.1.0-beta1") else { return XCTFail() }
+        XCTAssertEqual(newest.displayVersion, "1.1.0-beta10")
+        for installed in ["1.1.0-beta10", "1.1.0", "1.1.1-beta"] {
+            XCTAssertEqual(try check(candidates, version: installed), .current)
+        }
+        XCTAssertEqual(try check([beta("1.1.0-beta")], .stable), .noRelease)
+        guard case .available(let stable) = try check([entry("1.1.0", sha: nil)], .stable,
+                                                     version: "1.1.0-beta2") else { return XCTFail() }
+        XCTAssertEqual(stable.displayVersion, "1.1.0")
+        XCTAssertEqual(stable.build, "101.0.99")
+    }
+
+    func testBetaChecksArchitectureAndFeedWithoutDisplayingBundleNumbers() throws {
+        for package in ["arm64", "x86_64-experimental"] {
+            for installed in ["1.0.0-dev", "1.1.0-dev", "1.1.0-beta"] {
+                let listing = [beta("1.1.0-beta0", package: package)]
+                guard case .available(let update) = try check(listing, version: installed, package: package)
+                else { return XCTFail() }
+                XCTAssertEqual(update.displayVersion, "1.1.0-beta0")
+                XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.1.0-beta0", build: "101.0.1"))
+                XCTAssertFalse(update.matches(archive: update.archive, size: 4200, version: "1.1.0-beta0", build: "101.0.2"))
+            }
+        }
+        XCTAssertEqual(try check([beta("1.1.0-beta")], package: "x86_64-experimental"), .incompatible)
+        var mismatch = beta("1.1.0-beta")
+        mismatch["target_commitish"] = "dev"
+        XCTAssertEqual(try check([mismatch]), .noRelease)
+    }
+
     func testDirectUpgradeAcrossDevelopmentSeriesUsesTheLatestCompleteApp() throws {
         for package in ["arm64", "x86_64-experimental"] {
             let stem = "Cinder-staging-1.1.0-dev-ccccccc-\(package)"

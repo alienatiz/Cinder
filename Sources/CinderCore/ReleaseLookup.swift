@@ -19,7 +19,10 @@ public struct ReleaseUpdate: Equatable, Sendable {
             (self.build == nil || self.build == build)
     }
 
-    public var displayVersion: String { build.map { "\(version) (\($0))" } ?? version }
+    public var displayVersion: String {
+        if version.hasSuffix("-dev"), let build { return "\(version) (\(build))" }
+        return version
+    }
     public var page: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/tag/\(tag)")! }
     public var download: URL { URL(string: "https://github.com/alienatiz/Cinder/releases/download/\(tag)/\(filename)")! }
 }
@@ -82,30 +85,62 @@ public struct ReleaseLookup: Sendable {
         return try status(data, channel: channel)
     }
 
+    // Release tooling uses the same mapping for app, widget, installer and signed feed.
+    static func bundleVersion(_ version: String) -> String? {
+        let parts = version.components(separatedBy: "-")
+        let base = parts[0].components(separatedBy: ".")
+        let numbers = base.compactMap { Int($0) }
+        guard numbers.count == 3, numbers.map({ String($0) }) == base,
+              (1...99).contains(numbers[0]), (0...99).contains(numbers[1]),
+              (0...99).contains(numbers[2]) else { return nil }
+        let stage: Int
+        if parts.count == 1 {
+            stage = 99
+        } else {
+            guard parts.count == 2, parts[1].hasPrefix("beta") else { return nil }
+            let suffix = parts[1].dropFirst(4)
+            if suffix.isEmpty { stage = 0 }
+            else if let index = Int(suffix), (0...97).contains(index), String(index) == suffix { stage = index + 1 }
+            else { return nil }
+        }
+        return "\(numbers[0] * 100 + numbers[1]).\(numbers[2]).\(stage)"
+    }
+
     public func status(_ data: Data, channel: UpdateChannel) throws -> ReleaseStatus {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let entries = try decoder.decode([Entry].self, from: data)
-        let pattern = channel == .dev
-            ? #"^test-([0-9]+\.[0-9]+\.[0-9]+)-dev-(?:([0-9]+\.[0-9]+\.[0-9]+)-)?[a-f0-9]{7}$"#
-            : #"^v([0-9]+\.[0-9]+\.[0-9]+)$"#
+        let pattern = channel == .stable
+            ? #"^v([0-9]+\.[0-9]+\.[0-9]+)$"#
+            : #"^test-([0-9]+\.[0-9]+\.[0-9]+)-(?:dev-(?:([0-9]+\.[0-9]+\.[0-9]+)-)?|(beta(?:0|[1-9][0-9]?)?)-)[a-f0-9]{7}$"#
         let regex = try NSRegularExpression(pattern: pattern)
-        var candidates: [(entry: Entry, base: String, build: String?)] = []
-        for entry in entries where !entry.draft && entry.published_at != nil && entry.prerelease == (channel == .dev) {
+        typealias Candidate = (entry: Entry, base: String, version: String, build: String?)
+        var candidates: [Candidate] = []
+        for entry in entries where !entry.draft && entry.published_at != nil && entry.prerelease == (channel != .stable) {
             let tag = entry.tag_name
             let range = NSRange(tag.startIndex..., in: tag)
             guard let match = regex.firstMatch(in: tag, range: range), match.range == range,
-                  let base = Range(match.range(at: 1), in: tag) else { continue }
-            if channel == .dev {
-                guard entry.target_commitish.count == 40, entry.target_commitish.hasPrefix(tag.suffix(7)),
-                      entry.target_commitish.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
-                else { continue }
+                  let baseRange = Range(match.range(at: 1), in: tag) else { continue }
+            let base = String(tag[baseRange])
+            if channel == .stable {
+                candidates.append((entry, base, base, Self.bundleVersion(base)))
+                continue
             }
-            let number = channel == .dev ? Range(match.range(at: 2), in: tag).map { String(tag[$0]) } : nil
-            candidates.append((entry, String(tag[base]), number))
+            guard entry.target_commitish.count == 40, entry.target_commitish.hasPrefix(tag.suffix(7)),
+                  entry.target_commitish.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
+            else { continue }
+            if let suffix = Range(match.range(at: 3), in: tag) {
+                let remote = "\(base)-\(tag[suffix])"
+                guard let number = Self.bundleVersion(remote) else { continue }
+                candidates.append((entry, base, remote, number))
+            } else {
+                let number = Range(match.range(at: 2), in: tag).map { String(tag[$0]) }
+                candidates.append((entry, base, "\(base)-dev", number))
+            }
         }
-        guard let (entry, base, number) = candidates.max(by: {
+        guard let (entry, base, remote, number) = candidates.max(by: {
             if $0.base != $1.base { return $0.base.compare($1.base, options: .numeric) == .orderedAscending }
+            if $0.version.hasSuffix("-dev") != $1.version.hasSuffix("-dev") { return $0.version.hasSuffix("-dev") }
             if $0.build != $1.build {
                 return ($0.build ?? "").compare($1.build ?? "", options: .numeric) == .orderedAscending
             }
@@ -116,22 +151,22 @@ public struct ReleaseLookup: Sendable {
         let comparison = base.compare(installed, options: .numeric)
         if comparison == .orderedAscending { return .current }
         if comparison == .orderedSame {
-            if channel == .stable {
-                guard version != installed else { return .current }
-            } else {
-                guard version != installed, entry.target_commitish != revision else { return .current }
-                if let number {
+            guard version != installed else { return .current }
+            if channel != .stable {
+                guard entry.target_commitish != revision else { return .current }
+                if let installedBuild = Self.bundleVersion(version) {
+                    guard !remote.hasSuffix("-dev"), let number,
+                          number.compare(installedBuild, options: .numeric) == .orderedDescending else { return .current }
+                } else if let number {
                     guard number.compare(build, options: .numeric) == .orderedDescending else { return .current }
                 } else {
-                    // Legacy tags have only the source revision.
                     guard let timestamp, entry.created_at > timestamp else { return .current }
                 }
             }
         }
-        let remote = channel == .dev ? "\(base)-dev" : base
-        let filename = channel == .dev
-            ? "Cinder-staging-\(remote)-\(entry.tag_name.suffix(7))-\(package).dmg"
-            : "Cinder-v\(base)-\(package).dmg"
+        let filename = channel == .stable
+            ? "Cinder-v\(base)-\(package).dmg"
+            : "Cinder-staging-\(remote)-\(entry.tag_name.suffix(7))-\(package).dmg"
         guard let asset = entry.assets.first(where: { $0.name == filename && $0.state == "uploaded" && $0.size > 0 })
         else { return .incompatible }
         var update = ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
