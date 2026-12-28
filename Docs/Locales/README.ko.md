@@ -21,7 +21,14 @@ Cinder는 이어폰과 헤드폰을 위한 Mac용 오디오 번인 앱입니다.
 </p>
 
 <details>
-<summary>메뉴 막대와 새 이어폰 점검 화면 보기</summary>
+<summary>번인 플레이리스트와 메뉴 막대, 새 이어폰 점검 화면 보기</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/playlist-ko-dark.png">
+    <img src="../Images/playlist-ko-light.png" width="100%" alt="음악 → 고급에서 예시 음원 4곡을 선택한 화면. 총 17분 55초이며 96 kHz에서 48 kHz로 변환해 재생합니다.">
+  </picture>
+</p>
 
 <p align="center">
   <picture>

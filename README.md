@@ -21,7 +21,14 @@ sessions.
 </p>
 
 <details>
-<summary>More screenshots of the menu bar controls and new earphone check</summary>
+<summary>Burn-in playlist, menu bar controls and new earphone check</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Images/playlist-en-dark.png">
+    <img src="Docs/Images/playlist-en-light.png" width="100%" alt="Music → Advanced with four example tracks totaling 17:55 and conversion from 96 to 48 kHz">
+  </picture>
+</p>
 
 <p align="center">
   <picture>

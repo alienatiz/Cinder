@@ -21,7 +21,14 @@ Cinderは、イヤホンとヘッドホンのためのMac用オーディオバ�
 </p>
 
 <details>
-<summary>メニューバーと新しいイヤホンの確認画面を見る</summary>
+<summary>バーンインプレイリスト、メニューバー、新しいイヤホンの確認画面を見る</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/playlist-ja-dark.png">
+    <img src="../Images/playlist-ja-light.png" width="100%" alt="音楽 → 詳細設定でサンプル音源4曲を選択した画面。合計17分55秒で、96 kHzから48 kHzに変換して再生します。">
+  </picture>
+</p>
 
 <p align="center">
   <picture>
