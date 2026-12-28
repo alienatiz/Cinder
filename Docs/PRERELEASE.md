@@ -21,7 +21,7 @@ Cinder is an audio burn-in app for Mac. Listen on your speakers while Cinder pla
 ### Installation
 
 - **5.5.0** — Install 5.5.1 from the Development channel. On earlier builds, install its DMG manually.
-- **5.5.1** — Choose Beta in **Settings → Updates** and check for updates.
+- **5.5.1 or 1.1.0-beta** — Choose **Beta** in **Settings → Updates**. Install `1.1.0-beta0` first to find later versions.
 - These ad hoc packages lack Developer ID signing and notarization. macOS may block first launch.
 - Desktop widgets are excluded. Long sessions and macOS 14, 15 and 26 still need testing.
 
@@ -38,7 +38,7 @@ Cinder는 Mac용 오디오 번인 앱입니다. Mac 스피커로 음악을 들�
 
 ### Installation
 
-5.5.0은 개발판 채널에서, 그 이전 버전은 DMG로 5.5.1을 설치하세요. 5.5.1에서 베타 업데이트를 확인하세요. 공증을 받지 않아 첫 실행이 차단될 수 있습니다.
+5.5.0은 개발판 채널에서, 그 이전 버전은 DMG로 5.5.1을 설치하세요. 5.5.1과 첫 베타에서는 **설정 → 업데이트 → 베타**에서 `1.1.0-beta0`을 먼저 설치해야 이후 버전을 찾을 수 있습니다. 공증을 받지 않아 첫 실행이 차단될 수 있습니다.
 
 ## ja
 
@@ -53,4 +53,4 @@ Cinder は Mac 用のオーディオバーンインアプリです。スピー�
 
 ### Installation
 
-5.5.0 は開発版チャンネルから、それ以前は DMG で 5.5.1 に更新し、ベータ版の更新を確認してください。未公証のため初回起動がブロックされる場合があります。
+5.5.0 は開発版チャンネルから、それ以前は DMG で 5.5.1 に更新します。5.5.1 と最初のベータ版では、**設定 → アップデート → ベータ版** で先に `1.1.0-beta0` をインストールすると、以降の更新を確認できます。未公証のため初回起動がブロックされる場合があります。

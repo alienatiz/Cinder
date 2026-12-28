@@ -145,13 +145,19 @@ Keep each release’s own notes, source and downloads pinned to that release.
 The 5.5.1 updater and the first 1.1 beta only recognize the original tag
 format. Both the compatibility beta and the first short-tag beta include
 Apple Silicon and Intel packages so Intel users can update across the change.
-Publish it with both signed feeds
-before using short tags. Users of the first beta or 5.5.1 should install
-the compatibility beta on the Beta channel before switching to Stable.
-Verify the upgrade on the Beta channel and keep
-the compatibility release available for users who skipped it. A short-tag
-release requires the published compatibility tag on `beta` and both sets
-of DMG, ZIP and XML assets. Staging builds without a release are unaffected.
+Publish `1.1.0-beta0` with both signed feeds before using short tags. Keep
+its tag and files available to users who update later. Each short-tag release
+requires the published compatibility tag on `beta` and both sets of DMG, ZIP
+and XML assets. Staging builds without a release are unaffected.
+
+Before publishing each update, check the matching DMG, ZIP and signed XML
+for each architecture. After publication, verify **Install Now** and relaunch
+on an idle test Mac. Check the installed version in Settings and confirm
+that the channel and playback preferences survived.
+
+- On Beta, test both 5.5.1 and `1.1.0-beta` to `1.1.0-beta0`, then `1.1.0-beta0` to `1.1.0-beta1`.
+- On Apple Silicon, switch to Stable from `1.1.0-beta0` and `1.1.0-beta1` separately and check for `1.1.0`.
+- Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
 Leave existing tags and signed URLs intact. Do not add aliases. Development
 builds stay on `dev`. For a future development release with a build number,
@@ -238,8 +244,8 @@ published `X.Y.Z-beta` and `X.Y.Z-betaN` tags plus the original
 `X.Y.Z-stable` and `vX.Y.Z` forms. Downloads keep the original tag. For a newer version,
 the app and CLI compare the release tag with `beta` or `main` on GitHub. A
 tag outside the selected branch is skipped. Drafts, old dev tags and Actions
-artifacts are excluded. Switch to Stable for an upgrade from `1.1.0-beta2` to
-`1.1.0`. The app name can change because the bundle identifier stays the same.
+artifacts are excluded. On Apple Silicon, switch to Stable in `1.1.0-beta0` or later
+to receive `1.1.0`. The app name can change because the bundle identifier stays the same.
 When no stable release exists, the app reports an empty channel.
 
 For `1.0.0-dev` through 5.5.0, link to [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before the first beta.

@@ -13,9 +13,11 @@ will keep their settings. The switch does not require a reinstall.
 
 ## Upgrading from 1.0.0-dev
 
-On **5.5.0 or earlier**, [install 5.5.1 first](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to **1.1.0-beta**.
+On **5.5.0 or earlier**, [install 5.5.1 first](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to Beta.
 On 5.5.0, use **Install Now**. On 5.4.0 or earlier, install the 5.5.1 **Intel Beta** DMG.
-Then open 5.5.1 and use **Install Now** for the beta.
+From 5.5.1 or `1.1.0-beta`, choose **Beta** in **Settings → Updates**. Once
+`1.1.0-beta0` is available, install it first, then check again for `1.1.0-beta1`.
+Keep **Beta** selected for Intel updates.
 [Step-by-step instructions](INSTALLING.md#upgrading-from-100-dev)
 
 ## Install and open

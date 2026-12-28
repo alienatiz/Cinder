@@ -244,21 +244,24 @@ intercept other players' global media keys.
 
 ## Updates
 
-**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before updating to **1.1.0-beta**.
+**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to Beta.
 
 - **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
 - **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
 
-Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
+**5.5.1 or 1.1.0-beta** — Select **Beta** in **Settings → Updates** and click **Check for Updates**.
+Once `1.1.0-beta0` is published, choose **Install Now** for that version. Both older apps need
+this update to find later releases. After Cinder reopens, check again for `1.1.0-beta1`.
 
 If Finder still shows **Cinder (Dev)**, check **Settings → Updates → Installed app**.
 An update can keep the [old filename](Docs/INSTALLING.md#if-finder-still-shows-cinder-dev).
 
 Cinder checks GitHub once at launch. Choose **Later** to keep working without
 downloading the update. In **Settings → Updates**, Beta checks only published betas.
-Choose Stable for official releases, including the move from `1.1.0-beta` to `1.1.0`.
-Stable has no published version yet. For releases with a
-signed update, **Install Now** downloads and verifies the app, replaces it and
+On Apple Silicon, select **Stable** in `1.1.0-beta0` or later to get `1.1.0` when it ships.
+You can skip `1.1.0-beta1`. Intel Macs stay on **Beta**.
+
+For signed updates, **Install Now** downloads and verifies the app, replaces it and
 reopens Cinder. Finish playback and cancel pending sessions first.
 
 **Download DMG** saves a disk image after checking its size and SHA-256. For a
