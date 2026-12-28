@@ -8,6 +8,23 @@ Cinder keeps a separate record of signal time for each pair of earphones.
 Mac and DAC. Check the app gain before pressing **Start** or **Reset**. A saved
 default of 0 dB remains 0 dB.
 
+## Independent output selection
+
+Listen to music or watch a video in another app while Cinder runs burn-in
+on a USB DAC. Choose the built-in speakers as the macOS default and select
+the DAC in **Quick Play**. Both devices must appear separately in macOS.
+Changing the default during playback leaves Cinder on the selected DAC.
+
+- **Check both outputs.** The **Output** tab shows the Mac’s default and Cinder’s selection side by side. **Output changes** lists the last 30 default switches and device disconnections recorded on this Mac. Clearing it leaves session history intact.
+- **If the DAC disconnects**, Cinder ends the plan and cancels pending split sessions. After reconnecting, select the DAC again and start or resume manually.
+
+**In the development build**, native stereo burn-in on supported USB DACs
+now goes directly to the selected device. This fixes a brief switch to the
+speaker route observed when unplugging a NICEHCK PureAural. The
+[routing tests](VALIDATION.md#independent-output) also covered 30 seconds of simultaneous
+playback on MacBook Pro speakers at 48 kHz and the PureAural at 384 kHz.
+Long sessions and other devices still need testing.
+
 ## Terminal
 
 **CLI Preview** is available by default in the beta. Type `help` for the command list or `help run` for one command. A trailing `--help` displays usage without changing a profile. Commands may change before official support.
@@ -44,9 +61,6 @@ default of 0 dB remains 0 dB.
 - **Reset the app gain.** In **Output → Digital output**, adjust gain from −60 to 0 dB. Fixed a problem where **Reset** could raise gain to 0 dB without a saved default. It now restores **−30 dB** in that case. **Save as default** sets the reset value and startup gain. Applying a preset leaves that default unchanged.
 
 ## Output checks and live audio
-
-- **Keep burn-in on the DAC.** Compare the Cinder and macOS devices in Output. A change to the Mac’s default alone leaves playback on the selected device. Losing the device stops playback. Reconnect and select it again before restarting.
-- **Review output changes.** Output → Output changes lists the last 30 changes on this Mac, including default switches during playback and selected device disconnects. Clear this list independently of session history.
 
 - **High-rate DACs.** Cinder renders noise, sweeps, music and earphone checks at the selected device rate from 32 to 384 kHz, including 352.8 kHz. It leaves the DAC settings alone.
 - **Compatibility playback.** In Output, choose Compatibility for a DAC above 192 kHz and up to 384 kHz. Cinder halves the internal rate and the Mac mixer converts to the DAC rate. Switching outputs resets the choice. Conversion is automatic above 384 kHz up to 768 kHz.

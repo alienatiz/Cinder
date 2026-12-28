@@ -96,6 +96,12 @@ Japanese, lead with the main change and any action needed to upgrade. Group
 changes by task. Give the exact control or menu path, the old symptom and what
 users should see now. Include a short example when timing or limits change.
 
+When output routing changes, use the [independent output tests](../VALIDATION.md#independent-output)
+to check the notes in all three languages. Distinguish changing the macOS
+default from losing the selected device. If you include test results, name
+the devices, rates and duration. Only describe fixes present in the release
+commit. Keep the setup example in the [first stable draft](RELEASE-DRAFT.md).
+
 `Tools/Prerelease.py` checks the title and translations, then adds package links,
 installation steps, signing and hardware limits, feedback links and a comparison
 with the previous test. Check the date and links before publishing.

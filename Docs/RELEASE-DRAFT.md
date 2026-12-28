@@ -7,6 +7,13 @@ music, or a frequency sweep and start a burn-in session that fits your needs.
 Set playback and rest times, follow progress from the menu bar, and keep your
 burn-in history in one place.
 
+## Listen on your Mac while your earphones burn in
+
+Set your Mac’s built-in speakers as the default output for other apps.
+Select your USB DAC in **Quick Play** and check both devices in **Output**.
+Changing the Mac’s default leaves burn-in on the DAC. If you unplug it,
+Cinder ends the plan. Reconnect and select the DAC again before restarting.
+
 ## Burn-in on your schedule
 
 Run a 40-hour plan in one session or split it into sessions with your choice of

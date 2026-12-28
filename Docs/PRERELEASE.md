@@ -18,9 +18,11 @@ Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1
 - Choose Beta in Settings → Updates for published betas only. To move to `1.1.0` when it ships, choose Stable. Changing channels leaves playback running.
 - Run `cinder iem` to add, use, edit or delete profiles and link gain presets. Use ↑/↓ and Space to select a profile or an output in `cinder set-dac`.
 
-### Separate audio outputs
+### Independent output selection
 
-- Select a DAC in Cinder and use your speakers for other apps. If the DAC disconnects, playback stops. Open Output → Output changes to review the last 30 changes.
+- Listen to other apps on your Mac’s speakers while Cinder runs burn-in on a USB DAC. Set the speakers as the macOS default and select the DAC in **Quick Play**. Check both devices in **Output** and review the last 30 changes in **Output changes**.
+- Changing the Mac’s default keeps burn-in on the DAC. We fixed an issue where unplugging a stereo USB DAC could briefly route burn-in to the speakers. The plan ends on disconnect. Reconnect the DAC and select it again to restart.
+- In a 30-second test, the MacBook Pro speakers played at 48 kHz while a NICEHCK PureAural stayed at 384 kHz.
 
 ### Light themes and meters
 
@@ -55,9 +57,11 @@ Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1
 - 설정 → 업데이트에서 베타를 선택하면 공개된 베타 버전만 확인합니다. `1.1.0`이 출시되면 정식판을 선택해 업데이트하세요. 채널을 바꿔도 재생은 계속됩니다.
 - `cinder iem`에서 이어폰 프로필을 추가, 선택, 수정, 삭제하거나 게인 프리셋을 연결할 수 있습니다. 프로필과 `cinder set-dac`의 출력 장치는 방향키와 스페이스바로 선택합니다.
 
-### 출력 장치 고정
+### 독립 출력 장치 지정
 
-- Cinder에서 DAC를 선택하면 다른 앱은 Mac 스피커로 들을 수 있습니다. DAC가 분리되면 번인이 멈춥니다. 출력 → 출력 변경 기록에서 최근 30건을 확인하세요.
+- Mac 내장 스피커로 다른 앱의 소리를 들으면서 USB DAC에 연결한 이어폰만 번인할 수 있습니다. Mac의 기본 출력은 내장 스피커로 설정하고 **빠른 시작**에서 DAC를 선택하세요. **출력**에서 두 장치를 비교하고 **출력 변경 기록**에서 최근 30건을 확인하세요.
+- Mac의 기본 출력을 바꿔도 번인은 DAC에서 계속됩니다. 일부 스테레오 USB DAC를 분리할 때 출력 경로가 잠시 스피커로 바뀌던 문제를 수정했습니다. DAC를 분리하면 실행 계획이 종료됩니다. 다시 연결한 뒤 DAC를 선택하고 직접 시작하세요.
+- 30초간 동시 재생 테스트에서 MacBook Pro 내장 스피커는 48 kHz, NICEHCK PureAural은 384 kHz를 유지했습니다.
 
 ### 라이트 테마와 미터
 
@@ -92,9 +96,11 @@ Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1
 - 設定 → アップデート でベータ版を選ぶと、公開済みのベータ版だけを確認します。`1.1.0` の公開後に移行するには正式版を選びます。切り替えても再生は続きます。
 - `cinder iem` でプロファイルを追加、選択、編集、削除し、ゲインプリセットを関連付けられます。プロファイルや `cinder set-dac` の出力先は矢印キーとスペースキーで選びます。
 
-### 出力先を固定
+### バーンイン専用の出力先
 
-- CinderでDACを選び、ほかのアプリではMacのスピーカーを使えます。DACを外すと再生が止まります。出力 → 出力履歴で直近30件を確認できます。
+- Macの内蔵スピーカーでほかのアプリの音を聴きながら、USB DACに接続したイヤホンをバーンインできます。macOSの既定の出力先に内蔵スピーカーを、**クイック再生** でDACを選びます。**出力** で両方の機器を、**出力履歴** で直近30件の変更を確認できます。
+- Macの既定の出力先を変更しても、バーンインはDACで続きます。一部のステレオUSB DACを外すと出力先が一時的にスピーカーに切り替わる問題を修正しました。DACを外すとプランが終了します。再接続後にDACを選び直し、手動で再開してください。
+- 30秒間の同時再生テストでは、MacBook Proの内蔵スピーカーは48 kHz、NICEHCK PureAuralは384 kHzのままでした。
 
 ### ライト表示とメーター
 
