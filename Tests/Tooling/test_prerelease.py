@@ -24,7 +24,7 @@ class PrereleaseTests(unittest.TestCase):
         if '-beta' in current:
             self.assertEqual(version, current)
         sha = 'a' * 40
-        tag = f'test-{version}-{sha[:7]}'
+        tag = f'test-{version}-{sha[:7]}' if version in ('1.1.0-beta', '1.1.0-beta0') else version
         prefix = f'Cinder-staging-{version}-{sha[:7]}'
         for intel in ('', prefix + '-x86_64-experimental'):
             with self.subTest(intel=bool(intel)):

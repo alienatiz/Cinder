@@ -9,7 +9,7 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 | Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
 | Test distribution | Manual `beta` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
-| Release point | A tag such as `v1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
+| Release point | A tag such as `1.1.0-stable` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
 
 Use `dev` for development and pull requests. Promote only the reviewed commit
@@ -34,7 +34,7 @@ and notes refer to that commit even if `dev` advances. Do not create a new
 branch for every beta. To revise an unpublished candidate, make the fixes on
 `dev` and prepare a new commit. Once a version is distributed, advance the
 version for the next release. For a stable release in the future, put the
-`vX.Y.Z` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
+`X.Y.Z-stable` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
 
 ## Build the current development version
 
@@ -83,8 +83,27 @@ installation steps, signing and hardware limits, feedback links and a comparison
 with the previous test. Check the date and links before publishing.
 Changes to the draft template do not modify published releases.
 
-Beta tags include the full public version and the seven-character commit hash,
-for example `test-1.1.0-beta0-abcdef0`. Each public version identifies one
+## Release tags
+
+| Distribution | Git tag | Release title |
+|---|---|---|
+| Last compatibility beta | `test-1.1.0-beta0-<sha>` | `1.1.0-beta0` |
+| Subsequent beta | `1.1.0-beta1` | `1.1.0-beta1` |
+| First beta of a new series | `1.2.0-beta` | `1.2.0-beta` |
+| Stable | `1.1.0-stable` | `1.1.0` |
+
+The 5.5.1 updater and the first 1.1 beta only recognize the original tag
+format. The `1.1.0-beta0` release draft includes both architectures automatically.
+Publish it with both signed feeds
+before using short tags. Verify the upgrade on the Beta channel and keep
+the compatibility release available for users who skipped it. A short-tag
+release requires the published compatibility tag on `beta` and both sets
+of DMG, ZIP and XML assets. Staging builds without a release are unaffected.
+
+Leave existing tags and signed URLs intact. Do not add aliases. Development
+builds stay on `dev`. For a future development release with a build number,
+use `1.0.0-dev(5.3.0)` as the tag format and `1.0.0-dev (5.3.0)` as the
+title format. Git tags cannot contain spaces. Each version identifies one
 distribution. Use a new version for a different public package.
 
 New runs and reruns of the same commit use the same tag. If its release already
@@ -94,8 +113,7 @@ this also catches requesting Intel after an arm64-only draft already exists.
 Inspect an incomplete draft manually before sharing it; a rerun does not replace
 partial uploads or append files. An existing tag without a release, or a release
 for a different target, stops creation for review. Existing tags and releases are
-not moved or overwritten. The `test-` prefix does not trigger the stable `v*`
-workflow. Earlier tags keep their original names and links.
+not moved or overwritten. Only `X.Y.Z-stable` tags trigger stable builds.
 
 A draft is not publicly downloadable. Review the assets and notes under
 **Releases**, keep **Set as a pre-release** enabled, then publish the draft when
@@ -162,8 +180,9 @@ Choose **Beta** or **Stable** in Settings → Updates. The choice is saved in
 preferences stay on Stable. Changing channels keeps playback and schedules intact.
 
 Cinder checks GitHub at launch. **Later** defers the download. Beta recognizes
-published `test-X.Y.Z-betaN-<sha>` releases, including the initial unnumbered
-beta. Stable recognizes published `vX.Y.Z` releases only. For a newer version,
+published `X.Y.Z-beta` and `X.Y.Z-betaN` tags plus the original
+`test-X.Y.Z-betaN-<sha>` format. Stable recognizes `X.Y.Z-stable` and legacy
+`vX.Y.Z` tags. The stable app version stays `X.Y.Z`. For a newer version,
 the app and CLI compare the release tag with `beta` or `main` on GitHub. A
 tag outside the selected branch is skipped. Drafts, old dev tags and Actions
 artifacts are excluded. Switch to Stable for an upgrade from `1.1.0-beta2` to
@@ -264,7 +283,7 @@ A stable version follows every beta with the same base number. Never assign
 a separate build number.
 
 Promote source that satisfies [ROADMAP.md](../ROADMAP.md) to `main`, then tag the
-release commit with `v` followed by the exact VERSION value. Do not move or
+release commit with the exact `VERSION` value followed by `-stable`. Do not move or
 overwrite tags. Release checks reject invalid tags, development version tags,
 and commits that are not included in `main`.
 

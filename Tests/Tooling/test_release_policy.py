@@ -71,7 +71,8 @@ class ReleasePolicyTests(unittest.TestCase):
         for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.1-beta', '1.2.0-beta']:
             with self.subTest(version=version):
                 result = self.plan(version=version, ref='refs/heads/beta', event='workflow_dispatch', test_release=True)
-                self.assertEqual(result['test_tag'], f'test-{version}-aaaaaaa')
+                expected = f'test-{version}-aaaaaaa' if version in ('1.1.0-beta', '1.1.0-beta0') else version
+                self.assertEqual(result['test_tag'], expected)
                 self.assertEqual(result['version'], version)
 
     def test_test_release_rejects_automatic_runs_and_other_refs(self):
@@ -81,7 +82,7 @@ class ReleasePolicyTests(unittest.TestCase):
             dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
-            dict(event='workflow_dispatch', ref='refs/tags/v1.0.0', version='1.0.0', on_main=True),
+            dict(event='workflow_dispatch', ref='refs/tags/1.0.0-stable', version='1.0.0', on_main=True),
             dict(event='workflow_dispatch', ref='refs/heads/test-build'),
         ]:
             with self.subTest(options=options):
@@ -113,22 +114,27 @@ class ReleasePolicyTests(unittest.TestCase):
             dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
-            dict(event='workflow_dispatch', ref='refs/tags/v1.0.0', version='1.0.0', on_main=True),
+            dict(event='workflow_dispatch', ref='refs/tags/1.0.0-stable', version='1.0.0', on_main=True),
         ]:
             with self.subTest(options=options):
                 with self.assertRaises(ValueError):
                     self.plan(**options, intel_experimental=True)
 
     def test_release_requires_matching_stable_tag_and_main_ancestry(self):
-        result = self.plan(version='1.0.0', ref='refs/tags/v1.0.0', on_main=True)
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        self.assertIn("tags: ['*.*.*-stable']", workflow)
+        self.assertIn("endsWith(github.ref, '-stable')", workflow)
+        result = self.plan(version='1.0.0', ref='refs/tags/1.0.0-stable', on_main=True)
         self.assertEqual(result['channel'], 'release')
         self.assertEqual(result['artifact'], 'Cinder-v1.0.0-arm64')
         for version, ref, on_main in [
-            ('1.0.0', 'refs/tags/v1.0.1', True),
-            ('1.0.0', 'refs/tags/v1.0.0', False),
+            ('1.0.0', 'refs/tags/1.0.1-stable', True),
+            ('1.0.0', 'refs/tags/1.0.0-stable', False),
             ('1.1.0-beta', 'refs/tags/v1.1.0-beta', True),
             ('1.0.0-beta.1', 'refs/tags/v1.0.0-beta.1', True),
             ('1.0.0', 'refs/tags/latest', True),
+            ('1.0.0', 'refs/tags/v1.0.0', True),
+            ('1.0.0', 'refs/tags/1.0.0', True),
         ]:
             with self.subTest(version=version, ref=ref, on_main=on_main):
                 with self.assertRaises(ValueError):
@@ -156,6 +162,32 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'next public version'):
             policy.check_existing('1.1.0-beta', tag, [tag, 'test-1.1.0-beta-bbbbbbb'])
 
+        policy.check_existing('1.1.0-beta1', '1.1.0-beta1', ['1.1.0-beta1', '1.1.0-beta10'])
+        with self.assertRaises(ValueError):
+            policy.check_existing('1.1.0-beta1', '1.1.0-beta1', ['test-1.1.0-beta1-aaaaaaa'])
+        with self.assertRaises(ValueError):
+            policy.check_existing('1.1.0-beta0', 'test-1.1.0-beta0-aaaaaaa', ['1.1.0-beta0'])
+
+    def test_short_tags_wait_for_published_compatibility_packages(self):
+        tag = 'test-1.1.0-beta0-aaaaaaa'
+        args = dict(version='1.1.0-beta0', ref='refs/heads/beta', event='workflow_dispatch')
+        self.assertNotIn('intel_artifact', self.plan(**args))
+        self.assertIn('intel_artifact', self.plan(**args, test_release=True))
+        assets = [dict(name=f'Cinder-staging-1.1.0-beta0-aaaaaaa-{arch}.{ext}', size=32, state='uploaded')
+                  for arch in ('arm64', 'x86_64-experimental') for ext in ('zip', 'xml', 'dmg')]
+        bridge = dict(tag_name=tag, target_commitish=SHA, prerelease=True, draft=False,
+                      published_at='2026-12-28T10:00:00Z', assets=assets)
+        policy.check_bridge([bridge], {tag: SHA})
+        for refs in [{}, {tag: 'b' * 40}]:
+            with self.assertRaises(ValueError):
+                policy.check_bridge([bridge], refs)
+        for override in [dict(draft=True), dict(prerelease=False), dict(published_at=None),
+                         dict(tag_name='1.1.0-beta0'), dict(target_commitish='beta'),
+                         dict(assets=assets[:-1]), dict(assets=assets[2:]),
+                         dict(assets=assets[:-1] + [dict(assets[-1], size=0)])]:
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                policy.check_bridge([dict(bridge, **override)], {tag: SHA})
+
     def test_unsupported_refs_and_malformed_versions_fail_closed(self):
         for ref in ['refs/heads/latest', 'refs/heads/release/1.0', 'refs/heads/dev\nchannel=release']:
             with self.assertRaises(ValueError):
@@ -169,7 +201,7 @@ class ReleasePolicyTests(unittest.TestCase):
     def test_anchors_distribution_to_the_exact_version_commit(self):
         for version, ref, event in [('1.1.0-beta', 'refs/heads/beta', 'workflow_dispatch'),
                                     ('1.1.0-beta0', 'refs/heads/beta', 'workflow_dispatch'),
-                                    ('1.1.0', 'refs/tags/v1.1.0', 'push')]:
+                                    ('1.1.0', 'refs/tags/1.1.0-stable', 'push')]:
             policy.check_release_commit(version, ref, event, f'Prepare {version}')
             for subject in ['Fix playback', 'Prepare 1.0.0-dev', f'Prepare {version} preview']:
                 with self.assertRaisesRegex(ValueError, 'reviewed release commit'):

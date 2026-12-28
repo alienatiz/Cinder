@@ -1,10 +1,11 @@
 """Validate CI branch/tag intent before building or preparing a release draft.
 
-No branches, tags or releases are created by this script. Uses only Python's
-standard library and Git. Run from a committed checkout, locally or in Actions.
+No branches, tags or releases are created by this script. Short-tag release
+checks also use GitHub CLI to verify the published compatibility release.
 """
 from pathlib import Path
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -13,6 +14,18 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'Tools'))
 from release_version import parse_version
+
+
+BRIDGE_VERSION = '1.1.0-beta0'
+
+
+def release_tag(version, sha):
+    channel, _ = parse_version(version)
+    if channel == 'stable':
+        return f'{version}-stable'
+    if version in {'1.1.0-beta', BRIDGE_VERSION}:
+        return f'test-{version}-{sha[:7]}'
+    return version
 
 
 def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_release=False,
@@ -24,8 +37,8 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
     if ref.startswith('refs/tags/'):
         if event not in {'push', 'workflow_dispatch'}:
             raise ValueError('Release tags require a push or explicit dispatch')
-        if prerelease or ref != f'refs/tags/v{version}':
-            raise ValueError('Release tag must exactly match a stable VERSION')
+        if prerelease or ref != f'refs/tags/{release_tag(version, sha)}':
+            raise ValueError('Expected a stable VERSION followed by -stable')
         if not on_main:
             raise ValueError('Release commit must already be on origin/main')
         channel = 'release'
@@ -50,14 +63,14 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
                    'candidate' if branch == 'main' else branch)
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
-    if intel_experimental:
+    if intel_experimental or (test_release and version == BRIDGE_VERSION):
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Intel Beta packages require a manual beta build')
         result['intel_artifact'] = f'Cinder-staging-{version}-{sha[:7]}-x86_64-experimental'
     if test_release:
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Test release drafts require a manual beta build')
-        result['test_tag'] = f'test-{version}-{sha[:7]}'
+        result['test_tag'] = release_tag(version, sha)
     return result
 
 
@@ -70,8 +83,25 @@ def check_beta_cycle(version, critical_fix):
 
 def check_existing(version, tag, tags):
     prefix = f'test-{version}-'
-    if any(other.startswith(prefix) and other != tag for other in tags):
+    if any(other != tag and (other == version or other.startswith(prefix)) for other in tags):
         raise ValueError(f'{version} already has another release. Use the next public version.')
+
+
+def check_bridge(releases, refs):
+    """Older apps need the last legacy beta to discover version-only tags."""
+    for release in releases:
+        sha = release['target_commitish']
+        tag = release['tag_name']
+        if (release['draft'] or not release['prerelease'] or not release.get('published_at')
+                or not re.fullmatch(r'[0-9a-f]{40}', sha)
+                or tag != release_tag(BRIDGE_VERSION, sha) or refs.get(tag) != sha):
+            continue
+        names = {a['name'] for a in release['assets'] if a['state'] == 'uploaded' and a['size'] > 0}
+        prefix = f'Cinder-staging-{BRIDGE_VERSION}-{sha[:7]}'
+        if all(f'{prefix}-{arch}.{ext}' in names for arch in ('arm64', 'x86_64-experimental')
+               for ext in ('dmg', 'zip', 'xml')):
+            return
+    raise ValueError(f'Publish {BRIDGE_VERSION} with both update feeds on beta before using short tags')
 
 
 def check_tracked_files(paths):
@@ -88,7 +118,7 @@ def git(*args):
 
 
 def check_release_commit(version, ref, event, subject):
-    if ref.startswith('refs/tags/v') or (ref == 'refs/heads/beta' and event == 'workflow_dispatch'):
+    if ref.startswith('refs/tags/') or (ref == 'refs/heads/beta' and event == 'workflow_dispatch'):
         expected = f'Prepare {version}'
         if subject != expected:
             raise ValueError(f'Build the reviewed release commit with subject "{expected}"')
@@ -117,7 +147,14 @@ def main():
     if ref == 'refs/heads/beta' and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
         check_beta_cycle(version, os.environ.get('CINDER_CRITICAL_FIX', ''))
     if 'test_tag' in result:
-        check_existing(version, result['test_tag'], git('tag', '--list', f'test-{version}-*').splitlines())
+        check_existing(version, result['test_tag'], git('tag', '--list', version, f'test-{version}-*').splitlines())
+    if result.get('test_tag') == version or result['channel'] == 'release':
+        pages = json.loads(subprocess.check_output(
+            ['gh', 'api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100'],
+            cwd=ROOT, text=True))
+        refs = git('tag', '--merged', 'refs/remotes/origin/beta', '--format=%(refname:short) %(objectname)',
+                   '--list', f'test-{BRIDGE_VERSION}-*')
+        check_bridge((entry for page in pages for entry in page), dict(line.split() for line in refs.splitlines()))
     output = ''.join(f'{key}={value}\n' for key, value in result.items())
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:

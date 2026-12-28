@@ -26,7 +26,8 @@ spec.loader.exec_module(policy)
 def checked_tag(path, identity, revision):
     version = identity['PUBLIC_VERSION']
     beta = identity['RELEASE_CHANNEL'] == 'beta'
-    ref = 'refs/heads/beta' if beta else f'refs/tags/v{version}'
+    tag = policy.release_tag(version, revision)
+    ref = 'refs/heads/beta' if beta else f'refs/tags/{tag}'
     on_main = not beta and subprocess.run(
         ['git', 'merge-base', '--is-ancestor', revision, 'refs/remotes/origin/main'], cwd=ROOT
     ).returncode == 0
@@ -54,7 +55,7 @@ def checked_tag(path, identity, revision):
                     SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'], LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
     if 'CinderWidgetGroup' in info or any(info.get(k) != v for k, v in required.items()):
         raise ValueError('ZIP metadata does not match this checkout')
-    return plan.get('test_tag', f'v{version}')
+    return tag
 
 
 def sign(path, identity, revision):

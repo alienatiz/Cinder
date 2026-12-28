@@ -30,26 +30,32 @@ class SigningTests(unittest.TestCase):
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
             file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-            self.assertEqual(tool.checked_tag(file, identity, sha), 'v1.1.0')
+            self.assertEqual(tool.checked_tag(file, identity, sha), '1.1.0-stable')
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
                 with self.assertRaises(ValueError):
                     tool.checked_tag(file, dict(identity, **invalid), sha)
 
     def test_only_exact_build_and_architecture_with_matching_checksum(self):
-        identity = dict(PUBLIC_VERSION='1.1.0-beta0', BUILD_VERSION='101.0.1', RELEASE_CHANNEL='beta',
+        for version, build, tag in [('1.1.0-beta0', '101.0.1', 'test-1.1.0-beta0-aaaaaaa'),
+                                    ('1.1.0-beta1', '101.0.2', '1.1.0-beta1')]:
+            with self.subTest(version=version):
+                self.check_beta_packages(version, build, tag)
+
+    def check_beta_packages(self, version, build, tag):
+        identity = dict(PUBLIC_VERSION=version, BUILD_VERSION=build, RELEASE_CHANNEL='beta',
                         BUNDLE_ID='test', APP_NAME='Cinder (Beta)', SPARKLE_PUBLIC_KEY='key', MINIMUM_MACOS='14.0')
         sha = 'a' * 40
         with tempfile.TemporaryDirectory() as directory:
             for arch, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64-experimental')]:
-                file = Path(directory) / f'Cinder-staging-1.1.0-beta0-aaaaaaa-{suffix}.zip'
-                info = dict(CFBundleIdentifier='test', CinderPublicVersion='1.1.0-beta0', CFBundleVersion='101.0.1',
+                file = Path(directory) / f'Cinder-staging-{version}-aaaaaaa-{suffix}.zip'
+                info = dict(CFBundleIdentifier='test', CinderPublicVersion=version, CFBundleVersion=build,
                             CinderSourceRevision=sha, CinderReleaseChannel='beta', LSArchitecturePriority=[arch],
                             SUPublicEDKey='key', LSMinimumSystemVersion='14.0')
                 with zipfile.ZipFile(file, 'w') as archive:
                     archive.writestr('Cinder (Beta).app/Contents/Info.plist', plistlib.dumps(info))
                 digest = hashlib.sha256(file.read_bytes()).hexdigest()
                 file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-                self.assertEqual(tool.checked_tag(file, identity, sha), 'test-1.1.0-beta0-aaaaaaa')
+                self.assertEqual(tool.checked_tag(file, identity, sha), tag)
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):
                         tool.checked_tag(file, dict(identity, **{key: '9.0.0'}), sha)

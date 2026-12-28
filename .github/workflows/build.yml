@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches: [dev, beta, main]
-    tags: ['v*']
+    tags: ['*.*.*-stable']
   pull_request:
     branches: [dev, beta, main]
   workflow_dispatch:
@@ -19,7 +19,7 @@ on:
         required: false
         default: false
       intel_experimental:
-        description: Include Intel Beta build (macOS 14-26, beta only)
+        description: Include Intel Beta (macOS 14–26, automatic for the 1.1.0-beta0 release)
         type: boolean
         required: false
         default: false
@@ -52,6 +52,7 @@ jobs:
       - name: Check build policy
         id: policy
         env:
+          GH_TOKEN: ${{ (inputs.test_release || startsWith(github.ref, 'refs/tags/')) && github.token || '' }}
           CINDER_CRITICAL_FIX: ${{ inputs.critical_fix }}
           CINDER_TEST_RELEASE: ${{ inputs.test_release && 'true' || 'false' }}
           CINDER_INTEL_EXPERIMENTAL: ${{ inputs.intel_experimental && 'true' || 'false' }}
@@ -224,7 +225,7 @@ jobs:
 
   release:
     name: Prepare release draft
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/') && endsWith(github.ref, '-stable')
     needs: [source, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
