@@ -11,6 +11,13 @@ When Apple releases macOS 28 to the public, the final Intel beta will remain
 available as **Intel Legacy** for the same macOS versions. Existing installations
 will keep their settings. The switch does not require a reinstall.
 
+## Upgrading from 1.0.0-dev
+
+On **5.5.0 or earlier**, [install 5.5.1 first](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to **1.1.0-beta**.
+On 5.5.0, use **Install Now**. On 5.4.0 or earlier, install the 5.5.1 **Intel Beta** DMG.
+Then open 5.5.1 and use **Install Now** for the beta.
+[Step-by-step instructions](INSTALLING.md#upgrading-from-100-dev)
+
 ## Install and open
 
 1. Find **Intel Beta** in a pre-release from
@@ -18,9 +25,8 @@ will keep their settings. The switch does not require a reinstall.
    whose filename ends in **x86_64-experimental.dmg**. Cinder uses this filename
    to find updates for existing Intel installations. Apple Silicon
    users should use the standard **arm64.dmg** package instead.
-2. If upgrading from `1.0.0-dev`, download the beta manually. Finish playback first.
-   Open the DMG and drag **Cinder (Beta)** into Applications. Quit any existing copy
-   before replacing it. Eject the disk image, then open the app from Applications.
+2. Finish playback and quit any existing copy. Open the DMG and drag **Cinder (Beta)**
+   into Applications. Eject the disk image, then open the app from Applications.
 3. This test build is ad-hoc signed, not Developer ID signed or notarized. After
    verifying its source, allow the first launch in **System Settings > Privacy &
    Security > Open Anyway** if macOS blocks it. Follow

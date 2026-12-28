@@ -14,13 +14,21 @@ Runtime checks on macOS 14, 15 and 26 are still pending. Physical playback,
 long sessions and the seven music arrangements need evaluation before the first
 stable release.
 
+## Upgrading from 1.0.0-dev
+
+**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before updating to **1.1.0-beta**.
+
+- **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
+- **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
+
+Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
+
 ## Install and open
 
 1. Download the DMG for your Mac's processor from the selected build in
    [Cinder Releases](https://github.com/alienatiz/Cinder/releases), or use a local build.
 2. Open the DMG and drag Cinder into Applications. Beta builds are named
-   **Cinder (Beta)**. When upgrading from `1.0.0-dev`, download the beta
-   manually. Finish playback and quit the previous copy before installing.
+   **Cinder (Beta)**. Finish playback and quit the previous copy before installing.
    Both versions use the same settings. Keep only one copy running.
 3. Eject the disk image, then open Cinder from Applications.
 

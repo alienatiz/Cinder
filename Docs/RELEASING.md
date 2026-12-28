@@ -168,8 +168,12 @@ the app and CLI compare the release tag with `beta` or `main` on GitHub. A
 tag outside the selected branch is skipped. Drafts, old dev tags and Actions
 artifacts are excluded. Switch to Stable for an upgrade from `1.1.0-beta2` to
 `1.1.0`. The app name can change because the bundle identifier stays the same.
-When no stable release exists, the app reports an empty channel. Legacy `1.0.0-dev` clients need a manual first beta
-install because their updater only recognizes the old test tags.
+When no stable release exists, the app reports an empty channel.
+
+For `1.0.0-dev` through 5.5.0, link to [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before the first beta.
+5.5.0 recognizes the signed compatibility update on Development.
+5.4.0 and earlier require the 5.5.1 DMG. Once 5.5.1 opens, Development
+maps to Beta. A saved Stable selection stays on Stable.
 
 **Download DMG** requests the matching release asset only on demand. Cinder checks
 the byte count and GitHub's SHA-256 digest before saving it to Downloads. A missing

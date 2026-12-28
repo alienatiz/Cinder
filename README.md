@@ -43,6 +43,8 @@ sessions.
 
 </details>
 
+Using **1.0.0-dev (5.5.0) or earlier**? [Install 5.5.1 first](#updates).
+
 The current version is **1.1.0-beta**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
 This is a beta for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
@@ -238,6 +240,13 @@ intercept other players' global media keys.
 
 ## Updates
 
+**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before updating to **1.1.0-beta**.
+
+- **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
+- **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
+
+Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
+
 Cinder checks GitHub once at launch. Choose **Later** to keep working without
 downloading the update. In **Settings → Updates**, Beta checks only published betas.
 Choose Stable for official releases, including the move from `1.1.0-beta` to `1.1.0`.
@@ -247,7 +256,7 @@ reopens Cinder. Finish playback and cancel pending sessions first.
 
 **Download DMG** saves a disk image after checking its size and SHA-256. For a
 manual update, choose **Show in Finder**, quit Cinder with **⌘Q** and replace
-the app in Applications. When upgrading from `1.0.0-dev`, download the first beta manually from [Releases](https://github.com/alienatiz/Cinder/releases) once available.
+the app in Applications.
 
 ## Contributing and credits
 

@@ -4,11 +4,17 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## en
 
-**Terminal controls** are available to try in this beta. Official support is planned for a future release. Choose Settings → Terminal → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
+**Terminal controls** are available to try in this beta. Official support is planned for a future release. Choose Settings → Terminal → Open in Terminal. Use `ui` or `compact` to open the running session.
+
+**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before updating to **1.1.0-beta**.
+
+- **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
+- **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
+
+Open 5.5.1 if it hasn’t reopened automatically. Choose **Install Now** for **1.1.0-beta**. If you see no prompt, select **Beta** in **Settings → Updates** and click **Check for Updates**.
 
 ### Moving to Beta
 
-- Download this beta manually if you use `1.0.0-dev`. Finish playback and quit the previous copy before installing. Your settings and session history carry over.
 - Choose Beta in Settings → Updates for published betas only. To move to `1.1.0` when it ships, choose Stable. Changing channels leaves playback running.
 - Run `cinder iem` to add, use, edit or delete profiles and link gain presets. Use ↑/↓ and Space to select a profile or an output in `cinder set-dac`.
 
@@ -35,11 +41,17 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ko
 
-**터미널 제어**는 이번 베타에서 미리 사용할 수 있으며 향후 버전에서 정식 지원할 예정입니다. 설정 → 터미널 → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
+**터미널 제어**는 이번 베타에서 미리 사용할 수 있으며 향후 버전에서 정식 지원할 예정입니다. 설정 → 터미널 → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다.
+
+**1.0.0-dev (5.5.0) 이하**에서 **1.1.0-beta**로 업데이트하려면 재생이 끝난 뒤 [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de)을 먼저 설치하세요.
+
+- **5.5.0** — **설정 → 업데이트**에서 **개발판**을 선택하고 **업데이트 확인**을 누르세요. 5.5.1 안내에서 **지금 설치**를 선택하세요.
+- **5.4.0 이하** — Mac에 맞는 5.5.1 DMG를 받으세요. **⌘Q**로 Cinder를 종료한 뒤 응용 프로그램 폴더의 **Cinder (Dev)**를 교체하세요.
+
+5.5.1을 열고 **1.1.0-beta** 안내에서 **지금 설치**를 누르세요. 안내가 뜨지 않으면 **설정 → 업데이트**에서 **베타**를 선택하고 **업데이트 확인**을 누르세요.
 
 ### 베타로 전환
 
-- `1.0.0-dev`에서는 이번 베타를 직접 내려받으세요. 재생을 마치고 기존 앱을 종료한 뒤 설치하면 설정과 실행 기록이 유지됩니다.
 - 설정 → 업데이트에서 베타를 선택하면 공개된 베타 버전만 확인합니다. `1.1.0`이 출시되면 정식판을 선택해 업데이트하세요. 채널을 바꿔도 재생은 계속됩니다.
 - `cinder iem`에서 이어폰 프로필을 추가, 선택, 수정, 삭제하거나 게인 프리셋을 연결할 수 있습니다. 프로필과 `cinder set-dac`의 출력 장치는 방향키와 스페이스바로 선택합니다.
 
@@ -66,12 +78,18 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ja
 
-**ターミナル操作**は今回のベータ版で試せます。正式サポートは今後のバージョンで予定しています。設定 → ターミナル → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
+**ターミナル操作**は今回のベータ版で試せます。正式サポートは今後のバージョンで予定しています。設定 → ターミナル → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。
+
+**1.0.0-dev (5.5.0) 以前** では再生が終わったら、[1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) を先にインストールしてから 1.1.0-beta に更新してください。
+
+- **5.5.0** — **設定 → アップデート** で **開発版** を選び、**アップデートを確認** をクリックします。5.5.1 の案内で **今すぐインストール** を選びます。
+- **5.4.0 以前** — お使いの Mac に合う 5.5.1 の DMG をダウンロードします。**⌘Q** で Cinder を終了し、「アプリケーション」の **Cinder (Dev)** を入れ替えます。
+
+5.5.1 を開き、**1.1.0-beta** の案内で **今すぐインストール** を選びます。案内が表示されない場合は、**設定 → アップデート** で **ベータ版** を選び、**アップデートを確認** をクリックしてください。
 
 ### ベータ版への移行
 
-- `1.0.0-dev` をお使いの場合は、このベータ版を手動でダウンロードしてください。再生を終えて以前のアプリを終了してからインストールします。設定と履歴は引き継がれます。
-- 設定 → 更新 でベータ版を選ぶと、公開済みのベータ版だけを確認します。`1.1.0` の公開後に移行するには正式版を選びます。切り替えても再生は続きます。
+- 設定 → アップデート でベータ版を選ぶと、公開済みのベータ版だけを確認します。`1.1.0` の公開後に移行するには正式版を選びます。切り替えても再生は続きます。
 - `cinder iem` でプロファイルを追加、選択、編集、削除し、ゲインプリセットを関連付けられます。プロファイルや `cinder set-dac` の出力先は矢印キーとスペースキーで選びます。
 
 ### 出力先を固定
