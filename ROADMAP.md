@@ -2,8 +2,8 @@
 
 Source version **1.1.0-beta** on the `beta` channel for macOS 14.0+.
 
-The first stable release targets **1.1.0** on Apple Silicon. The current public
-test stays on 1.0.0-dev. No stable release date has been set.
+The first stable release targets **1.1.0** on Apple Silicon. The public beta
+includes CLI Preview. No stable release date has been set.
 Develop on `dev` and promote reviewed commits to `beta` for test releases.
 The Stable channel stays empty until the first reviewed stable release.
 
@@ -40,7 +40,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
 | Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
 | Local music | Stream up to 100 tracks during burn-in. The separate listening player has its own queue and gain |
-| Command line | Optional interactive prompt and standalone playback. Normal launches open the app. Official CLI support is planned for a future release. |
+| Command line | CLI Preview covers all available commands in the beta. The app opens its main window by default. Use Settings → Terminal to try the prompt without registration. |
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
 | Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
@@ -52,7 +52,7 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
 ## 1.2.0 target for CLI scheduling
 
-The internal preview calculates one-time and repeating starts from a playback
+The scheduling code calculates one-time and repeating starts from a playback
 plan and a local scheduling preset. It checks the output identity and the
 earphone gain limit. No Terminal command can register a schedule yet.
 

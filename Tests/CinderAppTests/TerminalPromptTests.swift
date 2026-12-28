@@ -1,4 +1,5 @@
 import XCTest
+import CinderCore
 @testable import CinderApp
 
 final class TerminalPromptTests: XCTestCase {
@@ -22,6 +23,19 @@ final class TerminalPromptTests: XCTestCase {
         XCTAssertTrue(help.contains("cinder ui"))
         XCTAssertTrue(help.contains("open the app"))
         #endif
+    }
+
+    @MainActor func testPreviewLabelFollowsInstalledBuildForBothHelpFormats() {
+        let beta = Identity.releaseChannel == "beta"
+        XCTAssertEqual(TerminalPrompt.isPreview, beta)
+        for interactive in [false, true] {
+            let help = CinderEntry.usage(interactive: interactive)
+            XCTAssertEqual(help.hasPrefix("[Preview]"), beta)
+            XCTAssertTrue(help.contains("quickset"))
+            XCTAssertTrue(help.contains("set-dac"))
+            XCTAssertTrue(help.contains("iem list"))
+            XCTAssertFalse(help.contains("schedule"))
+        }
     }
 
     @MainActor func testQuicksetInShellAndInteractiveHelp() {

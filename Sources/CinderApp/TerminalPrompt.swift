@@ -2,7 +2,10 @@ import CinderCore
 import Foundation
 
 enum TerminalPrompt {
-    static let notice = "Official CLI support is planned for a future release."
+    static let isPreview = Identity.releaseChannel == "beta"
+    static let notice = isPreview
+        ? "[Preview] Cinder CLI commands may change before official support."
+        : "Official CLI support is planned for a future release."
 
     // Split quoted device names without expanding variables or invoking a shell.
     static func arguments(_ line: String) throws -> [String] {

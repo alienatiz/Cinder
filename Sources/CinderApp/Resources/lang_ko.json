@@ -638,6 +638,7 @@
   "Terminal launch failed": "명령줄을 열 수 없습니다. 설치한 Cinder 앱과 터미널을 사용할 수 있는지 확인하세요.",
   "Terminal status example": "경과 시간, 게인과 출력 장치 확인",
   "Terminal exit example": "재생을 유지하고 명령줄 닫기",
+  "CLI preview notice": "이 베타에서는 CLI Preview를 바로 사용할 수 있습니다. 정식 지원 전까지 명령어가 바뀔 수 있습니다.",
   "CLI support notice": "CLI는 향후 버전에서 정식 지원할 예정입니다.",
   "Terminal command": "cinder 명령어",
   "Register command": "명령어 등록",

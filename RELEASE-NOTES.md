@@ -10,7 +10,7 @@ default of 0 dB remains 0 dB.
 
 ## Terminal
 
-Official CLI support is planned for a future release.
+**CLI Preview** is available by default in the beta. Type `help` at the prompt to see the commands available in your edition. Commands may change before official support.
 
 - **Open the prompt.** In Settings → Terminal, choose Open in Terminal or Copy CLI Command. The copied command opens the prompt in your current shell without registration.
 - **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If you see `command not found`, copy the PATH command and run it in that Terminal window. Choose Remove Command to undo registration.

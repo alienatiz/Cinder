@@ -158,8 +158,8 @@ long sessions, and installation are still being evaluated. See the
 
 ## Terminal
 
-**The 1.1.0 beta includes a preview of the command-line interface (CLI).**
-Official support is planned for a future release. Commands may change.
+**CLI Preview** lets you try the command-line interface in the 1.1.0 beta.
+Commands may change before official support.
 The 1.0.0-dev downloads do not include the CLI.
 
 [Local installers](Docs/BUILDING.md#terminal-only-build) offer the app with

@@ -638,6 +638,7 @@
   "Terminal launch failed": "Couldn’t open the prompt. Check that you’re using the packaged Cinder app and that Terminal is available.",
   "Terminal status example": "Show elapsed time, gain and output",
   "Terminal exit example": "Leave the prompt and keep playback running",
+  "CLI preview notice": "CLI Preview is available in this beta. Commands may change before official support.",
   "CLI support notice": "Official CLI support is planned for a future release.",
   "Terminal command": "cinder command",
   "Register command": "Register Command",

@@ -1,10 +1,10 @@
 # Cinder in Terminal
 
-**Official CLI support is planned for a future release.** Commands and
-output may change before then.
+**CLI Preview** covers every command listed here. The 1.1.0 beta includes
+the CLI by default. Type `help` at the prompt to see which commands your
+edition supports. Commands and output may change before official support.
 
-The 1.1.0 beta app includes these commands. The 1.0.0-dev downloads
-predate them. The [build guide](BUILDING.md#terminal-only-build) describes two
+The 1.0.0-dev downloads predate the CLI. The [build guide](BUILDING.md#terminal-only-build) describes two
 local installation options for Apple Silicon.
 
 - **App with CLI** opens the main window by default. It includes the

@@ -32,7 +32,7 @@
           },
           {
             "type": "메뉴 막대와 위젯",
-            "text": "메뉴 막대나 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 표시합니다. 설정 → 터미널에서 등록 없이 CLI 실행 명령을 복사할 수 있습니다."
+            "text": "메뉴 막대나 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 표시합니다. 설정 → 터미널에서 등록 없이 CLI Preview를 열거나 실행 명령을 복사하세요."
           },
           {
             "type": "디자인과 조작",
@@ -74,7 +74,7 @@
           },
           {
             "type": "Menu bar and widgets",
-            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Copy the CLI command in Settings → Terminal without registration."
+            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Open CLI Preview or copy its command in Settings → Terminal without registration."
           },
           {
             "type": "Design and controls",
@@ -116,7 +116,7 @@
           },
           {
             "type": "メニューバーとウィジェット",
-            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版のウィジェットにはイヤホン別の累計時間が表示されます。設定 → ターミナルで登録せずに CLI 起動コマンドをコピーできます。"
+            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版のウィジェットにはイヤホン別の累計時間が表示されます。設定 → ターミナルで登録せずに CLI Preview を開くか、起動コマンドをコピーできます。"
           },
           {
             "type": "デザインと操作",

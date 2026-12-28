@@ -638,6 +638,7 @@
   "Terminal launch failed": "コマンド入力画面を開けません。パッケージ版の Cinder とターミナルが使用できるか確認してください。",
   "Terminal status example": "経過時間、ゲイン、出力先を表示",
   "Terminal exit example": "再生を続けたままコマンド入力を終了",
+  "CLI preview notice": "このベータ版では CLI Preview をすぐに試せます。正式サポートまでにコマンドが変わる場合があります。",
   "CLI support notice": "CLI は今後のバージョンで正式にサポートする予定です。",
   "Terminal command": "cinder コマンド",
   "Register command": "コマンドを登録",

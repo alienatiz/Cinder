@@ -34,13 +34,24 @@ struct SettingsView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
             List(Category.allCases, id: \.self, selection: $category) { item in
-                Label(model.t(item.rawValue), systemImage: item.symbol)
-                    .padding(.vertical, 6)
-                    .background {
-                        if item == .about {
-                            InfoHelpTag(text: model.t("About Cinder help")).allowsHitTesting(false)
-                        }
+                HStack {
+                    Label(model.t(item.rawValue), systemImage: item.symbol)
+                    if item == .terminal && TerminalPrompt.isPreview {
+                        Spacer(minLength: 4)
+                        Text(verbatim: "Preview")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(.quaternary, in: Capsule())
+                            .fixedSize()
+                            .help(model.t("CLI preview notice"))
                     }
+                }
+                .padding(.vertical, 6)
+                .background {
+                    if item == .about {
+                        InfoHelpTag(text: model.t("About Cinder help")).allowsHitTesting(false)
+                    }
+                }
             }
             .listStyle(.inset).scrollContentBackground(.hidden)
             .frame(width: 228).accessibilityLabel(model.t("Settings"))

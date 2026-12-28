@@ -13,7 +13,9 @@ struct TerminalSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Panel(title: model.t("Terminal")) {
-                Text(model.t("CLI support notice")).foregroundStyle(.secondary)
+                Text(model.t(TerminalPrompt.isPreview ? "CLI preview notice" : "CLI support notice"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(model.t("Terminal prompt help"))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
