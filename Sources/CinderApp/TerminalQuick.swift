@@ -193,6 +193,9 @@ extension AppModel {
         musicInspection = previous.inspection
         selectedMusic = previous.selection
         selectedUID = devices.contains { $0.uid == previous.outputUID } ? previous.outputUID : ""
+        // The one-off result stays in finishedSession. The restored plan has not started.
+        snapshot = AudioSnapshot()
+        if state == .completed { state = .idle }
         refreshOutputInfo()
     }
 }

@@ -124,6 +124,43 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertEqual(model.sessionHistory.records.first?.settings.gainDB, -47)
     }
 
+    @MainActor func testOneOffRunDoesNotLeaveItsClockOnTheRestoredPlan() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        model.settings.program = .pink
+        model.settings.hours = 0.25
+        let quick = try prompt(["1", "-44", "2", "35", "yes"])
+        for outcome in [SessionOutcome.completed, .stopped, .failed] {
+            try model.startQuickSession(quick)
+            let id = try XCTUnwrap(model.sessionRecorder?.record.id)
+            model.state = .playing
+            let elapsed = outcome == .completed ? 2_100.0 : 1_200.0
+            model.snapshot.elapsed = elapsed
+            model.snapshot.sound = elapsed
+            model.updateSessionRecord(snapshot: model.snapshot, force: true)
+            switch outcome {
+            case .completed:
+                model.state = .completed
+                model.finishSessionRecord(.completed)
+            case .failed:
+                model.fail(CinderError.audio("Test failure"))
+            default:
+                model.state = .paused
+                model.stop()
+            }
+            XCTAssertEqual(model.finishedSession?.id, id)
+            XCTAssertEqual(model.finishedSession?.outcome, outcome)
+            XCTAssertEqual(model.finishedSession?.settings.durationMinutes, 35)
+            XCTAssertEqual(model.finishedSession?.elapsedSeconds, elapsed)
+            XCTAssertEqual(model.snapshot, AudioSnapshot())
+            let phase = outcome == .failed ? "failed" : "idle"
+            XCTAssertTrue(try model.controlBurnIn(.status).hasPrefix("\(phase)  00:00:00 / 00:15:00"))
+            model.error = nil
+        }
+    }
+
     @MainActor func testCompletionAndFailureRestoreDefaultsAfterHistoryIsRecorded() throws {
         for completes in [true, false] {
             let model = AppModel(storage: store, terminal: true)

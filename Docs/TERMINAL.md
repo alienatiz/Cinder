@@ -220,7 +220,9 @@ maximum gain. Review the output, gain, signal, track and duration. Only
 `y` or `yes` starts playback. Enter `q` at any step to cancel.
 
 If the app is idle, it runs the confirmed plan and restores the previous
-plan and playlist when playback ends. A busy app refuses the request.
+plan and playlist when playback ends. The restored plan starts at zero.
+The completed or interrupted run keeps its own time in the session summary
+and history. A busy app refuses the request.
 If Cinder is closed, the session runs in the foreground. Use `cinder ui`
 in another Terminal window to show its controls.
 
