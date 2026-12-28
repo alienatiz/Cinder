@@ -10,6 +10,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 - Select a DAC in Cinder and use your speakers for other apps. If the DAC disconnects, playback stops. Open Output → Output changes to review the last 30 changes.
 
+### Light themes and meters
+
+- System in light mode uses blue for the in-app icon, progress ring and meters. Cinder Light keeps orange accents. Switching between Peak/RMS and Spectrum keeps the gain controls in place.
+
 ### Standalone burn-in
 
 - From the app’s Contents/MacOS directory, run `./Cinder devices` to find your output. Remove earphones and lower the Mac and DAC volume before starting.
@@ -29,6 +33,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 - Cinder에서 DAC를 선택하면 다른 앱은 Mac 스피커로 들을 수 있습니다. DAC가 분리되면 번인이 멈춥니다. 출력 → 출력 변경 기록에서 최근 30건을 확인하세요.
 
+### 라이트 테마와 미터
+
+- 시스템 라이트에서는 앱 안의 아이콘, 진행 링과 미터가 파란색으로 표시됩니다. Cinder Light는 주황색을 유지합니다. Peak/RMS와 스펙트럼을 전환해도 게인 조절 위치가 바뀌지 않습니다.
+
 ### 창 없이 번인 실행
 
 - 앱의 Contents/MacOS 폴더에서 `./Cinder devices`로 출력 장치 이름을 확인하세요. 이어폰을 귀에서 빼고 Mac과 DAC의 음량을 낮추세요.
@@ -47,6 +55,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ### 出力先を固定
 
 - CinderでDACを選び、ほかのアプリではMacのスピーカーを使えます。DACを外すと再生が止まります。出力 → 出力履歴で直近30件を確認できます。
+
+### ライト表示とメーター
+
+- システムのライト表示では、アプリ内アイコン、進捗リング、メーターが青になります。Cinder Lightはオレンジのままです。Peak/RMSとスペクトラムを切り替えてもゲインの操作位置は変わりません。
 
 ### ウインドウなしで実行
 

@@ -3,6 +3,7 @@ import CinderCore
 
 @MainActor struct DigitalOutputView: View {
     @ObservedObject var model: AppModel
+    @Environment(\.cinderTheme) private var theme
     var detailed = false
     @State private var showPresets = false
     private var gain: Binding<Double> {
@@ -15,12 +16,20 @@ import CinderCore
                 values: [false, true], selection: $model.showsSpectrum
             ) { $0 ? model.t("Spectrum") : "Peak/RMS" }
         }) {
-            if model.showsSpectrum {
-                SpectrumView(model: model)
-            } else {
-                DigitalMeter(display: model.checkingOutput ? model.checkDisplay : model.playbackDisplay, needle: model.needle)
-                    .help(model.t("Digital level before system volume; not measured sound pressure."))
+            VStack(spacing: 0) {
+                if model.showsSpectrum {
+                    SpectrumView(model: model)
+                } else {
+                    DigitalMeter(display: model.checkingOutput ? model.checkDisplay : model.playbackDisplay,
+                                 needle: model.needle)
+                        .help(model.t("Digital level before system volume; not measured sound pressure."))
+                }
             }
+            .frame(height: 72)
+            .padding(.horizontal, theme == nil ? 0 : 10)
+            .padding(.vertical, theme == nil ? 0 : 6)
+            .background(theme.map { Color(hex: $0.colors["meter.background"]!) } ?? .clear,
+                        in: RoundedRectangle(cornerRadius: 12))
             Divider()
             if model.checkingOutput {
                 LabeledContent(model.outputCheckLabel, value: GainPolicy.display(GainPolicy.outputCheck(model.settings.gainDB)))

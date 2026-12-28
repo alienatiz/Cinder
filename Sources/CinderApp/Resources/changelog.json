@@ -36,7 +36,7 @@
           },
           {
             "type": "디자인과 조작",
-            "text": "시스템 라이트와 라이트는 앱 안의 아이콘, 진행 링과 미터를 파란색으로 표시합니다. Cinder Light는 주황색을 유지합니다. Liquid Glass 탭을 드래그해 선택할 수 있고 테마 변경 시 탭이 겹치던 문제를 수정했습니다."
+            "text": "시스템 라이트와 라이트는 앱 안의 아이콘, 진행 링과 미터를 파란색으로 표시합니다. Cinder Light는 주황색을 유지합니다. 미터를 전환해도 게인 위치가 고정됩니다. 테마 변경 시 Liquid Glass 탭이 겹치던 문제를 수정했습니다."
           },
           {
             "type": "재생 안정성",
@@ -78,7 +78,7 @@
           },
           {
             "type": "Design and controls",
-            "text": "Light and System in light mode use a blue in-app icon, progress ring and meters. Cinder Light keeps orange accents. Drag to select Liquid Glass tabs. Switching themes no longer overlaps tabs."
+            "text": "Light and System in light mode use a blue in-app icon, progress ring and meters. Cinder Light keeps orange accents. Switching meters keeps gain controls in place. Liquid Glass tabs no longer overlap after a theme change."
           },
           {
             "type": "Playback reliability",
@@ -120,7 +120,7 @@
           },
           {
             "type": "デザインと操作",
-            "text": "ライトとシステムのライト表示では、アプリ内アイコン、進捗リング、メーターを青にしました。Cinder Lightはオレンジのままです。Liquid Glassのタブをドラッグで選べます。テーマ変更時のタブの重なりを修正しました。"
+            "text": "ライトとシステムのライト表示では、アプリ内アイコン、進捗リング、メーターを青にしました。Cinder Lightはオレンジのままです。メーターを切り替えてもゲインの位置は変わりません。テーマ変更時にLiquid Glassのタブが重なる問題を修正しました。"
           },
           {
             "type": "再生の安定性",

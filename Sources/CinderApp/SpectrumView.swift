@@ -73,11 +73,9 @@ import CinderCore
                 }
                 context.draw(Text("Hz").font(.caption).foregroundColor(ink),
                              at: CGPoint(x: size.width, y: size.height - 7), anchor: .trailing)
-            }.frame(height: 72)
+            }
         }
         .font(.caption.monospacedDigit()).foregroundStyle(ink)
-        .padding(.horizontal, theme == nil ? 0 : 10).padding(.vertical, theme == nil ? 0 : 6)
-        .background(theme.map { Color(hex: $0.colors["meter.background"]!) } ?? .clear, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.t("Spectrum"))
         .accessibilityValue(summary)
