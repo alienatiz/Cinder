@@ -93,8 +93,8 @@ Keep historical tags and packages intact.
 
 Use [PRERELEASE.md](PRERELEASE.md) for beta drafts and
 [RELEASE-DRAFT.md](RELEASE-DRAFT.md) for stable drafts. Match the selected title to
-`VERSION`. Start each language with a short introduction and any essential
-upgrade step. Give two to four highlights in a single list. Keep setup and
+`VERSION`. Start each language with a short introduction.
+Give two to four highlights in a single list. Keep setup and
 compatibility details under `### Installation`. Update the three translations
 in [RELEASE-FEATURES.md](RELEASE-FEATURES.md) when capabilities change.
 Keep preview commands in the `### Beta` section. The stable renderer omits
@@ -248,10 +248,10 @@ artifacts are excluded. On Apple Silicon, switch to Stable in `1.1.0-beta0` or l
 to receive `1.1.0`. The app name can change because the bundle identifier stays the same.
 When no stable release exists, the app reports an empty channel.
 
-For `1.0.0-dev` through 5.5.0, link to [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before the first beta.
-5.5.0 recognizes the signed compatibility update on Development.
-5.4.0 and earlier require the 5.5.1 DMG. Once 5.5.1 opens, Development
-maps to Beta. A saved Stable selection stays on Stable.
+For the first stable release, direct existing users to the
+[1.1.0 DMG installation steps](INSTALLING.md#installing-cinder-110).
+Keep the upgrade test matrix in this guide and omit historical build
+numbers from the release posts.
 
 **Download DMG** requests the matching release asset only on demand. Cinder checks
 the byte count and GitHub's SHA-256 digest before saving it to Downloads. A missing

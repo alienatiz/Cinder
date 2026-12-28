@@ -45,8 +45,6 @@ review past sessions.
 
 </details>
 
-Using **1.0.0-dev (5.5.0) or earlier**? [Install 5.5.1 first](#updates).
-
 The current version is **1.1.0-beta**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
 This is a beta for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
@@ -244,22 +242,13 @@ intercept other players' global media keys.
 
 ## Updates
 
-**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to Beta.
+Cinder checks GitHub once at launch. Choose **Later** to defer the download.
+In **Settings → Updates**, choose **Beta** for previews or **Stable** for official releases.
+Intel Macs use **Beta**.
 
-- **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
-- **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
-
-**5.5.1 or 1.1.0-beta** — Select **Beta** in **Settings → Updates** and click **Check for Updates**.
-Once `1.1.0-beta0` is published, choose **Install Now** for that version. Both older apps need
-this update to find later releases. After Cinder reopens, check again for `1.1.0-beta1`.
-
-If Finder still shows **Cinder (Dev)**, check **Settings → Updates → Installed app**.
-An update can keep the [old filename](Docs/INSTALLING.md#if-finder-still-shows-cinder-dev).
-
-Cinder checks GitHub once at launch. Choose **Later** to keep working without
-downloading the update. In **Settings → Updates**, Beta checks only published betas.
-On Apple Silicon, select **Stable** in `1.1.0-beta0` or later to get `1.1.0` when it ships.
-You can skip `1.1.0-beta1`. Intel Macs stay on **Beta**.
+When Cinder 1.1.0 ships for Apple Silicon, [download the release DMG](https://github.com/alienatiz/Cinder/releases).
+After playback ends, quit with **⌘Q** and move only the old app to the Trash.
+Keep your settings and earphone profiles. Drag **Cinder** from the DMG to Applications.
 
 For signed updates, **Install Now** downloads and verifies the app, replaces it and
 reopens Cinder. Finish playback and cancel pending sessions first.

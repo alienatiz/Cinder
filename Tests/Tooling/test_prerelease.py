@@ -53,6 +53,8 @@ class PrereleaseTests(unittest.TestCase):
                         self.assertIn(f'/releases/download/{tag}/{name}.{suffix})', body)
 
     def assert_release_layout(self, body, version, notes, sha):
+        if version.startswith('1.1.0'):
+            self.assertNotRegex(body, r'\b5\.5\.[01]\b')
         self.assertTrue(body.startswith(f'- **Version:** {version}\n- **Build date:** 2026-01-01 12:34 UTC\n\n'))
         self.assertNotIn('|', body)
         self.assertNotIn(' · ', body)

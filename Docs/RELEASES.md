@@ -4,7 +4,7 @@
 
 Select a version for its changelog, ZIP files and checksums. To install a disk image, choose the DMG for your Mac.
 
-**Upgrading from 1.0.0-dev (5.5.0) or earlier?** [Install 5.5.1 first](INSTALLING.md#upgrading-from-100-dev).
+[Installation guide](INSTALLING.md)
 
 | Version | Published (UTC) | Apple Silicon | Intel Beta |
 |---|---|---|---|

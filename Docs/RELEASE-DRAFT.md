@@ -18,9 +18,9 @@ Cinder is an audio burn-in app for earphones and headphones on Mac. Set a goal f
 
 ### Installation
 
+- **Using an earlier version?** Download the 1.1.0 DMG. After playback ends, quit with **⌘Q** and move only the old app to the Trash. Keep your settings and earphone profiles.
+- Drag **Cinder** from the DMG to Applications. Open it and select **Stable** in **Settings → Updates**.
 - Set the speakers as the macOS default. Select your DAC in **Quick Play** and check both devices in **Output**.
-- For in-app updates from 5.5.0 or earlier, install [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) first. Update through Beta to at least 1.1.0-beta0 before selecting Stable.
-- You can also install the DMG directly. Closing the window leaves Cinder in the menu bar.
 
 ## ko
 
@@ -33,7 +33,11 @@ Cinder는 Mac에서 이어폰과 헤드폰을 번인하는 앱입니다. 이어�
 
 ### Installation
 
-Mac 기본 출력을 스피커로 설정하고 **빠른 시작**에서 DAC를 선택하세요. 앱 내 업데이트는 5.5.0 이하에서 [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de)을 거쳐 1.1.0-beta0 이상으로 올린 뒤 정식판 채널을 선택하세요. DMG로 바로 설치할 수도 있습니다.
+이전 버전을 사용 중이라면 1.1.0 DMG를 받으세요. 재생이 끝난 뒤 **⌘Q**로 종료하고 응용 프로그램에서 기존 앱만 휴지통으로 옮기세요. 설정과 이어폰 프로필은 그대로 두세요.
+
+DMG에서 **Cinder**를 응용 프로그램으로 복사한 뒤 앱을 열고 **설정 → 업데이트**에서 **정식판**을 선택하세요.
+
+Mac 기본 출력을 스피커로 설정하고 **빠른 시작**에서 DAC를 선택하세요.
 
 ## ja
 
@@ -46,4 +50,8 @@ Cinder は Mac でイヤホンやヘッドホンをバーンインするアプ�
 
 ### Installation
 
-Mac の既定の出力をスピーカーにし、**クイック再生** で DAC を選びます。アプリ内更新では 5.5.0 以前から [5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) を経て 1.1.0-beta0 以降に更新し、正式版を選びます。DMG からの直接インストールも可能です。
+以前のバージョンをお使いの場合は、1.1.0 の DMG をダウンロードしてください。再生が終わったら **⌘Q** で終了し、「アプリケーション」から古いアプリだけをゴミ箱に移します。設定やイヤホンのプロファイルは残してください。
+
+DMG から **Cinder** を「アプリケーション」にコピーし、起動後に **設定 → アップデート** で **正式版** を選びます。
+
+Mac の既定の出力をスピーカーにし、**クイック再生** で DAC を選びます。

@@ -110,8 +110,8 @@ Long sessions and other devices still need testing.
 
 ## Updates
 
-- **Upgrading from 1.0.0-dev (5.5.0) or earlier?** [Install 5.5.1](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to 1.1.0-beta. Use **Install Now** on 5.5.0 or the 5.5.1 DMG on 5.4.0 and earlier. [View the steps](Docs/INSTALLING.md#upgrading-from-100-dev).
-- **Check for releases.** Cinder checks once at launch. Choose **Later** to defer without downloading. Open **Settings → Updates** or click **Check for Updates**. Beta checks published betas only. Choose Stable to move from `1.1.0-beta` to `1.1.0` once it ships. Changing channels leaves playback and schedules alone.
+- **Check for releases.** Cinder checks once at launch. Choose **Later** to defer the download. Select **Beta** or **Stable** in **Settings → Updates**. Changing channels leaves playback and schedules alone.
+- **Moving to 1.1.0 on Apple Silicon?** Once it ships, [install the release DMG](Docs/INSTALLING.md#installing-cinder-110). Keep your settings and earphone profiles.
 - **Download a disk image.** Choose **Download DMG** to get the package for your processor. Cinder checks the size and SHA-256 supplied by GitHub. Failed checks discard the download. Existing files are preserved.
 - **Install when ready.** Finish playback and cancel scheduled sessions. For a signed update, **Install Now** downloads and verifies the app, replaces it and reopens Cinder. For a manual update, choose **Show in Finder**, quit with **⌘Q** and replace Cinder in Applications.
 

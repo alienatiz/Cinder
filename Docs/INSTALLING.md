@@ -14,19 +14,27 @@ Runtime checks on macOS 14, 15 and 26 are still pending. Physical playback,
 long sessions and the seven music arrangements need evaluation before the first
 stable release.
 
-## Upgrading from 1.0.0-dev
+## Installing Cinder 1.1.0
 
-**Using 1.0.0-dev (5.5.0) or earlier?** Let playback finish, then install [1.0.0-dev (5.5.1)](https://github.com/alienatiz/Cinder/releases/tag/test-1.0.0-dev-5.5.1-11a24de) before moving to Beta.
+When 1.1.0 is available for Apple Silicon, install it directly from the
+[release DMG](https://github.com/alienatiz/Cinder/releases). Intel Macs
+continue to use [Intel Beta](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING-INTEL.md).
 
-- **5.5.0** — In **Settings → Updates**, select **Development**, click **Check for Updates** and choose **Install Now** for 5.5.1.
-- **5.4.0 or earlier** — Download the 5.5.1 DMG for your Mac. Quit Cinder with **⌘Q**, then replace **Cinder (Dev)** in Applications.
+1. Open the DMG and check that it contains **Cinder**. Let playback finish.
+2. If you registered `cinder` in the old app, use **Settings → Terminal → Remove Command**
+   before changing its path. Quit Cinder with **⌘Q**. Closing the window leaves it running.
+3. Move only the old Cinder app from Applications to the Trash. Leave settings,
+   earphone profiles and session history in place.
+4. Drag **Cinder** from the DMG into Applications. Open it and select **Stable**
+   in **Settings → Updates** to receive official releases. A previous channel
+   choice can carry over.
 
-**5.5.1 or 1.1.0-beta** — Select **Beta** in **Settings → Updates** and click **Check for Updates**.
-Once `1.1.0-beta0` is published, choose **Install Now** for that version. Both older apps need
-this update to find later releases. After Cinder reopens, check again for `1.1.0-beta1`.
+<a id="upgrading-from-100-dev"></a>
 
-On Apple Silicon, select **Stable** in `1.1.0-beta0` or later to get `1.1.0` when it ships.
-You can skip `1.1.0-beta1`. Intel Macs stay on **Beta**.
+## Updating a beta
+
+Choose **Beta** in **Settings → Updates** and click **Check for Updates**.
+If no update appears, download the latest beta DMG for your processor.
 
 ### If Finder still shows Cinder (Dev)
 

@@ -82,7 +82,6 @@ def render(env, *, stable=False):
     sha = env['GITHUB_SHA']
     source = f'{repo}/blob/{sha}'
     files = f'{repo}/releases/download/{tag}'
-    app = 'Cinder' if stable else 'Cinder (Beta)'
 
     def package(label, filename):
         base = f'{files}/{filename}'
@@ -90,13 +89,10 @@ def render(env, *, stable=False):
 
     downloads = [package('Apple Silicon (macOS 14+)', env['ARM_ARTIFACT'])]
     install = {
-        'en': (f'- After playback, quit with **⌘Q** and copy **{app}** to Applications. '
-               f'[Installation guide]({source}/Docs/INSTALLING.md)\n'
-               '- Remove earphones and lower Mac and DAC volume. Reset uses saved gain, including 0 dB, or −30 dB.'),
-        'ko': (f'재생이 끝나면 **⌘Q**로 종료하고 {app}를 응용 프로그램 폴더에 복사하세요. '
-               '이어폰을 빼고 Mac과 DAC의 음량을 낮추세요. 게인을 초기화하면 저장한 값이 적용되며 기본값이 없으면 −30 dB로 돌아갑니다.'),
-        'ja': (f'再生終了後に **⌘Q** で終了し、{app} を「アプリケーション」にコピーします。'
-               'イヤホンを外し、Mac と DAC の音量を下げてください。ゲインのリセット時は保存値を使い、未設定なら −30 dB に戻ります。'),
+        'en': ('- Remove earphones and lower Mac and DAC volume. Reset uses saved gain, including 0 dB, or −30 dB. '
+               f'[Installation guide]({source}/Docs/INSTALLING.md)'),
+        'ko': '이어폰을 빼고 Mac과 DAC의 음량을 낮추세요. 게인을 초기화하면 저장한 값이 적용되며 기본값이 없으면 −30 dB로 돌아갑니다.',
+        'ja': 'イヤホンを外し、Mac と DAC の音量を下げてください。ゲインのリセット時は保存値を使い、未設定なら −30 dB に戻ります。',
     }
     if not stable and env.get('INTEL_ARTIFACT'):
         downloads.append(package('Intel Beta (macOS 14–26)', env['INTEL_ARTIFACT']))
