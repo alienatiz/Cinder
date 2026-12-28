@@ -87,7 +87,7 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=tru
 
 Use the exact public version as the GitHub release title, for example
 `1.1.0-beta`, `1.1.0-beta0` or `1.1.0`. Put feature names in the body.
-Keep historical tags and packages intact.
+Keep historical tags. Retire older release pages only as described below.
 
 ### Write the GitHub release post
 
@@ -133,6 +133,21 @@ published URLs. Sort by version, then by numeric build for older development
 releases. Keep the index link on `dev` so older release pages show new versions.
 Keep each release’s own notes, source and downloads pinned to that release.
 
+### After publishing 1.1.0-beta0
+
+1. Confirm that `1.1.0-beta0` is public on `beta`. Check the Apple Silicon
+   and Intel downloads, checksums and signed feeds. Verify in-app upgrades
+   from 5.5.1 and the first beta before retiring their downloads.
+2. Save the eight earlier release descriptions, assets and checksums for
+   rollback testing outside the source tree. Removing a GitHub release
+   also removes its downloads.
+3. Retire only the seven `1.0.0-dev` releases and `1.1.0-beta`. Identify them
+   by version, not publication date. Keep their Git tags and commits.
+   Keep `1.1.0-beta0` and both sets of update files available.
+4. Update [All versions](RELEASES.md) on `dev` to list the published
+   `1.1.0-beta0` downloads and remove the retired entries. Check each link
+   and repeat the update lookup using the remaining public releases.
+
 ## Release tags
 
 | Distribution | Git tag | Release title |
@@ -159,7 +174,7 @@ that the channel and playback preferences survived.
 - On Apple Silicon, switch to Stable from `1.1.0-beta0` and `1.1.0-beta1` separately and check for `1.1.0`.
 - Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
-Leave existing tags and signed URLs intact. Do not add aliases. Development
+Keep signed URLs unchanged for retained releases. Do not add tag aliases. Development
 builds stay on `dev`. For a future development release with a build number,
 use `1.0.0-dev(5.3.0)` as the tag format and `1.0.0-dev (5.3.0)` as the
 title format. Git tags cannot contain spaces. Each version identifies one
