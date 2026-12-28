@@ -1,5 +1,26 @@
 # Cinder validation status
 
+## 1.1.0-beta0 published update checks, 2026-12-29
+
+[GitHub Actions](https://github.com/alienatiz/Cinder/actions/runs/52340030321)
+built [1.1.0-beta0](https://github.com/alienatiz/Cinder/releases/tag/test-1.1.0-beta0-8bf2fdb)
+from `8bf2fdb` on macOS 27.0.1 with Xcode 27.1 and Swift 6.4. The Swift 6
+check, Apple Silicon build and Intel build under Rosetta each passed 349 tests.
+The runner warned about x86_64 on macOS 27 and the older DMG creation command.
+Both executables specify macOS 14.0 as their minimum. Intel targets macOS 14–26.
+
+All 12 public downloads matched their SHA-256 digests. Both DMGs passed
+verification. The apps in the DMGs and ZIPs passed ad hoc signature checks.
+The update keys in 5.5.1 and the first beta verified both signed feeds and ZIPs.
+
+On macOS 27.3 arm64, the lookup code from `11a24de` and `1fedf8a` found
+the published update for both architectures. Each selected the correct ZIP
+and feed. Beta0 reported itself current and Stable offered no beta packages.
+With the public listing and a simulated installer, both older versions offered
+the update once at launch, allowed deferral and rejected busy or duplicate
+install requests. App replacement, relaunch and preference retention still
+need a test on an idle Mac.
+
 ## 1.1.0-beta0 release candidate, 2026-12-29
 
 The release review covered 50 development commits after `1fedf8a` through
