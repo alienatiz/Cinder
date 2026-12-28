@@ -1,5 +1,32 @@
 # Cinder validation status
 
+## USB DAC and CLI sessions, 2026-12-29
+
+Source `7f45fc1` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4.
+Both Swift 5 and Swift 6 language modes passed 349 tests each. The CLI-only
+build passed 78 focused tests. All 35 tooling tests passed.
+
+The debug app used isolated settings and profiles, a NICEHCK PureAural
+at 384 kHz and pink noise at −60 dB. Core Audio reported the output device
+for the test process. These checks did not capture the analog signal.
+
+- Closing the controlling terminal immediately after `ui` returned used to
+  stop playback. Playback continued after the fix, including when opening
+  the compact player. Without a window request, closing the terminal
+  stopped the run.
+- In four concurrent batches of 40 commands in total, duplicate starts
+  and changes to the active output and profile were rejected. Pause,
+  resume and stop took effect once each. Only one record was saved.
+- After a forced exit and two relaunches, playback stayed idle. The
+  interrupted record and its earphone profile both retained the last
+  checkpoint of 5.112 seconds. The second profile stayed at zero.
+  Signal time since the last checkpoint can be lost.
+- Before the direct USB output change, unplugging the DAC stopped the
+  session, but two process samples showed the built-in speakers as the
+  output. The new callback silenced a mismatched device or invalid buffer
+  in tests. The first hardware retest ended without a disconnect. Repeat
+  the unplug test during playback before clearing this release check.
+
 ## CLI command audit before 1.1.0-beta0, 2026-12-28
 
 Source `f288948` on macOS 27.3 arm64 with Xcode 27.3, SDK 27.3 and Swift

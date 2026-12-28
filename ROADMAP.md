@@ -58,8 +58,10 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
 The [pre-beta0 command audit](VALIDATION.md#cli-command-audit-before-110-beta0-2026-12-28)
-covered both debug executables. Repeat the applicable checks on installed
-copies of each edition. Add a regression test for each reported failure.
+covered both debug executables. The [USB DAC checks](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
+covered terminal closure, concurrent commands and interrupted session
+recovery in the debug app. Repeat these checks on installed copies of each
+edition. Add a regression test for each reported failure.
 
 - Run with and without a registered command or saved DAC. Check invalid
   options, canceled prompts, simultaneous launches and profile gain limits.
