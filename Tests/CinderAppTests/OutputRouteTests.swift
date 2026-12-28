@@ -32,6 +32,50 @@ final class OutputRouteTests: XCTestCase {
         }
     }
 
+    @MainActor func testRouteHistorySeparatesDefaultChangesFromDisconnects() throws {
+        try withModel { model in
+            model.updateSystemOutput(SystemOutput(id: 2, name: "Speakers"))
+            XCTAssertTrue(model.routeEvents.isEmpty)
+            model.state = .playing
+            let external = SystemOutput(id: 4, name: "Display")
+            model.updateSystemOutput(external)
+            model.updateSystemOutput(external)
+            model.updateSystemOutput(SystemOutput(id: 4, name: "Renamed"))
+            XCTAssertEqual(model.routeEvents.count, 1)
+            XCTAssertEqual(model.routeEvents.first?.from, "Speakers")
+            XCTAssertEqual(model.routeEvents.first?.to, "Display")
+            model.updateDevices([speaker])
+            model.updateDevices([speaker])
+            XCTAssertEqual(model.routeEvents.map(\.kind), [.disconnected, .systemChanged])
+            XCTAssertEqual(model.routeEvents.map(\.selected), ["DAC", "DAC"])
+            let json = try JSONEncoder().encode(model.routeEvents)
+            XCTAssertFalse(String(decoding: json, as: UTF8.self).contains(dac.uid))
+            let saved = model.routeEvents
+            model.routeEvents = []
+            model.loadRouteHistory()
+            XCTAssertEqual(model.routeEvents, saved)
+            model.saveRouteChange(nil)
+            model.loadRouteHistory()
+            XCTAssertTrue(model.routeEvents.isEmpty)
+        }
+    }
+
+    @MainActor func testHistoryBoundAndUnreadableLogPreservation() throws {
+        try withModel { model in
+            for i in 0..<32 { model.saveRouteChange(OutputRouteEvent(.disconnected, selected: String(i))) }
+            XCTAssertEqual(model.routeEvents.count, 30)
+            XCTAssertEqual(model.routeEvents.last?.selected, "2")
+            let file = model.storage.directory.appendingPathComponent("swift-output-routes-v1.json")
+            let broken = Data("broken".utf8)
+            try broken.write(to: file)
+            model.loadRouteHistory()
+            model.updateDevices([], readFailed: true)
+            XCTAssertEqual(model.routeEvents.first?.kind, .unavailable)
+            XCTAssertTrue(model.routeHistoryUnavailable)
+            XCTAssertEqual(try Data(contentsOf: file), broken)
+        }
+    }
+
     @MainActor func testLossNeverSelectsSpeakersOrRestartsOnReconnect() {
         for state in [PlaybackState.playing, .preparing, .paused] {
             withModel { model in

@@ -15,6 +15,7 @@ when the final Intel build becomes [Intel Legacy](Docs/RELEASING.md#intel-beta-a
 | Priority | What users experienced | What to verify next |
 |---|---|---|
 | Before release | A nine-hour full cycle could not start with four tracks totaling 17:55. The duration cap is gone and the next music stage continues the playlist. | Run nine hours at 384 kHz with the main window closed. Check playlist position, memory, energy, pauses and interruption records across cycles. |
+| Before release | Cinder can use a DAC separately from the macOS default. | Switch the default between speakers during a USB DAC session. Check the actual signal, rate and route log. Disconnect the DAC during playback, pause and a split rest. Verify no speaker fallback or automatic restart. |
 | Before release | Noise occasionally sounds interrupted even when the timer continues. | Listen on a physical DAC through boost changes, pause and resume, and long runs. Compare listener marks with render timing and silence events. |
 | Before release | The seven built-in arrangements need more variation. | Listen to each full loop, identify repetitive passages and review revisions with listeners. |
 | Before release | Selecting tracks could obscure the player button. | Check the smallest window in three languages, including long filenames, paging and trackpad controls. |

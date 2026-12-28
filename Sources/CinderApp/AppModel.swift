@@ -156,6 +156,8 @@ import CinderStorage
     @Published var music: [String] = []
     @Published var musicInspection: [MusicInspection] = []
     var verifiedOutputs: [VerifiedOutput] = []
+    @Published var routeEvents: [OutputRouteEvent] = []
+    @Published var routeHistoryUnavailable = false
     @Published var outputLog = OutputPlaybackLog()
     @Published var outputLogUnavailable = false
     private var runObservation: OutputObservation?
@@ -280,6 +282,7 @@ import CinderStorage
         } catch { self.error = error.localizedDescription }
         do { verifiedOutputs = try resources.decode([VerifiedOutput].self, filename: "verified-outputs.json") }
         catch { self.error = error.localizedDescription }
+        loadRouteHistory()
         do { outputLog = try OutputPlaybackLog.load(from: storage.directory) }
         catch { outputLogUnavailable = true }
         do { settings = try storage.load() } catch { self.error = error.localizedDescription }
@@ -351,22 +354,31 @@ import CinderStorage
     }
     func updateSystemOutput(_ output: SystemOutput?) {
         guard systemOutput != output else { return }
+        let previous = systemOutput
+        let selected = device
+        let monitoring = state.locksSettings || checkingOutput || armed != nil || musicTransport.active
         audio.verifyOutput()
         musicTransport.verifyOutput()
         systemOutput = output
+        if monitoring, let selected, previous?.id != output?.id {
+            saveRouteChange(OutputRouteEvent(.systemChanged, selected: selected.name,
+                                             from: previous?.name, to: output?.name))
+        }
     }
     func refreshDevices() {
         updateSystemOutput(AudioDevices.defaultOutput)
         do { updateDevices(try AudioDevices.outputs()) }
-        catch { updateDevices([]); self.error = error.localizedDescription }
+        catch { updateDevices([], readFailed: true); self.error = error.localizedDescription }
     }
-    func updateDevices(_ available: [OutputDevice]) {
+    func updateDevices(_ available: [OutputDevice], readFailed: Bool = false) {
         let previous = device
         devices = available
         if let previous, !previous.matches(device) {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
+            if musicTransport.active { musicTransport.validate(nil, rate: nil) }
             selectedUID = ""
             saveUI()
+            saveRouteChange(OutputRouteEvent(readFailed ? .unavailable : .disconnected, selected: previous.name))
         }
         refreshOutputInfo()
     }

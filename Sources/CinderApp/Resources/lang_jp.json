@@ -620,5 +620,12 @@
   "02:00 once": "02:00 1回",
   "02:00 daily for 3 days": "02:00 3日間毎日",
   "Pink noise in step 4": "ステップ4はピンクノイズ",
-  "Pinned output help": "Macの出力を変更しても、Cinderは選択した機器で再生します。接続が切れると再生を停止します。"
+  "Pinned output help": "Macの出力を変更しても、Cinderは選択した機器で再生します。接続が切れると再生を停止します。",
+  "Output changes": "出力履歴",
+  "Output changes help": "このMacに保存した直近30件の出力変更を確認します。",
+  "No output changes": "出力変更の記録はありません。",
+  "macOS output changed": "macOSの出力変更",
+  "Cinder output disconnected": "Cinderの出力機器の切断",
+  "Cinder output unavailable": "Cinderの出力機器を確認できません",
+  "Clear output changes?": "出力履歴をすべて消去しますか？"
 }

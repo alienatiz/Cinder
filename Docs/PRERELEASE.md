@@ -6,6 +6,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 **Run Cinder from Terminal.** Start a windowless session or control the burn-in already running in the app. Finish playback before installing an update.
 
+### Separate audio outputs
+
+- Select a DAC in Cinder and use your speakers for other apps. If the DAC disconnects, playback stops. Open Output → Output changes to review the last 30 changes.
+
 ### Standalone burn-in
 
 - From the app’s Contents/MacOS directory, run `./Cinder devices` to find your output. Remove earphones and lower the Mac and DAC volume before starting.
@@ -21,6 +25,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 **터미널에서 번인을 실행할 수 있습니다.** 창 없이 실행하거나 앱에서 진행 중인 번인을 제어하세요. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
 
+### 출력 장치 고정
+
+- Cinder에서 DAC를 선택하면 다른 앱은 Mac 스피커로 들을 수 있습니다. DAC가 분리되면 번인이 멈춥니다. 출력 → 출력 변경 기록에서 최근 30건을 확인하세요.
+
 ### 창 없이 번인 실행
 
 - 앱의 Contents/MacOS 폴더에서 `./Cinder devices`로 출력 장치 이름을 확인하세요. 이어폰을 귀에서 빼고 Mac과 DAC의 음량을 낮추세요.
@@ -35,6 +43,10 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 ## ja
 
 **ターミナルでバーンインを実行できます。** ウインドウなしで開始するか、アプリで実行中のセッションを操作できます。アップデートは再生終了後に行ってください。
+
+### 出力先を固定
+
+- CinderでDACを選び、ほかのアプリではMacのスピーカーを使えます。DACを外すと再生が止まります。出力 → 出力履歴で直近30件を確認できます。
 
 ### ウインドウなしで実行
 

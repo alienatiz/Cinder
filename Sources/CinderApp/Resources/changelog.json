@@ -24,7 +24,7 @@
           },
           {
             "type": "음악과 출력 정보",
-            "text": "음악 탭에서 바로 재생하고 원본과 장치의 PCM을 비교하세요. 고급에서 음원 선택 막대가 플레이어 버튼을 가리던 문제를 수정했습니다. 최대 384 kHz로 재생하며 DAC 설정을 유지한 채 앱 샘플레이트만 바꾸고 장치별 기록을 볼 수 있습니다."
+            "text": "음악에서 원본과 출력 PCM을 비교하세요. DAC 설정은 그대로 두고 최대 384 kHz로 재생합니다. Mac의 기본 출력을 바꿔도 선택한 DAC로 재생하며, 분리되면 멈춥니다. 출력에서 변경 기록을 확인하세요."
           },
           {
             "type": "실행 기록과 끊김 진단",
@@ -66,7 +66,7 @@
           },
           {
             "type": "Music and output details",
-            "text": "Music opens the player with a source and device PCM comparison. The playlist source picker no longer covers the player button. Play at up to 384 kHz, set a temporary rate without changing the DAC and review device history."
+            "text": "Compare source and output PCM in Music. Play at up to 384 kHz without changing the DAC rate. Switching the Mac’s default keeps Cinder on the DAC. Unplugging it stops playback. Review changes in Output."
           },
           {
             "type": "History and diagnostics",
@@ -108,7 +108,7 @@
           },
           {
             "type": "音楽と出力情報",
-            "text": "「音楽」で音源と機器の PCM を比較できます。曲の選択時に切り替えボタンが重なる問題を修正しました。最大 384 kHz に対応し、DAC 設定を保って内部レートを一時変更できます。機器別の記録も確認できます。"
+            "text": "「音楽」で音源と出力の PCM を比較できます。DAC 設定を保ったまま最大 384 kHz で再生します。Macの出力先を変更しても選択したDACで再生を続け、切断時は停止します。「出力」で履歴を確認できます。"
           },
           {
             "type": "実行履歴と診断",

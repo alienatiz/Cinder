@@ -35,6 +35,9 @@ default of 0 dB remains 0 dB.
 
 ## Output checks and live audio
 
+- **Keep burn-in on the DAC.** Compare the Cinder and macOS devices in Output. A change to the Mac’s default alone leaves playback on the selected device. Losing the device stops playback. Reconnect and select it again before restarting.
+- **Review output changes.** Output → Output changes lists the last 30 changes on this Mac, including default switches during playback and selected device disconnects. Clear this list independently of session history.
+
 - **High-rate DACs.** Cinder renders noise, sweeps, music and earphone checks at the selected device rate from 32 to 384 kHz, including 352.8 kHz. It leaves the DAC settings alone.
 - **Compatibility playback.** In Output, choose Compatibility for a DAC above 192 kHz and up to 384 kHz. Cinder halves the internal rate and the Mac mixer converts to the DAC rate. Switching outputs resets the choice. Conversion is automatic above 384 kHz up to 768 kHz.
 - **This run only.** In Output, temporarily lower Cinder’s internal sample rate. A 384 kHz DAC can stay at 384 kHz while Cinder renders at 48, 96 or 192 kHz. The previous mode returns after one plan or output check, including when you stop early.

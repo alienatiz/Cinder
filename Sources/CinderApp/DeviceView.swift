@@ -37,6 +37,7 @@ extension AppModel {
 @MainActor struct DeviceView: View {
     @ObservedObject var model: AppModel
     @State private var deviceDetails = false
+    @State private var routeHistory = false
     @State private var references = false
 
     var body: some View {
@@ -44,6 +45,11 @@ extension AppModel {
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 12) {
                     Panel(title: model.t("Output device"), compact: true, accessory: {
+                        Button { routeHistory = true } label: {
+                            Label(model.t("Output changes"), systemImage: "clock.arrow.circlepath")
+                        }
+                        .help(model.t("Output changes help"))
+                        .popover(isPresented: $routeHistory) { OutputRouteHistory(model: model) }
                         if model.device != nil {
                             Button(model.t("Device details…")) { deviceDetails = true }
                         }

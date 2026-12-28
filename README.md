@@ -87,6 +87,7 @@ Built-in signals and music work without an account or internet connection.
 - Choose up to 100 local tracks with no limit on total length. The full cycle resumes the playlist at the next 15-minute music stage. Keep the files available until the session ends.
 - In **My music**, use the arrows beside a track to compare its sample rate, bit depth, channel count and PCM bitrate with the current output reported by macOS. File bitrate is shown separately. Matching values do not guarantee bit-perfect playback.
 - **Music** opens the player. Listen to local files or built-in tracks and compare the source with your output. **Advanced** opens burn-in settings. Choose **Music player** to return. **Open** replaces only the player queue with up to 100 local mono or stereo files (8–384 kHz, subject to macOS decoding). Use Space to pause or resume and drag the timeline to seek. The player starts at the lower of −30 dB and your current gain, respects the earphone limit and keeps playing across tabs. Closing the main window keeps your queue and playback position. Music continues until you stop it, the queue ends or you quit Cinder. Burn-in and scheduled playback must be idle. Listening adds no burn-in time.
+- **Output** shows Cinder’s device and the macOS default. Choose your DAC in Cinder and speakers in macOS. Switching the default leaves Cinder on the DAC. If the DAC disconnects, playback stops. Reconnect and select it again. **Output changes** lists the last 30 changes on this Mac.
 - **USB DACs** can play stereo PCM at 32–384 kHz, including 352.8 and 384 kHz. Cinder keeps the device sample rate unchanged.
 - **Compatibility** in Output lets you render at half the DAC rate above 192 kHz through 384 kHz. The Mac mixer converts to the device rate. Conversion is automatic above 384 kHz through 768 kHz. Switching outputs resets your choice.
 - For a single plan or output check, open **This run only** in Output and select a lower internal rate. For example, render at 96 kHz with the DAC still at 384 kHz. Pauses and split breaks keep your choice. Finishing or cancelling restores the previous mode.
@@ -117,7 +118,7 @@ or loading a preset does not start playback or activate a schedule.
 For example, 3-hour sessions with 30-minute rests produce thirteen 3-hour sessions
 and a final 1-hour session. Thirteen rests bring the estimated total to 46 hours
 30 minutes. The next session starts after its rest. Closing the window keeps the
-plan running. Stop, Quit, an output change, or disconnection cancels the remaining
+plan running. Stop, Quit, or loss of the selected Cinder output cancels the remaining
 plan. If a start is missed by more than one minute, for example after sleep,
 Cinder does not resume it automatically.
 

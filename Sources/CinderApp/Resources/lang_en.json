@@ -620,5 +620,12 @@
   "02:00 once": "02:00 once",
   "02:00 daily for 3 days": "02:00 daily for 3 days",
   "Pink noise in step 4": "Pink noise in step 4",
-  "Pinned output help": "Cinder keeps using the selected device when the Mac’s output changes. If the device disconnects, playback stops."
+  "Pinned output help": "Cinder keeps using the selected device when the Mac’s output changes. If the device disconnects, playback stops.",
+  "Output changes": "Output changes",
+  "Output changes help": "Review the last 30 output changes saved on this Mac.",
+  "No output changes": "No output changes recorded.",
+  "macOS output changed": "macOS output changed",
+  "Cinder output disconnected": "Cinder output disconnected",
+  "Cinder output unavailable": "Cinder output unavailable",
+  "Clear output changes?": "Clear the output change history?"
 }
