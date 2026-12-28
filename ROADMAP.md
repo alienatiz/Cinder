@@ -46,6 +46,10 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 
 ## Release cadence
 
+Review the next app build after at least **35 new commits** since the last
+successful app build on the same line of development. Review feedback and
+test results before starting a build. See [when to build](Docs/RELEASING.md#when-to-build).
+
 After `1.1.0-beta`, allow `beta0`, `beta1` and `beta2`. Move routine fixes to
 `1.1.1` and larger changes to `1.2.0`. Only a critical bug can extend a beta
 series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).

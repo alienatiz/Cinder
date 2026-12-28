@@ -16,6 +16,23 @@ Use `dev` for development and pull requests. Promote only the reviewed commit
 to `beta` with a fast-forward push. Subsequent development on `dev` stays
 out of that release. Create `main` when promoting the first stable release.
 
+## When to build
+
+Wait for at least **35 new commits** (one [GitHub history page](https://github.com/alienatiz/Cinder/commits/dev/))
+before considering another app build. Set `last_build` to the commit SHA of
+the last successful Actions app build in the candidate’s history. Skip source
+checks, failed builds and hotfixes on separate branches when choosing that SHA.
+
+```bash
+git merge-base --is-ancestor "$last_build" HEAD &&
+  git rev-list --count "$last_build..HEAD"
+```
+
+If the command prints no count, check that the selected build belongs to this
+history. Keep testing each change and group related work in one commit.
+At 35 or more, review the changes, feedback and test results against the
+[roadmap](../ROADMAP.md). Defer the build if the candidate still needs work.
+
 ## Select a release commit
 
 Complete the [release review](#public-change-history) on `dev`. Commit the
@@ -38,7 +55,8 @@ version for the next release. For a stable release in the future, put the
 
 ## Build the current development version
 
-1. Push the tested changes to `dev`. For beta distribution, run
+1. Check [when to build](#when-to-build) and push the tested changes to `dev`.
+   For beta distribution, run
    `git push origin <reviewed-commit>:refs/heads/beta`. Never force this update.
 2. Open **Actions → Build → Run workflow** and select **beta**. Select **dev**
    only for an Actions-only Apple Silicon staging build without a release draft.
@@ -212,9 +230,10 @@ locks playback until Cinder reopens or the update ends.
 ## Automation
 
 The repository uses one workflow, `.github/workflows/build.yml`. Pushes and pull
-requests run only step 1 below. When enough work is ready, choose `dev` under
-Actions → Build → Run workflow to start staging validation. Commit count does not
-trigger it. Stable version tags also trigger app builds. There is no always-on
+requests run only step 1 below. After the [build review](#when-to-build), choose
+`dev` under Actions → Build → Run workflow to start staging validation. The
+35-commit minimum is checked during review and never triggers a build.
+Stable version tags also trigger app builds. There is no always-on
 server or scheduled build.
 
 Source checks and release draft jobs use `ubuntu-24.04` explicitly so a change to
