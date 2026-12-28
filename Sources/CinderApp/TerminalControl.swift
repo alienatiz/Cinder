@@ -17,6 +17,7 @@ enum TerminalWindow: String, Sendable {
 
 enum TerminalControl: Equatable, Sendable {
     case status, pause, resume, stop, start(String), window(TerminalWindow)
+    case quickReady, quick(TerminalQuick)
 
     init(_ args: [String]) throws {
         switch args {
@@ -28,6 +29,10 @@ enum TerminalControl: Equatable, Sendable {
                 throw CinderError.audio("Choose quick, music, output, settings or theme.")
             }
             self = .window(destination)
+        case ["quick-ready"]: self = .quickReady
+        case let args where args.count == 2 && args[0] == "quick-plan":
+            guard let data = Data(base64Encoded: args[1]) else { throw CinderError.audio("Invalid quick setup.") }
+            self = .quick(try JSONDecoder().decode(TerminalQuick.self, from: data))
         case ["status"]: self = .status
         case ["pause"]: self = .pause
         case ["resume"]: self = .resume
@@ -56,6 +61,11 @@ extension AppModel {
             try presentWindow(destination)
             return destination.rawValue
         case .status: break
+        case .quickReady:
+            try checkQuickReadiness()
+            return "ready"
+        case .quick(let plan):
+            try startQuickSession(plan)
         case let .start(name):
             guard canStart, !musicTransport.busy, error == nil, historyWritable else {
                 throw CinderError.audio(startIssue ?? error ?? historyError ?? "Cinder is busy.")

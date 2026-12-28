@@ -55,6 +55,76 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertEqual(try store.load(), SessionSettings())
     }
 
+    @MainActor func testIdleAppRunsConfirmedPlanOnceAndRestoresUnsavedChanges() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.settings.hours = 3
+        model.music = ["prior"]
+        model.selectedMusic = ["prior"]
+        let before = model.settings
+        let quick = try prompt(["1", "-47", "4", "1", "20", "yes"])
+        let request = try TerminalControl(quick.request)
+        XCTAssertEqual(request, .quick(quick))
+        XCTAssertEqual(try model.controlBurnIn(.quickReady), "ready")
+        // Stay in the same main-actor turn and cancel before audio preparation gets a chance to run.
+        XCTAssertTrue(try model.controlBurnIn(request).hasPrefix("preparing"))
+        XCTAssertEqual(model.settings.gainDB, -47)
+        XCTAssertEqual(model.settings.selectedMusicPreset, .classic)
+        XCTAssertEqual(model.selectedUID, dac.uid)
+        let id = try XCTUnwrap(model.sessionRecorder?.record.id)
+        XCTAssertThrowsError(try model.controlBurnIn(.quickReady))
+        XCTAssertThrowsError(try model.controlBurnIn(request))
+        XCTAssertEqual(model.sessionRecorder?.record.id, id)
+        model.stop()
+        XCTAssertEqual(model.settings, before)
+        XCTAssertEqual(model.selectedUID, "")
+        XCTAssertEqual(model.playbackMusic, ["prior"])
+        XCTAssertNil(model.quickSessionDefaults)
+        XCTAssertEqual(model.sessionHistory.records.first?.id, id)
+        XCTAssertEqual(model.sessionHistory.records.first?.settings.gainDB, -47)
+    }
+
+    @MainActor func testCompletionAndFailureRestoreDefaultsAfterHistoryIsRecorded() throws {
+        for completes in [true, false] {
+            let model = AppModel(storage: store, terminal: true)
+            defer { model.shutdown() }
+            model.devices = [dac]
+            let before = model.settings
+            let plan = try prompt(["1", "-44", "1", "35", "y"])
+            try model.startQuickSession(plan)
+            if completes {
+                model.state = .completed
+                model.finishSessionRecord(.completed)
+            } else {
+                model.fail(CinderCore.CinderError.deviceChanged)
+            }
+            XCTAssertEqual(model.sessionHistory.records.first?.settings.durationMinutes, 35)
+            XCTAssertEqual(model.settings, before)
+            XCTAssertEqual(model.selectedUID, "")
+            XCTAssertNil(model.quickSessionDefaults)
+        }
+    }
+
+    @MainActor func testRefuseStaleDeviceProfileAndScheduleBeforeChangingSetup() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let before = model.settings
+        let quick = try prompt(["1", "-42", "1", "60", "y"])
+        XCTAssertThrowsError(try TerminalControl(["quick-plan", "bad"]))
+        XCTAssertThrowsError(try model.controlBurnIn(.quick(quick)))
+        model.devices = [dac]
+        model.armed = Date().addingTimeInterval(300)
+        XCTAssertThrowsError(try model.controlBurnIn(.quick(quick)))
+        XCTAssertNotNil(model.armed)
+        model.cancelSchedule()
+        try model.saveEarphone(id: nil, name: "Changed", targetMinutes: 60, captureSetup: false)
+        XCTAssertThrowsError(try model.controlBurnIn(.quick(quick)))
+        XCTAssertEqual(model.settings, before)
+        XCTAssertNil(model.quickSessionDefaults)
+        XCTAssertNil(model.sessionRecorder)
+    }
+
     @MainActor func testSelectOneLocalSongWithoutChangingSavedLibrary() throws {
         let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("Sources/CinderApp/Resources/preset-balanced.flac").path

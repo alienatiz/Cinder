@@ -4,8 +4,8 @@ import CinderCore
 import CinderPlatform
 import CinderStorage
 
-struct TerminalQuick: Equatable {
-    enum Music: Equatable {
+struct TerminalQuick: Equatable, Codable, Sendable {
+    enum Music: Equatable, Codable, Sendable {
         case preset(PresetMusic)
         case track(String)
 
@@ -17,7 +17,10 @@ struct TerminalQuick: Equatable {
         }
     }
 
-    let output: OutputDevice
+    let deviceID: UInt32
+    let uid: String
+    let name: String
+    let profileID: UUID?
     let gain: Double
     let program: PlaybackProgram
     let music: Music?
@@ -51,7 +54,8 @@ struct TerminalQuick: Equatable {
             }
             input.write("Check the duration. For nine hours enter 540 or 9:00.\n")
         }
-        let plan = Self(output: output, gain: gain, program: program, music: music, minutes: minutes)
+        let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
+                        gain: gain, program: program, music: music, minutes: minutes)
         input.write("\n\(output.name)  \(output.connectionLabel)  \(GainPolicy.display(gain))\n")
         input.write("\(program.label)  \(Cycle.time(Double(minutes * 60)))\n")
         if let music { input.write(music.label + "\n") }
@@ -88,14 +92,24 @@ struct TerminalQuick: Equatable {
         return .track(URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL.path)
     }
 
+    var request: [String] {
+        get throws { ["quick-plan", try JSONEncoder().encode(self).base64EncodedString()] }
+    }
+
     @MainActor func configure(_ model: AppModel) throws {
-        guard !model.isLocked, !model.musicTransport.busy, model.historyWritable, model.error == nil,
-              model.sessionRecorder == nil else { throw CinderError.audio("Cinder is busy or unavailable.") }
-        guard let device = model.devices.first(where: output.matches), device.name == output.name else {
+        try model.checkQuickReadiness()
+        guard profileID == model.activeEarphone?.id else {
+            throw CinderError.audio("The earphone profile changed. Review the gain in quick setup again.")
+        }
+        guard let device = model.devices.first(where: { $0.uid == uid }), device.id == deviceID,
+              device.name == name, !device.uid.isEmpty else {
             throw CinderError.deviceChanged
         }
         guard (GainPolicy.minimum...min(GainPolicy.initial, model.maximumAppGain)).contains(gain),
               program.usesMusic == (music != nil) else { throw CinderError.audio("Check the gain and music selection.") }
+        if let rate = AudioDevices.details(device).sampleRate, PlaybackRate(device: rate) == nil {
+            throw CinderError.audio("Unsupported device rate.")
+        }
         var settings = model.settings
         settings.playbackPlan = PlaybackPlan()
         settings.program = program
@@ -107,7 +121,8 @@ struct TerminalQuick: Equatable {
             settings.musicSource = .preset
             settings.musicPreset = preset
         case .track(let path):
-            guard (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+            guard path.hasPrefix("/"), !path.utf8.contains(0),
+                  (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
                   let track = MusicInspection.inspect([path]).first, track.issue == nil else {
                 throw CinderError.audio("Cannot play the selected audio file.")
             }
@@ -121,6 +136,47 @@ struct TerminalQuick: Equatable {
         model.refreshOutputInfo()
         model.goalSelected = false
         model.settings = settings
-        if let reason = model.startIssue { throw CinderError.audio(reason) }
+    }
+}
+
+// Keep the existing app's unsaved plan and playlist separate from this one run.
+struct QuickSessionDefaults {
+    let settings: SessionSettings
+    let outputUID: String
+    let goalSelected: Bool
+    let music: [String]
+    let inspection: [MusicInspection]
+    let selection: Set<String>
+}
+
+extension AppModel {
+    func checkQuickReadiness() throws {
+        guard !isLocked, !musicTransport.busy, historyWritable, error == nil, sessionRecorder == nil,
+              quickSessionDefaults == nil else {
+            throw CinderError.audio(error ?? historyError ?? "Finish playback or the pending schedule before quick setup.")
+        }
+    }
+
+    func startQuickSession(_ plan: TerminalQuick) throws {
+        let previous = QuickSessionDefaults(settings: settings, outputUID: selectedUID,
+                                            goalSelected: goalSelected, music: music,
+                                            inspection: musicInspection, selection: selectedMusic)
+        try plan.configure(self)
+        quickSessionDefaults = previous
+        defer { if sessionRecorder == nil { restoreQuickSessionDefaults() } }
+        start()
+        if !state.locksSettings { throw CinderError.audio(error ?? startIssue ?? "Could not start playback.") }
+    }
+
+    func restoreQuickSessionDefaults() {
+        guard let previous = quickSessionDefaults else { return }
+        quickSessionDefaults = nil
+        settings = previous.settings
+        goalSelected = previous.goalSelected
+        music = previous.music
+        musicInspection = previous.inspection
+        selectedMusic = previous.selection
+        selectedUID = devices.contains { $0.uid == previous.outputUID } ? previous.outputUID : ""
+        refreshOutputInfo()
     }
 }

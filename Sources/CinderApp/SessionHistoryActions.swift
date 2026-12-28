@@ -52,6 +52,7 @@ extension AppModel {
         }
         restoreRate()
         sessionRecorder = nil; saveSessionHistory()
+        if !state.locksSettings { restoreQuickSessionDefaults() }
     }
     func saveSessionHistory() {
         guard historyWritable else { return }

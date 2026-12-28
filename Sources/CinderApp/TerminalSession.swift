@@ -195,14 +195,21 @@ struct TerminalPlan {
         case ["--version"]: print(Identity.displayVersion)
         case ["--quick"]:
             let store = SettingsStore()
+            let port = store.directory.appendingPathComponent("Terminal")
+            let appReady = try TerminalPort.sendIfRunning(["quick-ready"], directory: port) != nil
             let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store)
-            try standalone { try quick.configure($0) }
+            if appReady {
+                print(try TerminalPort.send(quick.request, directory: port))
+            } else {
+                try standalone { try quick.configure($0) }
+            }
         case ["devices"]:
             for device in try AudioDevices.outputs() {
                 print(device.name, device.connectionLabel, separator: "\t")
             }
         default:
             guard args.first == "run" else {
+                guard args.first != "quick-plan", args.first != "quick-ready" else { throw CinderError.audio("Use --quick to confirm playback.") }
                 if case let .window(destination) = try TerminalControl(args) {
                     try openInterface(destination, arguments: args, fromPrompt: fromPrompt)
                     return

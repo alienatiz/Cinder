@@ -9,6 +9,9 @@ import CinderStorage
     @Published var settings = SessionSettings()
     @Published var state: PlaybackState = .idle {
         didSet {
+            if oldValue.locksSettings && !state.locksSettings && sessionRecorder == nil {
+                restoreQuickSessionDefaults()
+            }
             if state.locksSettings && prefersMusicControls { prefersMusicControls = false }
             if !state.locksSettings && boost.band != .off { boost = BandBoost() }
             if state != .playing { resetSpectrum() }
@@ -228,6 +231,7 @@ import CinderStorage
     @Published var editingTheme = false
     var presentWindow: ((TerminalWindow) throws -> Void)?
     var terminalPort: TerminalPort?
+    var quickSessionDefaults: QuickSessionDefaults?
     let terminal: Bool
     private let audio = PlaybackEngine()
     private let monitor = DeviceMonitor()
@@ -378,7 +382,7 @@ import CinderStorage
         if let previous, !previous.matches(device) {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }
             if musicTransport.active { musicTransport.validate(nil, rate: nil) }
-            selectedUID = ""
+            if selectedUID == previous.uid { selectedUID = "" }
             saveUI()
             saveRouteChange(OutputRouteEvent(readFailed ? .unavailable : .disconnected, selected: previous.name))
         }
@@ -659,7 +663,8 @@ import CinderStorage
     func persistUI() {
         do {
             try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle,
-                                             outputUID: selectedUID, menuBarDisplay: menuBarDisplay))
+                                             outputUID: quickSessionDefaults?.outputUID ?? selectedUID,
+                                             menuBarDisplay: menuBarDisplay))
         }
         catch { self.error = error.localizedDescription }
     }
