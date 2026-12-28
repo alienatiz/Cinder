@@ -15,7 +15,7 @@ struct RootView: View {
                 HStack(spacing: 4) {
                     Image(nsImage: NSApplication.shared.applicationIconImage)
                         .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
-                    Text(Identity.name).font(.title2.weight(.semibold)).lineLimit(1)
+                    Text(model.appDisplayName).font(.title2.weight(.semibold)).lineLimit(1)
                     CompactPlayerButton(model: model).padding(.leading, 8)
                 }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
 

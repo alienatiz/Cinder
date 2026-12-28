@@ -326,6 +326,11 @@ import CinderStorage
         catch { notificationMessage = t("Notification settings could not be loaded.") }
     }
     func t(_ text: String) -> String { catalog[language]?[text] ?? text }
+
+    var appDisplayName: String {
+        guard Identity.releaseChannel == "beta", language == "ko" else { return Identity.name }
+        return "Cinder (\(t("Beta")))"
+    }
     var updateBusy: Bool { isLocked || musicTransport.busy }
 
     func installUpdate(_ release: ReleaseUpdate) {

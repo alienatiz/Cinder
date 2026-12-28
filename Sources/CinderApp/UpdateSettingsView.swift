@@ -53,7 +53,7 @@ struct UpdateSettingsView: View {
                     .accessibilityHint(Text(model.t("Changing this choice keeps your installed app and playback unchanged.")))
             }
             Panel(title: model.t("Installed app")) {
-                Text(Identity.name).font(.title3.weight(.semibold))
+                Text(model.appDisplayName).font(.title3.weight(.semibold))
                 Text(Identity.displayVersion)
                     .monospaced().textSelection(.enabled)
                 #if arch(x86_64)

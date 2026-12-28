@@ -40,7 +40,7 @@ import CinderCore
     }
 
     private func window(compact: Bool) -> some Scene {
-        Window(compact ? model.t("Compact Player") : Identity.name, id: compact ? "compact" : "main") {
+        Window(compact ? model.t("Compact Player") : model.appDisplayName, id: compact ? "compact" : "main") {
             Group {
                 if compact { CompactPlayerView(model: model) }
                 else { mainContent }

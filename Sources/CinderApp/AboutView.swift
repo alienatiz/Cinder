@@ -21,7 +21,7 @@ struct AboutView: View {
                     Image(nsImage: NSApplication.shared.applicationIconImage)
                         .resizable().frame(width: 76, height: 76).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Identity.name).font(.title.weight(.semibold))
+                        Text(model.appDisplayName).font(.title.weight(.semibold))
                         Text(Identity.displayVersion).monospacedDigit().foregroundStyle(.secondary).textSelection(.enabled)
                     }
                 }
