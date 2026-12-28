@@ -112,6 +112,19 @@ final class TerminalPickerTests: XCTestCase {
         XCTAssertNil(try history.load().earphones?.selectedID)
     }
 
+    @MainActor func testOutOfRangeNumberNeverConfirmsATruncatedPrefix() throws {
+        let labels = (1...14).map { "Item \($0)" }
+        for invalid in ["0120", "0015", String(repeating: "9", count: 40)] {
+            let text = try withKeys(invalid + "\r3\r") { input in
+                XCTAssertEqual(try input.choice("Outputs", labels: labels), 2)
+            }
+            XCTAssertTrue(text.contains("Enter a number from 1 to 14"))
+        }
+        _ = try withKeys("00012\r") { input in
+            XCTAssertEqual(try input.choice("Outputs", labels: labels), 11)
+        }
+    }
+
     @MainActor func testLongMenusNumberEntryAndNarrowFallback() throws {
         let items = (1...14).map { "장치 \($0)\n\u{1B}[2J" }
         let text = try withKeys("k ") { input in

@@ -50,6 +50,7 @@ struct TerminalPicker {
         let rows = min(labels.count, Int(size.ws_row) - 3, 10)
         var cursor = selected ?? 0
         var moved = false
+        let digitLimit = String(labels.count).count
         var digits = ""
         var redraw = false
         func line(_ text: String) {
@@ -68,7 +69,13 @@ struct TerminalPicker {
             }
             write("\n")
             let hint = size.ws_col >= 53 ? "↑↓ Move  Space Pick  Number + Return  q Cancel" : "↑↓ Move  Space Pick  q Cancel"
-            line(digits.isEmpty ? hint : "Choose \(digits)  Return to confirm")
+            if digits.isEmpty {
+                line(hint)
+            } else if let number = Int(digits), (1...labels.count).contains(number) {
+                line("Choose \(digits)  Return to confirm")
+            } else {
+                line("Enter a number from 1 to \(labels.count)")
+            }
             fflush(nil)
 
             var key = try byte()
@@ -88,7 +95,9 @@ struct TerminalPicker {
                 cursor = (cursor + (key == 106 ? 1 : labels.count - 1)) % labels.count
                 moved = true
             case 48...57:
-                if digits.count <= String(labels.count).count { digits += String(key - 48) }
+                // Keep one excess digit so an oversized entry can never select its prefix.
+                if digits == "0" { digits = "" }
+                if digits.count <= digitLimit { digits += String(key - 48) }
             case 8, 127:
                 if !digits.isEmpty { digits.removeLast() }
             case 32, 10, 13:
