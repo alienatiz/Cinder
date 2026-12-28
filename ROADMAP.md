@@ -54,7 +54,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | UI/settings | Four main areas, pagination, offline help, playback shortcuts, Quick Play Lite implemented | Menu popup use, three languages, themes, minimum window, VoiceOver, errors, upgrades |
 | Scheduling | One-time/repeating schedules and presets implemented | Time zones, DST, wake from sleep, cancellation on quit |
 | Long sessions | Continuous/split 40-hour plans and custom duration; simulated transitions/rests passed | 1/8/40-hour playback, device output after rests, CPU/memory/energy, repeated cancellation |
-| Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
+| Distribution | Local app with CLI and standalone CLI installers for Apple Silicon | Verify both installs, command lookup, app relocation, upgrades and settings retention. Complete Developer ID signing and notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
 | Command line | Registration, quick setup, output and earphone selection, window controls and confirmed updates are available for testing. | Verify output selection, linked gain confirmation, duration, status, pause, resume and stop from Terminal. Test signed updates during idle and active sessions. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before official CLI support |

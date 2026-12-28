@@ -4,9 +4,24 @@
 output may change before then.
 
 These commands are in the 1.1.0 development source. The 1.0.0-dev downloads
-predate them. Build the app using the [build guide](BUILDING.md). Run these
-commands from the project directory, or replace the path with the location of
-your build.
+predate them. The [build guide](BUILDING.md#terminal-only-build) describes two
+local installation options for Apple Silicon.
+
+- **App with CLI** opens the main window by default. It includes the
+  window controls and optional command registration described below.
+- **CLI only** opens the prompt with `cinder` or `cinder cli`. The standalone
+  executable and resources live in `/usr/local/libexec/cinder`. Open a new
+  login shell after installation. Run `command -v cinder` to check which
+  copy your shell selects. The installer leaves `~/.local/bin/cinder` alone.
+  You can use `/usr/local/libexec/cinder/cinder` directly. This edition has
+  no windows or app installer. `update` checks app releases only. Use a
+  new CLI package to upgrade after your session ends.
+
+Both editions use the same local settings and history. Create earphone
+profiles in the app before using `set-iem`. Only one process can own playback.
+
+For the app edition, run these commands from the project directory or
+replace the path with the location of your build.
 
 ```sh
 cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"

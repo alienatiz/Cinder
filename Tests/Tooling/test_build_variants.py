@@ -65,6 +65,15 @@ printf '%s\\n' "$TARGET_ARCH" "$CINDER_APP_OUTPUT" "$CINDER_APP_SCRATCH" "$CINDE
                 self.assertEqual(result.stdout, '')
         self.assertEqual(self.configure(channel='stable').returncode, 0)
 
+    def test_pkg_rejects_unknown_or_combined_editions_before_building(self):
+        for arguments in [('both',), ('cli', 'app'), ('',), ('intel-experimental',)]:
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(['bash', 'Build-PKG.command', *arguments], cwd=ROOT,
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('[app|cli]', result.stderr)
+                self.assertEqual(result.stdout, '')
+
     def test_invalid_options_fail_before_building(self):
         for script in ['Build-App.command', 'Build-DMG.command']:
             for arguments in [('x86',), ('x86_64',), ('intel-experimental', 'extra')]:

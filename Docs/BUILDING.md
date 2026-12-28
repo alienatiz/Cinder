@@ -56,7 +56,9 @@ Keep `Package.resolved` in source control and exclude build caches.
 bash Check-Xcode.command swift6
 # Test, build, and create local installer packages.
 bash Build-DMG.command
-bash Build-PKG.command
+bash Build-PKG.command app
+# Build a separate Terminal-only installer.
+bash Build-PKG.command cli
 ```
 
 For a local test DMG, `bash Setup-Mac.command` followed by
@@ -78,10 +80,19 @@ for Cinder's stable release.
 
 ## Terminal-only build
 
+Choose one local Apple Silicon installer. Neither command installs anything.
+
+| Command | Package in `dist/` | Launch |
+|---|---|---|
+| `bash Build-PKG.command app` (default) | `Cinder-v<version>-personal.pkg` | App with built-in CLI and optional per-user command registration |
+| `bash Build-PKG.command cli` | `Cinder-CLI-v<version>-arm64.pkg` | Interactive prompt without an app installation |
+
+The CLI package uses `.build/cli-preview/` for its tests and release build.
 The `CINDER_CLI_ONLY` compilation condition removes the app entry point,
 window handoff and Sparkle installer. The executable shares the app’s audio
 engine, preferences, history and resources. Keep `Cinder_CinderApp.bundle`
-beside the executable. Use a separate build directory for this configuration.
+beside the executable. The CLI package adds its directory through a dedicated
+`/etc/paths.d` entry. Both local PKGs are unsigned and intended for testing.
 
 ## Intel Beta package
 

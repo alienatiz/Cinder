@@ -162,6 +162,10 @@ The public `1.0.0-dev` downloads do not include the CLI. You can preview it
 in a [local build](#build-locally) from the `dev` branch. Commands may change
 before release.
 
+[Local installers](Docs/BUILDING.md#terminal-only-build) offer the app with
+CLI or a standalone CLI. The standalone edition opens a prompt and has no
+window controls. The instructions below cover the app edition.
+
 - **Try it without registration.** Open **Settings → Terminal → Open in Terminal**.
   At the `cinder>` prompt, type `help` or `status`. Type `exit` to leave the
   prompt while the app keeps playing.
