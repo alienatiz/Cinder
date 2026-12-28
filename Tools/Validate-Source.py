@@ -3,11 +3,52 @@
 Run with Python 3 from any directory; no third-party modules are required.
 """
 from pathlib import Path
-import hashlib,json,plistlib,re,string,sys
+import argparse, hashlib, json, plistlib, re, string, sys
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def validate(source=ROOT):
+def validate_summaries(current):
+    for lang in ('en', 'ko', 'ja'):
+        items = current.get('changes', {}).get(lang, [])
+        if not items or len(items) != current.get('change_count') or any(
+                not item.get('type', '').strip() or not item.get('text', '').strip() for item in items):
+            raise ValueError(f"Incomplete changelog for {current['version']} ({lang})")
+
+
+def release_docs(source, identity, *, sync=False):
+    version = identity['PUBLIC_VERSION']
+    label = (f"Source version **{version} ({identity['BUILD_VERSION']})** "
+             f"on the `{identity['RELEASE_CHANNEL']}` channel for macOS {identity['MINIMUM_MACOS']}+.")
+    fields = {
+        'ROADMAP.md': (r'^Source version \*\*[^\n]+\*\* on the `[a-z]+` channel for macOS [\d.]+\+\.$', label),
+        'RELEASE-NOTES.md': (r'\A# Cinder [0-9][\w.-]*(?=\n)', f'# Cinder {version}'),
+    }
+    for path, prefix in [('README.md', 'The current version is'),
+                         ('Docs/Locales/README.ko.md', '현재 버전은'),
+                         ('Docs/Locales/README.ja.md', '現在のバージョンは')]:
+        fields[path] = (rf'^{prefix} \*\*[0-9][\w.-]*\*\*', f'{prefix} **{version}**')
+
+    changes = {}
+    for path, (pattern, replacement) in fields.items():
+        document = source / path
+        original = document.read_text(encoding='utf-8')
+        revised, count = re.subn(pattern, lambda _: replacement, original, flags=re.M)
+        if count != 1:
+            raise ValueError(f'Expected a single current version label in {path}')
+        if original != revised:
+            changes[document] = revised
+
+    if changes and not sync:
+        names = ', '.join(str(path.relative_to(source)) for path in changes)
+        raise ValueError(f'Stale version labels in {names}. Run python3 Tools/Validate-Source.py --sync-docs')
+    for document, revised in changes.items():
+        document.write_text(revised, encoding='utf-8')
+        print(f'Updated {document.relative_to(source)}')
+    if sync:
+        print('Review release notes and roadmap feedback against the latest test results.')
+
+
+def validate(source=ROOT, *, sync_docs=False):
     identity_file=(source/'Build-Identity.sh').read_text(encoding='utf-8')
     identity=dict(re.findall(r'^([A-Z_]+)="([^"]+)"$',identity_file,re.M))
     version=(source/'VERSION').read_text(encoding='utf-8').strip()
@@ -62,6 +103,7 @@ def validate(source=ROOT):
     history=json.loads((resources/'changelog.json').read_text(encoding='utf-8'))['releases']
     if history[0]['version']!=version:raise ValueError('Changelog and public versions disagree')
     if len({row['version'] for row in history})!=len(history):raise ValueError('Duplicate changelog version')
+    validate_summaries(history[0])
     manifest=json.loads((resources/'preset-music-v2.json').read_text(encoding='utf-8'))
     names=['Classic','Balanced','Electronic','Acoustic','POP','Rock','Metal']
     if [row['preset'] for row in manifest['presets']]!=names:raise ValueError('Expected all seven presets')
@@ -79,12 +121,15 @@ def validate(source=ROOT):
         if b'\r' in file.read_bytes():raise ValueError(f'Shell script must use LF: {file.name}')
     for file in ['Setup-Mac.command','Check-Xcode.command','Build-App.command','Build-DMG.command','Build-PKG.command','DEVELOPMENT.md']:
         if not (source/file).is_file():raise ValueError(f'Missing development entry point: {file}')
-    return {'version':version,'build':identity['BUILD_VERSION'],'checks':['identity','deployment','Info.plist','app icon','translations','changelog','seven music hashes','portable code paths','shell line endings','development entry points'],
+    release_docs(source, identity, sync=sync_docs)
+    return {'version':version,'build':identity['BUILD_VERSION'],'checks':['identity','deployment','Info.plist','app icon','translations','changelog','release documents','seven music hashes','portable code paths','shell line endings','development entry points'],
             'native_build_executed':False}
 
 if __name__=='__main__':
     try:
-        result=validate()
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--sync-docs', action='store_true', help='Update current version labels after source checks')
+        result=validate(sync_docs=parser.parse_args().sync_docs)
         print(f"PASS: {result['version']} portable source and asset checks ({len(result['checks'])} groups).")
         print('Swift compilation, XCTest, UI and device audio are not executed by this script.')
     except (ValueError,OSError,KeyError) as error:

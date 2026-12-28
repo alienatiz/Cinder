@@ -1,7 +1,8 @@
-# Cinder 1.0.0 roadmap
+# Cinder roadmap
 
-The current version is **1.0.0-dev**. The goal is a first stable release verified
-on macOS 14 or later / Apple Silicon. No release date has been set.
+Source version **1.0.0-dev (5.5.0)** on the `dev` channel for macOS 14.0+.
+
+The first stable release targets Apple Silicon. No release date has been set.
 
 [Intel Beta](Docs/BUILDING.md#intel-beta-package) targets 64-bit Intel Macs running
 macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel Mac

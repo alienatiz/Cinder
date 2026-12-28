@@ -7,6 +7,7 @@ source ./Tools/WidgetBuild.sh
 cinder_configure_app_build "$@"
 cinder_check_toolchain
 cinder_check_identity
+python3 Tools/Validate-Source.py --sync-docs
 cinder_check_resources Sources/CinderApp/Resources
 version="$PUBLIC_VERSION"
 # Development apps use the reviewed Swift 5 source mode plus complete checks.

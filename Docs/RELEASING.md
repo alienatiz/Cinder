@@ -5,7 +5,7 @@ version tags. There is no stable 1.0.0 or LTS release yet.
 
 | Stage | Source | Automated result |
 |---|---|---|
-| Development | `dev`, currently `1.0.0-dev` | Lightweight source checks; no app build |
+| Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
 | Staging validation | Manual run on `dev` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
 | Test distribution | Manual `dev` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
 | Stable preparation | `main`, for example `1.0.0` | Lightweight source checks; no app build |
@@ -65,8 +65,7 @@ Changes to the draft template do not modify published releases.
 
 The tag uses the base version, branch, bundle build and seven-character commit hash.
 For example, `test-1.0.0-dev-5.3.0-abcdef0` targets the full commit used for the
-packages. The app retains its public version, currently `1.0.0-dev`, on the
-`dev` channel. The footer links to the source commit and test logs.
+packages. The app retains its public version on the `dev` channel. The footer links to the source commit and test logs.
 
 New runs and reruns of the same commit use the same tag. If its release already
 exists for that full commit and contains all requested asset filenames, the job
@@ -187,7 +186,7 @@ or tag build already in progress is allowed to finish. Logs are
 retained for 7 days and app artifacts for 14 days; neither build products nor local
 working records belong in the repository. Staging filenames include the version
 and short commit hash to distinguish builds. The development app displays
-`Cinder (Dev)` and public version `1.0.0-dev`.
+`Cinder (Dev)` and the public version from `VERSION`.
 
 GitHub's `xcode-27` runner was in **public preview** when checked on 2026-09-24.
 The workflow verifies the actual OS, Xcode, SDK, and Swift and fails on a mismatch.
@@ -204,10 +203,29 @@ changelog layout test for all three languages. Put additional detail in the
 release notes. For the first stable release, finalize the development entry as
 `1.0.0` without listing the same changes again. Preserve prior stable entries for later versions.
 
-Keep internal build numbers in the app metadata and validation records.
-Use the public version in release copy. Identify test downloads by their release
-date and link, and keep the commit in the tag and download filenames.
-Describe only the changes available in the attached packages.
+Before each version build, review feedback and prepare the documents in this order.
+
+1. Compare changes since the last distributed commit with incoming reports.
+   Record the reproducible symptom, release priority and next check in
+   [Feedback and next checks](../ROADMAP.md#feedback-and-next-checks). Link
+   [evidence](../VALIDATION.md) before closing an item. Keep device listening
+   and long-session checks open until tested. Exclude private paths and logs.
+2. Review the release notes and all three in-app summaries against the selected
+   commit. Update the three READMEs for changes in setup or playback. Update the
+   [glossary](../GLOSSARY.md) when product terms change and record significant
+   trade-offs in [architecture decisions](adr/).
+3. Run `python3 Tools/Validate-Source.py --sync-docs` and review the diff.
+   Local app builds also run this step. It synchronizes the current version
+   in the three READMEs, the current release heading and the source identity in
+   the roadmap. It leaves release copy, feedback and test results to the reviewer.
+   Commit those updates with the release preparation before dispatching Actions.
+4. GitHub checks the committed documents without editing them. A stale label,
+   missing translation or mismatched changelog stops the build before packaging.
+   Confirm that the draft describes the packages and links to the right commit.
+
+Use the public version in release copy. Include the internal build in the test
+release title, source identity and validation records. Keep one change history
+per public version.
 
 ## Promoting a version
 

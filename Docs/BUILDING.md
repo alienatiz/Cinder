@@ -20,7 +20,7 @@ the [runtime evidence](../VALIDATION.md) separate from deployment metadata.
 |---|---|---|
 | Swift compiler | 6.4 | The tool that checks sources and produces executables |
 | Swift language mode | 5 by default; separate check in 6 | Language and concurrency rules applied by the compiler |
-| Cinder version and channel | `1.0.0-dev` · `dev` | The app's version and distribution stage |
+| Cinder version and channel | [Current source](../ROADMAP.md) | The app's version and distribution stage |
 
 The project already uses the Swift 6.4 compiler. The default is Swift 5 language
 mode with complete concurrency diagnostics. `Check-Xcode.command swift6` checks
@@ -34,6 +34,11 @@ bash Setup-Mac.command
 bash Check-Xcode.command
 bash Build-App.command
 ```
+
+Build-App runs `python3 Tools/Validate-Source.py --sync-docs` before compiling.
+The DMG and PKG scripts use the same step. Check the resulting diff and
+[review feedback and release notes](RELEASING.md#public-change-history)
+before pushing a distribution build.
 
 Setup checks the host, versions, and resources, then resolves the pinned Yams
 and Sparkle dependencies. Build-App embeds Sparkle and its license in the app.
@@ -57,7 +62,7 @@ bash Build-PKG.command
 For a local test DMG, `bash Setup-Mac.command` followed by
 `bash Build-DMG.command` is sufficient: the latter already runs default-mode
 tests and builds the app. The current output is
-`dist/Cinder-v1.0.0-dev-arm64.dmg` with a `.dmg.sha256` checksum file. The DMG
+`dist/Cinder-v<version>-arm64.dmg` with a `.dmg.sha256` checksum file. The DMG
 contains the app, an Applications shortcut, and a standalone installation guide.
 Building it does not change the app version, create a branch, or publish a release.
 The [release guide](RELEASING.md#build-the-current-development-version) covers
@@ -90,7 +95,7 @@ The command rejects non-dev channels; it does not create a stable Intel release.
 Use `bash Build-App.command intel-experimental` to build only the app.
 
 Outputs are kept in `dist/intel-experimental/`, including
-`Cinder-v1.0.0-dev-x86_64-experimental.dmg` and its SHA-256 file. They do not replace
+`Cinder-v<version>-x86_64-experimental.dmg` and its SHA-256 file. They do not replace
 the arm64 outputs. Logs use `.build/golden-gate-app-intel-experimental/`.
 The DMG contains the [Intel installation guide](INSTALLING-INTEL.md).
 
