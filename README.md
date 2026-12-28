@@ -156,7 +156,7 @@ long sessions, and installation are still being evaluated. See the
 
 ## Terminal
 
-The [Terminal guide](Docs/TERMINAL.md) covers windowless burn-in with a specific output, duration and gain. This requires a build from the 1.1.0 development source.
+The [Terminal guide](Docs/TERMINAL.md) explains how to run burn-in without a window and check, pause, resume or stop an existing session. This requires a build from the 1.1.0 development source.
 
 ## Build locally
 

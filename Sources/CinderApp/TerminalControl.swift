@@ -1,0 +1,144 @@
+import CinderCore
+import Foundation
+
+enum TerminalControl: Equatable, Sendable {
+    case status, pause, resume, stop, start(String)
+
+    init(_ args: [String]) throws {
+        switch args {
+        case ["status"]: self = .status
+        case ["pause"]: self = .pause
+        case ["resume"]: self = .resume
+        case ["stop"]: self = .stop
+        default:
+            guard args.count == 3, args[0] == "start", args[1] == "--device", !args[2].isEmpty else {
+                throw CinderError.audio("Invalid command. See Cinder --help.")
+            }
+            self = .start(args[2])
+        }
+    }
+}
+
+extension AppModel {
+    func controlBurnIn(_ command: TerminalControl) throws -> String {
+        switch command {
+        case .status: break
+        case let .start(name):
+            guard canStart, !musicTransport.busy, error == nil, historyWritable else {
+                throw CinderError.audio(startIssue ?? error ?? historyError ?? "Cinder is busy.")
+            }
+            guard device?.name == name, devices.filter({ $0.name == name }).count == 1 else {
+                throw CinderError.audio("Confirm the selected output in Cinder and use its exact name.")
+            }
+            guard settings.gainDB <= GainPolicy.initial else {
+                throw CinderError.audio("Lower the app gain to -30 dB or less before starting from Terminal.")
+            }
+            start()
+        case .pause, .resume:
+            guard command == .pause ? state == .playing : state == .paused else {
+                throw CinderError.audio("Cannot change playback in this state.")
+            }
+            togglePause()
+        case .stop:
+            guard state.locksSettings, canStop, !checkingOutput, !musicTransport.active else {
+                throw CinderError.audio("No active burn-in to stop.")
+            }
+            stop()
+        }
+        if command != .status, state == .failed, let error { throw CinderError.audio(error) }
+        if installingUpdate { return "updating" }
+        if musicTransport.active { return "music" }
+        if checkingOutput { return "output check" }
+        if armed != nil { return planRun?.nextStart == nil ? "scheduled" : "resting" }
+        let phase = state == .completed && planRun?.phase == .cancelled ? "idle" : state.rawValue
+        let output = device?.name ?? "no output"
+        return "\(phase)  \(Cycle.time(snapshot.elapsed)) / \(Cycle.time(sessionDurationSeconds))  " +
+            "\(settings.selectedProgram.label)  \(GainPolicy.display(settings.gainDB))  \(output)"
+    }
+}
+
+/// A fresh local port is published only to this user's session owner directory.
+/// Messages run on the main run loop, independently of audio rendering.
+@MainActor final class TerminalPort {
+    private let file: URL
+    private var port: CFMessagePort?
+    private let handler: (TerminalControl) throws -> String
+
+    init(directory: URL, handler: @escaping (TerminalControl) throws -> String) throws {
+        self.handler = handler
+        file = directory.appendingPathComponent("control")
+        let files = FileManager.default
+        try files.createDirectory(at: directory, withIntermediateDirectories: true,
+                                  attributes: [.posixPermissions: 0o700])
+        let attributes = try files.attributesOfItem(atPath: directory.path)
+        guard attributes[.type] as? FileAttributeType == .typeDirectory,
+              attributes[.ownerAccountID] as? UInt32 == geteuid(),
+              let mode = attributes[.posixPermissions] as? Int, mode & 0o077 == 0 else {
+            throw CinderError.audio("The terminal control directory must be private to this account.")
+        }
+        let name = "local.chu.cinder." + UUID().uuidString
+        var context = CFMessagePortContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
+                                           retain: nil, release: nil, copyDescription: nil)
+        guard let local = CFMessagePortCreateLocal(nil, name as CFString, { _, _, data, info in
+            guard let info, let data, CFDataGetLength(data) <= 4096 else { return nil }
+            let server = Unmanaged<TerminalPort>.fromOpaque(info).takeUnretainedValue()
+            let request = data as Data
+            let result: String = MainActor.assumeIsolated {
+                do {
+                    let args = try JSONDecoder().decode([String].self, from: request)
+                    return "OK " + (try server.handler(TerminalControl(args)))
+                } catch {
+                    return "ERR " + error.localizedDescription
+                }
+            }
+            return Unmanaged.passRetained(Data(result.utf8) as CFData)
+        }, &context, nil), let source = CFMessagePortCreateRunLoopSource(nil, local, 0) else {
+            throw CinderError.audio("Cannot create the local control port.")
+        }
+        do {
+            try Data(name.utf8).write(to: file, options: .atomic)
+        } catch {
+            CFMessagePortInvalidate(local)
+            throw error
+        }
+        port = local
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+    }
+
+    isolated deinit {
+        if let port {
+            CFMessagePortInvalidate(port)
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
+    nonisolated static func send(_ args: [String], directory: URL) throws -> String {
+        _ = try TerminalControl(args)
+        let file = directory.appendingPathComponent("control")
+        guard let name = try? String(contentsOf: file, encoding: .utf8),
+              name.hasPrefix("local.chu.cinder."),
+              let remote = CFMessagePortCreateRemote(nil, name as CFString) else {
+            throw CinderError.audio("No running Cinder session with terminal support.")
+        }
+        var reply: Unmanaged<CFData>?
+        let data = try JSONEncoder().encode(args)
+        guard data.count <= 4096, CFMessagePortSendRequest(remote, 1, data as CFData, 1, 3,
+                CFRunLoopMode.defaultMode.rawValue, &reply) == kCFMessagePortSuccess,
+              let response = reply?.takeRetainedValue() else {
+            throw CinderError.audio("No reply from Cinder. Check status before retrying.")
+        }
+        let text = String(decoding: response as Data, as: UTF8.self)
+        guard text.hasPrefix("OK ") else { throw CinderError.audio(String(text.dropFirst(4))) }
+        return String(text.dropFirst(3))
+    }
+}
+
+extension AppModel {
+    func listenForTerminalCommands() throws {
+        guard terminalPort == nil else { return }
+        terminalPort = try TerminalPort(directory: storage.directory.appendingPathComponent("Terminal")) { [weak self] command in
+            guard let self else { throw CinderError.audio("Cinder is closing.") }
+            return try self.controlBurnIn(command)
+        }
+    }
+}

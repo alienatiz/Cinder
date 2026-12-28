@@ -35,7 +35,7 @@ distribution validation.
 
 | Feature | Current state | Required scope and acceptance criteria |
 |---|---|---|
-| Terminal | [Standalone execution](TERMINAL.md) implemented. App control pending | Run a timed burn-in without a window. Query and control an existing session without creating a second player or overwriting its history. Keep device and gain safeguards in both paths. |
+| Terminal | [Standalone execution and app controls](TERMINAL.md) implemented. Device tests pending | Run a timed burn-in without a window. Query and control an existing session without creating a second player or overwriting its history. Keep device and gain safeguards in both paths. |
 | A1. Continuous playback and transitions | Implemented; automated checks passed; device validation open | Highest reliability priority. Check physical output for unintended gaps or pops at loops, start/pause/resume/stop, and signal changes. Distinguish planned rests from dropouts |
 | A2. Output and gain | Output selection, initial −30 dB, manual −60 to 0 dB gain, meters, stop on device change | Test jack/USB/Bluetooth disconnect/reconnect and format changes without unexpected playback on another output. Show device, signal, duration, and gain before Start. Never present app gain as actual sound pressure |
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks | Confirm stereo routing on physical devices, automatic stop, unchanged burn-in records and gain |

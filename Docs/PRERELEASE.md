@@ -1,69 +1,48 @@
-# 1.0.0-dev (5.5.0)
+# 1.1.0-dev (5.6.0)
 
-Previous commit b7ad6f635a55daef539d86a9379831761baffcda
+Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## en
 
-**Longer burn-in playlists and in-app updates.** A playlist can now span several music stages. You can also see why Start is unavailable.
+**Run Cinder from Terminal.** Start a windowless session or control the burn-in already running in the app. Finish playback before installing an update.
 
-**Upgrading from an earlier release?** Wait for your session to finish, then replace the app manually using the DMG below. **Install Now** works for future signed updates.
+### Standalone burn-in
 
-### Burn-in playlists
+- From the app’s Contents/MacOS directory, run `./Cinder devices` to find your output. Remove earphones and lower the Mac and DAC volume before starting.
+- Replace the name in `./Cinder run --device "USB DAC" --minutes 15 --gain -45` with the exact output name. The default signal is pink noise. Press Control-C to stop.
+- One process owns the history. Quit the app before a standalone run. Your saved output, gain and plan stay unchanged.
 
-- In **Music → Advanced**, select up to 100 local tracks without the ten-minute limit. Longer playlists now keep your selected render rate.
-- Each 15-minute music stage in the full cycle picks up where the last one ended. For a 17:55 playlist, the next stage plays the remaining 2:55 before returning to the first track.
-- Cinder reads ahead during playback. Keep the files and drive available until the session ends. If a read falls behind, Cinder reports the interruption and stops counting unplayed time.
+### Control a running session
 
-### Quick Play and Music
-
-- When **Start** is unavailable, the playback bar explains why. The time editor also shows the minimum duration for the selected signal.
-- The source picker no longer covers the button that returns to the player. Moving a track no longer requires sorting the entire library.
-
-### In-app updates
-
-- Cinder checks for new releases at launch. Choose **Later** to defer the download and return to **Settings → Updates** when ready.
-- Starting with this version, **Install Now** downloads and verifies a signed update, replaces the app and reopens Cinder. Playback, output checks and pending schedules block installation.
+- Use `./Cinder status` to check the elapsed time, gain and output. Use `pause`, `resume` or `stop` for an active burn-in.
+- To run the plan configured in the app, choose the output in Cinder, set gain to −30 dB or lower, then use `./Cinder start --device "USB DAC"` with the matching name. Check the status again after preparation.
 
 ## ko
 
-**번인 플레이리스트의 10분 제한을 없앴습니다.** 다음 음악 구간에서 듣던 부분부터 재생합니다. 시작할 수 없는 이유도 재생 버튼 옆에 표시합니다.
+**터미널에서 번인을 실행할 수 있습니다.** 창 없이 실행하거나 앱에서 진행 중인 번인을 제어하세요. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
 
-**기존 버전에서 업데이트할 때**는 번인이 끝난 뒤 위의 DMG로 앱을 직접 교체하세요. **지금 설치**는 이 버전에서 다음 서명된 업데이트를 받을 때부터 사용할 수 있습니다.
+### 창 없이 번인 실행
 
-### 번인 플레이리스트
+- 앱의 Contents/MacOS 폴더에서 `./Cinder devices`로 출력 장치 이름을 확인하세요. 이어폰을 귀에서 빼고 Mac과 DAC의 음량을 낮추세요.
+- `./Cinder run --device "USB DAC" --minutes 15 --gain -45`에서 장치 이름을 바꿔 실행하세요. 기본 신호는 핑크 계열 노이즈입니다. Control-C로 정지합니다.
+- 번인 기록을 보호하려면 단독 실행 전에 앱을 종료하세요. 앱에 저장한 출력과 게인, 실행 계획은 유지됩니다.
 
-- **음악 → 고급**에서 내 음원을 최대 100곡까지 선택하세요. 목록이 길어도 앱 샘플레이트를 유지합니다.
-- 전체 사이클에서는 15분 음악 구간이 끝나면 다음 음악 구간에서 이어서 재생합니다. 17분 55초짜리 목록이라면 다음 구간에서 남은 2분 55초를 재생한 뒤 첫 곡으로 돌아갑니다.
-- 재생하면서 파일을 읽습니다. 번인이 끝날 때까지 파일과 드라이브를 그대로 두세요. 제때 읽지 못하면 중단 사실을 알리고 재생하지 못한 시간은 기록에 더하지 않습니다.
+### 진행 중인 번인 제어
 
-### 빠른 시작과 음악 화면
-
-- **시작**이 비활성화되면 재생 버튼 옆에서 이유를 확인할 수 있습니다. 시간을 직접 입력할 때도 선택한 신호에 필요한 최소 시간을 안내합니다.
-- 곡을 선택할 때 음원 선택기가 플레이어로 돌아가는 버튼을 가리던 문제를 수정했습니다. 곡 순서를 바꿀 때 전체 목록을 다시 정렬하던 작업을 줄였습니다.
-
-### 앱 업데이트
-
-- 앱을 열 때 새 버전을 확인합니다. **나중에**를 선택하면 다운로드를 미루고 **설정 → 업데이트**에서 다시 확인할 수 있습니다.
-- 이 버전부터 서명된 후속 업데이트는 **지금 설치**로 다운로드와 검증, 앱 교체, 재실행까지 진행할 수 있습니다. 재생이나 출력 점검 중이거나 예약이 있으면 설치가 시작되지 않습니다.
+- `./Cinder status`로 경과 시간과 게인, 출력을 확인하세요. 번인 중에는 `pause`, `resume`, `stop`으로 일시정지, 재개, 정지할 수 있습니다.
+- 앱에서 설정한 계획을 실행하려면 게인을 −30 dB 이하로 낮추고 `./Cinder start --device "USB DAC"`에 앱에서 선택한 장치 이름을 입력하세요. 준비가 끝나면 상태를 다시 확인하세요.
 
 ## ja
 
-**バーンインプレイリストの合計10分の制限をなくしました。** 次の音楽区間で続きから再生します。開始できない理由も再生ボタンの横に表示します。
+**ターミナルでバーンインを実行できます。** ウインドウなしで開始するか、アプリで実行中のセッションを操作できます。アップデートは再生終了後に行ってください。
 
-**旧版からの更新**はセッションの終了後に、上の DMG で手動でアプリを入れ替えてください。**今すぐインストール** は次回以降の署名付きアップデートで使えます。
+### ウインドウなしで実行
 
-### バーンインプレイリスト
+- アプリの Contents/MacOS フォルダで `./Cinder devices` を実行し、出力先を確認します。イヤホンを耳から外し、Mac と DAC の音量を下げてください。
+- `./Cinder run --device "USB DAC" --minutes 15 --gain -45` の機器名を置き換えて実行します。既定の信号はピンクノイズです。Control-C で停止します。
+- 履歴を保護するため、単独実行の前にアプリを終了してください。アプリに保存した出力、ゲイン、プランは維持されます。
 
-- **音楽 → 詳細設定** で、手元の曲を最大100曲まで選べます。長いプレイリストでもアプリのサンプルレートを維持します。
-- フルサイクルでは15分間の音楽区間が終わると、次の音楽区間で続きを再生します。合計17分55秒なら、次の区間で残り2分55秒を再生してから先頭に戻ります。
-- 再生中にファイルを読み込みます。終了までファイルの移動やドライブの取り外しはお控えください。読み込みが間に合わない場合は中断を通知し、再生できなかった時間を加算しません。
+### 実行中のセッションを操作
 
-### クイック再生と音楽画面
-
-- **開始** が無効なときは再生ボタンの横に理由を表示します。時間の入力中も、選んだ信号に必要な最短時間を確認できます。
-- 曲を選ぶときに音源の切り替えがプレーヤーに戻るボタンと重なる問題を修正しました。長いリストで曲順を変える際の処理も軽くしました。
-
-### アップデート
-
-- 起動時に新しいバージョンを確認します。**あとで** を選ぶとダウンロードを保留し、**設定 → アップデート** から再度確認できます。
-- このバージョン以降、署名付きの更新は **今すぐインストール** でダウンロード、検証、アプリの入れ替え、再起動まで行えます。再生中、出力チェック中、予約がある場合はインストールを開始しません。
+- `./Cinder status` で経過時間、ゲイン、出力先を確認します。再生中は `pause`、`resume`、`stop` で一時停止、再開、停止できます。
+- アプリのプランを開始するときはゲインを −30 dB 以下にし、`./Cinder start --device "USB DAC"` に選択中の出力名を指定してください。準備が終わったら状態を確認してください。

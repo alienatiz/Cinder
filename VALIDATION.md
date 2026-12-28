@@ -1,5 +1,19 @@
 # Cinder validation status
 
+## Terminal sessions on Apple Silicon, 2026-12-28
+
+1.1.0-dev (5.6.0) on macOS 27.3 arm64, Xcode 27.3 (27C47), SDK 27.3 and
+Swift 6.4.4. Both Swift 5 and Swift 6 language modes passed 261 XCTest cases
+each (129 core and 132 app) without compiler warnings. All 25 tooling checks passed.
+
+The command tests cover exclusive access to history, exact device selection,
+gain limits, invalid durations, busy states, repeated pause, pending schedules
+and private control directories. A separate client process queried and stopped
+a simulated paused session in a temporary directory. Device enumeration listed
+the internal speakers and a USB DAC separately. No sound was played in these
+checks. Physical routing during system output changes, live resume, long
+sessions and installation of a signed successor still need verification.
+
 ## Local playlist streaming on Apple Silicon, 2026-12-28
 
 Source `db426bd`, 1.0.0-dev (5.5.0). macOS 27.3 arm64, Xcode 27.3 (27C47),

@@ -8,6 +8,11 @@ Cinder keeps a separate record of signal time for each pair of earphones.
 Mac and DAC. Check the app gain before pressing **Start** or **Reset**. A saved
 default of 0 dB remains 0 dB.
 
+## Terminal
+
+- **Run without a window.** List outputs with `devices` and use `run` with the exact output name and duration. The session shares the app’s history and earphone gain limit.
+- **Control the current session.** Use `status`, `pause`, `resume` or `stop` from another terminal. Use `start` with the selected output name to run the app’s current plan. See [Terminal commands](Docs/TERMINAL.md).
+
 ## Quick Play and scheduling
 
 - **Choose a signal.** Play pink noise, band-limited noise, a gentle sweep or music alone. The 60-minute full cycle combines signals, music and rests. Without a selected track, only its music stage falls back to pink noise.

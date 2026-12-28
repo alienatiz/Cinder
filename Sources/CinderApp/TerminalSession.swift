@@ -87,6 +87,8 @@ struct TerminalPlan {
     static let usage = """
     Cinder devices
     Cinder run --device NAME --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
+    Cinder status | pause | resume | stop
+    Cinder start --device NAME
     Cinder --version
 
     Run in the foreground. Press Control-C to stop. Choose 1 to 60000 minutes
@@ -124,7 +126,11 @@ struct TerminalPlan {
                 print(device.name, device.connectionLabel, separator: "\t")
             }
         default:
-            guard args.first == "run" else { throw CinderError.audio(usage) }
+            guard args.first == "run" else {
+                let directory = SettingsStore().directory.appendingPathComponent("Terminal")
+                print(try TerminalPort.send(args, directory: directory))
+                return
+            }
             let plan = try TerminalPlan(Array(args.dropFirst()))
             // Older GUI builds do not take the shared history lock.
             guard !NSRunningApplication.runningApplications(withBundleIdentifier: Identity.bundleID)
@@ -140,6 +146,7 @@ struct TerminalPlan {
         let model = AppModel(terminal: true)
         defer { model.shutdown() }
         try plan.configure(model)
+        try model.listenForTerminalCommands()
         let sources = [SIGINT, SIGTERM, SIGHUP].map { number in
             signal(number, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: number, queue: .main)

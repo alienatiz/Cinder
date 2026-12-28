@@ -32,7 +32,7 @@
           },
           {
             "type": "메뉴 막대와 위젯",
-            "text": "창을 닫아도 음악이 이어집니다. 메뉴 막대나 컴팩트 플레이어(⌘5)에서 곡과 재생 위치를 바꾸세요. 번인 진행률은 메뉴 막대에, 이어폰별 누적 시간은 지원 빌드의 위젯에 표시됩니다."
+            "text": "메뉴 막대와 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 보여줍니다. 터미널에서 창 없이 번인을 실행하거나 앱을 제어할 수 있습니다."
           },
           {
             "type": "디자인과 조작",
@@ -74,7 +74,7 @@
           },
           {
             "type": "Menu bar and widgets",
-            "text": "Close the window and keep listening. Skip or seek from the menu bar or Compact Player (⌘5). The menu bar shows burn-in progress. Widget builds show session and earphone totals."
+            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Run burn-in without a window or control a session from Terminal."
           },
           {
             "type": "Design and controls",
@@ -116,7 +116,7 @@
           },
           {
             "type": "メニューバーとウィジェット",
-            "text": "ウインドウを閉じても音楽は続きます。メニューバーやコンパクトプレーヤー（⌘5）で曲や再生位置を変更できます。メニューバーには進捗、対応版のウィジェットにはイヤホン別の累計時間を表示します。"
+            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版ではウィジェットにイヤホン別の累計時間を表示します。ターミナルから単独実行やアプリの操作もできます。"
           },
           {
             "type": "デザインと操作",

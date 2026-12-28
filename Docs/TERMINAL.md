@@ -11,6 +11,28 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 "$cinder" devices
 ```
 
+## Control a running session
+
+Open Cinder or run a standalone session as described below. In another
+Terminal window, set `cinder` to the same path and run one command at a time.
+
+| Command | Result |
+|---|---|
+| `"$cinder" status` | Show the burn-in state, elapsed and total time, signal, gain and output |
+| `"$cinder" start --device "USB DAC"` | Start the plan already configured in the app. The name must match the selected output and the app gain must be −30 dB or lower |
+| `"$cinder" pause` | Pause a playing session |
+| `"$cinder" resume` | Resume a paused session |
+| `"$cinder" stop` | End the active burn-in and cancel the rest of its plan |
+
+A reply such as `preparing` or `pausing` means the transition is still in
+progress. Check `status` again to see the result. Invalid commands and unavailable
+sessions return a nonzero exit status. These commands do not open the app,
+change outputs, stop the music player or cancel a pending start.
+
+Controls are local to your Mac login. Other processes running as your user can
+send these commands while Cinder is open. There is no network listener or
+persistent background service.
+
 ## Run a session without a window
 
 Wait for any existing session to finish and quit Cinder before starting a

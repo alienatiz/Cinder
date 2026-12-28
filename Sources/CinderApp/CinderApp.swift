@@ -3,7 +3,13 @@ import AppKit
 import CinderCore
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
-    weak var model: AppModel?
+    weak var model: AppModel? {
+        didSet {
+            guard let model, model !== oldValue else { return }
+            do { try model.listenForTerminalCommands() }
+            catch { NSLog("Cinder terminal controls unavailable: %@", error.localizedDescription) }
+        }
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationDidBecomeActive(_ notification: Notification) { model?.active(true) }
     func applicationDidResignActive(_ notification: Notification) { model?.active(false) }
