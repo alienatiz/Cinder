@@ -28,7 +28,7 @@ cinder_check_toolchain() {
     local system architecture host host_major xcode sdk swift_version swift_minor
     system="$(uname -s)"
     if [ "$system" != Darwin ]; then
-        echo "Cinder 1.0 must be built and tested on macOS 27 with Xcode 27." >&2; return 1
+        echo "Cinder must be built and tested on macOS 27 with Xcode 27." >&2; return 1
     fi
     architecture="$(uname -m)"
     if [ "$architecture" != arm64 ]; then

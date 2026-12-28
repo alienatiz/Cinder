@@ -43,7 +43,7 @@ Cinderは、イヤホンとヘッドホンのためのMac用オーディオバ�
 
 </details>
 
-現在のバージョンは **1.0.0-dev**、対象環境は **macOS 14 Sonoma 以降を搭載した Apple Silicon Mac** です。
+現在のバージョンは **1.1.0-dev**、対象環境は **macOS 14 Sonoma 以降を搭載した Apple Silicon Mac** です。
 初の正式リリースに向けた開発版です。機能と変更内容は
 [リリースノート（英語）](../../RELEASE-NOTES.md)をご覧ください。
 macOS 14、15、26での互換性検証は進行中です。

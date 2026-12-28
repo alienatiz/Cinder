@@ -21,6 +21,29 @@ final class ReleaseLookupTests: XCTestCase {
         return try lookup.status(JSONSerialization.data(withJSONObject: items), channel: channel)
     }
 
+    func testDirectUpgradeAcrossDevelopmentSeriesUsesTheLatestCompleteApp() throws {
+        for package in ["arm64", "x86_64-experimental"] {
+            let stem = "Cinder-staging-1.1.0-dev-ccccccc-\(package)"
+            var next = entry("1.1.0", sha: "ccccccc", package: package, build: "5.6.0")
+            next["assets"] = ["dmg", "xml", "zip"].map {
+                ["name": "\(stem).\($0)", "state": "uploaded", "size": 4200] as [String: Any]
+            }
+            let previous = entry(package: package, build: "5.5.0")
+            let listing = try JSONSerialization.data(withJSONObject: [previous, next])
+            for build in ["5.4.0", "5.5.0"] {
+                let lookup = ReleaseLookup(version: "1.0.0-dev", revision: "older", timestamp: nil,
+                                           package: package, build: build)
+                guard case let .available(update) = try lookup.status(listing, channel: .dev) else {
+                    return XCTFail("Expected an upgrade from \(build)")
+                }
+                XCTAssertEqual(update.displayVersion, "1.1.0-dev (5.6.0)")
+                XCTAssertEqual(update.filename, stem + ".dmg")
+                XCTAssertEqual(update.archive.lastPathComponent, stem + ".zip")
+                XCTAssertEqual(update.archiveSize, 4200)
+            }
+        }
+    }
+
     func testOnlyMatchingUploadedFeedAndArchiveOfferInstallation() throws {
         for package in ["arm64", "x86_64-experimental"] {
             var listing = entry(package: package, build: "5.5.0")

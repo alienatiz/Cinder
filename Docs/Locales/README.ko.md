@@ -43,7 +43,7 @@ Cinder는 이어폰과 헤드폰을 위한 Mac용 오디오 번인 앱입니다.
 
 </details>
 
-현재 버전은 **1.0.0-dev**이며 **macOS 14 Sonoma 이상을 실행하는 Apple Silicon Mac**을 대상으로 합니다.
+현재 버전은 **1.1.0-dev**이며 **macOS 14 Sonoma 이상을 실행하는 Apple Silicon Mac**을 대상으로 합니다.
 첫 정식 출시를 준비하는 개발판입니다. [변경 기록(영문)](../../RELEASE-NOTES.md)에서 기능과 개선 사항을 확인할 수 있습니다.
 macOS 14, 15, 26에서의 호환성 검증은 진행 중입니다.
 [현재 제한 사항과 검증 범위(영문)](../../VALIDATION.md)를 확인하세요.

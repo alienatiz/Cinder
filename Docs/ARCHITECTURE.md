@@ -1,4 +1,4 @@
-# Cinder 1.0 architecture
+# Cinder architecture
 
 The root `Package.swift` defines modules and resources. Sources, resources, and
 test fixtures are resolved through paths relative to the repository.

@@ -238,8 +238,8 @@ per public version.
 
 ## Promoting a version
 
-Keep the published `1.0.0-dev` packages intact. Prepare the next development
-series as `1.1.0-dev`. Staging artifacts use the commit hash. If separate validation
+Keep the published `1.0.0-dev` packages intact. Use `1.1.0-dev` for new
+development. Staging artifacts use the commit hash. If separate validation
 stages become necessary, versions such as `1.1.0-beta.1` or `1.1.0-rc.1` can be
 introduced deliberately. `dev` accepts prerelease versions only; `main` accepts
 stable versions such as `1.1.0` only.

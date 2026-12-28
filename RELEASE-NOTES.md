@@ -1,4 +1,4 @@
-# Cinder 1.0.0-dev
+# Cinder 1.1.0-dev
 
 Cinder is an audio burn-in app for earphones and headphones on Mac. Choose an
 output, check the gain and run a session with noise, frequency sweeps or music.

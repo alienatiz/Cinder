@@ -410,7 +410,7 @@
   "Cancel": "Cancel",
   "Click the time to set playback duration.": "Click the time to set playback duration.",
   "Cycle help": "A full cycle takes 60 minutes, including rests. For a shorter session, choose one noise, music or sweep function. Single functions run without internal rests. Use Session plan to choose continuous, split or custom duration. The cycle length is not a proven minimum burn-in time.",
-  "Development help": "This is the 1.0.0-dev development build. Features and the interface are being refined and tested for the first stable release.",
+  "Development help": "This is the 1.1.0-dev development build. Features and the interface are being refined and tested for the first stable release.",
   "Host System": "Host System",
   "Reset": "Reset",
   "Reset to initial gain": "Reset to initial gain",

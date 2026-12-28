@@ -23,7 +23,7 @@ This source check produced no distribution package.
 
 Execution host: macOS 27.0.1 (26A434), Apple Silicon arm64; Xcode 27.0 (27A266a),
 Swift 6.4, selected SDK 27.0. Public version: 1.0.0-dev; internal build: 5.0.1.
-The official 1.1.0 target remains macOS 14 or later on Apple Silicon.
+The deployment target for that build was macOS 14 or later on Apple Silicon.
 
 - Default-mode XCTest passed 99 tests (79 core/audio/storage/platform, 20 app)
   for each architecture: arm64 natively and x86_64 through Rosetta. Intel tests
