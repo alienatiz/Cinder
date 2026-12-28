@@ -122,28 +122,38 @@ public struct ReleaseLookup: Sendable {
         return "\(numbers[0] * 100 + numbers[1]).\(numbers[2]).\(stage)"
     }
 
+    // Older clients need test-<version>-<sha> through 1.1.0-beta0.
+    private static func publicVersion(_ entry: Entry, channel: UpdateChannel) -> String? {
+        let tag = entry.tag_name
+        switch channel {
+        case .stable:
+            guard !entry.prerelease else { return nil }
+            let version: String
+            if tag.hasPrefix("v") { version = String(tag.dropFirst()) }
+            else if tag.hasSuffix("-stable") { version = String(tag.dropLast("-stable".count)) }
+            else { return nil }
+            return version.contains("-") ? nil : version
+        case .beta:
+            let sha = entry.target_commitish
+            guard entry.prerelease, sha.utf8.count == 40,
+                  sha.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+                  tag.contains("-beta") else { return nil }
+            guard tag.hasPrefix("test-") else { return tag }
+            let suffix = "-\(sha.prefix(7))"
+            guard tag.hasSuffix(suffix) else { return nil }
+            return String(tag.dropFirst("test-".count).dropLast(suffix.count))
+        }
+    }
+
     func status(_ data: Data, channel: UpdateChannel, excluding: Set<String> = []) throws -> ReleaseStatus {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let entries = try decoder.decode([Entry].self, from: data)
-        let pattern = channel == .stable
-            ? #"^v([0-9]+\.[0-9]+\.[0-9]+)$"#
-            : #"^test-([0-9]+\.[0-9]+\.[0-9]+-beta[0-9]{0,2})-[a-f0-9]{7}$"#
-        let regex = try NSRegularExpression(pattern: pattern)
         var latest: (entry: Entry, version: String, build: String)?
-        for entry in entries where !entry.draft && entry.published_at != nil && entry.prerelease == (channel != .stable) {
-            let tag = entry.tag_name
-            let range = NSRange(tag.startIndex..., in: tag)
-            guard !excluding.contains(tag),
-                  let match = regex.firstMatch(in: tag, range: range), match.range == range,
-                  let capture = Range(match.range(at: 1), in: tag) else { continue }
-            let remote = String(tag[capture])
-            guard let number = Self.bundleVersion(remote) else { continue }
-            if channel != .stable {
-                guard entry.target_commitish.count == 40, entry.target_commitish.hasPrefix(tag.suffix(7)),
-                      entry.target_commitish.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
-                else { continue }
-            }
+        for entry in entries where !entry.draft && entry.published_at != nil {
+            guard !excluding.contains(entry.tag_name),
+                  let remote = Self.publicVersion(entry, channel: channel),
+                  let number = Self.bundleVersion(remote) else { continue }
             if let latest, number.compare(latest.build, options: .numeric) != .orderedDescending { continue }
             latest = (entry, remote, number)
         }
@@ -156,7 +166,7 @@ public struct ReleaseLookup: Sendable {
         }
         let filename = channel == .stable
             ? "Cinder-v\(remote)-\(package).dmg"
-            : "Cinder-staging-\(remote)-\(entry.tag_name.suffix(7))-\(package).dmg"
+            : "Cinder-staging-\(remote)-\(entry.target_commitish.prefix(7))-\(package).dmg"
         guard let asset = entry.assets.first(where: { $0.name == filename && $0.state == "uploaded" && $0.size > 0 })
         else { return .incompatible }
         var update = ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,

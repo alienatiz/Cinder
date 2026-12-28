@@ -28,6 +28,51 @@ final class ReleaseLookupTests: XCTestCase {
         return result
     }
 
+    func testShortTagsKeepTheSelectedReleaseURLAndCommitSpecificPackages() throws {
+        for package in ["arm64", "x86_64-experimental"] {
+            let bridge = beta("1.1.0-beta0", package: package)
+            var next = beta("1.1.0-beta1", package: package)
+            next["tag_name"] = "1.1.0-beta1"
+            let mixed = [next, bridge]
+            guard case .available(let update) = try check(mixed, version: "1.1.0-beta0", package: package)
+            else { return XCTFail() }
+            XCTAssertEqual(update.version, "1.1.0-beta1")
+            XCTAssertEqual(update.filename, "Cinder-staging-1.1.0-beta1-bbbbbbb-\(package).dmg")
+            XCTAssertEqual(update.feed.deletingLastPathComponent().lastPathComponent, "1.1.0-beta1")
+            XCTAssertTrue(update.matches(archive: update.archive, size: 4200, version: "1.1.0-beta1", build: "101.0.2"))
+            XCTAssertEqual(try check(mixed, version: "1.1.0-beta1", package: package), .current)
+            XCTAssertEqual(try check(mixed, .stable, package: package), .noRelease)
+            next["target_commitish"] = String(repeating: "c", count: 40)
+            XCTAssertEqual(try check([next], package: package), .incompatible)
+            next["target_commitish"] = "beta"
+            XCTAssertEqual(try check([next], package: package), .noRelease)
+        }
+    }
+
+    func testChannelSuffixIsStrictAndSeparateFromTheStableAppVersion() throws {
+        var final = entry("1.1.0", sha: nil)
+        final["tag_name"] = "1.1.0-stable"
+        guard case .available(let update) = try check([final], .stable, version: "1.1.0-beta1") else { return XCTFail() }
+        XCTAssertEqual(update.tag, "1.1.0-stable")
+        XCTAssertEqual(update.version, "1.1.0")
+        XCTAssertEqual(update.build, "101.0.99")
+        XCTAssertEqual(update.filename, "Cinder-v1.1.0-arm64.dmg")
+        XCTAssertEqual(try check([final], .stable, version: "1.1.0"), .current)
+        XCTAssertEqual(try check([final]), .noRelease)
+        var preview = beta("1.2.0-beta")
+        preview["tag_name"] = "1.2.0-beta"
+        guard case .available(let first) = try check([preview]) else { return XCTFail() }
+        XCTAssertEqual(first.displayVersion, "1.2.0-beta")
+        for tag in ["1.1.0", "1.1.0-dev(5.5.1)", "1.1.0-beta0-stable", "1.1.0-beta01",
+                    "test-1.1.0-beta1", "1.1.0-beta1-bbbbbbb", "test-1.1.0-beta1-ccccccc",
+                    "1.1.0-beta1/other", "1.1.0-stable\n", "v1.1.0-stable"] {
+            preview["tag_name"] = tag
+            final["tag_name"] = tag
+            XCTAssertEqual(try check([preview]), .noRelease, tag)
+            XCTAssertEqual(try check([final], .stable), .noRelease, tag)
+        }
+    }
+
     func testBetaAndStableBundleOrder() throws {
         let versions = ["1.1.0-beta", "1.1.0-beta0", "1.1.0-beta1", "1.1.0-beta2",
                         "1.1.0-beta10", "1.1.0", "1.1.1-beta", "1.2.0-beta"]
@@ -88,8 +133,10 @@ final class ReleaseLookupTests: XCTestCase {
 
     @MainActor func testBranchMembershipAndExactBetaRevision() async throws {
         let lookup = ReleaseLookup(version: "1.1.0-beta", package: "arm64")
-        let stable = entry("1.1.0", sha: nil)
-        let next = beta("1.2.0-beta")
+        var stable = entry("1.1.0", sha: nil)
+        stable["tag_name"] = "1.1.0-stable"
+        var next = beta("1.2.0-beta")
+        next["tag_name"] = "1.2.0-beta"
         let listing = try JSONSerialization.data(withJSONObject: [stable, next, beta("1.1.0-beta0")])
         let sha = try XCTUnwrap(next["target_commitish"] as? String)
         @Sendable func comparison(_ base: String, _ mergeBase: String) throws -> Data {
@@ -97,7 +144,7 @@ final class ReleaseLookupTests: XCTestCase {
         }
         let final = try await lookup.check(.stable) { url in
             if url == ReleaseLookup.endpoint { return listing }
-            XCTAssertEqual(url.lastPathComponent, "v1.1.0...main")
+            XCTAssertEqual(url.lastPathComponent, "1.1.0-stable...main")
             return try comparison(sha, sha)
         }
         guard case .available(let release) = final else { return XCTFail() }
