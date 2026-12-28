@@ -144,7 +144,7 @@ struct CompactClock {
                 .lineLimit(1).truncationMode(.middle).help(output)
             Spacer(minLength: 0)
             Text(GainPolicy.display(gain)).monospacedDigit().fixedSize()
-        }.font(.callout).foregroundStyle(.secondary)
+        }.font(.callout).foregroundStyle(model.secondaryText)
         if let problem = model.startIssue ?? model.error {
             Label(model.t(problem), systemImage: "exclamationmark.triangle")
                 .font(.callout).lineLimit(2).help(model.t(problem))

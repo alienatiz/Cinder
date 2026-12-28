@@ -22,7 +22,7 @@ import CinderCore
                 HStack(spacing: 4) {
                     Text(title)
                     if editable { Image(systemName: "pencil").accessibilityHidden(true) }
-                }.font(.headline).foregroundStyle(.secondary)
+                }.font(.headline).foregroundStyle(model.secondaryText)
             }
         } else {
             Label(Cycle.time(seconds), systemImage: "clock").monospacedDigit()

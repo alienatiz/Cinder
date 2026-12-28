@@ -21,10 +21,6 @@ import CinderCore
         Color.playbackAccent(model.customTheme, scheme)
     }
 
-    private var secondary: Color {
-        model.customTheme.map { Color(hex: $0.colors["text.secondary"]!) } ?? .primary.opacity(0.76)
-    }
-
     private var active: Bool { model.musicTransport.active || model.state.locksSettings || model.armed != nil || model.checkingOutput }
 
     var body: some View {
@@ -51,18 +47,18 @@ import CinderCore
             } else {
                 if !model.earphones.profiles.isEmpty {
                     HStack {
-                        Text(model.t("Earphones")).foregroundStyle(secondary).fixedSize()
+                        Text(model.t("Earphones")).foregroundStyle(model.secondaryText).fixedSize()
                         Spacer(minLength: 10)
                         EarphonePicker(model: model, pending: $pendingGain).labelsHidden()
                             .help(model.activeEarphone?.name ?? model.t("No profile"))
                     }
                 }
-                MenuQuickPlaySettings(model: model, editingDuration: $editingDuration, secondary: secondary)
+                MenuQuickPlaySettings(model: model, editingDuration: $editingDuration)
                 signalAndGain(model.t(model.settings.selectedProgram.label))
                 if model.settings.selectedProgram.usesMusic, model.musicProblem != model.musicSummary {
                     let fallback = model.settings.selectedMusicSource == .library && model.selectedMusic.isEmpty
                     Text(fallback ? model.t("Pink noise in step 4") : model.musicSummary)
-                        .font(.callout).foregroundStyle(secondary)
+                        .font(.callout).foregroundStyle(model.secondaryText)
                         .lineLimit(2).help(model.musicSummary)
                         .accessibilityHint(Text(fallback ? model.musicSummary : ""))
                 }
@@ -97,7 +93,7 @@ import CinderCore
             }
             if active {
                 Text(model.t("Quit stops playback and cancels pending sessions."))
-                    .font(.callout).foregroundStyle(secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.callout).foregroundStyle(model.secondaryText).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(18)
@@ -134,7 +130,7 @@ import CinderCore
                 }
             }
             UpcomingStageView(model: model, elapsed: Double(position))
-                .foregroundStyle(secondary)
+                .foregroundStyle(model.secondaryText)
         }
         VStack(spacing: 7) {
             if let earphone = model.activeEarphone { detail("Earphones", earphone.name) }
@@ -160,9 +156,9 @@ import CinderCore
         }
         if let run = model.planRun, run.isActive {
             Text(String(format: model.t("%d of %d sessions completed"), run.completedSessions, run.sessions.count))
-                .font(.callout).foregroundStyle(secondary)
+                .font(.callout).foregroundStyle(model.secondaryText)
         } else if model.armed != nil {
-            Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(secondary)
+            Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(model.secondaryText)
         }
     }
 
@@ -170,7 +166,7 @@ import CinderCore
         VStack(spacing: 2) {
             Text(Cycle.time(seconds)).font(.system(size: 38, weight: .semibold, design: .rounded))
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
-            Text(title).font(.callout).foregroundStyle(secondary)
+            Text(title).font(.callout).foregroundStyle(model.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -187,7 +183,7 @@ import CinderCore
 
     private func detail(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(model.t(title)).foregroundStyle(secondary).fixedSize()
+            Text(model.t(title)).foregroundStyle(model.secondaryText).fixedSize()
             Spacer(minLength: 0)
             Text(value).lineLimit(1).truncationMode(.middle).monospacedDigit().help(value)
         }

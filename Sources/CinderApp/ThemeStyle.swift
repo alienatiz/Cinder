@@ -24,6 +24,12 @@ extension Color {
         self.init(.sRGB, red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255, opacity: 1)
     }
 }
+extension AppModel {
+    var secondaryText: Color {
+        customTheme.map { Color(hex: $0.colors["text.secondary"]!) } ?? .primary.opacity(0.76)
+    }
+}
+
 private struct ThemeKey: EnvironmentKey { static let defaultValue: ThemeDocument? = nil }
 extension EnvironmentValues {
     var cinderTheme: ThemeDocument? {

@@ -26,7 +26,7 @@ struct RootView: View {
                         EarphoneButton(model: model)
                         Button { scheduling = true } label: { Label(model.t("Schedule"), systemImage: "calendar") }
                     } else {
-                        Text(Identity.displayVersion).font(.callout).foregroundStyle(.secondary)
+                        Text(Identity.displayVersion).font(.callout).foregroundStyle(model.secondaryText)
                         if Identity.releaseChannel != "stable" {
                             InfoHint(summary: model.t("Development tooltip"), text: model.t("Development help"))
                         }
@@ -205,7 +205,7 @@ struct Panel<Content: View, Accessory: View>: View {
                     if !model.checkingOutput && model.settings.selectedProgram.usesMusic {
                         HStack {
                             if model.musicProblem != model.musicSummary {
-                                Text(model.musicSummary).font(.callout).foregroundStyle(.secondary)
+                                Text(model.musicSummary).font(.callout).foregroundStyle(model.secondaryText)
                                     .lineLimit(2).help(model.musicSummary)
                             }
                             Spacer()

@@ -79,6 +79,24 @@ final class ThemeSwitchTests: XCTestCase {
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .light), Color(hex: "#9A4300"))
     }
 
+    @MainActor func testSecondaryLabelsFollowCustomAndHighContrastColors() {
+        let app = NSApplication.shared
+        let original = app.appearance
+        defer { app.appearance = original }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        for (id, hex) in [("cinder-dark", "#BAC7D5"), ("cinder-light", "#475569"), ("high-contrast", "#DDDDDD")] {
+            model.chooseTheme(id)
+            XCTAssertEqual(model.secondaryText, Color(hex: hex))
+        }
+        model.colorToken = "text.secondary"
+        model.editColor("#AABBCC")
+        XCTAssertEqual(model.secondaryText, Color(hex: "#AABBCC"))
+        model.chooseTheme("system")
+        XCTAssertEqual(model.secondaryText, Color.primary.opacity(0.76))
+    }
+
     @MainActor func testButtonSizesStayFixedAcrossThemes() {
         _ = NSApplication.shared
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

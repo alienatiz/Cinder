@@ -57,14 +57,14 @@ import CinderCore
                     Text(model.t(model.goalSelected ? "Until goal" : model.settings.selectedPlan.mode.label))
                     Spacer()
                     if model.goalSelected || model.settings.selectedPlan.mode != .continuous40 {
-                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).foregroundStyle(.secondary).monospacedDigit()
+                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).foregroundStyle(model.secondaryText).monospacedDigit()
                     }
                 }
                 if !model.goalSelected && model.settings.selectedPlan.mode == .split40 {
                     Text(String(format: model.t("Play %@, rest %@"),
                                 Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
                                 Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))))
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.callout).foregroundStyle(model.secondaryText)
                 }
             } else {
                 GlassSegmentedPicker(
@@ -75,7 +75,7 @@ import CinderCore
                         HStack {
                             Label(model.t("Signal time") + " " + Cycle.time(ceil(timing.signalSeconds)), systemImage: "target")
                             if timing.cycleRestSeconds > 0 {
-                                Text(model.t("Cycle rests") + " " + Cycle.time(timing.cycleRestSeconds)).foregroundStyle(.secondary)
+                                Text(model.t("Cycle rests") + " " + Cycle.time(timing.cycleRestSeconds)).foregroundStyle(model.secondaryText)
                             }
                         }.font(.callout.monospacedDigit()).help(model.t("Goal help"))
                     }
@@ -90,12 +90,12 @@ import CinderCore
                                          Cycle.time(Double(model.settings.selectedPlan.sessionMinutes * 60)),
                                          Cycle.time(Double(model.settings.selectedPlan.restMinutes * 60))), systemImage: "slider.horizontal.3")
                         }
-                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(.secondary)
+                        Text(model.planSummary).help(model.planDetail).accessibilityHint(Text(model.planDetail)).font(.callout).foregroundStyle(model.secondaryText)
                     }
                 } else if model.settings.selectedPlan.mode == .custom {
                     HStack {
                         DurationControl(model: model, seconds: model.settings.durationSeconds)
-                        Text(model.t("Click the time to set playback duration.")).font(.callout).foregroundStyle(.secondary)
+                        Text(model.t("Click the time to set playback duration.")).font(.callout).foregroundStyle(model.secondaryText)
                     }
                 }
             }
@@ -110,10 +110,10 @@ import CinderCore
                 if let runs = try? draft.sessions(customMinutes: model.settings.customDurationMinutes),
                    let elapsed = try? draft.elapsedMinutes(customMinutes: model.settings.customDurationMinutes) {
                     Text(String(format: model.t("%d sessions, last one %@"), runs.count, Cycle.time(Double((runs.last ?? 0) * 60))))
-                    Text(model.t("Including rests") + " " + Cycle.time(Double(elapsed * 60))).foregroundStyle(.secondary)
+                    Text(model.t("Including rests") + " " + Cycle.time(Double(elapsed * 60))).foregroundStyle(model.secondaryText)
                 }
                 Text(model.t("The next session starts after the rest. Keep the app open; Stop cancels the remaining plan."))
-                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(model.secondaryText).fixedSize(horizontal: false, vertical: true)
                 if let issue = draftIssue { Text(issue).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                 HStack {
                     Button(model.t("Cancel")) { editingSplit = false }

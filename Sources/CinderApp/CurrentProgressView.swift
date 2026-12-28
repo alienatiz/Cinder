@@ -62,14 +62,14 @@ import CinderCore
                     if let end = model.estimatedPlanEnd(at: Date()) {
                         Text(model.t("Estimated plan finish") + " " + model.sessionDate(end))
                     }
-                }.font(.callout).foregroundStyle(.secondary)
+                }.font(.callout).foregroundStyle(model.secondaryText)
             }
         }.frame(maxWidth: .infinity).padding(.horizontal, 26)
     }
 
     private func metric(_ name: String, _ value: String) -> some View {
         VStack(spacing: 4) {
-            Text(model.t(name)).font(.callout).foregroundStyle(.secondary)
+            Text(model.t(name)).font(.callout).foregroundStyle(model.secondaryText)
             Text(value).font(.headline.monospacedDigit())
         }.frame(maxWidth: .infinity).accessibilityElement(children: .combine)
     }
@@ -92,7 +92,7 @@ import CinderCore
                     Text(progress).monospacedDigit()
                     Image(systemName: "info.circle")
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(model.secondaryText)
                 .help(title)
                 HStack(spacing: 5) {
                     ForEach(Cycle.seconds.indices, id: \.self) { index in

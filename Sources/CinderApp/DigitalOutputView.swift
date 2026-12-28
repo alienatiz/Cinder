@@ -84,7 +84,7 @@ import CinderCore
             }
             if detailed && !model.checkingOutput {
                 Text(model.t("Digital level before system volume; not measured sound pressure."))
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(model.secondaryText)
             }
         }
     }
@@ -143,7 +143,7 @@ struct BandBoostControl: View {
             }
             if boost.band == .off {
                 Text(model.t(model.activeEarphone?.maximumGainDB != nil ? "Gain limit tooltip" : (model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band.")))
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(model.secondaryText)
             } else {
                 HStack(spacing: 10) {
                     Text(boost.band.frequency).monospacedDigit()
