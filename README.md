@@ -178,6 +178,7 @@ before release.
 | `cinder set-iem [NAME]` | Select a saved earphone profile. Review the output and gain before applying its linked preset. |
 | `cinder update [--check]` | Check the selected release channel. Use `--check` for lookup only, or confirm installation when idle. |
 | `cinder quickset` | Choose an output, gain, signal, track if needed, and duration. Review the summary before starting. |
+| `cinder run --minutes N` | Start immediately on the saved output with the selected earphone profile. Use `--device NAME` to override the output once. |
 | `cinder status` | Check elapsed time, duration, signal, gain and output during burn-in. |
 | `cinder pause` or `cinder resume` | Pause or continue the current session. |
 | `cinder ui` or `cinder compact` | Show the same session in the main window or Compact Player. |

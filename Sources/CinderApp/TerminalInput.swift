@@ -28,13 +28,20 @@ struct TerminalInput {
         }
     }
 
+    static func savedOutput(in devices: [OutputDevice], uid: String?) throws -> OutputDevice? {
+        guard let uid, !uid.isEmpty else { return nil }
+        let matches = devices.filter { $0.uid == uid }
+        guard matches.count <= 1 else { throw CinderError.deviceChanged }
+        return matches.first
+    }
+
     func output(_ devices: [OutputDevice], savedUID: String?) throws -> OutputDevice {
         guard !devices.isEmpty else { throw CinderError.noDevice }
         let labels = devices.map { device in
             let duplicate = devices.filter { $0.name == device.name }.count > 1
             return "\(device.name)  \(device.connectionLabel)" + (duplicate ? "  \(device.uid)" : "")
         }
-        let selected = devices.firstIndex { !$0.uid.isEmpty && $0.uid == savedUID }
+        let selected = try Self.savedOutput(in: devices, uid: savedUID).flatMap { devices.firstIndex(of: $0) }
         return try devices[choice("Output", labels: labels, selected: selected)]
     }
 }

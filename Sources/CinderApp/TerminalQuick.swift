@@ -101,8 +101,8 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         guard profileID == model.activeEarphone?.id else {
             throw CinderError.audio("The earphone profile changed. Review the gain in quick setup again.")
         }
-        guard let device = model.devices.first(where: { $0.uid == uid }), device.id == deviceID,
-              device.name == name, !device.uid.isEmpty else {
+        guard let device = try TerminalInput.savedOutput(in: model.devices, uid: uid),
+              device.id == deviceID, device.name == name else {
             throw CinderError.deviceChanged
         }
         guard (GainPolicy.minimum...min(GainPolicy.initial, model.maximumAppGain)).contains(gain),

@@ -41,7 +41,7 @@ struct TerminalPlan {
         }
         guard let output = options["--device"], !output.isEmpty,
               let minutes = options["--minutes"].flatMap(Int.init) else {
-            throw CinderError.audio("Specify --device and --minutes. Use Cinder devices to list outputs.")
+            throw CinderError.audio("Specify --minutes and a valid output. See cinder --help.")
         }
         self.output = output
         hours = try PlaybackDuration.hours(fromMinutes: minutes)
@@ -62,7 +62,8 @@ struct TerminalPlan {
 
     func device(in devices: [OutputDevice]) throws -> OutputDevice {
         if let pinnedOutput {
-            guard let current = devices.first(where: pinnedOutput.matches), current.name == output else {
+            guard let current = try TerminalInput.savedOutput(in: devices, uid: pinnedOutput.uid),
+                  pinnedOutput.matches(current), current.name == output else {
                 throw CinderError.deviceChanged
             }
             return current
@@ -74,9 +75,19 @@ struct TerminalPlan {
         return device
     }
 
-    static func promptingForOutput(_ arguments: [String], devices: [OutputDevice], savedUID: String?,
-                                   prompt: TerminalInput) throws -> Self {
-        let device = try prompt.output(devices, savedUID: savedUID)
+    static func resolve(_ arguments: [String], store: SettingsStore, prompt: TerminalInput?,
+                        outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws -> Self {
+        if arguments.contains("--device") { return try Self(arguments) }
+        let devices = try outputs()
+        let savedUID = try store.loadUI()?.outputUID
+        let device: OutputDevice
+        if let saved = try TerminalInput.savedOutput(in: devices, uid: savedUID) {
+            device = saved
+        } else if let prompt {
+            device = try prompt.output(devices, savedUID: nil)
+        } else {
+            throw CinderError.audio("No saved output is connected. Use cinder set-dac or pass --device NAME.")
+        }
         var plan = try Self(arguments + ["--device", device.name])
         plan.pinnedOutput = device
         return plan
@@ -130,7 +141,8 @@ struct TerminalPlan {
         \(prefix)start --device NAME
         \(prefix)--version
 
-        Omit --device in a terminal to choose an output by number.
+        run uses the saved Cinder output unless you pass --device. If unavailable,
+        choose an output in Terminal. Both run and quickset use the selected earphones.
         Run in the foreground. Use cinder ui in another shell to control the same run.
         Press Control-C to stop. Choose 1 to 60000 minutes
         (at least 60 for fullCycle). The default signal is pink. Music uses the
@@ -225,15 +237,9 @@ struct TerminalPlan {
                 print(try TerminalPort.send(args, directory: directory))
                 return
             }
-            let options = Array(args.dropFirst())
-            let plan: TerminalPlan
-            if !options.contains("--device"), fromPrompt || isatty(STDIN_FILENO) == 1 {
-                let saved = try SettingsStore().loadUI()?.outputUID
-                plan = try TerminalPlan.promptingForOutput(options, devices: AudioDevices.outputs(),
-                                                          savedUID: saved, prompt: TerminalInput())
-            } else {
-                plan = try TerminalPlan(options)
-            }
+            let interactive = fromPrompt || isatty(STDIN_FILENO) == 1
+            let plan = try TerminalPlan.resolve(Array(args.dropFirst()), store: SettingsStore(),
+                                                prompt: interactive ? TerminalInput() : nil)
             try standalone { try plan.configure($0) }
         }
     }
@@ -277,6 +283,7 @@ struct TerminalPlan {
                 signal(number, previous)
             }
         }
+        if let profile = model.activeEarphone { print("Earphones  " + profile.name) }
         print(model.device?.name ?? "", model.settings.selectedProgram.label, Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()

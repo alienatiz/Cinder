@@ -139,7 +139,10 @@ an automatic update package show the GitHub page for manual installation.
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.
-Choose an output, app gain and signal. For Music or Full cycle, choose a
+Press Return to accept the saved output and gain, or choose different values
+for this session. The selected earphone profile and its gain limit apply to
+both `quickset` and `run`. Selecting a profile never reapplies a declined
+preset. Choose a signal. For Music or Full cycle, choose a
 built-in track, a library track or a local file path. Enter the duration in
 minutes or hours and minutes (`540` and `9:00` both mean nine hours).
 Full cycle needs at least 60 minutes. The earphone profile can lower the
@@ -155,10 +158,13 @@ in another Terminal window to show its controls.
 
 Wait for any existing session to finish and quit Cinder before starting a
 standalone run. Remove earphones and lower the volume on the Mac and DAC.
-Replace the example name with the exact output name printed by `devices`.
-In a terminal, omit `--device` to pick an output by number. A saved device is
-marked only while connected. If it is missing, you must choose another output.
-Type `q` to cancel. Scripts must pass an explicit device name.
+`cinder run --minutes 15` starts immediately on the connected output saved
+by `set-dac`. It identifies the device by its unique ID, even if another DAC
+has the same name. Without a connected saved device, Terminal asks you to
+pick one by number or cancel with `q`. Scripts fail in that case.
+
+For a single run on a different device, pass its exact, unique name from
+`cinder devices`.
 
 ```sh
 "$cinder" run --device "USB DAC" --minutes 15 --signal pink --gain -45
@@ -172,7 +178,8 @@ its windows keeps playback running. When the run ends, its windows close and
 the original command returns.
 
 Only one process can own the session history. A second run, an ambiguous
-output name or a missing device causes an error. No default output is selected.
+explicit output name or a disconnected target causes an error. Cinder never
+falls back to the macOS default output.
 
 - Choose 1 to 60,000 minutes. A nine-hour session takes `--minutes 540`.
 - Use `pink` (default), `band`, `sweep`, `music` or `fullCycle`. A full cycle

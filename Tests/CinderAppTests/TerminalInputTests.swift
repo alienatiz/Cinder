@@ -1,4 +1,6 @@
 import XCTest
+import CinderCore
+import CinderStorage
 @testable import CinderApp
 @testable import CinderPlatform
 
@@ -10,8 +12,10 @@ final class TerminalInputTests: XCTestCase {
         var lines = ["", "0", "3", "2"].makeIterator()
         var output = ""
         let input = TerminalInput(read: { lines.next() }, write: { output += $0 })
-        let plan = try TerminalPlan.promptingForOutput(["--minutes", "540"], devices: [a, b],
-                                                       savedUID: "offline", prompt: input)
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        try store.saveUI(UIPreferences(outputUID: "offline"))
+        let plan = try TerminalPlan.resolve(["--minutes", "540"], store: store, prompt: input) { [a, b] }
         XCTAssertFalse(output.contains("[saved]"))
         XCTAssertEqual(try plan.device(in: [b, a]), b)
         XCTAssertThrowsError(try plan.device(in: [a]))

@@ -1,0 +1,75 @@
+import XCTest
+import CinderCore
+import CinderStorage
+@testable import CinderApp
+@testable import CinderPlatform
+
+final class TerminalDefaultsTests: XCTestCase {
+    private let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    private let dac = OutputDevice(id: 0, uid: "usb", name: "USB DAC", transport: 0)
+    private let other = OutputDevice(id: 1, uid: "speaker", name: "Speakers", transport: 0)
+    private let options = ["--minutes", "540"]
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: store.directory)
+        super.tearDown()
+    }
+
+    @MainActor func testCommandsShareSavedDeviceProfileAndConfirmedGain() throws {
+        let preset = GainPreset(name: "Low", gainDB: -48, outputUID: dac.uid, outputName: dac.name)
+        try GainPresetStore(directory: store.directory).save(GainPresetLibrary().adding(preset))
+        var iem = EarphoneProfile(name: "My IEM", targetMinutes: 60, settings: SessionSettings())
+        iem.gainPresetID = preset.id
+        iem.maximumGainDB = -40
+        var history = SessionHistory()
+        history.earphones = EarphoneLibrary()
+        try history.earphones?.save(iem)
+        history.earphones?.selectedID = nil
+        try SessionHistoryStore(directory: store.directory).save(history)
+        let confirm = TerminalInput(read: { "yes" }, write: { _ in })
+        try CinderEntry.setDAC([dac.name], input: confirm, store: store) { [other, dac] }
+        try CinderEntry.setIEM([iem.name], input: confirm, store: store) { [other, dac] }
+
+        let sameName = OutputDevice(id: 2, uid: "another", name: dac.name, transport: 0)
+        let devices = [other, sameName, dac]
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = devices
+        for prompt in [nil, TerminalInput(read: { XCTFail("Already selected"); return nil }, write: { _ in })] {
+            let plan = try TerminalPlan.resolve(options, store: store, prompt: prompt) { devices }
+            try plan.configure(model)
+            XCTAssertEqual(model.selectedUID, dac.uid)
+            XCTAssertEqual(model.activeEarphone?.id, iem.id)
+            XCTAssertEqual(model.settings.gainDB, -48)
+        }
+        var lines = ["", "", "1", "540", "y"].makeIterator()
+        let quick = try TerminalQuick.prompt(TerminalInput(read: { lines.next() }, write: { _ in }),
+                                             devices: devices, store: store)
+        XCTAssertEqual(quick.uid, dac.uid)
+        XCTAssertEqual(quick.profileID, iem.id)
+        XCTAssertEqual(quick.gain, -48)
+        try quick.configure(model)
+        let override = try TerminalPlan.resolve(options + ["--device", other.name, "--gain", "-30"],
+                                                store: store, prompt: nil) { [] }
+        try override.configure(model)
+        XCTAssertEqual(model.selectedUID, other.uid)
+        XCTAssertEqual(model.settings.gainDB, -40)
+        XCTAssertEqual(try store.loadUI()?.outputUID, dac.uid)
+        XCTAssertEqual(try store.load().gainDB, -48)
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertNil(model.sessionRecorder)
+    }
+
+    func testNoImplicitSpeakerFallbackForScriptsAndNoAmbiguousUIDs() throws {
+        XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store, prompt: nil) { [other] })
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        let replacement = OutputDevice(id: 3, uid: "replacement", name: dac.name, transport: 0)
+        XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store, prompt: nil) { [other, replacement] })
+        let duplicate = OutputDevice(id: 4, uid: dac.uid, name: "Duplicate", transport: 0)
+        XCTAssertThrowsError(try TerminalPlan.resolve(options, store: store, prompt: nil) { [dac, duplicate] })
+        let plan = try TerminalPlan.resolve(options, store: store, prompt: nil) { [dac] }
+        XCTAssertThrowsError(try plan.device(in: [dac, duplicate]))
+        XCTAssertThrowsError(try plan.device(in: [other]))
+        XCTAssertThrowsError(try TerminalInput().output([dac, duplicate], savedUID: dac.uid))
+    }
+}
