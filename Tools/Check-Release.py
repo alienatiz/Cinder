@@ -20,9 +20,7 @@ BRIDGE_VERSION = '1.1.0-beta0'
 
 
 def release_tag(version, sha):
-    channel, _ = parse_version(version)
-    if channel == 'stable':
-        return f'{version}-stable'
+    parse_version(version)
     if version in {'1.1.0-beta', BRIDGE_VERSION}:
         return f'test-{version}-{sha[:7]}'
     return version
@@ -38,7 +36,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
         if event not in {'push', 'workflow_dispatch'}:
             raise ValueError('Release tags require a push or explicit dispatch')
         if prerelease or ref != f'refs/tags/{release_tag(version, sha)}':
-            raise ValueError('Expected a stable VERSION followed by -stable')
+            raise ValueError('Expected a tag matching the stable VERSION exactly')
         if not on_main:
             raise ValueError('Release commit must already be on origin/main')
         channel = 'release'

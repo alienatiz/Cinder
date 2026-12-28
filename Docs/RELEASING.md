@@ -9,7 +9,7 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 | Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
 | Test distribution | Manual `beta` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
-| Release point | A tag such as `1.1.0-stable` on a commit included in `main` | A GitHub Release **draft** after a successful build |
+| Release point | A tag such as `1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
 
 Use `dev` for development and pull requests. Promote only the reviewed commit
@@ -51,7 +51,7 @@ and notes refer to that commit even if `dev` advances. Do not create a new
 branch for every beta. To revise an unpublished candidate, make the fixes on
 `dev` and prepare a new commit. Once a version is distributed, advance the
 version for the next release. For a stable release in the future, put the
-`X.Y.Z-stable` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
+`X.Y.Z` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
 
 ## Build the current development version
 
@@ -120,12 +120,14 @@ Keep each release’s own notes, source and downloads pinned to that release.
 | Last compatibility beta | `test-1.1.0-beta0-<sha>` | `1.1.0-beta0` |
 | Subsequent beta | `1.1.0-beta1` | `1.1.0-beta1` |
 | First beta of a new series | `1.2.0-beta` | `1.2.0-beta` |
-| Stable | `1.1.0-stable` | `1.1.0` |
+| Stable | `1.1.0` | `1.1.0` |
 
 The 5.5.1 updater and the first 1.1 beta only recognize the original tag
 format. The `1.1.0-beta0` release draft includes both architectures automatically.
 Publish it with both signed feeds
-before using short tags. Verify the upgrade on the Beta channel and keep
+before using short tags. Users of the first beta or 5.5.1 should install
+the compatibility beta on the Beta channel before switching to Stable.
+Verify the upgrade on the Beta channel and keep
 the compatibility release available for users who skipped it. A short-tag
 release requires the published compatibility tag on `beta` and both sets
 of DMG, ZIP and XML assets. Staging builds without a release are unaffected.
@@ -136,14 +138,14 @@ use `1.0.0-dev(5.3.0)` as the tag format and `1.0.0-dev (5.3.0)` as the
 title format. Git tags cannot contain spaces. Each version identifies one
 distribution. Use a new version for a different public package.
 
-New runs and reruns of the same commit use the same tag. If its release already
+New beta runs and reruns of the same commit use the same tag. If its release already
 exists for that full commit and contains all requested asset filenames, the job
 keeps the original notes and assets and skips creation. Missing files stop the job;
 this also catches requesting Intel after an arm64-only draft already exists.
 Inspect an incomplete draft manually before sharing it; a rerun does not replace
 partial uploads or append files. An existing tag without a release, or a release
 for a different target, stops creation for review. Existing tags and releases are
-not moved or overwritten. Only `X.Y.Z-stable` tags trigger stable builds.
+not moved or overwritten. Only `X.Y.Z` tags trigger stable builds.
 
 A draft is not publicly downloadable. Review the assets and notes under
 **Releases**, keep **Set as a pre-release** enabled, then publish the draft when
@@ -314,7 +316,7 @@ A stable version follows every beta with the same base number. Never assign
 a separate build number.
 
 Promote source that satisfies [ROADMAP.md](../ROADMAP.md) to `main`, then tag the
-release commit with the exact `VERSION` value followed by `-stable`. Do not move or
+release commit with the exact `VERSION` value, such as `1.1.0`. Do not move or
 overwrite tags. Release checks reject invalid tags, development version tags,
 and commits that are not included in `main`.
 

@@ -31,7 +31,7 @@ class SigningTests(unittest.TestCase):
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
             file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-            self.assertEqual(tool.checked_tag(file, identity, sha), '1.1.0-stable')
+            self.assertEqual(tool.checked_tag(file, identity, sha), '1.1.0')
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
                 with self.assertRaises(ValueError):
                     tool.checked_tag(file, dict(identity, **invalid), sha)

@@ -82,7 +82,7 @@ class ReleasePolicyTests(unittest.TestCase):
             dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
-            dict(event='workflow_dispatch', ref='refs/tags/1.0.0-stable', version='1.0.0', on_main=True),
+            dict(event='workflow_dispatch', ref='refs/tags/1.0.0', version='1.0.0', on_main=True),
             dict(event='workflow_dispatch', ref='refs/heads/test-build'),
         ]:
             with self.subTest(options=options):
@@ -114,7 +114,7 @@ class ReleasePolicyTests(unittest.TestCase):
             dict(event='workflow_dispatch', ref='refs/heads/dev'),
             dict(event='pull_request', ref='refs/pull/12/merge', base='dev'),
             dict(event='workflow_dispatch', ref='refs/heads/main', version='1.0.0'),
-            dict(event='workflow_dispatch', ref='refs/tags/1.0.0-stable', version='1.0.0', on_main=True),
+            dict(event='workflow_dispatch', ref='refs/tags/1.0.0', version='1.0.0', on_main=True),
         ]:
             with self.subTest(options=options):
                 with self.assertRaises(ValueError):
@@ -122,19 +122,23 @@ class ReleasePolicyTests(unittest.TestCase):
 
     def test_release_requires_matching_stable_tag_and_main_ancestry(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
-        self.assertIn("tags: ['*.*.*-stable']", workflow)
-        self.assertIn("endsWith(github.ref, '-stable')", workflow)
-        result = self.plan(version='1.0.0', ref='refs/tags/1.0.0-stable', on_main=True)
+        self.assertIn("tags: ['[0-9]+.[0-9]+.[0-9]+']", workflow)
+        self.assertIn("startsWith(github.ref, 'refs/tags/') && needs.source.outputs.channel == 'release'", workflow)
+        result = self.plan(version='1.0.0', ref='refs/tags/1.0.0', on_main=True)
         self.assertEqual(result['channel'], 'release')
         self.assertEqual(result['artifact'], 'Cinder-v1.0.0-arm64')
+        self.assertEqual(policy.release_tag('1.10.12', SHA), '1.10.12')
+        self.assertEqual(self.plan(version='1.10.12', ref='refs/tags/1.10.12', on_main=True)['channel'], 'release')
         for version, ref, on_main in [
-            ('1.0.0', 'refs/tags/1.0.1-stable', True),
-            ('1.0.0', 'refs/tags/1.0.0-stable', False),
+            ('1.0.0', 'refs/tags/1.0.1', True),
+            ('1.0.0', 'refs/tags/1.0.0', False),
             ('1.1.0-beta', 'refs/tags/v1.1.0-beta', True),
             ('1.0.0-beta.1', 'refs/tags/v1.0.0-beta.1', True),
             ('1.0.0', 'refs/tags/latest', True),
             ('1.0.0', 'refs/tags/v1.0.0', True),
-            ('1.0.0', 'refs/tags/1.0.0', True),
+            ('1.0.0', 'refs/tags/1.0.0-stable', True),
+            ('1.0.0', 'refs/tags/1.0.0-beta1', True),
+            ('1.0.0-beta', 'refs/tags/1.0.0-beta', True),
         ]:
             with self.subTest(version=version, ref=ref, on_main=on_main):
                 with self.assertRaises(ValueError):
@@ -201,7 +205,7 @@ class ReleasePolicyTests(unittest.TestCase):
     def test_anchors_distribution_to_the_exact_version_commit(self):
         for version, ref, event in [('1.1.0-beta', 'refs/heads/beta', 'workflow_dispatch'),
                                     ('1.1.0-beta0', 'refs/heads/beta', 'workflow_dispatch'),
-                                    ('1.1.0', 'refs/tags/1.1.0-stable', 'push')]:
+                                    ('1.1.0', 'refs/tags/1.1.0', 'push')]:
             policy.check_release_commit(version, ref, event, f'Prepare {version}')
             for subject in ['Fix playback', 'Prepare 1.0.0-dev', f'Prepare {version} preview']:
                 with self.assertRaisesRegex(ValueError, 'reviewed release commit'):
