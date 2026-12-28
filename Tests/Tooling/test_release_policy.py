@@ -172,11 +172,20 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.check_existing('1.1.0-beta0', 'test-1.1.0-beta0-aaaaaaa', ['1.1.0-beta0'])
 
+    def test_bridge_and_first_short_tag_include_both_update_packages(self):
+        for version in ('1.1.0-beta0', '1.1.0-beta1'):
+            with self.subTest(version=version):
+                args = dict(version=version, ref='refs/heads/beta', event='workflow_dispatch')
+                self.assertNotIn('intel_artifact', self.plan(**args))
+                draft = self.plan(**args, test_release=True)
+                self.assertEqual(draft['artifact'], f'Cinder-staging-{version}-aaaaaaa-arm64')
+                self.assertEqual(draft['intel_artifact'], f'Cinder-staging-{version}-aaaaaaa-x86_64-experimental')
+                self.assertEqual(draft, self.plan(**args, test_release=True, intel_experimental=True))
+        stable = self.plan(version='1.1.0', ref='refs/tags/1.1.0', on_main=True)
+        self.assertNotIn('intel_artifact', stable)
+
     def test_short_tags_wait_for_published_compatibility_packages(self):
         tag = 'test-1.1.0-beta0-aaaaaaa'
-        args = dict(version='1.1.0-beta0', ref='refs/heads/beta', event='workflow_dispatch')
-        self.assertNotIn('intel_artifact', self.plan(**args))
-        self.assertIn('intel_artifact', self.plan(**args, test_release=True))
         assets = [dict(name=f'Cinder-staging-1.1.0-beta0-aaaaaaa-{arch}.{ext}', size=32, state='uploaded')
                   for arch in ('arm64', 'x86_64-experimental') for ext in ('zip', 'xml', 'dmg')]
         bridge = dict(tag_name=tag, target_commitish=SHA, prerelease=True, draft=False,

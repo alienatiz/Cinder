@@ -19,7 +19,7 @@ on:
         required: false
         default: false
       intel_experimental:
-        description: Include Intel Beta (macOS 14–26, automatic for the 1.1.0-beta0 release)
+        description: Include Intel Beta (macOS 14–26, automatic for 1.1.0-beta0 and 1.1.0-beta1 drafts)
         type: boolean
         required: false
         default: false

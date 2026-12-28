@@ -61,8 +61,8 @@ version for the next release. For a stable release in the future, put the
 2. Open **Actions → Build → Run workflow** and select **beta**. Select **dev**
    only for an Actions-only Apple Silicon staging build without a release draft.
 3. Select **Prepare a test release draft (beta only)** for distribution.
-   Select **Include Intel Beta build (macOS 14-26, beta only)**
-   to add Intel packages alongside Apple Silicon packages.
+   Drafts for `1.1.0-beta0` and `1.1.0-beta1` include both architectures.
+   For other betas, select **Include Intel Beta** to add Intel packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
 5. Download `Cinder-staging-1.1.0-beta-<commit>-arm64` from the run's **Artifacts**.
@@ -143,7 +143,8 @@ Keep each release’s own notes, source and downloads pinned to that release.
 | Stable | `1.1.0` | `1.1.0` |
 
 The 5.5.1 updater and the first 1.1 beta only recognize the original tag
-format. The `1.1.0-beta0` release draft includes both architectures automatically.
+format. Both the compatibility beta and the first short-tag beta include
+Apple Silicon and Intel packages so Intel users can update across the change.
 Publish it with both signed feeds
 before using short tags. Users of the first beta or 5.5.1 should install
 the compatibility beta on the Beta channel before switching to Stable.
@@ -185,8 +186,8 @@ Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
 on the beta channel. Tests run through Rosetta on Apple Silicon. Physical
 Intel Mac compatibility remains unverified.
 
-For an Intel Beta draft, select both manual options on `beta`. Selecting only
-the Intel option keeps both packages in Actions. Automatic runs, `main` and
+For other Intel Beta drafts, select both manual options on `beta`. Selecting
+only the Intel option keeps both packages in Actions. Automatic runs, `main` and
 stable tags exclude Intel. A failed Intel build or test blocks the combined draft.
 The workflow input `intel_experimental`, local command
 [`bash Build-DMG.command intel-experimental`](BUILDING.md#intel-beta-package)

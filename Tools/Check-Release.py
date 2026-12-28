@@ -61,7 +61,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
                    'candidate' if branch == 'main' else branch)
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
-    if intel_experimental or (test_release and version == BRIDGE_VERSION):
+    if intel_experimental or (test_release and version in {BRIDGE_VERSION, '1.1.0-beta1'}):
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Intel Beta packages require a manual beta build')
         result['intel_artifact'] = f'Cinder-staging-{version}-{sha[:7]}-x86_64-experimental'
