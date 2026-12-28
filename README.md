@@ -155,7 +155,9 @@ This is a development build. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
 [validation status](VALIDATION.md) for confirmed checks and remaining limitations.
 
-## Terminal
+## Terminal (WIP)
+
+The CLI is in development and has no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal to try it.
 
 The [Terminal guide](Docs/TERMINAL.md) explains how to run burn-in without a window and check, pause, resume or stop an existing session. This requires a build from the 1.1.0 development source.
 

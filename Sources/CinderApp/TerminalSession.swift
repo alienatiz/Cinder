@@ -101,6 +101,7 @@ struct TerminalPlan {
     static func usage(interactive: Bool) -> String {
         let prefix = interactive ? "" : "cinder "
         return """
+        \(TerminalPrompt.notice)
         \(interactive ? "exit (leave the prompt)" : "cinder (open the app)\ncinder cli (interactive prompt)")
         \(prefix)ui [quick|music|output|settings|theme]
         \(prefix)compact | hide
@@ -125,6 +126,9 @@ struct TerminalPlan {
             if gui {
                 try openInterface(.main, arguments: ["ui"])
             } else {
+                if !["cli", "--help", "-h", "help"].contains(args[0]) {
+                    FileHandle.standardError.write(Data((TerminalPrompt.notice + "\n").utf8))
+                }
                 try terminal(args)
             }
         } catch {

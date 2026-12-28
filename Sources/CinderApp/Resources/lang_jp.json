@@ -634,5 +634,7 @@
   "Open in Terminal": "ターミナルで開く",
   "Terminal launch failed": "コマンド入力画面を開けません。パッケージ版の Cinder とターミナルが使用できるか確認してください。",
   "Terminal status example": "経過時間、ゲイン、出力先を表示",
-  "Terminal exit example": "再生を続けたままコマンド入力を終了"
+  "Terminal exit example": "再生を続けたままコマンド入力を終了",
+  "Terminal (WIP)": "ターミナル（WIP）",
+  "CLI support notice": "CLI は開発中で、正式サポートの対象外です。"
 }

@@ -634,5 +634,7 @@
   "Open in Terminal": "Open in Terminal",
   "Terminal launch failed": "Couldn’t open the prompt. Check that you’re using the packaged Cinder app and that Terminal is available.",
   "Terminal status example": "Show elapsed time, gain and output",
-  "Terminal exit example": "Leave the prompt and keep playback running"
+  "Terminal exit example": "Leave the prompt and keep playback running",
+  "Terminal (WIP)": "Terminal (WIP)",
+  "CLI support notice": "The CLI is in development and has no official support yet."
 }

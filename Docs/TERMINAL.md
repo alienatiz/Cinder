@@ -1,4 +1,7 @@
-# Cinder in Terminal
+# Cinder in Terminal (WIP)
+
+**The CLI is in development and has no official support yet.** Commands and
+output may change. One-shot commands send the WIP notice to standard error.
 
 These commands are in the 1.1.0 development source. The 1.0.0-dev downloads
 predate them. Build the app using the [build guide](BUILDING.md). Run these
@@ -14,7 +17,7 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 ## Interactive prompt
 
 Launching Cinder normally opens its window. In the packaged app, choose
-**Settings → Terminal → Open in Terminal** to control the current session.
+**Settings → Terminal (WIP) → Open in Terminal** to control the current session.
 This works without registering a command. To open the same prompt manually, type
 `"$cinder" cli`. At `cinder>`, enter commands without the executable name.
 

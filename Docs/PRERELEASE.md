@@ -4,7 +4,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## en
 
-**Run Cinder from Terminal.** Start a windowless session or control the burn-in already running in the app. Finish playback before installing an update.
+**Terminal controls (WIP)** are in development and have no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
 
 ### Separate audio outputs
 
@@ -27,7 +27,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ko
 
-**터미널에서 번인을 실행할 수 있습니다.** 창 없이 실행하거나 앱에서 진행 중인 번인을 제어하세요. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
+**터미널 제어(WIP)**는 개발 중이며 아직 공식 지원하지 않습니다. 설정 → 터미널(WIP) → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
 
 ### 출력 장치 고정
 
@@ -50,7 +50,7 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ja
 
-**ターミナルでバーンインを実行できます。** ウインドウなしで開始するか、アプリで実行中のセッションを操作できます。アップデートは再生終了後に行ってください。
+**ターミナル操作（WIP）**は開発中で、正式サポートの対象外です。設定 → ターミナル（WIP） → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
 
 ### 出力先を固定
 

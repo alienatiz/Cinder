@@ -38,7 +38,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Output checks | Five-second channel, polarity, noise, sweep, bass and silence checks |
 | Playback diagnostics | Local render timing and silence events, listener marks and summary export. Device listening tests remain open |
 | Local music | Stream up to 100 tracks during burn-in. The separate listening player has its own queue and gain |
-| Command line | Run a standalone session without a window or control the session already running in the app |
+| Command line (WIP) | Optional interactive prompt and standalone playback. Normal launches open the app. CLI commands have no official support yet. |
 | After release | More burn-in signals, gapless listening, media keys and unattended updates |
 | Excluded from 1.1 | Online streaming services and accounts, multiband EQ, DSD, bit-perfect modes, burn-in effect scoring, automatic gain increases, persistent helper, LTS |
 
@@ -57,7 +57,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
-| Command line | Standalone run and local controls implemented. Device checks pending | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches and preserve active sessions, gain limits and history |
+| Command line (WIP) | A GUI window can attach to a standalone run. Device checks pending | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before removing WIP |
 | Update channel | Launch check, deferral, manual download and user-approved installation with a signed feed | Verify upgrades on supported systems. Widget builds use the manual path |
 
 Automated signal tests do not establish listening quality on physical outputs.

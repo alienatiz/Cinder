@@ -32,7 +32,7 @@
           },
           {
             "type": "메뉴 막대와 위젯",
-            "text": "메뉴 막대와 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 보여줍니다. 터미널에서 창 없이 번인을 실행하거나 앱을 제어할 수 있습니다."
+            "text": "메뉴 막대와 컴팩트 플레이어(⌘5)에서 재생을 제어하세요. 지원 빌드의 위젯은 이어폰별 누적 시간을 보여줍니다. 터미널 제어(WIP)는 개발 중이며 아직 공식 지원하지 않습니다."
           },
           {
             "type": "디자인과 조작",
@@ -74,7 +74,7 @@
           },
           {
             "type": "Menu bar and widgets",
-            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Run burn-in without a window or control a session from Terminal."
+            "text": "Control playback from the menu bar or Compact Player (⌘5). Widget builds show earphone totals. Terminal controls (WIP) have no official support yet."
           },
           {
             "type": "Design and controls",
@@ -116,7 +116,7 @@
           },
           {
             "type": "メニューバーとウィジェット",
-            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版ではウィジェットにイヤホン別の累計時間を表示します。ターミナルから単独実行やアプリの操作もできます。"
+            "text": "メニューバーやコンパクトプレーヤー（⌘5）で再生を操作できます。対応版ではウィジェットにイヤホン別の累計時間を表示します。ターミナル操作（WIP）は開発中で正式サポートの対象外です。"
           },
           {
             "type": "デザインと操作",

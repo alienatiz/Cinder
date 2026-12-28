@@ -2,6 +2,8 @@ import CinderCore
 import Foundation
 
 enum TerminalPrompt {
+    static let notice = "[WIP] The Cinder CLI is in development and is not officially supported yet."
+
     // Split quoted device names without expanding variables or invoking a shell.
     static func arguments(_ line: String) throws -> [String] {
         var words: [String] = []
@@ -30,7 +32,7 @@ enum TerminalPrompt {
     @MainActor static func run(read: () -> String? = { readLine() },
                                write: (String) -> Void = { print($0, terminator: "") },
                                execute: ([String]) throws -> Void) {
-        write("Cinder \(Identity.displayVersion)\n")
+        write("Cinder \(Identity.displayVersion)\n\(notice)\n")
         write("Type help for commands, status for playback or exit to leave the prompt.\n")
         while true {
             write("cinder> ")
