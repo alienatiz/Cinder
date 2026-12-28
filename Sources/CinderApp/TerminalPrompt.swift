@@ -46,6 +46,8 @@ enum TerminalPrompt {
                 case ["cli"]: write("Already in the Cinder prompt. Type help for commands.\n")
                 default: try execute(args)
                 }
+            } catch is CancellationError {
+                write("Cancelled.\n")
             } catch {
                 write(error.localizedDescription + "\n")
             }

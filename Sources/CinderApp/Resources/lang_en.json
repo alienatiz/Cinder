@@ -643,5 +643,6 @@
   "Terminal registration help": "Register cinder for this account. Use cinder to open the app or cinder cli for the prompt. Shell settings stay unchanged.",
   "Terminal path help": "Registered. If Terminal can’t find cinder, run this line or add it to ~/.zshrc for new zsh windows.",
   "Terminal command conflict": "A different file already uses this name. Cinder will leave it in place.",
-  "Terminal registration failed": "Couldn’t access the command. Check the app location and folder permissions."
+  "Terminal registration failed": "Couldn’t access the command. Check the app location and folder permissions.",
+  "Terminal main example": "Open the main window"
 }

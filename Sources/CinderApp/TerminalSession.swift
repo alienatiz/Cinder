@@ -121,6 +121,7 @@ struct TerminalPlan {
         \(prefix)ui [quick|music|output|settings|theme]
         \(prefix)compact | hide
         \(prefix)devices
+        \(prefix)--quick (choose output, gain, signal, music and duration)
         \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
         \(prefix)status | pause | resume | stop
         \(prefix)start --device NAME
@@ -147,6 +148,8 @@ struct TerminalPlan {
                 }
                 try terminal(args)
             }
+        } catch is CancellationError {
+            print("Cancelled.")
         } catch {
             FileHandle.standardError.write(Data(("Cinder: " + error.localizedDescription + "\n").utf8))
             if gui {
@@ -190,6 +193,10 @@ struct TerminalPlan {
         case ["cli"]: TerminalPrompt.run { try terminal($0, fromPrompt: true) }
         case ["--help"], ["-h"], ["help"]: print(usage(interactive: fromPrompt))
         case ["--version"]: print(Identity.displayVersion)
+        case ["--quick"]:
+            let store = SettingsStore()
+            let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store)
+            try standalone { try quick.configure($0) }
         case ["devices"]:
             for device in try AudioDevices.outputs() {
                 print(device.name, device.connectionLabel, separator: "\t")
@@ -213,19 +220,20 @@ struct TerminalPlan {
             } else {
                 plan = try TerminalPlan(options)
             }
-            // Older GUI builds do not take the shared history lock.
-            guard !hasOtherInstance else {
-                throw CinderError.audio("Cinder is already open. Finish its session before running standalone.")
-            }
-            let owner = try SessionOwner(directory: SettingsStore().directory)
-            try withExtendedLifetime(owner) { try run(plan) }
+            try standalone { try plan.configure($0) }
         }
     }
 
-    static func run(_ plan: TerminalPlan) throws {
+    private static func standalone(configure: (AppModel) throws -> Void) throws {
+        // Older GUI builds do not take the shared history lock.
+        guard !hasOtherInstance else {
+            throw CinderError.audio("Cinder is already open. Finish its session before running standalone.")
+        }
+        let owner = try SessionOwner(directory: SettingsStore().directory)
+        defer { withExtendedLifetime(owner) {} }
         let model = AppModel(terminal: true)
         defer { model.shutdown() }
-        try plan.configure(model)
+        try configure(model)
         try model.listenForTerminalCommands()
         let sources = [SIGINT, SIGTERM, SIGHUP].map { number in
             let previous = signal(number, SIG_IGN)
@@ -243,7 +251,7 @@ struct TerminalPlan {
                 signal(number, previous)
             }
         }
-        print(plan.output, plan.program.label, Cycle.time(model.sessionDurationSeconds),
+        print(model.device?.name ?? "", model.settings.selectedProgram.label, Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()
         try follow(model)

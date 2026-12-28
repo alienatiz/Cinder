@@ -1,0 +1,80 @@
+import XCTest
+import CinderCore
+import CinderStorage
+@testable import CinderApp
+@testable import CinderPlatform
+
+final class TerminalQuickTests: XCTestCase {
+    private let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    private let dac = OutputDevice(id: 0, uid: "test", name: "Test DAC", transport: 0)
+
+    override func tearDownWithError() throws {
+        if FileManager.default.fileExists(atPath: store.directory.path) {
+            try FileManager.default.removeItem(at: store.directory)
+        }
+    }
+
+    private func prompt(_ lines: [String], output: @escaping (String) -> Void = { _ in }) throws -> TerminalQuick {
+        var input = lines.makeIterator()
+        return try TerminalQuick.prompt(TerminalInput(read: { input.next() }, write: output), devices: [dac], store: store)
+    }
+
+    func testDurationBoundariesAndNoImplicitStart() throws {
+        for text in ["0", "1:60", "-2:00", "0:0", "1000:01", "60001", "1.1", "9223372036854775807:00"] {
+            XCTAssertNil(TerminalQuick.duration(text))
+        }
+        XCTAssertEqual(TerminalQuick.duration("1000:00"), 60000)
+        XCTAssertEqual(TerminalQuick.duration("0:01"), 1)
+        for lines in [[], ["q"], ["1", "q"], ["1", "-45", "1", "9:00"], ["1", "-45", "1", "540", ""]] {
+            XCTAssertThrowsError(try prompt(lines)) { XCTAssertTrue($0 is CancellationError) }
+        }
+        let pink = try prompt(["1", "-45", "1", "540", "y"])
+        XCTAssertEqual(pink.program, .pink)
+        XCTAssertNil(pink.music)
+    }
+
+    @MainActor func testQuickSetupRequiresSafeGainAndAtLeastAnHourForFullCycle() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        try model.saveEarphone(id: nil, name: "Test", targetMinutes: 60, captureSetup: false, maximumGainDB: -46)
+        model.historyWriter.flush()
+        model.devices = [dac]
+        var summary = ""
+        let quick = try prompt(["1", "nan", "-29", "-44", "-48", "5", "2", "59", "9:00", "YES"]) { summary += $0 }
+        XCTAssertTrue(summary.contains("09:00:00"))
+        XCTAssertTrue(summary.contains("Balanced"))
+        XCTAssertTrue(summary.contains("Test DAC"))
+        try quick.configure(model)
+        XCTAssertEqual(model.settings.hours, 9)
+        XCTAssertEqual(model.settings.gainDB, -48)
+        XCTAssertEqual(model.settings.selectedMusicPreset, .balanced)
+        XCTAssertEqual(model.settings.selectedMusicSource, .preset)
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertNil(model.sessionRecorder)
+        XCTAssertNil(try store.loadUI())
+        XCTAssertEqual(try store.load(), SessionSettings())
+    }
+
+    @MainActor func testSelectOneLocalSongWithoutChangingSavedLibrary() throws {
+        let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Sources/CinderApp/Resources/preset-balanced.flac").path
+        let library = MusicPlaylist(paths: [path], selected: [])
+        try Documents.write(library, to: store.directory.appendingPathComponent("swift-music-library-v1.json"))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        let quick = try prompt(["1", "-45", "4", "8", "15", "yes"])
+        XCTAssertEqual(quick.music, .track(path))
+        let custom = try prompt(["1", "-45", "4", "9", path, "15", "yes"])
+        XCTAssertEqual(quick, custom)
+        try quick.configure(model)
+        XCTAssertEqual(model.playbackMusic, [path])
+        XCTAssertEqual(try store.savedPlaylist(), library)
+        let bad = try prompt(["1", "-45", "4", "9", "/missing.wav", "15", "yes"])
+        XCTAssertThrowsError(try bad.configure(model))
+        model.state = .paused
+        XCTAssertThrowsError(try quick.configure(model))
+        XCTAssertEqual(model.state, .paused)
+        XCTAssertEqual(model.playbackMusic, [path])
+    }
+}

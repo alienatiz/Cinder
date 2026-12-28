@@ -94,6 +94,16 @@ Controls are local to your Mac login. Other processes running as your user can
 send these commands while Cinder is open. There is no network listener or
 persistent background service.
 
+## Quick setup
+
+Enter `cinder --quick` in your shell or `--quick` at the Cinder prompt.
+Choose an output, app gain and signal. For Music or Full cycle, choose a
+built-in track, a library track or a local file path. Enter the duration in
+minutes or hours and minutes (`540` and `9:00` both mean nine hours).
+Full cycle needs at least 60 minutes. The earphone profile can lower the
+maximum gain. Review the output, gain, signal, track and duration. Only
+`y` or `yes` starts playback. Enter `q` at any step to cancel.
+
 ## Run a session without a window
 
 Wait for any existing session to finish and quit Cinder before starting a

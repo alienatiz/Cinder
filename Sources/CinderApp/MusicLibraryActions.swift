@@ -65,12 +65,19 @@ extension AppModel {
         } catch { self.error = error.localizedDescription }
     }
     func restoreMusicLibrary() {
-        let url = storage.directory.appendingPathComponent("swift-music-library-v1.json")
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
         do {
-            let value = try Documents.read(MusicPlaylist.self, at: url)
-            try value.validate()
+            guard let value = try storage.savedPlaylist() else { return }
             replaceMusic(value.paths, selection: value.selected)
         } catch { self.error = error.localizedDescription }
+    }
+}
+
+extension SettingsStore {
+    func savedPlaylist() throws -> MusicPlaylist? {
+        let url = directory.appendingPathComponent("swift-music-library-v1.json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        let playlist = try Documents.read(MusicPlaylist.self, at: url)
+        try playlist.validate()
+        return playlist
     }
 }

@@ -1,0 +1,126 @@
+import Foundation
+import CinderAudio
+import CinderCore
+import CinderPlatform
+import CinderStorage
+
+struct TerminalQuick: Equatable {
+    enum Music: Equatable {
+        case preset(PresetMusic)
+        case track(String)
+
+        var label: String {
+            switch self {
+            case .preset(let preset): preset.label
+            case .track(let path): path
+            }
+        }
+    }
+
+    let output: OutputDevice
+    let gain: Double
+    let program: PlaybackProgram
+    let music: Music?
+    let minutes: Int
+
+    static func prompt(_ input: TerminalInput, devices: [OutputDevice], store: SettingsStore) throws -> Self {
+        let output = try input.output(devices, savedUID: store.loadUI()?.outputUID)
+        let profile = try SessionHistoryStore(directory: store.directory).load().earphones?.selected
+        let limit = min(GainPolicy.initial, profile?.maximumGainDB ?? GainPolicy.initial)
+        let preferred = min(try store.load().gainDB, limit)
+        if let profile { input.write("Earphones  \(profile.name)\n") }
+        let gain: Double
+        while true {
+            let reply = try input.ask("App gain in dB (-60 to \(limit)) [\(preferred)]")
+            if let value = reply.isEmpty ? preferred : Double(reply), (GainPolicy.minimum...limit).contains(value) {
+                gain = value
+                break
+            }
+            input.write("Enter a gain within the displayed range.\n")
+        }
+        let programs: [PlaybackProgram] = [.pink, .band, .sweep, .music, .fullCycle]
+        let program = try programs[input.choice("Signal", labels: programs.map(\.label))]
+        let music = program.usesMusic ? try chooseMusic(input, store: store) : nil
+        let minutes: Int
+        let minimum = program == .fullCycle ? 60 : PlaybackDuration.minimumMinutes
+        while true {
+            let reply = try input.ask("Duration in minutes or H:MM (\(minimum) to \(PlaybackDuration.maximumMinutes) minutes)")
+            if let value = duration(reply), value >= minimum {
+                minutes = value
+                break
+            }
+            input.write("Check the duration. For nine hours enter 540 or 9:00.\n")
+        }
+        let plan = Self(output: output, gain: gain, program: program, music: music, minutes: minutes)
+        input.write("\n\(output.name)  \(output.connectionLabel)  \(GainPolicy.display(gain))\n")
+        input.write("\(program.label)  \(Cycle.time(Double(minutes * 60)))\n")
+        if let music { input.write(music.label + "\n") }
+        input.write("Remove earphones and lower the Mac and DAC volume before playback.\n")
+        guard ["y", "yes"].contains(try input.ask("Start burn-in? [y/N]").lowercased()) else {
+            throw CancellationError()
+        }
+        return plan
+    }
+
+    static func duration(_ text: String) -> Int? {
+        let parts = text.split(separator: ":", omittingEmptySubsequences: false)
+        guard let first = parts.first, let number = Int(first), number >= 0 else { return nil }
+        let value: Int
+        switch parts.count {
+        case 1: value = number
+        case 2:
+            guard number <= PlaybackDuration.maximumMinutes / 60, parts[1].count == 2,
+                  parts[1].allSatisfy(\.isNumber), let rest = Int(parts[1]), rest < 60 else { return nil }
+            value = number * 60 + rest
+        default: return nil
+        }
+        return (PlaybackDuration.minimumMinutes...PlaybackDuration.maximumMinutes).contains(value) ? value : nil
+    }
+
+    private static func chooseMusic(_ input: TerminalInput, store: SettingsStore) throws -> Music {
+        let presets = PresetMusic.allCases.map(Music.preset)
+        let library = try store.savedPlaylist()?.paths ?? []
+        let choices = presets + library.map(Music.track)
+        let index = try input.choice("Music", labels: choices.map(\.label) + ["Enter a local file path"])
+        if index < choices.count { return choices[index] }
+        let path = try input.ask("Audio file path (without quotes)")
+        guard !path.isEmpty else { throw CancellationError() }
+        return .track(URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL.path)
+    }
+
+    @MainActor func configure(_ model: AppModel) throws {
+        guard !model.isLocked, !model.musicTransport.busy, model.historyWritable, model.error == nil,
+              model.sessionRecorder == nil else { throw CinderError.audio("Cinder is busy or unavailable.") }
+        guard let device = model.devices.first(where: output.matches), device.name == output.name else {
+            throw CinderError.deviceChanged
+        }
+        guard (GainPolicy.minimum...min(GainPolicy.initial, model.maximumAppGain)).contains(gain),
+              program.usesMusic == (music != nil) else { throw CinderError.audio("Check the gain and music selection.") }
+        var settings = model.settings
+        settings.playbackPlan = PlaybackPlan()
+        settings.program = program
+        settings.hours = try PlaybackDuration.hours(fromMinutes: minutes)
+        settings.gainDB = gain
+        try settings.validatePlayback()
+        switch music {
+        case .preset(let preset):
+            settings.musicSource = .preset
+            settings.musicPreset = preset
+        case .track(let path):
+            guard (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+                  let track = MusicInspection.inspect([path]).first, track.issue == nil else {
+                throw CinderError.audio("Cannot play the selected audio file.")
+            }
+            settings.musicSource = .library
+            model.music = [path]
+            model.musicInspection = [track]
+            model.selectedMusic = [path]
+        case nil: break
+        }
+        model.selectedUID = device.uid
+        model.refreshOutputInfo()
+        model.goalSelected = false
+        model.settings = settings
+        if let reason = model.startIssue { throw CinderError.audio(reason) }
+    }
+}

@@ -643,5 +643,6 @@
   "Terminal registration help": "このアカウントにコマンドを登録します。cinder でアプリ、cinder cli でコマンド入力を開きます。シェル設定は変更しません。",
   "Terminal path help": "登録済みです。cinder が見つからない場合は次の行を実行してください。新しい zsh ウインドウでも使うには ~/.zshrc に追加します。",
   "Terminal command conflict": "同じ名前のファイルがあるため登録できません。既存のファイルはそのまま残ります。",
-  "Terminal registration failed": "コマンドにアクセスできません。アプリの場所とフォルダのアクセス権を確認してください。"
+  "Terminal registration failed": "コマンドにアクセスできません。アプリの場所とフォルダのアクセス権を確認してください。",
+  "Terminal main example": "メインウインドウを開く"
 }
