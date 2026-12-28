@@ -51,6 +51,9 @@ final class ThemeSwitchTests: XCTestCase {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
 
+        model.state = .playing
+        defer { model.state = .idle }
+        XCTAssertTrue(model.themes.contains { $0.id == "high-contrast" })
         for language in ["ko", "en", "ja"] {
             model.language = language
             var reference: [CGSize]?
@@ -63,10 +66,14 @@ final class ThemeSwitchTests: XCTestCase {
                         .environment(\.cinderTheme, theme)
                         .environment(\.colorScheme, scheme)).fittingSize
                 }
+                let controls = PlaybackButtons(model: model)
+                let enabled = measure(controls.environment(\.controlActiveState, .key))
+                XCTAssertEqual(measure(controls.environment(\.controlActiveState, .inactive)), enabled, choice)
+                XCTAssertEqual(measure(controls.disabled(true)), enabled, choice)
                 let sizes = [
                     measure(Button(model.t("Gain Presets")) {}),
                     measure(CompactPlayerButton(model: model)),
-                    measure(PlaybackButtons(model: model)),
+                    enabled,
                     measure(MusicButtons(model: model, transport: model.musicTransport, compact: true))
                 ]
                 if let reference {

@@ -37,15 +37,17 @@ struct PlaybackButtonStyle: PrimitiveButtonStyle {
     @Environment(\.cinderTheme) private var theme
     @Environment(\.colorScheme) private var scheme
     @Environment(\.controlActiveState) private var activeState
+    @Environment(\.isEnabled) private var isEnabled
     var prominent = false
 
     private var prominentText: Color {
+        // macOS drops the prominent fill when another window has focus.
         guard activeState != .inactive else { return .primary }
         return theme.map { Color(hex: $0.colors["selection.foreground"]!) } ?? .white
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        if prominent {
+        if prominent && isEnabled {
             Button(configuration)
                 .buttonStyle(.borderedProminent)
                 .tint(Color(hex: theme?.colors["selection.background"] ?? Color.systemButtonBackground(scheme)))
