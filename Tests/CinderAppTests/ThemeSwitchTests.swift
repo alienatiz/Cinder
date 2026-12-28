@@ -6,24 +6,36 @@ import CinderStorage
 @testable import CinderApp
 
 final class ThemeSwitchTests: XCTestCase {
-    @MainActor func testSystemLightUsesBlueWithoutRecoloringCustomThemes() throws {
+    @MainActor func testSystemAccentsAndExportMatchBothAppearancesWithoutRecoloringCustomThemes() throws {
         let app = NSApplication.shared
         let original = app.appearance
         defer { app.appearance = original }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
-        let blue = Color(hex: "#005DBB")
-        XCTAssertEqual(Color.playbackAccent(nil, .light), blue)
-        XCTAssertEqual(Color.controlTint(nil, .light), blue)
-        XCTAssertEqual(Color.meterFill(nil, .light), blue)
-        XCTAssertEqual(Color.playbackAccent(nil, .dark), Color(hex: "#FFAC54"))
-        model.chooseTheme("light")
-        let exported = try XCTUnwrap(model.effectiveTheme)
-        try exported.validate()
-        for key in ["accent", "selection.background", "meter.fill"] {
-            XCTAssertEqual(exported.colors[key], "#005DBB")
+        for scheme in [ColorScheme.light, .dark] {
+            let dark = scheme == .dark
+            let accent = dark ? "#66B2FF" : "#005DBB"
+            let button = dark ? "#0C70D6" : "#005DBB"
+            XCTAssertEqual(Color.playbackAccent(nil, scheme), Color(hex: accent))
+            XCTAssertEqual(Color.meterFill(nil, scheme), Color(hex: accent))
+            XCTAssertEqual(Color.systemButtonBackground(scheme), button)
+            model.chooseTheme(dark ? "dark" : "light")
+            XCTAssertNil(model.customTheme)
+            let exported = try XCTUnwrap(model.effectiveTheme)
+            try exported.validate()
+            XCTAssertEqual(exported.id, dark ? "system-dark" : "system-light")
+            XCTAssertEqual(exported.colors["accent"], accent)
+            XCTAssertEqual(exported.colors["meter.fill"], accent)
+            XCTAssertEqual(exported.colors["selection.background"], button)
+            XCTAssertEqual(exported.colors["selection.foreground"], "#FFFFFF")
         }
+        model.chooseTheme("system")
+        let followsDark = app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        XCTAssertEqual(model.effectiveTheme?.colors["accent"], followsDark ? "#66B2FF" : "#005DBB")
+        model.chooseTheme("cinder-dark")
+        XCTAssertEqual(Color.playbackAccent(model.customTheme, .dark), Color(hex: "#F0B561"))
+        XCTAssertEqual(Color.meterFill(model.customTheme, .dark), Color(hex: "#F0B561"))
         model.chooseTheme("cinder-light")
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .light), Color(hex: "#9A4300"))
         XCTAssertEqual(Color.meterFill(model.customTheme, .light), Color(hex: "#9A4300"))

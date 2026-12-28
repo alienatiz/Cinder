@@ -2,25 +2,21 @@ import SwiftUI
 import CinderCore
 
 extension Color {
-    static let systemLightBlue = "#005DBB"
+    static func systemPlaybackAccent(_ scheme: ColorScheme) -> String {
+        scheme == .dark ? "#66B2FF" : "#005DBB"
+    }
+
+    static func systemButtonBackground(_ scheme: ColorScheme) -> String {
+        // White button labels need a deeper blue than the ring on dark backgrounds.
+        scheme == .dark ? "#0C70D6" : systemPlaybackAccent(scheme)
+    }
 
     static func playbackAccent(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
-        Color(hex: theme?.colors["accent"] ?? (scheme == .light ? systemLightBlue : "#FFAC54"))
+        Color(hex: theme?.colors["accent"] ?? systemPlaybackAccent(scheme))
     }
 
     static func meterFill(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
         theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? playbackAccent(nil, scheme)
-    }
-
-    static func playbackButtonTint(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
-        // The bright dark-mode ring needs a deeper shade under white button text.
-        if theme == nil && scheme == .dark { return Color(hex: "#B74312") }
-        return playbackAccent(theme, scheme)
-    }
-
-    static func controlTint(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
-        if theme == nil && scheme == .dark { return .accentColor }
-        return playbackAccent(theme, scheme)
     }
 
     init(hex: String) {
@@ -39,6 +35,7 @@ extension EnvironmentValues {
 /// Use the system bezel and keyboard behavior unless the user supplied a button palette.
 struct PlaybackButtonStyle: PrimitiveButtonStyle {
     @Environment(\.cinderTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
     var prominent = false
 
     func makeBody(configuration: Configuration) -> some View {
@@ -46,6 +43,7 @@ struct PlaybackButtonStyle: PrimitiveButtonStyle {
             Button(configuration).buttonStyle(CinderButtonStyle(theme: theme, prominent: prominent))
         } else if prominent {
             Button(configuration).buttonStyle(.borderedProminent)
+                .tint(Color(hex: Color.systemButtonBackground(scheme)))
         } else {
             Button(configuration).buttonStyle(.bordered)
         }

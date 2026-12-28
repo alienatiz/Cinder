@@ -103,7 +103,7 @@ struct CompactClock {
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
         .buttonStyle(PlaybackButtonStyle())
-        .tint(Color.controlTint(model.customTheme, scheme))
+        .tint(accent)
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
     }

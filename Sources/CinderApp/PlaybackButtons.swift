@@ -6,9 +6,6 @@ struct PlaybackButtons: View {
     @ObservedObject var model: AppModel
     var editing = false
 
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.cinderTheme) private var theme
-
     private var primary: some View {
         let hint = editing ? model.t("Apply the duration to start.") : model.startIssue
         return Button(action: model.performPrimaryPlaybackAction) {
@@ -30,7 +27,6 @@ struct PlaybackButtons: View {
     var body: some View {
         HStack(spacing: 12) {
             primary.buttonStyle(PlaybackButtonStyle(prominent: true))
-                .tint(Color.playbackButtonTint(theme, scheme))
             stop.buttonStyle(PlaybackButtonStyle())
         }.controlSize(.large).font(.headline)
     }

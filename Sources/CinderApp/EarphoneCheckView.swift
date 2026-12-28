@@ -103,7 +103,7 @@ struct EarphoneCheckView: View {
         let action = model.t("Play for 5 seconds") + " — " + label
         return HStack(spacing: 12) {
             Image(systemName: symbol).frame(width: 22)
-                .foregroundStyle(current ? Color.controlTint(model.customTheme, scheme) : Color.secondary).accessibilityHidden(true)
+                .foregroundStyle(current ? Color.playbackAccent(model.customTheme, scheme) : Color.secondary).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(current ? model.outputCheckLabel : label)
                     .font(.body.weight(current ? .bold : .medium))

@@ -164,14 +164,16 @@ extension AppModel {
     var effectiveTheme: ThemeDocument? {
         if let customTheme { return customTheme }
         let dark = appearance == "dark" || (appearance == "system" && NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
-        if dark { return themes.first { $0.id == "cinder-dark" } }
-        guard var light = themes.first(where: { $0.id == "cinder-light" }) else { return nil }
-        light.id = "system-light"
-        light.name = "System Light"
-        for token in ["accent", "selection.background", "meter.fill"] {
-            light.colors[token] = Color.systemLightBlue
-        }
-        return light
+        let scheme: ColorScheme = dark ? .dark : .light
+        let base = dark ? "cinder-dark" : "cinder-light"
+        guard var theme = themes.first(where: { $0.id == base }) else { return nil }
+        theme.id = dark ? "system-dark" : "system-light"
+        theme.name = dark ? "System Dark" : "System Light"
+        theme.colors["accent"] = Color.systemPlaybackAccent(scheme)
+        theme.colors["meter.fill"] = Color.systemPlaybackAccent(scheme)
+        theme.colors["selection.background"] = Color.systemButtonBackground(scheme)
+        theme.colors["selection.foreground"] = "#FFFFFF"
+        return theme
     }
     func persistTheme() {
         do { try Documents.write(themeState, to: storage.directory.appendingPathComponent("swift-theme-v1.json")) }

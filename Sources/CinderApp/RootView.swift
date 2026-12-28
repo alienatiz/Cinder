@@ -62,7 +62,7 @@ struct RootView: View {
         .padding(.horizontal, 28).padding(.vertical, model.error == nil ? 16 : 10)
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
-        .tint(Color.controlTint(model.customTheme, systemColorScheme))
+        .tint(Color.playbackAccent(model.customTheme, systemColorScheme))
         .buttonStyle(PlaybackButtonStyle())
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? systemColorScheme)
