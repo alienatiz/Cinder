@@ -130,6 +130,12 @@ the output. Selecting a device never starts playback.
 
 Wait until Cinder is idle. These commands also work in the CLI-only edition.
 
+Run `cinder iem` and use **↑/↓** and **Space** to choose **Add profile** or
+an existing profile. Choose **Use profile**, **Edit profile**, **Gain preset**
+or **Delete profile**. Browsing keeps the current selection. Each command
+returns after one action. Press **q** or **Esc** in a menu to cancel.
+With redirected input or output, `cinder iem` prints the list only.
+
 - `cinder iem add` asks for a name, a target in minutes or H:MM and an optional
   maximum app gain from −60 to 0 dB. You can pass the name directly, as in
   `cinder iem add "My IEM"`. Press Return twice to use 40 hours and no profile

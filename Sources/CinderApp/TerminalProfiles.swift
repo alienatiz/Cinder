@@ -7,16 +7,35 @@ extension CinderEntry {
     static func manageIEM(_ args: [String], input: TerminalInput = TerminalInput(),
                           store: SettingsStore = SettingsStore(),
                           outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
-        let action = args.first ?? "list"
-        guard args.count <= 2, ["list", "add", "edit", "delete", "gain"].contains(action),
-              action != "list" || args.count <= 1 else {
+        enum Action: String {
+            case list, add, edit, delete, gain, select
+        }
+        guard var action = Action(rawValue: args.first ?? "list"), args.count <= 2, action != .select,
+              action != .list || args.count <= 1 else {
             throw CinderError.audio("Usage: cinder iem list | add [NAME] | edit [NAME] | delete [NAME] | gain [NAME]")
         }
         func send(_ request: TerminalEarphones) throws -> String {
             try earphoneRequest(request, store: store, outputs: outputs)
         }
         let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
-        if action == "list" {
+        var picked: TerminalEarphones.Choice?
+        if args.isEmpty, input.picker != nil {
+            let labels = profiles.map(\.description) + ["Add profile"]
+            let row = try input.choice("Earphones", labels: labels, selected: profiles.firstIndex(where: \.selected))
+            if row == profiles.count {
+                action = .add
+            } else {
+                let profile = profiles[row]
+                picked = profile
+                let actions: [(String, Action)] = [
+                    ("Use profile", .select), ("Edit profile", .edit),
+                    ("Gain preset", .gain), ("Delete profile", .delete)
+                ]
+                let index = try input.choice(profile.name, labels: actions.map(\.0))
+                action = actions[index].1
+            }
+        }
+        if action == .list {
             if profiles.isEmpty { input.write("No profiles. Use cinder iem add to create one.\n") }
             for profile in profiles {
                 input.write((profile.selected ? "* " : "  ") + profile.description + "\n")
@@ -24,19 +43,23 @@ extension CinderEntry {
             return
         }
         let name = args.dropFirst().first
-        if action == "add" {
+        if action == .add {
             let label = try name ?? input.ask("Earphone name (q to cancel)")
             input.write(try send(.add(input.profileFields(name: label))) + "\n")
             return
         }
-        let profile = try input.earphone(profiles, name: name)
-        if action == "gain" {
+        let profile = try picked ?? input.earphone(profiles, name: name)
+        if action == .select {
+            try selectIEM(profile, input: input, send: send)
+            return
+        }
+        if action == .gain {
             let options = try JSONDecoder().decode(TerminalEarphones.GainOptions.self, from: Data(send(.presets).utf8))
             let change = try input.gainLink(profile, options: options)
             input.write(try send(change) + "\n")
             return
         }
-        if action == "delete" {
+        if action == .delete {
             input.write(profile.description + "\nSession history and gain presets will be kept.\n")
             let answer = try input.ask("Delete this profile, target and total? [y/N]")
             guard ["y", "yes"].contains(answer.lowercased()) else { throw CancellationError() }

@@ -16,7 +16,7 @@ final class TerminalPickerTests: XCTestCase {
     }
 
     // Send keys only after the chooser enters character mode. Never use the user's terminal.
-    @MainActor private func withKeys(_ keys: String, columns: UInt16 = 72,
+    @MainActor private func withKeys(_ keys: String, columns: UInt16 = 72, replies: [String] = ["2"],
                                      run: (TerminalInput) throws -> Void) throws -> String {
         var master: Int32 = -1
         var slave: Int32 = -1
@@ -43,7 +43,8 @@ final class TerminalPickerTests: XCTestCase {
                            withUnsafeBytes(of: original.c_cc) { Array($0) })
         }
         var text = ""
-        let input = TerminalInput(read: { "2" }, write: { output in
+        var lines = replies.makeIterator()
+        let input = TerminalInput(read: { lines.next() }, write: { output in
             if text.isEmpty {
                 let data = Array(keys.utf8)
                 XCTAssertEqual(data.withUnsafeBytes { Darwin.write(master, $0.baseAddress, $0.count) }, data.count)
@@ -81,6 +82,34 @@ final class TerminalPickerTests: XCTestCase {
             try CinderEntry.setDAC([], input: input, store: store) { lists.next()! }
         })
         XCTAssertEqual(try store.loadUI()?.outputUID, first.uid)
+    }
+
+    @MainActor func testEarphoneMenuAddsSelectsEditsLinksAndConfirmsDeletion() throws {
+        let history = SessionHistoryStore(directory: store.directory)
+        let preset = GainPreset(name: "Quiet", gainDB: -50)
+        try GainPresetStore(directory: store.directory).save(GainPresetLibrary().adding(preset))
+        @MainActor @discardableResult func menu(_ keys: String, _ lines: [String] = []) throws -> String {
+            try withKeys(keys, replies: lines) { input in
+                try CinderEntry.manageIEM([], input: input, store: store) { [] }
+            }
+        }
+        XCTAssertTrue(try menu(" ", ["B90", "", ""]).contains("Add profile"))
+        try menu("\u{1B}[B ", ["Other", "90", "-45"])
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
+        let actions = try menu("k j ", ["B90 Blue", "", ""])
+        XCTAssertTrue(actions.contains("Edit profile"))
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
+        try menu("k jj  ")
+        XCTAssertEqual(try history.load().earphones?.profiles.first?.gainPresetID, preset.id)
+        try menu("k  ")
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "B90 Blue")
+        let before = try history.load()
+        XCTAssertThrowsError(try menu(" k ", [""]))
+        XCTAssertThrowsError(try menu(" q"))
+        XCTAssertEqual(try history.load(), before)
+        try menu(" k ", ["yes"])
+        XCTAssertEqual(try history.load().earphones?.profiles.map(\.name), ["Other"])
+        XCTAssertNil(try history.load().earphones?.selectedID)
     }
 
     @MainActor func testLongMenusNumberEntryAndNarrowFallback() throws {

@@ -231,6 +231,11 @@ extension CinderEntry {
         }
         let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
         let profile = try input.earphone(profiles, name: args.first)
+        try selectIEM(profile, input: input, send: send)
+    }
+
+    static func selectIEM(_ profile: TerminalEarphones.Choice, input: TerminalInput,
+                          send: (TerminalEarphones) throws -> String) throws {
         let result = try send(.select(profile.id, profile.name))
         let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(result.utf8))
         input.write("Earphones  \(review.name)  App gain  \(GainPolicy.display(review.current))\n")
