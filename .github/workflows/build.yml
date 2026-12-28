@@ -215,7 +215,7 @@ jobs:
           python3 Tools/Prerelease.py > "$RUNNER_TEMP/test-release-notes.md"
           gh release create "$TEST_TAG" release-assets/* \
             --target "$GITHUB_SHA" --draft --prerelease --latest=false \
-            --title "Cinder $VERSION ($BUILD_VERSION)" \
+            --title "$VERSION ($BUILD_VERSION)" \
             --notes-file "$RUNNER_TEMP/test-release-notes.md"
 
   release:
@@ -239,7 +239,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.source.outputs.version }}
+          BUILD_VERSION: ${{ needs.source.outputs.build }}
         run: |
           gh release create "$RELEASE_TAG" release-assets/* \
-            --verify-tag --draft --title "Cinder $RELEASE_TAG" \
+            --verify-tag --draft --title "$VERSION ($BUILD_VERSION)" \
             --notes-file Docs/RELEASE-DRAFT.md

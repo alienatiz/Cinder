@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PrereleaseTests(unittest.TestCase):
+    def test_release_titles_use_only_the_version_and_bundle_build(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        for name in ('test-release', 'release'):
+            job = workflow.split(f'\n  {name}:\n', 1)[1].split('\n  release:\n', 1)[0]
+            self.assertIn('VERSION: ${{ needs.source.outputs.version }}', job)
+            self.assertIn('BUILD_VERSION: ${{ needs.source.outputs.build }}', job)
+            self.assertEqual(re.findall(r'--title "([^"]*)"', job), ['$VERSION ($BUILD_VERSION)'])
+
     def test_draft_uses_public_version_and_only_available_packages(self):
         version = (ROOT / 'VERSION').read_text().strip()
         identity = (ROOT / 'Build-Identity.sh').read_text()

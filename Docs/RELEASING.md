@@ -54,8 +54,11 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
 ```
 
-The draft title uses the public version followed by `CFBundleVersion` in
-parentheses. Increment `BUILD_VERSION` and `Identity.build` together before
+Use only the public version and `CFBundleVersion` in every GitHub release title,
+for example `1.0.0-dev (5.5.0)`. Put feature names in the body. Keep tag names
+unchanged so existing download and update links continue to work.
+
+Increment `BUILD_VERSION` and `Identity.build` together before
 preparing a new test distribution. Keep one changelog per public version.
 `Tools/Prerelease.py` fills in the download table from the workflow's package
 names and includes the English, Korean and Japanese summaries for that version.
@@ -223,7 +226,7 @@ Before each version build, review feedback and prepare the documents in this ord
    missing translation or mismatched changelog stops the build before packaging.
    Confirm that the draft describes the packages and links to the right commit.
 
-Use the public version in release copy. Include the internal build in the test
+Use the public version in release copy. Include the internal build in the GitHub
 release title, source identity and validation records. Keep one change history
 per public version.
 
