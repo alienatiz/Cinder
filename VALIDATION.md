@@ -1,5 +1,28 @@
 # Cinder validation status
 
+## Output routing and meter layout on Apple Silicon, 2026-12-28
+
+Source 0e4bcc4, 1.1.0-dev (5.6.0). macOS 27.3 arm64, Xcode 27.3
+(27C47), SDK 27.3 and Swift 6.4.4. Swift 5 and Swift 6 language modes
+each passed 273 XCTest cases (132 core and 141 app) without compiler
+warnings. The 25 tooling tests passed.
+
+- Simulated device lists covered changes to the macOS default, loss of a
+  selected device, reconnection with a new ID, cancelled schedules and
+  output checks, and local history. The blocked renderer returned silent
+  buffers on both channels without advancing the playback clock.
+- At a panel width of 554 pt, switching between bar, needle and spectrum
+  displays kept the panel height constant in Quick Play and Output across
+  all three languages and the bundled themes. Before the fix, the Korean
+  system Quick Play panel measured 234, 268 and 253 pt respectively.
+- Offscreen windows at 1180 × 740 pt used simulated playback. System light
+  showed blue progress and spectrum colors, Cinder Light retained orange,
+  and both displayed the same app icon. The output selector was checked
+  with a long device name in English, Korean and Japanese.
+- A read-only device query reported the NICEHCK PureAural at 384 kHz.
+  Live default switching, disconnection and speaker isolation still need
+  physical testing. No device settings were changed for these checks.
+
 ## Terminal sessions on Apple Silicon, 2026-12-28
 
 1.1.0-dev (5.6.0) on macOS 27.3 arm64, Xcode 27.3 (27C47), SDK 27.3 and
