@@ -1,4 +1,5 @@
 import XCTest
+import CoreAudio
 import CinderDSP
 @testable import CinderPlatform
 @testable import CinderAudio
@@ -19,6 +20,36 @@ final class PinnedOutputTests: XCTestCase {
             cinder_block_output(kernel.pointer, 0)
             XCTAssertGreaterThan(cinder_render(kernel.pointer, &left, &right, 1024), 0)
             XCTAssertEqual(cinder_metrics(kernel.pointer).frames, before + 1024)
+        }
+    }
+
+    func testDeviceCallbackStopsOnAReplacedDeviceOrInvalidLayout() throws {
+        for replaceDevice in [true, false] {
+            let kernel = try RenderKernel(checkRate: 384000, gain: -60, check: .left)
+            let output = try XCTUnwrap(cinder_device_create(kernel.pointer, dac.id))
+            defer { cinder_device_destroy(output) }
+            var time = AudioTimeStamp()
+            var samples = [Float](repeating: 1, count: 2051 * 2)
+            func render(_ device: AudioDeviceID, channels: UInt32 = 2) {
+                samples.withUnsafeMutableBytes { data in
+                    let audio = AudioBuffer(mNumberChannels: channels, mDataByteSize: UInt32(data.count), mData: data.baseAddress)
+                    var buffers = AudioBufferList(mNumberBuffers: 1, mBuffers: audio)
+                    var input = AudioBufferList()
+                    withUnsafePointer(to: &time) { stamp in
+                        _ = cinder_device_render(device, stamp, &input, stamp, &buffers, stamp, UnsafeMutableRawPointer(output))
+                    }
+                }
+            }
+            render(dac.id)
+            XCTAssertTrue(stride(from: 0, to: samples.count, by: 2).contains { samples[$0] != 0 })
+            XCTAssertTrue(stride(from: 1, to: samples.count, by: 2).allSatisfy { samples[$0] == 0 })
+            XCTAssertEqual(cinder_metrics(kernel.pointer).frames, 2051)
+            render(replaceDevice ? 2 : dac.id, channels: replaceDevice ? 2 : 1)
+            XCTAssertEqual(cinder_device_valid(output), 0)
+            XCTAssertTrue(samples.allSatisfy { $0 == 0 })
+            render(dac.id)
+            XCTAssertTrue(samples.allSatisfy { $0 == 0 })
+            XCTAssertEqual(cinder_metrics(kernel.pointer).frames, 2051)
         }
     }
 

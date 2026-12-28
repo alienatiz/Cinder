@@ -64,4 +64,14 @@ CinderMetrics cinder_metrics(CinderKernel *kernel);
    the next one. Returns 0 if the first/next window is not ready yet. */
 #define CINDER_SPECTRUM_MAX_FRAMES 32768
 int cinder_spectrum_poll(CinderKernel *kernel, float *left, float *right, uint32_t frames);
+#ifdef __APPLE__
+#include <CoreAudio/CoreAudio.h>
+typedef struct CinderDeviceOutput CinderDeviceOutput;
+CinderDeviceOutput *cinder_device_create(CinderKernel *kernel, AudioDeviceID device);
+void cinder_device_destroy(CinderDeviceOutput *output);
+int cinder_device_valid(const CinderDeviceOutput *output);
+OSStatus cinder_device_render(AudioDeviceID device, const AudioTimeStamp *now,
+                              const AudioBufferList *input, const AudioTimeStamp *inputTime,
+                              AudioBufferList *buffers, const AudioTimeStamp *outputTime, void *context);
+#endif
 #endif
