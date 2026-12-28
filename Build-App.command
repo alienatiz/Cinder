@@ -40,6 +40,7 @@ trap 'rm -rf "$stage"' EXIT
 app="$stage/$APP_NAME.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$CINDER_APP_OUTPUT"
 cp "$bin/Cinder" "$app/Contents/MacOS/$PRODUCT_NAME"
+install -m 755 Tools/Cinder.command "$app/Contents/Resources/Cinder.command"
 # Keep Sparkle's signed helpers and framework symlinks intact.
 sparkle="$scratch/package/artifacts/sparkle/Sparkle"
 framework="$app/Contents/Frameworks/Sparkle.framework"

@@ -13,7 +13,9 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 
 ## Interactive prompt
 
-Launching Cinder normally opens its window. To get a prompt instead, type
+Launching Cinder normally opens its window. In the packaged app, choose
+**Settings → Terminal → Open in Terminal** to control the current session.
+This works without registering a command. To open the same prompt manually, type
 `"$cinder" cli`. At `cinder>`, enter commands without the executable name.
 
 ```text

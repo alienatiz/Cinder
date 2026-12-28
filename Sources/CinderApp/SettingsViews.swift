@@ -11,6 +11,7 @@ struct SettingsView: View {
         case playback = "Playback & Presets"
         case earphones = "Earphone profiles"
         case appearance = "Language & Appearance"
+        case terminal = "Terminal"
         case updates = "Updates"
         case notifications = "Notifications"
         case history = "Session history"
@@ -21,6 +22,7 @@ struct SettingsView: View {
             case .playback: "play.circle"
             case .earphones: "headphones"
             case .appearance: "paintpalette"
+            case .terminal: "terminal"
             case .updates: "arrow.down.circle"
             case .notifications: "bell"
             case .history: "clock.arrow.circlepath"
@@ -54,6 +56,7 @@ struct SettingsView: View {
                         .padding(22).frame(maxWidth: 560, alignment: .leading)
                         .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
                 case .appearance: appearance
+                case .terminal: TerminalSettingsView(model: model)
                 case .updates: UpdateSettingsView(model: model)
                 case .notifications: NotificationSettingsView(model: model)
                 case .history: SessionHistoryView(model: model)

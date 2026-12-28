@@ -628,5 +628,11 @@
   "Cinder output disconnected": "Cinderの出力機器の切断",
   "Cinder output unavailable": "Cinderの出力機器を確認できません",
   "Clear output changes?": "出力履歴をすべて消去しますか？",
-  "The selected output changed or disconnected. Playback stopped.": "選択した機器の出力が変わったか、接続が切れたため再生を停止しました。再開前に出力先を確認してください。"
+  "The selected output changed or disconnected. Playback stopped.": "選択した機器の出力が変わったか、接続が切れたため再生を停止しました。再開前に出力先を確認してください。",
+  "Terminal": "ターミナル",
+  "Terminal prompt help": "ターミナルで現在のセッションを操作できます。help を入力するとコマンド一覧が表示されます。",
+  "Open in Terminal": "ターミナルで開く",
+  "Terminal launch failed": "コマンド入力画面を開けません。パッケージ版の Cinder とターミナルが使用できるか確認してください。",
+  "Terminal status example": "経過時間、ゲイン、出力先を表示",
+  "Terminal exit example": "再生を続けたままコマンド入力を終了"
 }

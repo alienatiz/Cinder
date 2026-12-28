@@ -628,5 +628,11 @@
   "Cinder output disconnected": "Cinder 장치 연결 해제",
   "Cinder output unavailable": "Cinder 장치 확인 불가",
   "Clear output changes?": "출력 변경 기록을 모두 지울까요?",
-  "The selected output changed or disconnected. Playback stopped.": "선택한 장치의 출력이 바뀌었거나 연결이 끊겨 재생을 멈췄습니다. 다시 시작하기 전에 출력 장치를 확인하세요."
+  "The selected output changed or disconnected. Playback stopped.": "선택한 장치의 출력이 바뀌었거나 연결이 끊겨 재생을 멈췄습니다. 다시 시작하기 전에 출력 장치를 확인하세요.",
+  "Terminal": "터미널",
+  "Terminal prompt help": "터미널에서 현재 번인을 제어합니다. help를 입력하면 전체 명령어가 표시됩니다.",
+  "Open in Terminal": "터미널에서 열기",
+  "Terminal launch failed": "명령줄을 열 수 없습니다. 설치한 Cinder 앱과 터미널을 사용할 수 있는지 확인하세요.",
+  "Terminal status example": "경과 시간, 게인과 출력 장치 확인",
+  "Terminal exit example": "재생을 유지하고 명령줄 닫기"
 }

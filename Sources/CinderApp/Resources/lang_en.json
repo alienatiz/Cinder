@@ -628,5 +628,11 @@
   "Cinder output disconnected": "Cinder output disconnected",
   "Cinder output unavailable": "Cinder output unavailable",
   "Clear output changes?": "Clear the output change history?",
-  "The selected output changed or disconnected. Playback stopped.": "Playback stopped because the selected output changed or disconnected. Check the device before restarting."
+  "The selected output changed or disconnected. Playback stopped.": "Playback stopped because the selected output changed or disconnected. Check the device before restarting.",
+  "Terminal": "Terminal",
+  "Terminal prompt help": "Control the current session in Terminal. Type help to see all commands.",
+  "Open in Terminal": "Open in Terminal",
+  "Terminal launch failed": "Couldn’t open the prompt. Check that you’re using the packaged Cinder app and that Terminal is available.",
+  "Terminal status example": "Show elapsed time, gain and output",
+  "Terminal exit example": "Leave the prompt and keep playback running"
 }

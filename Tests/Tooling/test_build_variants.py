@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,19 @@ printf '%s\\n' "$TARGET_ARCH" "$CINDER_APP_OUTPUT" "$CINDER_APP_SCRATCH" "$CINDE
 ''', 'build-variant-test', channel, *arguments],
             cwd=ROOT, capture_output=True, text=True,
         )
+
+    def test_terminal_button_uses_its_own_app_without_path_registration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            contents = Path(directory) / "Kim's Cinder (Dev).app" / "Contents"
+            script = contents / "Resources" / "Cinder.command"
+            binary = contents / "MacOS" / "Cinder"
+            script.parent.mkdir(parents=True)
+            binary.parent.mkdir()
+            binary.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            binary.chmod(0o755)
+            subprocess.run(['install', '-m', '755', ROOT / 'Tools/Cinder.command', script], check=True)
+            result = subprocess.run([script], cwd=directory, capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout, 'cli\n')
 
     def test_default_keeps_official_arm64_output(self):
         result = self.configure()
