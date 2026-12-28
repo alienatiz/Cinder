@@ -122,7 +122,7 @@ private struct GainStepButton: View {
     }
 }
 
-private struct BandBoostControl: View {
+struct BandBoostControl: View {
     @ObservedObject var model: AppModel
     private var boost: BandBoost { model.boost }
 
@@ -145,7 +145,7 @@ private struct BandBoostControl: View {
                 Text(model.t(model.activeEarphone?.maximumGainDB != nil ? "Gain limit tooltip" : (model.canAdjustBoost ? "Choose a band to boost it by 1 to 6 dB." : "Start playback to adjust a band.")))
                     .font(.callout).foregroundStyle(.secondary)
             } else {
-                HStack {
+                HStack(spacing: 10) {
                     Text(boost.band.frequency).monospacedDigit()
                     Slider(value: Binding(
                         get: { Double(max(1, boost.db)) },
@@ -153,9 +153,17 @@ private struct BandBoostControl: View {
                     ), in: Double(BandBoost.levels.lowerBound)...Double(max(2, model.maximumBoost)), step: 1)
                         .accessibilityLabel(model.t("Band boost"))
                         .accessibilityValue("+\(boost.db) dB")
-                        .disabled(!model.canAdjustBoost || model.maximumBoost <= 1)
-                    Text("+\(boost.db) dB").monospacedDigit()
+                    Picker(model.t("Band boost"), selection: Binding(
+                        get: { boost.db },
+                        set: { model.setBoost(BandBoost(boost.band, db: $0)) }
+                    )) {
+                        ForEach(BandBoost.levels.filter { $0 <= model.maximumBoost }, id: \.self) { level in
+                            Text("+\(level) dB").tag(level)
+                        }
+                    }
+                    .labelsHidden().pickerStyle(.menu).controlSize(.large).fixedSize()
                 }
+                .disabled(!model.canAdjustBoost || model.maximumBoost <= 1)
             }
         }
     }

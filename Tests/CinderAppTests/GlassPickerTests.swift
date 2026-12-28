@@ -47,6 +47,34 @@ final class GlassPickerTests: XCTestCase {
         }
     }
 
+    @MainActor func testBoostLevelMenuFitsBothPanelsWithAnEarphoneLimit() throws {
+        _ = NSApplication.shared
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store)
+        defer { model.state = .idle; model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        for limit in [-54.0, -58, -59] {
+            model.state = .idle
+            try model.saveEarphone(id: model.activeEarphone?.id, name: "IEM", targetMinutes: 60,
+                                   captureSetup: false, maximumGainDB: limit)
+            model.state = .paused
+            model.setBoost(BandBoost(.treble, db: 6))
+            XCTAssertEqual(model.boost.db, Int(limit - GainPolicy.minimum))
+            XCTAssertLessThanOrEqual(model.settings.gainDB + Double(model.boost.db), limit)
+            for language in ["ko", "en", "ja"] {
+                model.language = language
+                let control = NSHostingView(rootView: BandBoostControl(model: model))
+                XCTAssertLessThanOrEqual(control.fittingSize.width, 530 - 2 * 18, language)
+                for detailed in [false, true] {
+                    let panel = DigitalOutputView(model: model, detailed: detailed)
+                    let ideal = NSHostingView(rootView: panel).fittingSize
+                    let narrow = NSHostingView(rootView: panel.frame(width: 530)).fittingSize
+                    // The meter explanation in Output may wrap to a second line.
+                    XCTAssertLessThanOrEqual(narrow.height - ideal.height, detailed ? 18 : 0, language)
+                }
+            }
+        }
+    }
+
     @MainActor func testBoostGlassFollowsPlaybackOnBothOutputPanels() throws {
         guard #available(macOS 27, *) else { return }
         _ = NSApplication.shared
