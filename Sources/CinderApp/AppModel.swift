@@ -75,7 +75,11 @@ import CinderStorage
     @Published var menuBarDisplay: MenuBarDisplay = .remaining
     @Published var error: String?
     @Published var message = ""
-    @Published var language = Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "ko" : (Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "ja" : "en") {
+    static var preferredLanguage: String {
+        let language = Locale.preferredLanguages.first ?? "en"
+        return language.hasPrefix("ko") ? "ko" : (language.hasPrefix("ja") ? "ja" : "en")
+    }
+    @Published var language = AppModel.preferredLanguage {
         didSet { widgetPublisher?.changed(self) }
     }
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
@@ -660,12 +664,12 @@ import CinderStorage
             self?.persistUI()
         }
     }
+    func persistUI(outputUID: String) throws {
+        try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle,
+                                         outputUID: outputUID, menuBarDisplay: menuBarDisplay))
+    }
     func persistUI() {
-        do {
-            try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle,
-                                             outputUID: quickSessionDefaults?.outputUID ?? selectedUID,
-                                             menuBarDisplay: menuBarDisplay))
-        }
+        do { try persistUI(outputUID: quickSessionDefaults?.outputUID ?? selectedUID) }
         catch { self.error = error.localizedDescription }
     }
     func active(_ value: Bool) {

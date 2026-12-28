@@ -94,6 +94,18 @@ Controls are local to your Mac login. Other processes running as your user can
 send these commands while Cinder is open. There is no network listener or
 persistent background service.
 
+## Choose Cinder’s output
+
+Run `cinder set-dac "USB DAC"` with the exact name from `cinder devices`.
+Use `cinder set-dac` without a name to choose by number, especially when
+two outputs share a name. Press Return to keep a connected saved output
+or enter `q` to cancel.
+
+The choice applies to Cinder and is saved even when the app is closed.
+It leaves the macOS default output and DAC sample rate unchanged. Wait for
+playback, output checks and scheduled sessions to finish before changing
+the output. Selecting a device never starts playback.
+
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.

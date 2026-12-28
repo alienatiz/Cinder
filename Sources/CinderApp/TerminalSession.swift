@@ -121,6 +121,7 @@ struct TerminalPlan {
         \(prefix)ui [quick|music|output|settings|theme]
         \(prefix)compact | hide
         \(prefix)devices
+        \(prefix)set-dac [NAME] (save the Cinder output while idle)
         \(prefix)quickset (choose output, gain, signal, music and duration)
         \(prefix)run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
         \(prefix)status | pause | resume | stop
@@ -200,6 +201,8 @@ struct TerminalPlan {
             } else {
                 try standalone { try quick.configure($0) }
             }
+        case let args where args.first == "set-dac":
+            try setDAC(Array(args.dropFirst()))
         case ["devices"]:
             for device in try AudioDevices.outputs() {
                 print(device.name, device.connectionLabel, separator: "\t")
@@ -207,6 +210,7 @@ struct TerminalPlan {
         default:
             guard args.first == "run" else {
                 guard args.first != "quick-plan", args.first != "quick-ready" else { throw CinderError.audio("Use quickset to confirm playback.") }
+                guard args.first?.hasPrefix("_") != true else { throw CinderError.audio("Invalid command.") }
                 if case let .window(destination) = try TerminalControl(args) {
                     try openInterface(destination, arguments: args, fromPrompt: fromPrompt)
                     return
@@ -226,6 +230,18 @@ struct TerminalPlan {
             }
             try standalone { try plan.configure($0) }
         }
+    }
+
+    // Only the running session may edit its preferences. Never hold the lock while prompting.
+    static func preferenceRequest(_ args: [String], store: SettingsStore,
+                                  whenClosed: () throws -> String) throws -> String {
+        let port = store.directory.appendingPathComponent("Terminal")
+        if let reply = try TerminalPort.sendIfRunning(args, directory: port) { return reply }
+        guard store.directory != SettingsStore().directory || !hasOtherInstance else {
+            throw CinderError.audio("The running Cinder app cannot accept this command.")
+        }
+        let owner = try SessionOwner(directory: store.directory)
+        return try withExtendedLifetime(owner, whenClosed)
     }
 
     private static func standalone(configure: (AppModel) throws -> Void) throws {
