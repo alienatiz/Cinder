@@ -60,10 +60,16 @@ unchanged so existing download and update links continue to work.
 
 Increment `BUILD_VERSION` and `Identity.build` together before
 preparing a new test distribution. Keep one changelog per public version.
-`Tools/Prerelease.py` fills in the download table from the workflow's package
-names and includes the English, Korean and Japanese summaries for that version.
-Before publishing, check the publication date and review the changes against the
-previous test. Keep the same sections, signing notice and support limits.
+Before requesting a test draft, replace the contents of [PRERELEASE.md](PRERELEASE.md)
+with the changes since the last public test. Match the title to the build and
+set `Previous commit` to the last distributed revision. In English, Korean and
+Japanese, lead with the main change and any action needed to upgrade. Group
+changes by task. Give the exact control or menu path, the old symptom and what
+users should see now. Include a short example when timing or limits change.
+
+`Tools/Prerelease.py` checks the title and translations, then adds package links,
+installation steps, signing and hardware limits, feedback links and a comparison
+with the previous test. Check the date and links before publishing.
 Changes to the draft template do not modify published releases.
 
 The tag uses the base version, branch, bundle build and seven-character commit hash.
@@ -261,8 +267,11 @@ Automated builds currently use ad-hoc signing. Review device results and release
 notes, then prepare Developer ID signed and notarized files before publishing.
 The [release body](RELEASE-DRAFT.md) begins with an introduction to Cinder as an
 audio burn-in app. Check the description against that version's actual features,
-complete distribution instructions, and remove the **Before publishing** section
-only when all release gates have been met.
+explain how to install and upgrade, and list known limitations and feedback links.
+For later releases, lead with the most important changes since the previous stable
+version and group the details by task. Verify device playback, scheduling, upgrades,
+long sessions and the seven built-in tracks against the roadmap before publication.
+Replace the ad hoc packages with reviewed distribution packages.
 
 ## When to add LTS
 

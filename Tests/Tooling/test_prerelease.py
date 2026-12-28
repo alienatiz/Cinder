@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 import os
 import re
 import subprocess
@@ -19,17 +18,14 @@ class PrereleaseTests(unittest.TestCase):
             self.assertEqual(re.findall(r'--title "([^"]*)"', job), ['$VERSION ($BUILD_VERSION)'])
 
     def test_draft_uses_public_version_and_only_available_packages(self):
-        version = (ROOT / 'VERSION').read_text().strip()
-        identity = (ROOT / 'Build-Identity.sh').read_text()
-        internal = re.search(r'^BUILD_VERSION="([^"]+)"', identity, re.M).group(1)
-        history = json.loads((ROOT / 'Sources/CinderApp/Resources/changelog.json').read_text())
-        release = history['releases'][0]
+        notes = (ROOT / 'Docs/PRERELEASE.md').read_text()
+        version, internal = re.match(r'# (\S+) \(([^)]+)\)', notes).groups()
         sha = 'a' * 40
         tag = 'test-' + version.split('-')[0] + '-dev-' + internal + '-' + sha[:7]
         prefix = f'Cinder-staging-{version}-{sha[:7]}'
         for intel in ('', prefix + '-x86_64-experimental'):
             with self.subTest(intel=bool(intel)):
-                env = dict(os.environ, VERSION=version, GITHUB_SHA=sha, GH_REPO='alienatiz/Cinder',
+                env = dict(os.environ, VERSION=version, BUILD_VERSION=internal, GITHUB_SHA=sha, GH_REPO='alienatiz/Cinder',
                            GITHUB_SERVER_URL='https://github.com', GITHUB_RUN_ID='123',
                            TEST_TAG=tag, ARM_ARTIFACT=prefix + '-arm64', INTEL_ARTIFACT=intel)
                 body = subprocess.check_output(
@@ -48,12 +44,23 @@ class PrereleaseTests(unittest.TestCase):
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):
                     for suffix in ['zip', 'dmg']:
                         self.assertIn(f'/releases/download/{tag}/{name}.{suffix})', body)
-                for lang in ('en', 'ko', 'ja'):
-                    entries = release['changes'][lang]
-                    self.assertEqual(len(entries), release['change_count'])
-                    for entry in entries:
-                        self.assertIn(entry['text'], body)
+                for section in notes.split('\n## ')[1:]:
+                    for line in section.splitlines()[1:]:
+                        if line.strip():
+                            self.assertIn(line, body)
+                self.assertNotIn(' · ', body)
+                self.assertLess(body.index(notes.split('## en\n\n')[1].splitlines()[0]), body.index('## Downloads'))
+                previous = re.search(r'^Previous commit (\w+)$', notes, re.M)
+                if previous:
+                    self.assertIn('/compare/' + previous[1] + '...' + sha, body)
                 self.assertIn('/actions/runs/123', body)
                 self.assertIn('/commit/' + sha, body)
                 self.assertEqual(body.count('<details>'), 2)
                 self.assertEqual(body.count('</details>'), 2)
+
+    def test_draft_rejects_notes_from_another_build(self):
+        env = dict(os.environ, VERSION="1.0.0-dev", BUILD_VERSION="0.0.0")
+        result = subprocess.run([sys.executable, "Tools/Prerelease.py"], cwd=ROOT,
+                                env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Review Docs/PRERELEASE.md", result.stderr)

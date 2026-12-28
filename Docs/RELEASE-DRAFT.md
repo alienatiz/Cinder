@@ -31,21 +31,20 @@ Review playback and rest times and how each session ended. Search records, copy
 a summary, or export it to a file. History stays on this Mac, and basic playback
 requires no account or internet connection.
 
-macOS 14 or later · Apple Silicon · English, Korean, and Japanese
+## Installation and updates
 
----
+For Apple Silicon Macs running macOS 14 or later. Choose English, Korean or
+Japanese in Settings. Download the DMG, open it and drag Cinder to Applications.
+If you already use Cinder, let playback finish and quit with ⌘Q before replacing
+the app. Closing the window leaves Cinder running in the menu bar.
 
-## Before publishing
+## Playback and feedback
 
-This file is the body of an automatically prepared GitHub Release draft. No stable
-version has been released yet. Attached arm64 builds that passed automated checks
-use ad-hoc signing and are **not Developer ID signed or notarized distributions**.
+Remove your earphones and lower the volume on your Mac and DAC before you
+start. The meters show digital signal levels. Your listening volume also
+depends on the output device and earphones.
 
-- Complete the device, scheduling, upgrade, and long-duration gates in ROADMAP.md.
-- Verify runtime behavior across the stated macOS support range; deployment metadata alone is not validation.
-- Verify real-device noise continuity and the listening quality of all seven tracks.
-- Replace attached artifacts with verified, Developer ID signed and notarized distributions.
-- Check the introduction against this version's actual features; add confirmed limitations and distribution instructions.
-- Remove this **Before publishing** section and publish only after all release gates are met.
+[Report a problem](https://github.com/alienatiz/Cinder/issues) with the release
+link, macOS version, output device and steps to reproduce it.
 
-Developed jointly by Byeongcheol Kim and OpenAI through ChatGPT/Codex.
+Developed jointly by Byeongcheol Kim and OpenAI.
