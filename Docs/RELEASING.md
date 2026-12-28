@@ -34,7 +34,7 @@ only; pull requests still receive source checks.
    to add Intel packages alongside Apple Silicon packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
-5. Download `Cinder-staging-1.0.0-dev-<commit>-arm64` from the run's **Artifacts**.
+5. Download `Cinder-staging-1.1.0-beta-<commit>-arm64` from the run's **Artifacts**.
    Unzip the artifact container to find the DMG, app ZIP, checksums, and build details.
 
 The branch choice selects its current commit when the run is dispatched; later
@@ -54,14 +54,12 @@ gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev -f test_release=true -f intel_experimental=true
 ```
 
-Use only the public version and `CFBundleVersion` in every GitHub release title,
-for example `1.0.0-dev (5.5.0)`. Put feature names in the body. Keep tag names
-unchanged so existing download and update links continue to work.
+Use the exact public version as the GitHub release title, for example
+`1.1.0-beta`, `1.1.0-beta0` or `1.1.0`. Put feature names in the body.
+Keep historical tags and packages intact.
 
-Increment `BUILD_VERSION` and `Identity.build` together before
-preparing a new test distribution. Keep one changelog per public version.
 Before requesting a test draft, replace the contents of [PRERELEASE.md](PRERELEASE.md)
-with the changes since the last public test. Match the title to the build and
+with the changes since the last public test. Match the title to the version and
 set `Previous commit` to the last distributed revision. In English, Korean and
 Japanese, lead with the main change and any action needed to upgrade. Group
 changes by task. Give the exact control or menu path, the old symptom and what
@@ -72,9 +70,9 @@ installation steps, signing and hardware limits, feedback links and a comparison
 with the previous test. Check the date and links before publishing.
 Changes to the draft template do not modify published releases.
 
-The tag uses the base version, branch, bundle build and seven-character commit hash.
-For example, `test-1.0.0-dev-5.3.0-abcdef0` targets the full commit used for the
-packages. The app retains its public version on the `dev` channel. The footer links to the source commit and test logs.
+Beta tags include the full public version and the seven-character commit hash,
+for example `test-1.1.0-beta0-abcdef0`. Each public version identifies one
+distribution. Use a new version for a different public package.
 
 New runs and reruns of the same commit use the same tag. If its release already
 exists for that full commit and contains all requested asset filenames, the job
@@ -101,7 +99,7 @@ For a local DMG without GitHub Actions, run `bash Build-DMG.command`; see the
 ### Intel Beta and Legacy
 
 Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
-on the development channel. Tests run through Rosetta on Apple Silicon. Physical
+on the beta channel. Tests run through Rosetta on Apple Silicon. Physical
 Intel Mac compatibility remains unverified.
 
 For an Intel Beta draft, select both manual options on `dev`. Selecting only
@@ -140,27 +138,21 @@ a protected backup separately. Only the public key belongs in the repository.
    Check the printed tag, filenames and architecture. Changing a signed file
    requires signing it again. Keep the DMG and its checksum for manual installs.
 
-Increase `CFBundleVersion` for every update, including the first stable build.
+The build scripts derive `CFBundleVersion` from the public version.
 The feed names match the ZIP stems. Each signed feed targets one architecture
 and release. A Sparkle signature does not provide Apple notarization.
 
 ## Channel selection in the app
 
-Choose `dev` or `stable` in Settings → Updates. The choice is saved in
-`swift-updates-v1.json` in the existing settings directory without modifying
-playback or UI settings files. Existing installations without this file default
-to the installed app's channel: `stable` for stable builds and `dev` for development
-and validation builds.
+Choose **Beta** or **Stable** in Settings → Updates. The choice is saved in
+`swift-updates-v1.json`. Existing `dev` preferences map to Beta. Stable
+preferences stay on Stable. Changing channels keeps playback and schedules intact.
 
-At launch Cinder checks public GitHub Releases once. **Later** keeps the offer
-in Settings without downloading the package. Changing channels or selecting
-**Check for Updates** refreshes the result. Development
-uses published `test-X.Y.Z-dev-<build>-<sha>` pre-releases. Stable uses only published
-`vX.Y.Z` releases. Drafts and Actions artifacts are excluded. For development
-releases sharing a public version, the app compares bundle builds numerically
-and excludes its own revision. Older tags without a build use the source commit
-timestamp. A stable release takes precedence over the same
-development version. A channel change never installs or restarts the app.
+Cinder checks GitHub at launch. **Later** defers the download. Beta recognizes
+published `test-X.Y.Z-betaN-<sha>` releases, including the initial unnumbered
+beta. Stable recognizes published `vX.Y.Z` releases only. Drafts and Actions
+artifacts are excluded. Legacy `1.0.0-dev` clients need a manual first beta
+install because their updater only recognizes the old test tags.
 
 **Download DMG** requests the matching release asset only on demand. Cinder checks
 the byte count and GitHub's SHA-256 digest before saving it to Downloads. A missing
@@ -194,8 +186,8 @@ New push/PR checks cancel older checks of the same event kind and branch. A manu
 or tag build already in progress is allowed to finish. Logs are
 retained for 7 days and app artifacts for 14 days; neither build products nor local
 working records belong in the repository. Staging filenames include the version
-and short commit hash to distinguish builds. The development app displays
-`Cinder (Dev)` and the public version from `VERSION`.
+and short commit hash to distinguish builds. The beta app displays
+`Cinder (Beta)` and the public version from `VERSION`.
 
 GitHub's `xcode-27` runner was in **public preview** when checked on 2026-09-24.
 The workflow verifies the actual OS, Xcode, SDK, and Swift and fails on a mismatch.
@@ -232,31 +224,23 @@ Before each version build, review feedback and prepare the documents in this ord
    missing translation or mismatched changelog stops the build before packaging.
    Confirm that the draft describes the packages and links to the right commit.
 
-Use the public version in release copy. Include the internal build in the GitHub
-release title, source identity and validation records. Keep one change history
+Use the public version in release copy, app and CLI. Keep one change history
 per public version.
 
 ## Promoting a version
 
-Keep the published `1.0.0-dev` packages intact. Use `1.1.0-dev` for new
-development. Staging artifacts use the commit hash. If separate validation
-stages become necessary, versions such as `1.1.0-beta.1` or `1.1.0-rc.1` can be
-introduced deliberately. `dev` accepts prerelease versions only; `main` accepts
-stable versions such as `1.1.0` only.
+`dev` is the source branch for betas. Reserve `main` for reviewed stable versions.
+Keep the public `1.0.0-dev` packages intact. Use `1.1.0-beta` for the first beta,
+then `1.1.0-beta0`, `1.1.0-beta1` and `1.1.0-beta2`. Each new series starts
+with an unnumbered beta. Keep the app identifier `local.chu.cinder` and
+settings directory `Swinder` across channel changes.
 
-For release preparation, update these together and run the source checks:
-
-- `VERSION`
-- `Build-Identity.sh`: public, marketing, and build versions; channel; app name
-- `Sources/CinderCore/Models.swift`: Identity version, build, and channel
-- `Sources/CinderApp/Resources/changelog.json`: actual changes for the version
-
-Stable builds use channel `stable` and name `Cinder`. Current development builds
-use channel `dev` and name `Cinder (Dev)`. Future alpha/beta/rc builds use their
-respective channels and `Cinder (Beta)`. Increase the internal build number for
-each new distribution. Preserve `local.chu.cinder` and the existing `Swinder`
-settings location. Channels currently share settings; separate installations and
-isolated settings are not supported.
+Update `VERSION`, the Swift identity in `Sources/CinderCore/Models.swift`,
+`changelog.json` and the draft notes together. The build scripts derive the
+marketing version, channel, app name and numeric bundle version from `VERSION`.
+The app, widget, installer and Sparkle feed share the same numeric order.
+A stable version follows every beta with the same base number. Never assign
+a separate build number.
 
 Promote source that satisfies [ROADMAP.md](../ROADMAP.md) to `main`, then tag the
 release commit with `v` followed by the exact VERSION value. Do not move or

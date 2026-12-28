@@ -1,6 +1,6 @@
 # Cinder roadmap
 
-Source version **1.1.0-dev (5.6.0)** on the `dev` channel for macOS 14.0+.
+Source version **1.1.0-beta** on the `beta` channel for macOS 14.0+.
 
 The first stable release targets **1.1.0** on Apple Silicon. The current public
 test stays on 1.0.0-dev. No stable release date has been set.

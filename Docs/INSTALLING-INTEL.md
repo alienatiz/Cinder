@@ -18,7 +18,8 @@ will keep their settings. The switch does not require a reinstall.
    whose filename ends in **x86_64-experimental.dmg**. Cinder uses this filename
    to find updates for existing Intel installations. Apple Silicon
    users should use the standard **arm64.dmg** package instead.
-2. Open the DMG and drag **Cinder (Dev)** into Applications. Quit any existing copy
+2. If upgrading from `1.0.0-dev`, download the beta manually. Finish playback first.
+   Open the DMG and drag **Cinder (Beta)** into Applications. Quit any existing copy
    before replacing it. Eject the disk image, then open the app from Applications.
 3. This test build is ad-hoc signed, not Developer ID signed or notarized. After
    verifying its source, allow the first launch in **System Settings > Privacy &

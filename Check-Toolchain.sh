@@ -12,8 +12,8 @@ cinder_configure_app_build() {
     case "$CINDER_BUILD_VARIANT" in
         native) ;;
         intel-experimental)
-            if [ "$RELEASE_CHANNEL" != dev ]; then
-                echo "Intel Beta packages require the dev channel." >&2; return 1
+            if [ "$RELEASE_CHANNEL" != beta ]; then
+                echo "Intel Beta packages require the beta channel." >&2; return 1
             fi
             TARGET_ARCH="x86_64"
             CINDER_APP_OUTPUT="$PWD/dist/intel-experimental"
@@ -73,7 +73,6 @@ cinder_check_identity() {
         echo "Public and bundle marketing versions disagree." >&2; return 1
     fi
     grep -Fq "public static let version = \"$PUBLIC_VERSION\"" Sources/CinderCore/Models.swift || return 1
-    grep -Fq "public static let build = \"$BUILD_VERSION\"" Sources/CinderCore/Models.swift || return 1
     grep -Fq "public static let minimumMacOS = \"$MINIMUM_MACOS\"" Sources/CinderCore/Models.swift || return 1
     grep -Fq ".macOS(\"$MINIMUM_MACOS\")" Package.swift || return 1
 }

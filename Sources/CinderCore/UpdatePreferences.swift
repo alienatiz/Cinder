@@ -2,10 +2,19 @@ import Foundation
 
 /// The preferred distribution channel is independent of the installed binary.
 public enum UpdateChannel: String, Codable, CaseIterable, Sendable {
-    case dev, stable
+    case beta, stable
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let value = try container.decode(String.self)
+        guard let channel = Self(rawValue: value == "dev" ? "beta" : value) else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown update channel.")
+        }
+        self = channel
+    }
 
     public static var installedDefault: Self {
-        Identity.releaseChannel == "stable" ? .stable : .dev
+        Identity.releaseChannel == "stable" ? .stable : .beta
     }
 }
 

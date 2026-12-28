@@ -14,7 +14,7 @@ final class SettingsStoreTests: XCTestCase {
         try store.save(SessionSettings())
         try store.saveUI(UIPreferences())
         try store.saveNotificationPreferences(NotificationPreferences(enabled: false))
-        try store.saveUpdatePreferences(UpdatePreferences(channel: .dev))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
 
         let updates: [(filename: String, save: () throws -> Void)] = [
             ("swift-session-v1.json", { try store.save(session) }),

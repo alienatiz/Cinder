@@ -16,7 +16,7 @@ final class UpdatePreferencesTests: XCTestCase {
         let sessionData = try Data(contentsOf: sessionFile), uiData = try Data(contentsOf: uiFile)
         XCTAssertEqual(try store.loadUpdatePreferences().channel, .installedDefault)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("swift-updates-v1.json").path))
-        for channel in [UpdateChannel.stable, .dev] {
+        for channel in [UpdateChannel.stable, .beta] {
             try store.saveUpdatePreferences(UpdatePreferences(channel: channel))
             XCTAssertEqual(try store.loadUpdatePreferences().channel, channel)
             XCTAssertEqual(try Data(contentsOf: sessionFile), sessionData)
@@ -25,6 +25,16 @@ final class UpdatePreferencesTests: XCTestCase {
         try store.saveUpdatePreferences(UpdatePreferences(channel: .stable))
         try store.saveGainDefault(-30); try store.saveUI(ui)
         XCTAssertEqual(try store.loadUpdatePreferences().channel, .stable)
+    }
+
+    func testBetaReplacesSavedDevChannelAndPreservesStable() throws {
+        let decoder = JSONDecoder()
+        for (raw, channel) in [("dev", UpdateChannel.beta), ("beta", .beta), ("stable", .stable)] {
+            let data = Data("{\"channel\":\"\(raw)\"}".utf8)
+            let prefs = try decoder.decode(UpdatePreferences.self, from: data)
+            XCTAssertEqual(prefs.channel, channel)
+            XCTAssertEqual(try JSONEncoder().encode(prefs.channel), Data("\"\(channel.rawValue)\"".utf8))
+        }
     }
 
     func testInvalidChannelFileIsRejectedWithoutOverwritingOtherPreferences() throws {

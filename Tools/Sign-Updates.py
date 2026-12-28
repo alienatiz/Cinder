@@ -4,13 +4,16 @@ import hashlib
 import importlib.util
 from pathlib import Path
 import plistlib
-import re
+import sys
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'Tools'))
+from release_version import read_identity
+
 BIN = ROOT / '.build/golden-gate-app/package/artifacts/sparkle/Sparkle/bin'
 ACCOUNT = 'local.chu.cinder.updates'
 NS = 'http://www.andymatuschak.org/xml-namespaces/sparkle'
@@ -22,15 +25,17 @@ spec.loader.exec_module(policy)
 
 def checked_tag(path, identity, revision):
     version = identity['PUBLIC_VERSION']
-    dev = identity['RELEASE_CHANNEL'] == 'dev'
-    ref = 'refs/heads/dev' if dev else f'refs/tags/v{version}'
-    on_main = not dev and subprocess.run(
+    beta = identity['RELEASE_CHANNEL'] == 'beta'
+    ref = 'refs/heads/dev' if beta else f'refs/tags/v{version}'
+    on_main = not beta and subprocess.run(
         ['git', 'merge-base', '--is-ancestor', revision, 'refs/remotes/origin/main'], cwd=ROOT
     ).returncode == 0
     plan = policy.build_plan(version, ref, 'workflow_dispatch', '', revision, on_main=on_main,
-                             build=identity['BUILD_VERSION'], test_release=dev, intel_experimental=dev)
+                             test_release=beta, intel_experimental=beta)
+    if plan['build'] != identity['BUILD_VERSION']:
+        raise ValueError('Unexpected bundle version')
     arch = 'arm64'
-    if dev and path.name == plan['intel_artifact'] + '.zip':
+    if beta and path.name == plan['intel_artifact'] + '.zip':
         arch = 'x86_64'
     elif path.name != plan['artifact'] + '.zip':
         raise ValueError('Unexpected ZIP name for this revision')
@@ -84,7 +89,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archives', type=Path, nargs='+')
     args = parser.parse_args()
-    settings = dict(re.findall(r'^([A-Z_]+)="([^"]+)"$', (ROOT / 'Build-Identity.sh').read_text(), re.M))
+    settings = read_identity(ROOT)
     public = subprocess.check_output([BIN / 'generate_keys', '--account', ACCOUNT, '-p'], text=True).strip()
     if public != settings['SPARKLE_PUBLIC_KEY']:
         parser.error('This keychain does not hold the Cinder update key')

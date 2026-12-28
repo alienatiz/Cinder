@@ -3,7 +3,7 @@
 **Official CLI support is planned for a future release.** Commands and
 output may change before then.
 
-These commands are in the 1.1.0 development source. The 1.0.0-dev downloads
+These commands are in the 1.1.0 beta source. The 1.0.0-dev downloads
 predate them. The [build guide](BUILDING.md#terminal-only-build) describes two
 local installation options for Apple Silicon.
 
@@ -24,7 +24,7 @@ For the app edition, run these commands from the project directory or
 replace the path with the location of your build.
 
 ```sh
-cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
+cinder="$PWD/dist/Cinder (Beta).app/Contents/MacOS/Cinder"
 "$cinder" --version
 "$cinder" devices
 ```

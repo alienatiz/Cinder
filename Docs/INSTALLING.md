@@ -18,8 +18,10 @@ stable release.
 
 1. Download the DMG for your Mac's processor from the selected build in
    [Cinder Releases](https://github.com/alienatiz/Cinder/releases), or use a local build.
-2. Open the DMG and drag Cinder into Applications. Development builds are named
-   **Cinder (Dev)**. Quit an existing copy before replacing it.
+2. Open the DMG and drag Cinder into Applications. Beta builds are named
+   **Cinder (Beta)**. When upgrading from `1.0.0-dev`, download the beta
+   manually. Finish playback and quit the previous copy before installing.
+   Both versions use the same settings. Keep only one copy running.
 3. Eject the disk image, then open Cinder from Applications.
 
 Current test builds use local ad-hoc signing. They are not signed with an Apple
@@ -37,7 +39,7 @@ integrity. They do not replace Developer ID signing or notarization.
 
 Choose an output, start at a low level, and try a short session before a long run.
 Closing the main window keeps Cinder in the menu bar; choosing Quit ends playback.
-Development builds share existing Cinder preferences. Installing a different
+Beta builds share existing Cinder preferences. Installing a different
 test build does not provide an isolated settings profile.
 
 When [reporting an issue](https://github.com/alienatiz/Cinder/issues), include the

@@ -48,7 +48,7 @@ Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SH
 
 ### 설치와 주의사항
 
-- Mac에 맞는 DMG 또는 ZIP 하나를 선택하세요. 번인이 끝나면 ⌘Q로 종료하고 응용 프로그램 폴더의 Cinder (Dev)를 교체하세요. 기존 설정은 유지됩니다.
+- Mac에 맞는 DMG 또는 ZIP 하나를 선택하세요. 번인이 끝나면 ⌘Q로 종료하고 응용 프로그램 폴더의 Cinder (Beta)를 교체하세요. 기존 설정은 유지됩니다.
 - Apple Developer ID 서명과 공증을 거치지 않아 macOS가 첫 실행을 차단할 수 있습니다. 데스크톱 위젯은 포함되지 않습니다. [설치 안내]({source}/Docs/INSTALLING.md) | [사용 설명서]({source}/Docs/Locales/README.ko.md)
 - 이어폰을 귀에서 빼고 Mac과 DAC의 음량을 낮춘 뒤 재생하세요. {warning["ko"]}
 - 실제 장치에서의 끊김과 장시간 재생은 계속 확인 중입니다.{intel_ko}
@@ -63,7 +63,7 @@ Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SH
 
 ### インストールと注意事項
 
-- Mac に合う DMG または ZIP を1つ選びます。再生が終わったら ⌘Q で終了し、「アプリケーション」の Cinder (Dev) を入れ替えてください。設定は引き継がれます。
+- Mac に合う DMG または ZIP を1つ選びます。再生が終わったら ⌘Q で終了し、「アプリケーション」の Cinder (Beta) を入れ替えてください。設定は引き継がれます。
 - Apple Developer ID による署名と公証を受けていないため、macOS が初回起動をブロックする場合があります。デスクトップウィジェットは含まれません。[インストール手順]({source}/Docs/INSTALLING.md) | [使い方]({source}/Docs/Locales/README.ja.md)
 - イヤホンを耳から外し、Mac と DAC の音量を下げてから再生してください。{warning["ja"]}
 - 実機での音切れと長時間再生は引き続き検証中です。{intel_ja}
@@ -75,7 +75,7 @@ Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SH
 
 ## Installation and testing
 
-- Wait for playback to finish. Quit **Cinder (Dev)** with **⌘Q** before replacing it in Applications. Closing the window leaves the app in the menu bar. Test releases share your existing settings.
+- Wait for playback to finish. Quit **Cinder (Beta)** with **⌘Q** before replacing it in Applications. Closing the window leaves the app in the menu bar. Test releases share your existing settings.
 - These packages use ad hoc signing and lack Apple Developer ID signing and notarization. macOS may block the first launch. Desktop widgets are unavailable.
 - Remove your earphones and lower the volume on your Mac and DAC before playback. {warning["en"]}
 - Long sessions, physical output continuity and compatibility with macOS 14, 15 and 26 still need testing.{intel_en}
@@ -85,11 +85,11 @@ Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SH
 """
 
 
-def read_notes(path, version, build):
+def read_notes(path, version):
     header, *parts = path.read_text(encoding="utf-8").strip().split("\n## ")
     title, _, previous = header.strip().partition("\n\nPrevious commit ")
-    if title != f"# {version} ({build})" or (previous and not re.fullmatch("[0-9a-f]{40}", previous)):
-        raise ValueError("Review Docs/PRERELEASE.md for the selected version, build and previous commit")
+    if title != f"# {version}" or (previous and not re.fullmatch("[0-9a-f]{40}", previous)):
+        raise ValueError("Review Docs/PRERELEASE.md for the selected version and previous commit")
     sections = {}
     for part in parts:
         lang, _, text = part.partition("\n")
@@ -105,7 +105,7 @@ def read_notes(path, version, build):
 if __name__ == "__main__":
     env = os.environ
     version = env["VERSION"]
-    sections, previous = read_notes(Path("Docs/PRERELEASE.md"), version, env["BUILD_VERSION"])
+    sections, previous = read_notes(Path("Docs/PRERELEASE.md"), version)
     print(render(
         version=version, date=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         repo=f"{env['GITHUB_SERVER_URL']}/{env['GH_REPO']}", sha=env["GITHUB_SHA"],

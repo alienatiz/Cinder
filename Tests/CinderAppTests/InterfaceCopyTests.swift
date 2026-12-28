@@ -11,7 +11,7 @@ final class InterfaceCopyTests: XCTestCase {
         for (language, beta) in [("en", "Intel Beta"), ("ko", "Intel 베타"), ("ja", "Intel ベータ版")] {
             model.language = language
             XCTAssertTrue(model.t("Intel beta availability").contains(beta))
-            XCTAssertTrue(model.t("Intel beta availability").contains(model.t("Development")))
+            XCTAssertTrue(model.t("Intel beta availability").contains(model.t("Beta")))
             #if arch(x86_64)
             XCTAssertTrue(model.platformRequirements.contains(beta))
             XCTAssertTrue(model.platformRequirements.contains("26"))
@@ -37,7 +37,7 @@ final class InterfaceCopyTests: XCTestCase {
             XCTAssertTrue(model.planDetail.contains("01:00:00"))
             XCTAssertTrue(model.t("Shortcut list").contains("⌘5"))
             for item in [model.planSummary, model.planDetail, model.playlistSummary,
-                         model.t("Keyboard shortcuts"), model.t("Development"), model.t("Stable")]
+                         model.t("Keyboard shortcuts"), model.t("Beta"), model.t("Stable")]
                 + OutputCheck.allCases.map({ model.t($0.label) }) {
                 XCTAssertFalse(item.contains("\u{00B7}"))
             }

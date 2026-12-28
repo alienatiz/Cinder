@@ -43,8 +43,8 @@ sessions.
 
 </details>
 
-The current version is **1.1.0-dev**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
-This is a development build for the first stable release. See the
+The current version is **1.1.0-beta**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
+This is a beta for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
 Compatibility testing on macOS 14, 15, and 26 is still in progress. See the
 [current limitations and validation status](VALIDATION.md).
@@ -57,7 +57,7 @@ public, the last Intel build will remain available as **Intel Legacy**.
 
 ## Getting started
 
-1. Open your locally built `Cinder (Dev).app`. See **Build locally** below for build instructions.
+1. Open your locally built `Cinder (Beta).app`. See **Build locally** below for build instructions.
 2. In Quick Play, select the output connected to your earphones or headphones.
 3. Choose a signal and a playback plan. A full cycle requires at least 60 minutes; split plans let you set each session's duration and the rest between sessions.
 4. For music during burn-in, open **Music → Advanced** and choose a built-in track or add files from your Mac.
@@ -94,7 +94,7 @@ Built-in signals and music work without an account or internet connection.
 - **Output → Device details** separates the driver’s supported rates from Cinder’s hardware tests and playback on this Mac. The latest completed session or output check per device and rate pair stays local. Clear these records without affecting burn-in totals.
 - **Output** shows the connection, sample rate and channel count alongside the signal and earphone progress. Turn on **Show audio details** in Settings to see the device format in the playback bar and Cinder’s PCM format in Output. Click the device in the playback bar to return to Output.
 - **Schedule:** Set one-time or repeating schedules. Import and export playback and schedule presets as JSON/YAML.
-- **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Development or Stable update channel preference.
+- **Settings:** Choose English, Korean, or Japanese; system, light, dark, or custom themes; bar or needle meters; and a Beta or Stable update channel preference.
 - **Session history (Settings):** Review the latest 500 runs, including time, rests, gain, and completion or interruption results. Search records, copy summaries, or export them.
 
 During playback or a pause, open **Quick Play** or **Output** and choose a band
@@ -151,7 +151,7 @@ profile keeps its signal time beyond that limit, excluding rests, pauses, and
 output checks. Choose **Until goal** in Quick Play to stop at the remaining signal time, even partway through a cycle. Other plans keep their own duration. Records and
 summaries include the chosen profile name but omit music paths and device identifiers.
 
-This is a development build. Real-device playback, built-in music quality,
+This is a beta. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
 [validation status](VALIDATION.md) for confirmed checks and remaining limitations.
 
@@ -203,7 +203,7 @@ for standalone runs, gain limits and device selection.
 
 ## Build locally
 
-Build the development version from the `dev` branch. Building requires an
+Build the beta from the `dev` branch. Building requires an
 Apple Silicon Mac running macOS 27 or later with Xcode 27. This build requirement
 is separate from the app's macOS 14 minimum. Initial setup needs internet access.
 
@@ -213,7 +213,7 @@ bash Check-Xcode.command
 bash Build-App.command
 ```
 
-Open the generated `dist/Cinder (Dev).app`. Development builds are locally signed
+Open the generated `dist/Cinder (Beta).app`. Local beta builds are signed
 and are not Developer ID signed or notarized. See the [build guide](Docs/BUILDING.md)
 for detailed requirements and packaging instructions.
 
@@ -239,14 +239,14 @@ intercept other players' global media keys.
 ## Updates
 
 Cinder checks GitHub once at launch. Choose **Later** to keep working without
-downloading the update. In **Settings → Updates**, choose Development for public test builds or Stable
+downloading the update. In **Settings → Updates**, choose Beta for public test builds or Stable
 for official releases. Stable has no published version yet. For releases with a
 signed update, **Install Now** downloads and verifies the app, replaces it and
 reopens Cinder. Finish playback and cancel pending sessions first.
 
 **Download DMG** saves a disk image after checking its size and SHA-256. For a
 manual update, choose **Show in Finder**, quit Cinder with **⌘Q** and replace
-the app in Applications. Use this method to upgrade from build 5.4.0 or earlier.
+the app in Applications. When upgrading from `1.0.0-dev`, download the first beta manually from [Releases](https://github.com/alienatiz/Cinder/releases) once available.
 
 ## Contributing and credits
 

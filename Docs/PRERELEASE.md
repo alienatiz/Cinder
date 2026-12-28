@@ -1,10 +1,15 @@
-# 1.1.0-dev (5.6.0)
+# 1.1.0-beta
 
 Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## en
 
-**Terminal controls** are available to try in development builds. Official support is planned for a future release. Choose Settings → Terminal → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
+**Terminal controls** are available to try in this beta. Official support is planned for a future release. Choose Settings → Terminal → Open in Terminal. Use `ui` or `compact` to open the running session. Finish playback before installing an update.
+
+### Moving to Beta
+
+- Download this beta manually if you use `1.0.0-dev`. Finish playback and quit the previous copy before installing. Your settings and session history carry over.
+- Run `cinder iem` to add, use, edit or delete profiles and link gain presets. Use ↑/↓ and Space to select a profile or an output in `cinder set-dac`.
 
 ### Separate audio outputs
 
@@ -29,7 +34,12 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ko
 
-**터미널 제어**는 개발 빌드에서 미리 사용할 수 있으며 향후 버전에서 정식 지원할 예정입니다. 설정 → 터미널 → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
+**터미널 제어**는 이번 베타에서 미리 사용할 수 있으며 향후 버전에서 정식 지원할 예정입니다. 설정 → 터미널 → 터미널에서 열기를 선택하세요. `ui` 또는 `compact`로 진행 중인 번인을 화면에서 제어할 수 있습니다. 업데이트 설치는 재생이 끝난 뒤 진행하세요.
+
+### 베타로 전환
+
+- `1.0.0-dev`에서는 이번 베타를 직접 내려받으세요. 재생을 마치고 기존 앱을 종료한 뒤 설치하면 설정과 실행 기록이 유지됩니다.
+- `cinder iem`에서 이어폰 프로필을 추가, 선택, 수정, 삭제하거나 게인 프리셋을 연결할 수 있습니다. 프로필과 `cinder set-dac`의 출력 장치는 방향키와 스페이스바로 선택합니다.
 
 ### 출력 장치 고정
 
@@ -54,7 +64,12 @@ Previous commit c13ab585f46fdc1ad0510a6f254bc76fac411217
 
 ## ja
 
-**ターミナル操作**は開発版で試せます。正式サポートは今後のバージョンで予定しています。設定 → ターミナル → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
+**ターミナル操作**は今回のベータ版で試せます。正式サポートは今後のバージョンで予定しています。設定 → ターミナル → ターミナルで開くを選びます。`ui` または `compact` で実行中のセッションを表示できます。アップデートは再生終了後に行ってください。
+
+### ベータ版への移行
+
+- `1.0.0-dev` をお使いの場合は、このベータ版を手動でダウンロードしてください。再生を終えて以前のアプリを終了してからインストールします。設定と履歴は引き継がれます。
+- `cinder iem` でプロファイルを追加、選択、編集、削除し、ゲインプリセットを関連付けられます。プロファイルや `cinder set-dac` の出力先は矢印キーとスペースキーで選びます。
 
 ### 出力先を固定
 

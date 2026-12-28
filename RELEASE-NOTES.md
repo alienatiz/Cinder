@@ -1,4 +1,4 @@
-# Cinder 1.1.0-dev
+# Cinder 1.1.0-beta
 
 Cinder is an audio burn-in app for earphones and headphones on Mac. Choose an
 output, check the gain and run a session with noise, frequency sweeps or music.
@@ -16,8 +16,9 @@ Official CLI support is planned for a future release.
 - **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If needed, the panel shows how to add its folder to your PATH. Choose Remove Command to undo registration.
 - **Show a running session.** Use `ui` or `compact` to control a foreground run in the app. Closing a window keeps playback going.
 
+- **Manage earphones.** Run `cinder iem` and use ↑/↓ and Space to add, select, edit or delete profiles and link gain presets. Use `cinder set-dac` to choose a connected output without changing the system output.
 - **Set up a run interactively.** Use `cinder quickset` to pick an output, gain, signal, music and duration. Check the summary before you start. An idle app runs the plan once and restores its previous choices.
-- **Run without a window.** List outputs with `devices` and use `run` with the exact output name and duration. The session shares the app’s history and earphone gain limit.
+- **Run without a window.** Use `run --minutes 15` with the saved output or pass `--device NAME` to choose a different one. The session shares the app’s history and earphone gain limit.
 - **Control the current session.** Use `status`, `pause`, `resume` or `stop` from another terminal. Use `start` with the selected output name to run the app’s current plan. See [Terminal commands](Docs/TERMINAL.md).
 
 ## Quick Play and scheduling
@@ -91,13 +92,13 @@ Official CLI support is planned for a future release.
 
 ## Updates
 
-- **Check for releases.** Cinder checks once at launch. Choose **Later** to defer without downloading. Open **Settings → Updates** or click **Check for Updates**. Development checks published test releases. Stable checks public stable releases only. The number in parentheses distinguishes builds of the same version. Changing channels leaves playback and schedules alone.
+- **Check for releases.** Cinder checks once at launch. Choose **Later** to defer without downloading. Open **Settings → Updates** or click **Check for Updates**. Beta checks published test versions. Stable checks public stable releases only. When upgrading from `1.0.0-dev`, install the first beta manually. Changing channels leaves playback and schedules alone.
 - **Download a disk image.** Choose **Download DMG** to get the package for your processor. Cinder checks the size and SHA-256 supplied by GitHub. Failed checks discard the download. Existing files are preserved.
 - **Install when ready.** Finish playback and cancel scheduled sessions. For a signed update, **Install Now** downloads and verifies the app, replaces it and reopens Cinder. For a manual update, choose **Show in Finder**, quit with **⌘Q** and replace Cinder in Applications.
 
 ## Availability and testing
 
-This is a development release for Apple Silicon Macs running macOS 14 or later.
+This is a beta release for Apple Silicon Macs running macOS 14 or later.
 [Intel Beta](Docs/INSTALLING-INTEL.md) targets macOS 14–26 and has only been tested
 through Rosetta. The last Intel build moves to Legacy when macOS 28 ships publicly.
 See the [installation guide](Docs/INSTALLING.md) for signing and first-launch

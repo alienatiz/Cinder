@@ -39,9 +39,9 @@ struct UpdateSettingsView: View {
                     get: { model.updateChannel },
                     set: { model.selectUpdateChannel($0) }
                 )) {
-                    Text(model.t("Development")).tag(UpdateChannel.dev)
-                        .help(model.t("Development versions for trying new features and fixes."))
-                        .accessibilityHint(Text(model.t("Development versions for trying new features and fixes.")))
+                    Text(model.t("Beta")).tag(UpdateChannel.beta)
+                        .help(model.t("Try new features and fixes before the stable release."))
+                        .accessibilityHint(Text(model.t("Try new features and fixes before the stable release.")))
                     Text(model.t("Stable")).tag(UpdateChannel.stable)
                         .help(model.t("Official versions published after release validation."))
                         .accessibilityHint(Text(model.t("Official versions published after release validation.")))

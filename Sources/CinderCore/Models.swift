@@ -1,12 +1,12 @@
 import Foundation
 
 public enum Identity {
-    public static let version = "1.1.0-dev"
-    public static let build = "5.6.0"
-    public static let displayVersion = "\(version) (\(build))"
+    public static let version = "1.1.0-beta"
+    public static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    public static let displayVersion = version
     public static let minimumMacOS = "14.0"
-    public static let releaseChannel = "dev"
-    public static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Cinder (Dev)"
+    public static let releaseChannel = "beta"
+    public static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? (releaseChannel == "stable" ? "Cinder" : "Cinder (Beta)")
     public static let bundleID = Bundle.main.bundleIdentifier ?? "local.chu.cinder"
     public static let settingsDirectory = Bundle.main.object(forInfoDictionaryKey: "CinderSettingsDirectory") as? String ?? "Swinder"
 }

@@ -22,7 +22,7 @@ class ReleaseDocumentTests(unittest.TestCase):
             dest = self.root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, dest)
-        self.identity = dict(PUBLIC_VERSION='9.8.7-beta.2', BUILD_VERSION='99.4.1',
+        self.identity = dict(PUBLIC_VERSION='9.8.7-beta2', BUILD_VERSION='99.4.1',
                              RELEASE_CHANNEL='beta', MINIMUM_MACOS='15.0')
 
     def snapshot(self):
@@ -43,8 +43,8 @@ class ReleaseDocumentTests(unittest.TestCase):
         validator.release_docs(self.root, self.identity, sync=True)
         after = self.snapshot()
         for path, text in after.items():
-            self.assertIn('9.8.7-beta.2', text)
-            self.assertEqual('99.4.1' in text, path == 'ROADMAP.md')
+            self.assertIn('9.8.7-beta2', text)
+            self.assertNotIn('99.4.1', text)
             changed = [a for a, b in zip(before[path].splitlines(), text.splitlines()) if a != b]
             self.assertEqual(len(changed), 1)
         self.assertIn('macOS 15.0+', after['ROADMAP.md'])
@@ -54,7 +54,7 @@ class ReleaseDocumentTests(unittest.TestCase):
             validator.release_docs(self.root, self.identity, sync=True)
         self.identity['BUILD_VERSION'] = '99.4.2'
         validator.release_docs(self.root, self.identity, sync=True)
-        self.assertEqual([k for k, v in self.snapshot().items() if v != after[k]], ['ROADMAP.md'])
+        self.assertEqual(self.snapshot(), after)
 
     def test_each_language_needs_the_same_number_of_complete_items(self):
         items = {'type': 'Music', 'text': 'Long playlists'}

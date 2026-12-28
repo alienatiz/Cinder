@@ -32,7 +32,7 @@ final class UpdateChannelTests: XCTestCase {
         let installer = Installer()
         model.updateInstaller = installer
         model.installUpdate(release)
-        await updates.check(.dev).value
+        await updates.check(.beta).value
         for state in [PlaybackState.playing, .paused, .preparing, .stopping] {
             model.state = state
             model.installUpdate(release)
@@ -56,7 +56,7 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(installer.requests, 1)
         XCTAssertTrue(model.isLocked)
         model.selectUpdateChannel(.stable)
-        XCTAssertEqual(model.updateChannel, .dev)
+        XCTAssertEqual(model.updateChannel, .beta)
         installer.finish?()
         XCTAssertFalse(model.isLocked)
         installer.fail = true
@@ -81,19 +81,19 @@ final class UpdateChannelTests: XCTestCase {
 
     @MainActor func testLaunchOffersOnceAndLaterPreservesManualInstall() async {
         let release = availableUpdate()
-        let updates = UpdateCheck { channel in channel == .dev ? .available(release) : .noRelease }
+        let updates = UpdateCheck { channel in channel == .beta ? .available(release) : .noRelease }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store, updates: updates)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         let installer = Installer()
         model.updateInstaller = installer
-        let task = updates.checkAtLaunch(.dev)
-        XCTAssertNil(updates.checkAtLaunch(.dev))
+        let task = updates.checkAtLaunch(.beta)
+        XCTAssertNil(updates.checkAtLaunch(.beta))
         await task?.value
         XCTAssertTrue(updates.showingLaunchOffer)
         XCTAssertEqual(updates.transfer, .idle)
         updates.showingLaunchOffer = false
-        XCTAssertNil(updates.checkAtLaunch(.dev))
+        XCTAssertNil(updates.checkAtLaunch(.beta))
         XCTAssertEqual(updates.available, release)
         XCTAssertEqual(installer.requests, 0)
         model.installUpdate(release)
@@ -110,31 +110,31 @@ final class UpdateChannelTests: XCTestCase {
     @MainActor func testLaunchQuietWhenCurrentOfflineOrSuperseded() async {
         for status in [ReleaseStatus.current, .incompatible, .noRelease] {
             let updates = UpdateCheck { _ in status }
-            await updates.checkAtLaunch(.dev)?.value
+            await updates.checkAtLaunch(.beta)?.value
             XCTAssertFalse(updates.showingLaunchOffer)
         }
         let offline = UpdateCheck { _ in throw URLError(.notConnectedToInternet) }
-        await offline.checkAtLaunch(.dev)?.value
+        await offline.checkAtLaunch(.beta)?.value
         XCTAssertFalse(offline.showingLaunchOffer)
         let release = availableUpdate()
         let replaced = UpdateCheck { _ in .available(release) }
-        let first = replaced.checkAtLaunch(.dev)
+        let first = replaced.checkAtLaunch(.beta)
         replaced.reset()
         await first?.value
-        await replaced.check(.dev).value
+        await replaced.check(.beta).value
         XCTAssertFalse(replaced.showingLaunchOffer)
     }
 
     @MainActor func testPreviousRequestCannotOverwriteNewChannelOrFailure() async {
-        let updates = UpdateCheck { channel in channel == .dev ? .current : .noRelease }
-        let first = updates.check(.dev)
+        let updates = UpdateCheck { channel in channel == .beta ? .current : .noRelease }
+        let first = updates.check(.beta)
         updates.reset()
         let second = updates.check(.stable)
         await second.value
         await first.value
         XCTAssertEqual(updates.state, .result(.noRelease))
         let failed = UpdateCheck { _ in throw URLError(.notConnectedToInternet) }
-        await failed.check(.dev).value
+        await failed.check(.beta).value
         XCTAssertEqual(failed.state, .failed)
         failed.reset()
         XCTAssertEqual(failed.state, .idle)
@@ -158,8 +158,8 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(restored.state, .idle)
         XCTAssertNil(restored.armed)
         XCTAssertNil(restored.planRun)
-        restored.selectUpdateChannel(.dev)
-        XCTAssertEqual(try store.loadUpdatePreferences().channel, .dev)
+        restored.selectUpdateChannel(.beta)
+        XCTAssertEqual(try store.loadUpdatePreferences().channel, .beta)
     }
 
     @MainActor func testChannelChangeDoesNotAlterPlaybackScheduleOrUnsavedSettings() throws {
@@ -177,7 +177,7 @@ final class UpdateChannelTests: XCTestCase {
         // Exercise control states without starting real audio or a scheduler.
         for state in [PlaybackState.idle, .preparing, .playing, .paused, .completed] {
             model.state = state
-            for channel in [UpdateChannel.stable, .dev] {
+            for channel in [UpdateChannel.stable, .beta] {
                 model.selectUpdateChannel(channel)
                 XCTAssertEqual(model.updateChannel, channel)
                 XCTAssertEqual(model.state, state)
@@ -201,7 +201,7 @@ final class UpdateChannelTests: XCTestCase {
         try FileManager.default.removeItem(at: file)
         // An existing directory blocks an atomic file replacement on every host.
         try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
-        model.selectUpdateChannel(.dev)
+        model.selectUpdateChannel(.beta)
         XCTAssertEqual(model.updateChannel, .stable)
         XCTAssertEqual(model.error, "Update channel could not be saved. Your previous choice is unchanged.")
         XCTAssertEqual(model.state, .idle)

@@ -6,6 +6,8 @@ from pathlib import Path
 import argparse, hashlib, json, plistlib, re, string, sys
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'Tools'))
+from release_version import read_identity
 
 def validate_summaries(current):
     for lang in ('en', 'ko', 'ja'):
@@ -17,7 +19,7 @@ def validate_summaries(current):
 
 def release_docs(source, identity, *, sync=False):
     version = identity['PUBLIC_VERSION']
-    label = (f"Source version **{version} ({identity['BUILD_VERSION']})** "
+    label = (f"Source version **{version}** "
              f"on the `{identity['RELEASE_CHANNEL']}` channel for macOS {identity['MINIMUM_MACOS']}+.")
     fields = {
         'ROADMAP.md': (r'^Source version \*\*[^\n]+\*\* on the `[a-z]+` channel for macOS [\d.]+\+\.$', label),
@@ -49,20 +51,11 @@ def release_docs(source, identity, *, sync=False):
 
 
 def validate(source=ROOT, *, sync_docs=False):
-    identity_file=(source/'Build-Identity.sh').read_text(encoding='utf-8')
-    identity=dict(re.findall(r'^([A-Z_]+)="([^"]+)"$',identity_file,re.M))
-    version=(source/'VERSION').read_text(encoding='utf-8').strip()
-    match=re.fullmatch(r'((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))(?:-(dev(?:\.(?:0|[1-9]\d*))?|(?:alpha|beta|rc)\.(?:0|[1-9]\d*)))?',version)
-    if not match:raise ValueError('Use a stable version, -dev, or a numbered dev/alpha/beta/rc version')
-    channel=match.group(2).split('.')[0] if match.group(2) else 'stable'
-    if identity['RELEASE_CHANNEL']!=channel:raise ValueError('Version and release channel disagree')
-    expected_name='Cinder' if channel=='stable' else 'Cinder (Dev)' if channel=='dev' else 'Cinder (Beta)'
-    if identity['APP_NAME']!=expected_name:raise ValueError('App name and release channel disagree')
-    if version!=identity['PUBLIC_VERSION']:raise ValueError('VERSION and shell identity disagree')
-    if not (version==identity['MARKETING_VERSION'] or version.startswith(identity['MARKETING_VERSION']+'-')):
-        raise ValueError('Public and bundle marketing versions disagree')
+    identity=read_identity(source)
+    version=identity['PUBLIC_VERSION']
+    channel=identity['RELEASE_CHANNEL']
     core=(source/'Sources/CinderCore/Models.swift').read_text(encoding='utf-8')
-    for key,value in [('version',version),('build',identity['BUILD_VERSION']),('minimumMacOS',identity['MINIMUM_MACOS']),('releaseChannel',channel)]:
+    for key,value in [('version',version),('minimumMacOS',identity['MINIMUM_MACOS']),('releaseChannel',channel)]:
         if f'public static let {key} = "{value}"' not in core:raise ValueError(f'Swift identity mismatch: {key}')
     package=(source/'Package.swift').read_text(encoding='utf-8')
     if f'.macOS("{identity["MINIMUM_MACOS"]}")' not in package:raise ValueError('Deployment target mismatch')

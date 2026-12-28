@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class BuildVariantTests(unittest.TestCase):
-    def configure(self, *arguments, channel='dev'):
+    def configure(self, *arguments, channel='beta'):
         return subprocess.run(
             ['bash', '-c', '''
 set -euo pipefail
@@ -23,7 +23,7 @@ printf '%s\\n' "$TARGET_ARCH" "$CINDER_APP_OUTPUT" "$CINDER_APP_SCRATCH" "$CINDE
 
     def test_terminal_button_uses_its_own_app_without_path_registration(self):
         with tempfile.TemporaryDirectory() as directory:
-            contents = Path(directory) / "Kim's Cinder (Dev).app" / "Contents"
+            contents = Path(directory) / "Kim's Cinder (Beta).app" / "Contents"
             script = contents / "Resources" / "Cinder.command"
             binary = contents / "MacOS" / "Cinder"
             script.parent.mkdir(parents=True)
@@ -56,12 +56,12 @@ printf '%s\\n' "$TARGET_ARCH" "$CINDER_APP_OUTPUT" "$CINDER_APP_SCRATCH" "$CINDE
         self.assertEqual(guide, 'Docs/INSTALLING-INTEL.md')
         self.assertTrue((ROOT / guide).is_file())
 
-    def test_intel_is_limited_to_development_channel(self):
-        for channel in ['stable', 'alpha', 'beta', 'rc']:
+    def test_intel_is_limited_to_beta_channel(self):
+        for channel in ['stable', 'alpha', 'dev', 'rc']:
             with self.subTest(channel=channel):
                 result = self.configure('intel-experimental', channel=channel)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('require the dev channel', result.stderr)
+                self.assertIn('require the beta channel', result.stderr)
                 self.assertEqual(result.stdout, '')
         self.assertEqual(self.configure(channel='stable').returncode, 0)
 

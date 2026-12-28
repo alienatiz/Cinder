@@ -37,7 +37,6 @@ jobs:
       intel_artifact: ${{ steps.policy.outputs.intel_artifact }}
       channel: ${{ steps.policy.outputs.channel }}
       version: ${{ steps.policy.outputs.version }}
-      build: ${{ steps.policy.outputs.build }}
       test_tag: ${{ steps.policy.outputs.test_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,8 +92,8 @@ jobs:
           fi
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
-          printf 'Channel: %s\nVersion: %s (%s)\nCommit: %s\nSigning: local ad-hoc; not notarized\n' \
-            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$BUILD_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
+          printf 'Channel: %s\nVersion: %s\nCommit: %s\nSigning: local ad-hoc; not notarized\n' \
+            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
       - name: Upload app and DMG
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -125,8 +124,8 @@ jobs:
           rm "$DMG_NAME.sha256"
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
-          printf 'Channel: %s\nVersion: %s (%s)\nCommit: %s\nArchitecture: x86_64 (Intel Beta)\nTarget macOS: 14 through 26 only\nValidation: Rosetta on Apple Silicon only\nSigning: local ad-hoc; not notarized\n' \
-            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$BUILD_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
+          printf 'Channel: %s\nVersion: %s\nCommit: %s\nArchitecture: x86_64 (Intel Beta)\nTarget macOS: 14 through 26 only\nValidation: Rosetta on Apple Silicon only\nSigning: local ad-hoc; not notarized\n' \
+            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
       - name: Upload Intel Beta app and DMG
         if: needs.source.outputs.intel_artifact != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -184,7 +183,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TEST_TAG: ${{ needs.source.outputs.test_tag }}
           VERSION: ${{ needs.source.outputs.version }}
-          BUILD_VERSION: ${{ needs.source.outputs.build }}
           ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
           INTEL_ARTIFACT: ${{ needs.source.outputs.intel_artifact }}
         run: |
@@ -215,7 +213,7 @@ jobs:
           python3 Tools/Prerelease.py > "$RUNNER_TEMP/test-release-notes.md"
           gh release create "$TEST_TAG" release-assets/* \
             --target "$GITHUB_SHA" --draft --prerelease --latest=false \
-            --title "$VERSION ($BUILD_VERSION)" \
+            --title "$VERSION" \
             --notes-file "$RUNNER_TEMP/test-release-notes.md"
 
   release:
@@ -240,8 +238,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.source.outputs.version }}
-          BUILD_VERSION: ${{ needs.source.outputs.build }}
         run: |
           gh release create "$RELEASE_TAG" release-assets/* \
-            --verify-tag --draft --title "$VERSION ($BUILD_VERSION)" \
+            --verify-tag --draft --title "$VERSION" \
             --notes-file Docs/RELEASE-DRAFT.md

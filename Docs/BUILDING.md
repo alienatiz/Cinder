@@ -45,7 +45,7 @@ and Sparkle dependencies. Build-App embeds Sparkle and its license in the app.
 Use `bash Setup-Mac.command --check-only` to inspect the environment
 without downloading dependencies. Check-Xcode builds and runs XCTest in the
 default language mode. Build-App runs tests and produces a release-configuration
-app at `dist/Cinder (Dev).app`; this configuration does not make it a stable release.
+app at `dist/Cinder (Beta).app`; this configuration does not make it a stable release.
 
 Scripts respect the selected Xcode installation. Set `DEVELOPER_DIR` for a command
 to use another installation; the global Xcode selection is not changed.
@@ -97,7 +97,7 @@ beside the executable. The CLI package adds its directory through a dedicated
 ## Intel Beta package
 
 Cinder 1.1.0's official release target remains macOS 14 or later on Apple Silicon.
-Run this command on the development channel to build the Intel Beta disk image.
+Run this command on the beta channel to build the Intel Beta disk image.
 
 ```bash
 bash Build-DMG.command intel-experimental
@@ -109,7 +109,7 @@ be available on the build host. Physical Intel Macs do not need Rosetta to use i
 The Intel path builds the XCTest bundles and invokes the universal XCTest runner
 with `arch -x86_64`; Xcode 27's SwiftPM test helper is arm64-only. The current test
 suite uses XCTest, not Swift Testing.
-The command rejects non-dev channels; it does not create a stable Intel release.
+The Intel package is available only for beta versions.
 Use `bash Build-App.command intel-experimental` to build only the app.
 
 Outputs are kept in `dist/intel-experimental/`, including

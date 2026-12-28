@@ -115,7 +115,7 @@ if [ -e "$CINDER_APP_OUTPUT/$APP_NAME.app" ]; then
 fi
 mv "$app" "$CINDER_APP_OUTPUT/$APP_NAME.app"
 echo "Built: $CINDER_APP_OUTPUT/$APP_NAME.app"
-echo "Development build: $PUBLIC_VERSION. macOS $MINIMUM_MACOS+, $TARGET_ARCH."
+echo "Cinder $PUBLIC_VERSION. macOS $MINIMUM_MACOS+, $TARGET_ARCH."
 if [ "$CINDER_BUILD_VARIANT" = intel-experimental ]; then
     echo "Intel Beta for macOS 14–26. Tested through Rosetta only."
 fi

@@ -41,7 +41,7 @@ case "${1-app}" in
             echo "Standalone CLI still requires Sparkle." >&2
             exit 1
         fi
-        test "$("$cli/cinder" --version)" = "$PUBLIC_VERSION ($BUILD_VERSION)"
+        test "$("$cli/cinder" --version)" = "$PUBLIC_VERSION"
         "$cli/cinder" --help | grep -F 'Window controls require the app package.'
         # Never relocate the CLI resources into an existing Cinder app.
         pkgbuild --analyze --root "$root" "$stage/components.plist"

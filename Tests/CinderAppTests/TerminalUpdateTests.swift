@@ -94,7 +94,7 @@ final class TerminalUpdateTests: XCTestCase {
         XCTAssertEqual(installer.requests, [release])
         XCTAssertTrue(model.installingUpdate)
         installer.finish?()
-        let selection = TerminalUpdate.Selection(release, channel: .dev)
+        let selection = TerminalUpdate.Selection(release, channel: .beta)
         XCTAssertThrowsError(try model.controlBurnIn(.update(.install, selection)))
     }
 
@@ -120,7 +120,7 @@ final class TerminalUpdateTests: XCTestCase {
         defer { model.shutdown() }
         let installer = Installer()
         model.updateInstaller = installer
-        let selection = TerminalUpdate.Selection(release, channel: .dev)
+        let selection = TerminalUpdate.Selection(release, channel: .beta)
         let ready = try TerminalControl(selection.request(.ready))
         let prepare = try TerminalControl(selection.request(.prepare))
         let install = try TerminalControl(selection.request(.install))
@@ -141,11 +141,11 @@ final class TerminalUpdateTests: XCTestCase {
         model.armed = nil
         XCTAssertThrowsError(try model.controlBurnIn(install))
         _ = try model.controlBurnIn(prepare)
-        await updates.check(.dev).value
+        await updates.check(.beta).value
         XCTAssertThrowsError(try model.controlBurnIn(install))
         var changed = release
         changed.archiveSize = 51
-        let different = TerminalUpdate.Selection(changed, channel: .dev)
+        let different = TerminalUpdate.Selection(changed, channel: .beta)
         _ = try model.controlBurnIn(.update(.prepare, different))
         while updates.state == .checking { await Task.yield() }
         XCTAssertThrowsError(try model.controlBurnIn(.update(.install, different)))

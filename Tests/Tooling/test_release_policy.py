@@ -1,5 +1,6 @@
 from pathlib import Path
 import importlib.util
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -11,17 +12,25 @@ SHA = 'a' * 40
 
 
 class ReleasePolicyTests(unittest.TestCase):
-    def plan(self, version='1.0.0-dev', ref='refs/heads/dev', event='push', base='', on_main=False, build='5.3.0', **options):
-        return policy.build_plan(version, ref, event, base, SHA, on_main, build=build, **options)
+    def plan(self, version='1.1.0-beta', ref='refs/heads/dev', event='push', base='', on_main=False, **options):
+        return policy.build_plan(version, ref, event, base, SHA, on_main, **options)
+
+    def test_shell_and_release_identity_match(self):
+        version = (ROOT / 'VERSION').read_text().strip()
+        channel, build = policy.parse_version(version)
+        shell = subprocess.check_output(
+            ['bash', '-ec', 'source ./Build-Identity.sh && echo "$PUBLIC_VERSION $RELEASE_CHANNEL $BUILD_VERSION"'],
+            cwd=ROOT, text=True)
+        self.assertEqual(shell.strip(), f'{version} {channel} {build}')
 
     def test_development_builds_are_not_releases(self):
         result = self.plan()
-        self.assertEqual(result['channel'], 'dev')
-        self.assertEqual(result['artifact'], 'Cinder-dev-1.0.0-dev-aaaaaaa-arm64')
+        self.assertEqual(result['channel'], 'beta')
+        self.assertEqual(result['artifact'], 'Cinder-beta-1.1.0-beta-aaaaaaa-arm64')
         self.assertEqual(self.plan(event='workflow_dispatch')['channel'], 'staging')
-        for version in ['1.0.0-dev', '1.0.0-dev.1', '1.0.0-alpha.1', '1.0.0-beta.1', '1.0.0-rc.1']:
+        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta2']:
             with self.subTest(version=version):
-                self.assertEqual(self.plan(version=version)['channel'], 'dev')
+                self.assertEqual(self.plan(version=version)['channel'], 'beta')
         with self.assertRaises(ValueError):
             self.plan(version='1.0.0')
 
@@ -35,29 +44,25 @@ class ReleasePolicyTests(unittest.TestCase):
         options = dict(event='workflow_dispatch', test_release=True)
         result = self.plan(**options)
         self.assertEqual(result['channel'], 'staging')
-        self.assertEqual(result['version'], '1.0.0-dev')
-        self.assertEqual(result['test_tag'], 'test-1.0.0-dev-5.3.0-aaaaaaa')
+        self.assertEqual(result['version'], '1.1.0-beta')
+        self.assertEqual(result['test_tag'], 'test-1.1.0-beta-aaaaaaa')
         self.assertEqual(result['test_tag'], self.plan(**options)['test_tag'])
-        other_commit = policy.build_plan('1.0.0-dev', 'refs/heads/dev', 'workflow_dispatch', '', 'b' * 40,
-                                         build='5.3.0', test_release=True)
+        other_commit = policy.build_plan('1.1.0-beta', 'refs/heads/dev', 'workflow_dispatch', '', 'b' * 40,
+                                         test_release=True)
         self.assertNotEqual(result['test_tag'], other_commit['test_tag'])
 
-    def test_build_identity_is_validated_and_carried_into_the_tag(self):
-        for malformed in ['0.1.2', '5.03.0', '5.3', '5.3.0-x', '5.3.100']:
-            with self.assertRaises(ValueError):
-                self.plan(build=malformed)
-        result = self.plan(build='5.10.0', event='workflow_dispatch', test_release=True)
-        self.assertEqual(result['build'], '5.10.0')
-        self.assertEqual(result['test_tag'], 'test-1.0.0-dev-5.10.0-aaaaaaa')
+    def test_beta_order_and_stable_promotion(self):
+        versions = ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2', '1.1.0-beta10',
+                    '1.1.0', '1.1.1-beta', '1.2.0-beta']
+        self.assertEqual([policy.parse_version(v)[1] for v in versions],
+                         ['101.0.0', '101.0.1', '101.0.2', '101.0.3', '101.0.11', '101.0.99', '101.1.0', '102.0.0'])
 
-    def test_test_tag_uses_base_version_without_duplicating_prerelease_suffix(self):
-        for version in ['1.0.0-dev', '1.0.0-dev.1', '1.0.0-alpha.1', '1.0.0-beta.1', '1.0.0-rc.1']:
+    def test_test_tag_uses_exact_public_version(self):
+        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.1-beta', '1.2.0-beta']:
             with self.subTest(version=version):
                 result = self.plan(version=version, event='workflow_dispatch', test_release=True)
-                self.assertEqual(result['test_tag'], 'test-1.0.0-dev-5.3.0-aaaaaaa')
+                self.assertEqual(result['test_tag'], f'test-{version}-aaaaaaa')
                 self.assertEqual(result['version'], version)
-        self.assertEqual(self.plan(version='1.2.3-dev', event='workflow_dispatch',
-                                   test_release=True)['test_tag'], 'test-1.2.3-dev-5.3.0-aaaaaaa')
 
     def test_test_release_rejects_automatic_runs_and_other_refs(self):
         for options in [
@@ -77,7 +82,7 @@ class ReleasePolicyTests(unittest.TestCase):
             with self.subTest(run_id=run_id, attempt=attempt):
                 with patch.dict(policy.os.environ, GITHUB_RUN_ID=run_id, GITHUB_RUN_ATTEMPT=attempt):
                     result = self.plan(event='workflow_dispatch', test_release=True)
-                    self.assertEqual(result['test_tag'], 'test-1.0.0-dev-5.3.0-aaaaaaa')
+                    self.assertEqual(result['test_tag'], 'test-1.1.0-beta-aaaaaaa')
 
     def test_intel_is_optional_and_keeps_arm64_artifacts_and_test_tags(self):
         self.assertNotIn('intel_artifact', self.plan(event='workflow_dispatch'))
@@ -87,7 +92,7 @@ class ReleasePolicyTests(unittest.TestCase):
                 standard = self.plan(**options)
                 intel = self.plan(**options, intel_experimental=True)
                 self.assertEqual(intel.pop('intel_artifact'),
-                                 'Cinder-staging-1.0.0-dev-aaaaaaa-x86_64-experimental')
+                                 'Cinder-staging-1.1.0-beta-aaaaaaa-x86_64-experimental')
                 self.assertEqual(intel, standard)
 
     def test_intel_rejects_automatic_runs_and_non_dev_refs(self):
@@ -109,7 +114,7 @@ class ReleasePolicyTests(unittest.TestCase):
         for version, ref, on_main in [
             ('1.0.0', 'refs/tags/v1.0.1', True),
             ('1.0.0', 'refs/tags/v1.0.0', False),
-            ('1.0.0-dev', 'refs/tags/v1.0.0-dev', True),
+            ('1.1.0-beta', 'refs/tags/v1.1.0-beta', True),
             ('1.0.0-beta.1', 'refs/tags/v1.0.0-beta.1', True),
             ('1.0.0', 'refs/tags/latest', True),
         ]:
@@ -129,7 +134,7 @@ class ReleasePolicyTests(unittest.TestCase):
         for ref in ['refs/heads/latest', 'refs/heads/release/1.0', 'refs/heads/dev\nchannel=release']:
             with self.assertRaises(ValueError):
                 self.plan(ref=ref)
-        for version in ['1.0', '01.0.0', '1.0.0-beta', '1.0.0-dev.', '1.0.0-dev.01', '1.0.0-dev.1.2', '1.0.0\n', '1.0.0+build.2']:
+        for version in ['1.0', '01.0.0', '1.0.0-dev', '1.1.0-beta01', '1.1.0-beta98', '1.1.0-beta.', '1.1.0-beta.01', '1.1.0-beta.1.2', '1.0.0\n', '1.0.0+build.2']:
             with self.assertRaises(ValueError):
                 self.plan(version=version)
         with self.assertRaises(ValueError):

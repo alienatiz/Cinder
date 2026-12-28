@@ -13,7 +13,7 @@ final class ReleaseLookupTests: XCTestCase {
                 "assets": [["name": "\(prefix)-\(package).dmg", "state": "uploaded", "size": 123]]]
     }
 
-    private func check(_ items: [[String: Any]], _ channel: UpdateChannel = .dev,
+    private func check(_ items: [[String: Any]], _ channel: UpdateChannel = .beta,
                        version: String = "1.0.0-dev", package: String = "arm64") throws -> ReleaseStatus {
         let lookup = ReleaseLookup(version: version, revision: String(repeating: "a", count: 7) + String(repeating: "0", count: 33),
                                    timestamp: ISO8601DateFormatter().date(from: "2026-11-15T00:00:00Z"),
@@ -81,7 +81,7 @@ final class ReleaseLookupTests: XCTestCase {
             for build in ["5.4.0", "5.5.0"] {
                 let lookup = ReleaseLookup(version: "1.0.0-dev", revision: "older", timestamp: nil,
                                            package: package, build: build)
-                guard case let .available(update) = try lookup.status(listing, channel: .dev) else {
+                guard case let .available(update) = try lookup.status(listing, channel: .beta) else {
                     return XCTFail("Expected an upgrade from \(build)")
                 }
                 XCTAssertEqual(update.displayVersion, "1.1.0-dev (5.6.0)")
@@ -128,7 +128,7 @@ final class ReleaseLookupTests: XCTestCase {
     }
 
     func testBundleBuildOrderWinsOverDateAndLegacyTags() throws {
-        XCTAssertEqual(Identity.displayVersion, "\(Identity.version) (\(Identity.build))")
+        XCTAssertEqual(Identity.displayVersion, Identity.version)
         XCTAssertEqual(try check([entry(build: "5.2.0")]), .current)
         XCTAssertEqual(try check([entry(build: "5.3.0")]), .current)
         let releases = [entry(date: 21), entry(build: "5.9.0"), entry(sha: "ddddddd", date: 10, build: "5.10.0")]
@@ -158,6 +158,6 @@ final class ReleaseLookupTests: XCTestCase {
         XCTAssertEqual(try check([bad, mismatch, unpublished]), .noRelease)
         XCTAssertEqual(try check([entry(package: "x86_64-experimental")]), .incompatible)
         XCTAssertEqual(try check([entry()], package: "x86_64-experimental"), .incompatible)
-        XCTAssertThrowsError(try ReleaseLookup().status(Data("{}".utf8), channel: .dev))
+        XCTAssertThrowsError(try ReleaseLookup().status(Data("{}".utf8), channel: .beta))
     }
 }
