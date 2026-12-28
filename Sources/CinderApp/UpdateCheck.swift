@@ -13,6 +13,7 @@ import CinderPlatform
     @Published private(set) var state: State = .idle
     @Published private(set) var transfer: Transfer = .idle
     @Published var showingLaunchOffer = false
+    var terminalSelection: TerminalUpdate.Selection?
     private var checkedAtLaunch = false
     private var task: Task<Void, Never>?
     private let lookup: @Sendable (UpdateChannel) async throws -> ReleaseStatus
@@ -37,6 +38,7 @@ import CinderPlatform
     }
 
     func reset() {
+        terminalSelection = nil
         showingLaunchOffer = false
         task?.cancel()
         task = nil
@@ -46,6 +48,7 @@ import CinderPlatform
 
     @discardableResult
     func check(_ channel: UpdateChannel, atLaunch: Bool = false) -> Task<Void, Never> {
+        terminalSelection = nil
         showingLaunchOffer = false
         task?.cancel()
         state = .checking
@@ -56,7 +59,9 @@ import CinderPlatform
             catch { next = .failed }
             guard !Task.isCancelled else { return }
             self?.state = next
-            if atLaunch, case .result(.available) = next { self?.showingLaunchOffer = true }
+            if atLaunch, self?.terminalSelection == nil, case .result(.available) = next {
+                self?.showingLaunchOffer = true
+            }
         }
         task = request
         return request

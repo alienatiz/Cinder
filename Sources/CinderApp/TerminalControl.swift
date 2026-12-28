@@ -20,6 +20,7 @@ enum TerminalControl: Equatable, Sendable {
     case quickReady, quick(TerminalQuick)
     case savedOutput, setOutput(TerminalOutput)
     case earphones(TerminalEarphones)
+    case update(TerminalUpdate.Action, TerminalUpdate.Selection)
 
     init(_ args: [String]) throws {
         switch args {
@@ -37,6 +38,11 @@ enum TerminalControl: Equatable, Sendable {
             self = .setOutput(TerminalOutput(id: id, uid: args[2], name: args[3]))
         case let args where args.count == 2 && args[0] == "_earphones":
             self = .earphones(try JSONDecoder().decode(TerminalEarphones.self, from: Data(args[1].utf8)))
+        case let args where args.count == 3 && args[0] == "_update":
+            guard let action = TerminalUpdate.Action(rawValue: args[1]) else {
+                throw CinderError.audio("Invalid update request.")
+            }
+            self = .update(action, try JSONDecoder().decode(TerminalUpdate.Selection.self, from: Data(args[2].utf8)))
         case ["quick-ready"]: self = .quickReady
         case let args where args.count == 2 && args[0] == "quick-plan":
             guard let data = Data(base64Encoded: args[1]) else { throw CinderError.audio("Invalid quick setup.") }
@@ -88,6 +94,8 @@ extension AppModel {
             try requireIdleForPreferences()
             guard canChangeEarphones else { throw CinderError.audio(historyError ?? "Earphones unavailable.") }
             return try request.perform(store: storage, model: self)
+        case .update(let action, let selection):
+            return try handleTerminalUpdate(action, selection: selection)
         case .status: break
         case .quickReady:
             try checkQuickReadiness()

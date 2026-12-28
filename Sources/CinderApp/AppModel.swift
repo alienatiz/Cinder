@@ -332,6 +332,7 @@ import CinderStorage
         guard !updateBusy, updates.state == .result(.available(release)),
               updates.transfer != .downloading, release.archiveSize != nil,
               updateInstaller.supported else { return }
+        updates.terminalSelection = nil
         installingUpdate = true
         do {
             try updateInstaller.install(release) { [weak self] in self?.installingUpdate = false }

@@ -10,7 +10,9 @@ import Sparkle
 /// Cinder already collected consent for one release. Keep Sparkle's native
 /// download progress, cancellation and error UI without a second install prompt.
 @MainActor final class UpdateInstaller: SPUStandardUserDriver, SPUUpdaterDelegate, UpdateInstalling {
-    var supported: Bool {
+    var supported: Bool { Self.supportsCurrentBundle }
+
+    static var supportsCurrentBundle: Bool {
         Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") != nil &&
             Bundle.main.object(forInfoDictionaryKey: "CinderWidgetGroup") == nil
     }

@@ -57,7 +57,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 | Distribution | Local ad-hoc app and packaging paths | App relocation, installation/upgrades, Developer ID signing/notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
-| Command line | Optional registration, interactive quick setup and window controls share the session. Device checks pending | Verify device selection, duration, status, pause, resume and stop from Terminal. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before official CLI support |
+| Command line | Registration, quick setup, output and earphone selection, window controls and confirmed updates are available for testing. | Verify output selection, linked gain confirmation, duration, status, pause, resume and stop from Terminal. Test signed updates during idle and active sessions. Check simultaneous launches, window attachment, prompt exit, gain limits and history on a physical DAC before official CLI support |
 | Update channel | Launch check, deferral, manual download and user-approved installation with a signed feed | Verify upgrades on supported systems. Widget builds use the manual path |
 
 Automated signal tests do not establish listening quality on physical outputs.

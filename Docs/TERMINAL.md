@@ -120,6 +120,22 @@ to keep the profile without applying the preset. The gain applied through
 Terminal is capped at −30 dB or the profile limit, whichever is lower.
 The reset value and the preset itself stay unchanged.
 
+## Check for updates
+
+`cinder update --check` shows the installed version and checks the channel
+selected in **Settings → Updates**. You can use it during playback. It
+doesn't open Cinder or download an installer.
+
+Use `cinder update` to review the version and GitHub release page. Press
+Return to defer. If automatic installation is available, enter `y` or
+`yes` to install and reopen Cinder. The app opens if needed and checks the
+release again. Playback, output checks, pending schedules and downloads
+block installation. If the channel or release changes, run the command again.
+
+A message that the update started means Cinder has handed it to Sparkle.
+Follow progress or cancel in the app. Widget builds and releases without
+an automatic update package show the GitHub page for manual installation.
+
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.

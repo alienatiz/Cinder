@@ -176,6 +176,7 @@ before release.
 | `cinder devices` | List available audio outputs and connection types. |
 | `cinder set-dac [NAME]` | Save Cinder’s output by name or choose it by number. The macOS output and DAC sample rate stay the same. |
 | `cinder set-iem [NAME]` | Select a saved earphone profile. Review the output and gain before applying its linked preset. |
+| `cinder update [--check]` | Check the selected release channel. Use `--check` for lookup only, or confirm installation when idle. |
 | `cinder quickset` | Choose an output, gain, signal, track if needed, and duration. Review the summary before starting. |
 | `cinder status` | Check elapsed time, duration, signal, gain and output during burn-in. |
 | `cinder pause` or `cinder resume` | Pause or continue the current session. |
