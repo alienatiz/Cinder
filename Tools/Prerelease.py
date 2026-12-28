@@ -31,7 +31,7 @@ def render(*, version, date, repo, sha, tag, run, arm, intel, sections, warning,
 
     return f"""**Cinder {version}** | macOS pre-release | {date}
 
-{highlight}\n\n## Downloads | 다운로드 | ダウンロード
+{highlight}\n\n## Downloads
 
 | Mac | macOS | Disk image | App archive |
 |---|---|---|---|
@@ -39,7 +39,7 @@ def render(*, version, date, repo, sha, tag, run, arm, intel, sections, warning,
 
 Choose the **DMG** for your Mac. The **ZIP** contains the same app. Both have SHA-256 checksums. {guides}
 
-## Changes | 변경 사항 | 変更点
+## Changelog
 
 <details>
 <summary>한국어 | 변경 사항과 설치 안내</summary>

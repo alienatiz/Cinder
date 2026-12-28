@@ -51,6 +51,8 @@ class PrereleaseTests(unittest.TestCase):
                         if line.strip():
                             self.assertIn(line, body)
                 self.assertNotIn(' · ', body)
+                self.assertEqual(re.findall(r'^## (.+)$', body, re.M),
+                                 ['Downloads', 'Changelog', 'Installation and testing'])
                 self.assertLess(body.index(notes.split('## en\n\n')[1].splitlines()[0]), body.index('## Downloads'))
                 previous = re.search(r'^Previous commit (\w+)$', notes, re.M)
                 if previous:
