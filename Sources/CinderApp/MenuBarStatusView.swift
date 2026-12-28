@@ -18,7 +18,7 @@ import CinderCore
     }
 
     private var accent: Color {
-        model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme)
+        Color.playbackAccent(model.customTheme, scheme)
     }
 
     private var secondary: Color {
@@ -104,6 +104,7 @@ import CinderCore
         .frame(width: 356)
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? .clear)
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
+        .tint(Color.controlTint(model.customTheme, scheme))
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
         .modifier(GainPresetPrompt(model: model, pending: $pendingGain))

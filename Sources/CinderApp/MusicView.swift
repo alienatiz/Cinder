@@ -52,7 +52,7 @@ struct AdvancedMusicView: View {
             if model.libraryBusy {
                 ProgressView(model.t("Checking music…"))
             } else {
-                let accent = theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme)
+                let accent = Color.playbackAccent(theme, scheme)
                 Image(systemName: "music.note.list")
                     .font(.system(size: 42, weight: .medium)).foregroundStyle(accent)
                     .frame(width: 96, height: 96).background(accent.opacity(0.10), in: Circle())

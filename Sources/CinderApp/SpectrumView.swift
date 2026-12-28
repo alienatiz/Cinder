@@ -34,7 +34,7 @@ import CinderCore
     }
 
     var body: some View {
-        let fill = theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .ember(for: scheme)
+        let fill = Color.meterFill(theme, scheme)
         let ink = theme.map { Color(hex: $0.colors["meter.text"]!) } ?? .primary
         let marker = Int(model.boost.band.rawValue)
         let centers = frequencies

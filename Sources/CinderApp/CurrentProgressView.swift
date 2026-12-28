@@ -10,10 +10,7 @@ import CinderCore
 
     init(model: AppModel) { self.model = model; self.display = model.playbackDisplay }
 
-    private var ember: Color {
-        if let theme { return Color(hex: theme.colors["accent"]!) }
-        return .ember(for: scheme)
-    }
+    private var accent: Color { Color.playbackAccent(theme, scheme) }
 
     var body: some View {
         let duration = model.sessionDurationSeconds
@@ -25,13 +22,13 @@ import CinderCore
         VStack(spacing: 14) {
             ZStack {
                 if theme == nil && contrast == .standard {
-                    Circle().fill(RadialGradient(colors: [ember.opacity(0.09), .clear], center: .center, startRadius: 22, endRadius: 155))
+                    Circle().fill(RadialGradient(colors: [accent.opacity(0.09), .clear], center: .center, startRadius: 22, endRadius: 155))
                 }
-                SessionRing(progress: fraction, color: ember)
+                SessionRing(progress: fraction, color: accent)
                     .accessibilityHidden(true)
                 VStack(spacing: 10) {
                     Image(systemName: model.playbackSymbol)
-                        .font(.title).foregroundStyle(ember).accessibilityHidden(true)
+                        .font(.title).foregroundStyle(accent).accessibilityHidden(true)
                     DurationControl(model: model, seconds: PlaybackDuration.dialSeconds(
                         configuredSeconds: duration, elapsed: elapsed, state: model.state), dial: true)
                 }
@@ -48,7 +45,7 @@ import CinderCore
                     HStack(spacing: 5) {
                         ForEach(Cycle.seconds.indices, id: \.self) { index in
                             let description = model.stageName(index) + " " + Cycle.time(Double(Cycle.seconds[index]))
-                            Capsule().fill(index == step ? ember : Color.secondary.opacity(0.25))
+                            Capsule().fill(index == step ? accent : Color.secondary.opacity(0.25))
                                 .frame(height: index == step ? 8 : 4)
                                 .frame(height: 18).contentShape(Rectangle())
                                 .help(description)

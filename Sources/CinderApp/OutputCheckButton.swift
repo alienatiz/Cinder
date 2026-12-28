@@ -99,7 +99,7 @@ struct OutputCheckProgress: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "headphones").font(.largeTitle)
-                .foregroundStyle(theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme))
+                .foregroundStyle(Color.playbackAccent(theme, scheme))
                 .accessibilityHidden(true)
             Text(model.outputCheckLabel).font(.title2.weight(.semibold))
             Text(Cycle.time(Double(seconds))).font(.system(size: 40, weight: .semibold, design: .rounded))

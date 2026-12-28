@@ -3,6 +3,7 @@ import CinderCore
 
 struct EarphoneCheckView: View {
     @ObservedObject var model: AppModel
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @State private var heard: Set<OutputCheck> = []
     @State private var verdict: EarphoneCheckResult.Verdict?
@@ -102,7 +103,7 @@ struct EarphoneCheckView: View {
         let action = model.t("Play for 5 seconds") + " — " + label
         return HStack(spacing: 12) {
             Image(systemName: symbol).frame(width: 22)
-                .foregroundStyle(current ? Color.accentColor : Color.secondary).accessibilityHidden(true)
+                .foregroundStyle(current ? Color.controlTint(model.customTheme, scheme) : Color.secondary).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(current ? model.outputCheckLabel : label)
                     .font(.body.weight(current ? .bold : .medium))

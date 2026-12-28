@@ -13,8 +13,7 @@ struct RootView: View {
             // Equal side columns reserve space for the controls and keep the tabs centered.
             HStack(spacing: 12) {
                 HStack(spacing: 4) {
-                    Image(nsImage: NSApplication.shared.applicationIconImage)
-                        .resizable().frame(width: 40, height: 40).accessibilityHidden(true)
+                    CinderMark().frame(width: 40, height: 40).accessibilityHidden(true)
                     Text(Identity.name).font(.title2.weight(.semibold)).lineLimit(1)
                     CompactPlayerButton(model: model).padding(.leading, 8)
                 }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
@@ -60,7 +59,7 @@ struct RootView: View {
         .padding(.horizontal, 28).padding(.vertical, model.error == nil ? 16 : 10)
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
-        .tint(model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? Color.accentColor)
+        .tint(Color.controlTint(model.customTheme, systemColorScheme))
         .buttonStyle(PlaybackButtonStyle())
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? systemColorScheme)

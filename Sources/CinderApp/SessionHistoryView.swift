@@ -3,6 +3,7 @@ import CinderCore
 
 struct SessionHistoryView: View {
     @ObservedObject var model: AppModel
+    @Environment(\.colorScheme) private var scheme
     @State private var page = 0
     @State private var query = ""
     @State private var selectedID: UUID?
@@ -54,7 +55,7 @@ struct SessionHistoryView: View {
                                     Text(model.sessionDate(record.startedAt))
                                     Text(model.t(record.outcome.label) + " " + Cycle.time(record.signalSeconds)).font(.callout)
                                 }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                                    .background(selected?.id == record.id ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                                    .background(selected?.id == record.id ? Color.controlTint(model.customTheme, scheme).opacity(0.15) : Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
                                     .contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }

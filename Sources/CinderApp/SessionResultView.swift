@@ -47,7 +47,7 @@ struct SessionResultView: View {
                     Text(model.t("Signal time")).font(.headline)
                     Text(Cycle.time(record.signalSeconds))
                         .font(.system(size: 36, weight: .semibold, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme))
+                        .foregroundStyle(Color.playbackAccent(theme, scheme))
                 }.accessibilityElement(children: .combine)
                 row("Cycle rests", record.cycleRestSeconds)
                 if record.plannedSessions > 1 { row("Between sessions", record.betweenRestSeconds) }

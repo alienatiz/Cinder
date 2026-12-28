@@ -147,7 +147,7 @@ struct EarphoneProfilesView: View {
                     .font(.headline.monospacedDigit())
             }
             ProgressView(value: profile.progress)
-                .tint(theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme))
+                .tint(Color.playbackAccent(theme, scheme))
                 .accessibilityLabel(model.t("Signal time target"))
             Text(Cycle.time(profile.signalSeconds) + " / " + Cycle.time(profile.targetSeconds))
                 .font(.title2.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)

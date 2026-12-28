@@ -18,8 +18,7 @@ struct AboutView: View {
         HStack(alignment: .top, spacing: 20) {
             Panel(title: model.t("About Cinder")) {
                 HStack(spacing: 10) {
-                    Image(nsImage: NSApplication.shared.applicationIconImage)
-                        .resizable().frame(width: 76, height: 76).accessibilityHidden(true)
+                    CinderMark().frame(width: 76, height: 76).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Identity.name).font(.title.weight(.semibold))
                         Text(Identity.displayVersion).monospacedDigit().foregroundStyle(.secondary).textSelection(.enabled)

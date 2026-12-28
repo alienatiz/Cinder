@@ -73,7 +73,7 @@ struct CompactClock {
     }
 
     private var accent: Color {
-        model.customTheme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: scheme)
+        Color.playbackAccent(model.customTheme, scheme)
     }
 
     var body: some View {
@@ -103,6 +103,7 @@ struct CompactClock {
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? Color(nsColor: .windowBackgroundColor))
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
         .buttonStyle(PlaybackButtonStyle())
+        .tint(Color.controlTint(model.customTheme, scheme))
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
     }

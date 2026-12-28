@@ -4,7 +4,7 @@ import CinderCore
 struct DigitalMeter: View {
     @Environment(\.cinderTheme) private var theme
     @Environment(\.colorScheme) private var scheme
-    private var fill: Color { theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? .ember(for: scheme) }
+    private var fill: Color { Color.meterFill(theme, scheme) }
     @ObservedObject var display: PlaybackDisplay
     let needle: Bool
     private func normalized(_ db: Double) -> Double { (max(-90, min(0, db)) + 90) / 90 }

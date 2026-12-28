@@ -6,6 +6,7 @@ struct PlaybackButtons: View {
     @ObservedObject var model: AppModel
     var editing = false
 
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.cinderTheme) private var theme
 
     private var primary: some View {
@@ -29,7 +30,7 @@ struct PlaybackButtons: View {
     var body: some View {
         HStack(spacing: 12) {
             primary.buttonStyle(PlaybackButtonStyle(prominent: true))
-                .tint(theme.map { Color(hex: $0.colors["accent"]!) } ?? .ember(for: .light))
+                .tint(Color.playbackButtonTint(theme, scheme))
             stop.buttonStyle(PlaybackButtonStyle())
         }.controlSize(.large).font(.headline)
     }

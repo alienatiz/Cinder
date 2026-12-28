@@ -2,8 +2,25 @@ import SwiftUI
 import CinderCore
 
 extension Color {
-    static func ember(for scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(hex: "#FFAC54") : Color(hex: "#B74312")
+    static let systemLightBlue = "#005DBB"
+
+    static func playbackAccent(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
+        Color(hex: theme?.colors["accent"] ?? (scheme == .light ? systemLightBlue : "#FFAC54"))
+    }
+
+    static func meterFill(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
+        theme.map { Color(hex: $0.colors["meter.fill"]!) } ?? playbackAccent(nil, scheme)
+    }
+
+    static func playbackButtonTint(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
+        // The bright dark-mode ring needs a deeper shade under white button text.
+        if theme == nil && scheme == .dark { return Color(hex: "#B74312") }
+        return playbackAccent(theme, scheme)
+    }
+
+    static func controlTint(_ theme: ThemeDocument?, _ scheme: ColorScheme) -> Color {
+        if theme == nil && scheme == .dark { return .accentColor }
+        return playbackAccent(theme, scheme)
     }
 
     init(hex: String) {
