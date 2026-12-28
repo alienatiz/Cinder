@@ -11,6 +11,25 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 "$cinder" devices
 ```
 
+## Interactive prompt
+
+Launching Cinder normally opens its window. To get a prompt instead, type
+`"$cinder" cli`. At `cinder>`, enter commands without the executable name.
+
+```text
+help
+status
+ui output
+compact
+exit
+```
+
+Use `exit` or Control-D to leave the prompt. This leaves an existing app
+session alone. Quote device names with spaces, as in `start --device "USB DAC"`.
+The prompt accepts Cinder commands only. A standalone `run` occupies the
+foreground, so use a second Terminal window for controls. If you attach a
+window to that run, ending playback also ends its foreground process.
+
 ## Open a window
 
 Run the executable without arguments or use the following commands. If the app

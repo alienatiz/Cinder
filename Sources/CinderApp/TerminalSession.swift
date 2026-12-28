@@ -98,21 +98,25 @@ struct TerminalPlan {
 @main @MainActor enum CinderEntry {
     private(set) static var launch = InterfaceLaunch(window: .main)
 
-    static let usage = """
-    Cinder ui [quick|music|output|settings|theme]
-    Cinder compact | hide
-    Cinder devices
-    Cinder run --device NAME --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
-    Cinder status | pause | resume | stop
-    Cinder start --device NAME
-    Cinder --version
+    static func usage(interactive: Bool) -> String {
+        let prefix = interactive ? "" : "cinder "
+        return """
+        \(interactive ? "exit (leave the prompt)" : "cinder (open the app)\ncinder cli (interactive prompt)")
+        \(prefix)ui [quick|music|output|settings|theme]
+        \(prefix)compact | hide
+        \(prefix)devices
+        \(prefix)run --device NAME --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
+        \(prefix)status | pause | resume | stop
+        \(prefix)start --device NAME
+        \(prefix)--version
 
-    Run in the foreground. Use Cinder ui in another shell to control the same run.
-    Press Control-C to stop. Choose 1 to 60000 minutes
-    (at least 60 for fullCycle). The default signal is pink. Music uses the
-    built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
-    Remove earphones and lower the Mac and DAC volume before playback.
-    """
+        Run in the foreground. Use cinder ui in another shell to control the same run.
+        Press Control-C to stop. Choose 1 to 60000 minutes
+        (at least 60 for fullCycle). The default signal is pink. Music uses the
+        built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
+        Remove earphones and lower the Mac and DAC volume before playback.
+        """
+    }
 
     static func main() {
         let args = Array(CommandLine.arguments.dropFirst())
@@ -133,7 +137,7 @@ struct TerminalPlan {
         }
     }
 
-    static func openInterface(_ destination: TerminalWindow, arguments: [String]) throws {
+    static func openInterface(_ destination: TerminalWindow, arguments: [String], fromPrompt: Bool = false) throws {
         let directory = SettingsStore().directory
         if try TerminalPort.sendIfRunning(arguments, directory: directory.appendingPathComponent("Terminal")) != nil {
             return
@@ -141,6 +145,15 @@ struct TerminalPlan {
         guard destination != .hide else { throw CinderError.audio("No running Cinder session to hide.") }
         guard !hasOtherInstance else {
             throw CinderError.audio("A running Cinder instance is not accepting window commands.")
+        }
+        if fromPrompt {
+            // A cold GUI owns its own event loop. Leave the prompt available for controls.
+            let app = Process()
+            app.executableURL = Bundle.main.executableURL
+            app.arguments = arguments
+            app.standardInput = FileHandle.nullDevice
+            try app.run()
+            return
         }
         let owner = try SessionOwner(directory: directory)
         launch = InterfaceLaunch(window: destination)
@@ -152,9 +165,10 @@ struct TerminalPlan {
             .contains { $0.processIdentifier != getpid() }
     }
 
-    static func terminal(_ args: [String]) throws {
+    static func terminal(_ args: [String], fromPrompt: Bool = false) throws {
         switch args {
-        case ["--help"], ["-h"], ["help"]: print(usage)
+        case ["cli"]: TerminalPrompt.run { try terminal($0, fromPrompt: true) }
+        case ["--help"], ["-h"], ["help"]: print(usage(interactive: fromPrompt))
         case ["--version"]: print(Identity.displayVersion)
         case ["devices"]:
             for device in try AudioDevices.outputs() {
@@ -163,7 +177,7 @@ struct TerminalPlan {
         default:
             guard args.first == "run" else {
                 if case let .window(destination) = try TerminalControl(args) {
-                    try openInterface(destination, arguments: args)
+                    try openInterface(destination, arguments: args, fromPrompt: fromPrompt)
                     return
                 }
                 let directory = SettingsStore().directory.appendingPathComponent("Terminal")
@@ -186,16 +200,21 @@ struct TerminalPlan {
         try plan.configure(model)
         try model.listenForTerminalCommands()
         let sources = [SIGINT, SIGTERM, SIGHUP].map { number in
-            signal(number, SIG_IGN)
+            let previous = signal(number, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
             source.setEventHandler {
                 if number == SIGHUP && launch.session != nil { return }
                 if model.canStop { model.stop() }
             }
             source.resume()
-            return source
+            return (number, source, previous)
         }
-        defer { for source in sources { source.cancel() } }
+        defer {
+            for (number, source, previous) in sources {
+                source.cancel()
+                signal(number, previous)
+            }
+        }
         print(plan.output, plan.program.label, Cycle.time(model.sessionDurationSeconds),
               GainPolicy.display(model.settings.gainDB), separator: "  ")
         model.start()

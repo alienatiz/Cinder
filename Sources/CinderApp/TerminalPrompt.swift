@@ -1,0 +1,52 @@
+import CinderCore
+import Foundation
+
+enum TerminalPrompt {
+    // Split quoted device names without expanding variables or invoking a shell.
+    static func arguments(_ line: String) throws -> [String] {
+        var words: [String] = []
+        var word = ""
+        var quote: Character?
+        var started = false
+        for character in line {
+            if let delimiter = quote {
+                if character == delimiter { quote = nil }
+                else { word.append(character) }
+            } else if character == "\"" || character == "'" {
+                quote = character
+                started = true
+            } else if character.isWhitespace {
+                if started { words.append(word); word = ""; started = false }
+            } else {
+                started = true
+                word.append(character)
+            }
+        }
+        guard quote == nil else { throw CinderError.audio("Close the quoted name and try again.") }
+        if started { words.append(word) }
+        return words
+    }
+
+    @MainActor static func run(read: () -> String? = { readLine() },
+                               write: (String) -> Void = { print($0, terminator: "") },
+                               execute: ([String]) throws -> Void) {
+        write("Cinder \(Identity.displayVersion)\n")
+        write("Type help for commands, status for playback or exit to leave the prompt.\n")
+        while true {
+            write("cinder> ")
+            fflush(nil)
+            guard let line = read() else { write("\n"); return }
+            do {
+                let args = try arguments(line)
+                switch args {
+                case []: continue
+                case ["exit"], ["quit"]: return
+                case ["cli"]: write("Already in the Cinder prompt. Type help for commands.\n")
+                default: try execute(args)
+                }
+            } catch {
+                write(error.localizedDescription + "\n")
+            }
+        }
+    }
+}
