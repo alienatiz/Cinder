@@ -119,7 +119,8 @@ extension AppModel {
             }
             togglePause()
         case .stop:
-            guard state.locksSettings, canStop, !checkingOutput, !musicTransport.active else {
+            guard state.locksSettings || planRun?.nextStart != nil,
+                  canStop, !checkingOutput, !musicTransport.active else {
                 throw CinderError.audio("No active burn-in to stop.")
             }
             stop()

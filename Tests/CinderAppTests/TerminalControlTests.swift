@@ -67,6 +67,25 @@ final class TerminalControlTests: XCTestCase {
         XCTAssertTrue(try model.controlBurnIn(.stop).hasPrefix("idle"))
     }
 
+    @MainActor func testStopDuringSplitRestEndsTheActivePlanOnlyOnce() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 60, restMinutes: 30)
+        model.beginSessionRecord()
+        var run = try PlaybackPlanRun(plan: model.settings.selectedPlan, customMinutes: 60, program: .fullCycle)
+        run.finishSession(at: Date())
+        model.planRun = run
+        model.armed = run.nextStart
+        model.state = .completed
+        XCTAssertEqual(try model.controlBurnIn(.status), "resting")
+        XCTAssertTrue(try model.controlBurnIn(.stop).hasPrefix("idle"))
+        XCTAssertNil(model.armed)
+        XCTAssertEqual(model.planRun?.phase, .cancelled)
+        XCTAssertThrowsError(try model.controlBurnIn(.stop))
+        XCTAssertEqual(model.sessionHistory.records.map(\.outcome), [.stopped])
+    }
+
     @MainActor func testRejectsSharedControlDirectory() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

@@ -107,12 +107,12 @@ Terminal window, set `cinder` to the same path and run one command at a time.
 | `"$cinder" start --device "USB DAC"` | Start the plan already configured in the app. The name must match the selected output and the app gain must be −30 dB or lower |
 | `"$cinder" pause` | Pause a playing session |
 | `"$cinder" resume` | Resume a paused session |
-| `"$cinder" stop` | End the active burn-in and cancel the rest of its plan |
+| `"$cinder" stop` | End the active burn-in, including during a rest between split sessions, and cancel the remaining sessions |
 
 A reply such as `preparing` or `pausing` means the transition is still in
 progress. Check `status` again to see the result. Invalid commands and unavailable
 sessions return a nonzero exit status. These commands do not open the app,
-change outputs, stop the music player or cancel a pending start.
+change outputs, stop the music player or cancel a scheduled plan that has yet to start.
 
 Controls are local to your Mac login. Other processes running as your user can
 send these commands while Cinder is open. There is no network listener or
