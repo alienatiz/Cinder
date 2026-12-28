@@ -4,6 +4,10 @@ struct TerminalSettingsView: View {
     @ObservedObject var model: AppModel
     @State private var launchFailed = false
     @State private var opening = false
+    var registration: TerminalRegistration = .current
+    @State private var status: TerminalRegistration.Status = .available
+    @State private var registrationFailed = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -33,6 +37,44 @@ struct TerminalSettingsView: View {
                     example("exit", "Terminal exit example")
                 }
             }
+            Panel(title: model.t("Terminal command"), compact: true) {
+                HStack(spacing: 12) {
+                    Text(verbatim: "~/.local/bin/cinder").monospaced().textSelection(.enabled)
+                    Spacer()
+                    if status == .available || status == .registered {
+                        let remove = status == .registered
+                        Button(model.t(remove ? "Remove command" : "Register command")) {
+                            do {
+                                if remove { try registration.unregister() }
+                                else { try registration.register() }
+                                registrationFailed = false
+                            } catch { registrationFailed = true }
+                            status = registration.status
+                        }
+                        .controlSize(.large)
+                    }
+                }
+                Text(model.t(registrationMessage)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if status == .registered {
+                    Text(verbatim: #"export PATH="$PATH:$HOME/.local/bin""#)
+                        .monospaced().textSelection(.enabled)
+                }
+            }
+        }
+        .onAppear { status = registration.status }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { status = registration.status; registrationFailed = false }
+        }
+    }
+
+    private var registrationMessage: String {
+        if registrationFailed { return "Terminal registration failed" }
+        return switch status {
+        case .available: "Terminal registration help"
+        case .registered: "Terminal path help"
+        case .occupied: "Terminal command conflict"
+        case .unavailable: "Terminal registration failed"
         }
     }
 

@@ -157,7 +157,7 @@ long sessions, and installation are still being evaluated. See the
 
 ## Terminal (WIP)
 
-The CLI is in development and has no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal to try it.
+The CLI is in development and has no official support yet. Choose Settings → Terminal (WIP) → Open in Terminal to try it. Register Command lets you open the app with `cinder` or the prompt with `cinder cli`.
 
 The [Terminal guide](Docs/TERMINAL.md) explains how to run burn-in without a window and check, pause, resume or stop an existing session. This requires a build from the 1.1.0 development source.
 

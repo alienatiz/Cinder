@@ -636,5 +636,12 @@
   "Terminal status example": "경과 시간, 게인과 출력 장치 확인",
   "Terminal exit example": "재생을 유지하고 명령줄 닫기",
   "Terminal (WIP)": "터미널(WIP)",
-  "CLI support notice": "CLI는 개발 중이며 아직 공식 지원하지 않습니다."
+  "CLI support notice": "CLI는 개발 중이며 아직 공식 지원하지 않습니다.",
+  "Terminal command": "cinder 명령어",
+  "Register command": "명령어 등록",
+  "Remove command": "등록 해제",
+  "Terminal registration help": "현재 계정에 명령어를 등록합니다. cinder로 앱을 열고 cinder cli로 명령줄을 엽니다. 셸 설정은 그대로 유지됩니다.",
+  "Terminal path help": "등록했습니다. 명령어를 찾을 수 없다면 아래 줄을 터미널에서 실행하세요. 새 창에서도 사용하려면 ~/.zshrc에 추가하세요.",
+  "Terminal command conflict": "같은 이름의 파일이 있어 등록할 수 없습니다. 기존 파일은 그대로 유지됩니다.",
+  "Terminal registration failed": "명령어 파일에 접근할 수 없습니다. 앱 위치와 폴더 권한을 확인하세요."
 }

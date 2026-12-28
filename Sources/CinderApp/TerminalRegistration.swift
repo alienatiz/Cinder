@@ -1,0 +1,53 @@
+import Foundation
+
+struct TerminalRegistration {
+    enum Status { case available, registered, occupied, unavailable }
+
+    let home: URL
+    let executable: URL?
+    var command: URL { home.appendingPathComponent(".local/bin/cinder") }
+
+    static var current: Self {
+        Self(home: FileManager.default.homeDirectoryForCurrentUser, executable: Bundle.main.executableURL)
+    }
+
+    // Resolve the app location at registration time. The executable needs its bundle for resources.
+    private var launcher: Data? {
+        guard let executable, executable.isFileURL,
+              FileManager.default.isExecutableFile(atPath: executable.path) else { return nil }
+        let path = executable.path.replacingOccurrences(of: "'", with: "'\\''")
+        return Data("#!/bin/sh\n# Cinder CLI launcher\nexec '\(path)' \"$@\"\n".utf8)
+    }
+
+    var status: Status {
+        guard let launcher else { return .unavailable }
+        do {
+            let attributes = try FileManager.default.attributesOfItem(atPath: command.path)
+            guard attributes[.type] as? FileAttributeType == .typeRegular,
+                  attributes[.ownerAccountID] as? UInt32 == geteuid(),
+                  attributes[.size] as? Int == launcher.count,
+                  try Data(contentsOf: command) == launcher else { return .occupied }
+            return .registered
+        } catch CocoaError.fileReadNoSuchFile { return .available }
+        catch { return .unavailable }
+    }
+
+    func register() throws {
+        guard status == .available, let launcher else { throw CocoaError(.fileWriteFileExists) }
+        let files = FileManager.default
+        let bin = command.deletingLastPathComponent()
+        try files.createDirectory(at: bin, withIntermediateDirectories: true,
+                                  attributes: [.posixPermissions: 0o700])
+        let temporary = bin.appendingPathComponent(".cinder-" + UUID().uuidString)
+        try launcher.write(to: temporary, options: .withoutOverwriting)
+        defer { try? files.removeItem(at: temporary) }
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: temporary.path)
+        // Linking publishes the complete executable only if the name is still unused.
+        try files.linkItem(at: temporary, to: command)
+    }
+
+    func unregister() throws {
+        guard status == .registered else { throw CocoaError(.fileWriteNoPermission) }
+        guard unlink(command.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    }
+}

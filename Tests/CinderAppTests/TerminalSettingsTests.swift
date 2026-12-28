@@ -4,17 +4,20 @@ import CinderStorage
 @testable import CinderApp
 
 final class TerminalSettingsTests: XCTestCase {
-    @MainActor func testTerminalPanelFitsSmallestWindow() {
+    @MainActor func testTerminalPanelFitsSmallestWindow() throws {
         _ = NSApplication.shared
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         model.state = .paused
         model.snapshot.elapsed = 321
+        let registration = TerminalRegistration(home: store.directory, executable: URL(fileURLWithPath: "/bin/echo"))
+        try registration.register()
+        XCTAssertEqual(registration.status, .registered)
         for language in ["en", "ko", "ja"] {
             model.language = language
             for scheme in [ColorScheme.light, .dark] {
-                let host = NSHostingView(rootView: TerminalSettingsView(model: model)
+                let host = NSHostingView(rootView: TerminalSettingsView(model: model, registration: registration)
                     .environment(\.colorScheme, scheme)
                     .buttonStyle(PlaybackButtonStyle())
                     .frame(width: 850).fixedSize(horizontal: false, vertical: true))

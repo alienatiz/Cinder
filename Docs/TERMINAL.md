@@ -14,6 +14,26 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 "$cinder" devices
 ```
 
+## Register the command for your account
+
+Keep the app at its usual location. In **Settings → Terminal (WIP)**, choose
+**Register Command**. This creates `~/.local/bin/cinder` for your account.
+It leaves shell startup files alone. If your shell cannot find the command,
+run this line in Terminal. To keep it for new zsh windows, add it to `~/.zshrc`.
+
+```sh
+export PATH="$PATH:$HOME/.local/bin"
+```
+
+Try `cinder --version`. You can now use `cinder` in place of `"$cinder"` below.
+Use `cinder` to open the main window or `cinder cli` for the prompt.
+The first GUI launch from the shell occupies that terminal until you quit
+the app. Use another window for commands or open a prompt from Settings.
+
+Choose **Remove Command** before moving the app. Register again from the new
+location. If a different file already occupies that path, Cinder leaves it
+untouched. You can still use **Open in Terminal**.
+
 ## Interactive prompt
 
 Launching Cinder normally opens its window. In the packaged app, choose

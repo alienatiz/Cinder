@@ -636,5 +636,12 @@
   "Terminal status example": "Show elapsed time, gain and output",
   "Terminal exit example": "Leave the prompt and keep playback running",
   "Terminal (WIP)": "Terminal (WIP)",
-  "CLI support notice": "The CLI is in development and has no official support yet."
+  "CLI support notice": "The CLI is in development and has no official support yet.",
+  "Terminal command": "cinder command",
+  "Register command": "Register Command",
+  "Remove command": "Remove Command",
+  "Terminal registration help": "Register cinder for this account. Use cinder to open the app or cinder cli for the prompt. Shell settings stay unchanged.",
+  "Terminal path help": "Registered. If Terminal can’t find cinder, run this line or add it to ~/.zshrc for new zsh windows.",
+  "Terminal command conflict": "A different file already uses this name. Cinder will leave it in place.",
+  "Terminal registration failed": "Couldn’t access the command. Check the app location and folder permissions."
 }

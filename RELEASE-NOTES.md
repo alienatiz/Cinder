@@ -13,6 +13,7 @@ default of 0 dB remains 0 dB.
 The CLI is still in development and has no official support yet.
 
 - **Open the prompt.** Choose Settings → Terminal (WIP) → Open in Terminal. Normal app launches still open the main window.
+- **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If needed, the panel shows how to add its folder to your PATH. Choose Remove Command to undo registration.
 - **Show a running session.** Use `ui` or `compact` to control a foreground run in the app. Closing a window keeps playback going.
 
 - **Run without a window.** List outputs with `devices` and use `run` with the exact output name and duration. The session shares the app’s history and earphone gain limit.
