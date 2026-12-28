@@ -18,37 +18,73 @@ import CinderCore
 
 @MainActor struct CinderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @StateObject private var model = AppModel()
+    @StateObject private var model: AppModel
+    init() {
+        let model = AppModel()
+        model.selectWindow(CinderEntry.initialWindow)
+        _model = StateObject(wrappedValue: model)
+    }
+    private let compactFirst = CinderEntry.initialWindow == .compact
+
     var body: some Scene {
-        Window(Identity.name, id: "main") {
-            RootView(model: model)
-                .modifier(LaunchUpdateOffer(model: model, updates: model.updates))
-                .frame(minWidth: 1180, minHeight: 740)
-                .onAppear {
-                    delegate.model = model
-                    model.mainWindowVisible(true)
-                    model.applyNativeAppearance()
-                    NSApp.activate()
-                }
-                .onDisappear { model.mainWindowVisible(false) }
-                .onChange(of: model.language) { _, _ in model.saveUI() }
-                .onChange(of: model.needle) { _, _ in model.saveUI() }
-        }
-        .defaultSize(width: 1280, height: 800)
-        .commands { PlaybackCommands(model: model) }
-
-        Window(model.t("Compact Player"), id: "compact") {
-            CompactPlayerView(model: model)
-                .onAppear { delegate.model = model }
-        }
-        .windowResizability(.contentSize)
-
+        window(compact: compactFirst)
+            .commands { PlaybackCommands(model: model) }
+        window(compact: !compactFirst)
         MenuBarExtra {
             MenuBarStatusView(model: model)
         } label: {
             MenuBarLabel(model: model)
-                .onAppear { delegate.model = model }
+                .modifier(WindowCommands(model: model, delegate: delegate))
         }
         .menuBarExtraStyle(.window)
+    }
+
+    private func window(compact: Bool) -> some Scene {
+        Window(compact ? model.t("Compact Player") : Identity.name, id: compact ? "compact" : "main") {
+            Group {
+                if compact { CompactPlayerView(model: model) }
+                else { mainContent }
+            }
+            .modifier(WindowCommands(model: model, delegate: delegate))
+        }
+        .defaultSize(width: compact ? 356 : 1280, height: compact ? 250 : 800)
+        .windowResizability(compact ? .contentSize : .automatic)
+    }
+
+    private var mainContent: some View {
+        RootView(model: model)
+            .modifier(LaunchUpdateOffer(model: model, updates: model.updates))
+            .frame(minWidth: 1180, minHeight: 740)
+            .onAppear {
+                model.mainWindowVisible(true)
+                model.applyNativeAppearance()
+                NSApp.activate()
+            }
+            .onDisappear { model.mainWindowVisible(false) }
+            .onChange(of: model.language) { _, _ in model.saveUI() }
+            .onChange(of: model.needle) { _, _ in model.saveUI() }
+    }
+}
+
+private struct WindowCommands: ViewModifier {
+    let model: AppModel
+    let delegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear { [model, openWindow, delegate] in
+            model.presentWindow = { [weak model] destination in
+                guard let model else { return }
+                if destination == .hide {
+                    NSApp.hide(nil)
+                    return
+                }
+                model.selectWindow(destination)
+                NSApp.unhide(nil)
+                openWindow(id: destination == .compact ? "compact" : "main")
+                NSApp.activate()
+            }
+            delegate.model = model
+        }
     }
 }

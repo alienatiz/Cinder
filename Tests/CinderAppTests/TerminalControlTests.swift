@@ -76,10 +76,51 @@ final class TerminalControlTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("control").path))
     }
 
+    @MainActor func testWindowRequestsOnlyNavigateTheSessionOwner() async throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let directory = store.directory.appendingPathComponent("Terminal")
+        let absent = try TerminalPort.sendIfRunning(["ui"], directory: directory)
+        XCTAssertNil(absent)
+        XCTAssertThrowsError(try model.controlBurnIn(.window(.main)))
+        var requests: [TerminalWindow] = []
+        model.presentWindow = { [weak model] request in
+            requests.append(request)
+            model?.selectWindow(request)
+        }
+        try model.listenForTerminalCommands()
+        model.state = .paused
+        model.snapshot.elapsed = 321
+        model.selectedUID = "dac"
+        model.beginSessionRecord()
+        let session = model.sessionRecorder?.record.id
+        let settings = model.settings
+        let steps: [([String], TerminalWindow, Int)] = [
+            (["ui", "music"], .music, 1), (["ui", "theme"], .theme, 3),
+            (["ui", "settings"], .settings, 3), (["ui", "output"], .output, 2),
+            (["compact"], .compact, 2), (["hide"], .hide, 2),
+            (["ui"], .main, 2), (["ui", "quick"], .quick, 0)
+        ]
+        for (args, destination, tab) in steps {
+            let reply = try await Task.detached { try TerminalPort.send(args, directory: directory) }.value
+            XCTAssertEqual(reply, destination.rawValue)
+            XCTAssertEqual(requests.last, destination)
+            XCTAssertEqual(model.tab, tab)
+            XCTAssertEqual(model.editingTheme, destination == .theme)
+            XCTAssertEqual(model.state, .paused)
+            XCTAssertEqual(model.snapshot.elapsed, 321)
+            XCTAssertEqual(model.settings, settings)
+            XCTAssertEqual(model.selectedUID, "dac")
+            XCTAssertEqual(model.sessionRecorder?.record.id, session)
+        }
+        XCTAssertEqual(requests.count, steps.count)
+    }
+
     func testOnlyExplicitCommandsAreAllowed() throws {
         XCTAssertEqual(try TerminalControl(["resume"]), .resume)
         XCTAssertEqual(try TerminalControl(["start", "--device", "USB DAC"]), .start("USB DAC"))
-        for args in [[""], ["start"], ["stop", "all"], ["run"], ["start", "--gain", "0"], ["quit"]] {
+        for args in [[""], ["ui", "hide"], ["ui", "unknown"], ["ui", "music", "more"], ["compact", "stop"], ["start"], ["stop", "all"], ["run"], ["start", "--gain", "0"], ["quit"]] {
             XCTAssertThrowsError(try TerminalControl(args))
         }
     }

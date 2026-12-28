@@ -11,6 +11,23 @@ cinder="$PWD/dist/Cinder (Dev).app/Contents/MacOS/Cinder"
 "$cinder" devices
 ```
 
+## Open a window
+
+Run the executable without arguments or use the following commands. If the app
+is open, the command goes to its existing windows. Opening a tab does not start
+playback or change the selected output.
+
+| Command | Result |
+|---|---|
+| `"$cinder" ui` | Show the main window |
+| `"$cinder" ui quick` | Open Quick Play |
+| `"$cinder" ui music` | Open the music player |
+| `"$cinder" ui output` | Compare Cinder and macOS outputs |
+| `"$cinder" ui settings` | Open Settings |
+| `"$cinder" ui theme` | Open the theme editor |
+| `"$cinder" compact` | Show the Compact Player |
+| `"$cinder" hide` | Hide the running app and keep playback active |
+
 ## Control a running session
 
 Open Cinder or run a standalone session as described below. In another

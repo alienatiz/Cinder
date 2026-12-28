@@ -225,6 +225,8 @@ import CinderStorage
     var burnInBusy: Bool { installingUpdate || checkingOutput || state.locksSettings || armed != nil || libraryBusy || planRun?.isActive == true }
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
+    @Published var editingTheme = false
+    var presentWindow: ((TerminalWindow) throws -> Void)?
     var terminalPort: TerminalPort?
     private let terminal: Bool
     private let audio = PlaybackEngine()
@@ -750,6 +752,7 @@ import CinderStorage
         audio.shutdown(); awake.end(); state = .failed; armTimer(); error = t(failure.localizedDescription)
     }
     func shutdown() {
+        presentWindow = nil
         terminalPort = nil
         if playerLoaded { closePlayer() }
         updates.reset()

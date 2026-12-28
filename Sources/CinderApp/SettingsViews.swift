@@ -6,7 +6,6 @@ import CinderPlatform
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @State private var category: Category? = .playback
-    @State private var editingTheme = false
 
     private enum Category: String, CaseIterable {
         case playback = "Playback & Presets"
@@ -61,7 +60,11 @@ struct SettingsView: View {
                 case .about: AboutView(model: model)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }.sheet(isPresented: $editingTheme) {
+        }
+        .onChange(of: model.editingTheme, initial: true) { _, editing in
+            if editing { category = .appearance }
+        }
+        .sheet(isPresented: $model.editingTheme) {
             DetailSheet(title: model.t("Theme Editor"), done: model.t("Done")) { ThemeEditorView(model: model) }
         }
     }
@@ -96,7 +99,7 @@ struct SettingsView: View {
                     ForEach(model.themes) { theme in Text(theme.name).tag(theme.id) }
                     if model.themeState.choice == "custom" { Text(model.t("Custom")).tag("custom") }
                 }
-                Button(model.t("Theme Editor")) { editingTheme = true }
+                Button(model.t("Theme Editor")) { model.editingTheme = true }
                 Divider()
                 Toggle(model.t("Needle meter"), isOn: $model.needle)
                 HStack(spacing: 4) {

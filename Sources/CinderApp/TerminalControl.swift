@@ -1,11 +1,33 @@
 import CinderCore
 import Foundation
 
+enum TerminalWindow: String, Sendable {
+    case main, quick, music, output, settings, theme, compact, hide
+
+    var tab: Int? {
+        switch self {
+        case .quick: 0
+        case .music: 1
+        case .output: 2
+        case .settings, .theme: 3
+        case .main, .compact, .hide: nil
+        }
+    }
+}
+
 enum TerminalControl: Equatable, Sendable {
-    case status, pause, resume, stop, start(String)
+    case status, pause, resume, stop, start(String), window(TerminalWindow)
 
     init(_ args: [String]) throws {
         switch args {
+        case ["ui"]: self = .window(.main)
+        case ["compact"]: self = .window(.compact)
+        case ["hide"]: self = .window(.hide)
+        case let args where args.count == 2 && args[0] == "ui":
+            guard let destination = TerminalWindow(rawValue: args[1]), destination.tab != nil else {
+                throw CinderError.audio("Choose quick, music, output, settings or theme.")
+            }
+            self = .window(destination)
         case ["status"]: self = .status
         case ["pause"]: self = .pause
         case ["resume"]: self = .resume
@@ -20,8 +42,19 @@ enum TerminalControl: Equatable, Sendable {
 }
 
 extension AppModel {
+    func selectWindow(_ destination: TerminalWindow) {
+        guard let tab = destination.tab else { return }
+        editingTheme = destination == .theme
+        if self.tab != tab { self.tab = tab }
+        if destination == .music { musicAdvanced = false }
+    }
+
     func controlBurnIn(_ command: TerminalControl) throws -> String {
         switch command {
+        case .window(let destination):
+            guard let presentWindow else { throw CinderError.audio("Cinder windows are not available yet.") }
+            try presentWindow(destination)
+            return destination.rawValue
         case .status: break
         case let .start(name):
             guard canStart, !musicTransport.busy, error == nil, historyWritable else {
@@ -113,13 +146,18 @@ extension AppModel {
     }
 
     nonisolated static func send(_ args: [String], directory: URL) throws -> String {
+        guard let result = try sendIfRunning(args, directory: directory) else {
+            throw CinderError.audio("No running Cinder session with terminal support.")
+        }
+        return result
+    }
+
+    nonisolated static func sendIfRunning(_ args: [String], directory: URL) throws -> String? {
         _ = try TerminalControl(args)
         let file = directory.appendingPathComponent("control")
         guard let name = try? String(contentsOf: file, encoding: .utf8),
               name.hasPrefix("local.chu.cinder."),
-              let remote = CFMessagePortCreateRemote(nil, name as CFString) else {
-            throw CinderError.audio("No running Cinder session with terminal support.")
-        }
+              let remote = CFMessagePortCreateRemote(nil, name as CFString) else { return nil }
         var reply: Unmanaged<CFData>?
         let data = try JSONEncoder().encode(args)
         guard data.count <= 4096, CFMessagePortSendRequest(remote, 1, data as CFData, 1, 3,

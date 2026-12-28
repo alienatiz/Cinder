@@ -84,7 +84,11 @@ struct TerminalPlan {
 }
 
 @main @MainActor enum CinderEntry {
+    static var initialWindow = TerminalWindow.main
+
     static let usage = """
+    Cinder ui [quick|music|output|settings|theme]
+    Cinder compact | hide
     Cinder devices
     Cinder run --device NAME --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]
     Cinder status | pause | resume | stop
@@ -102,8 +106,7 @@ struct TerminalPlan {
         let gui = args.isEmpty || ["-psn_", "-NS", "-Apple"].contains { args.first?.hasPrefix($0) == true }
         do {
             if gui {
-                let owner = try SessionOwner(directory: SettingsStore().directory)
-                withExtendedLifetime(owner) { CinderApp.main() }
+                try openInterface(.main, arguments: ["ui"])
             } else {
                 try terminal(args)
             }
@@ -117,6 +120,25 @@ struct TerminalPlan {
         }
     }
 
+    static func openInterface(_ destination: TerminalWindow, arguments: [String]) throws {
+        let directory = SettingsStore().directory
+        if try TerminalPort.sendIfRunning(arguments, directory: directory.appendingPathComponent("Terminal")) != nil {
+            return
+        }
+        guard destination != .hide else { throw CinderError.audio("No running Cinder session to hide.") }
+        guard !hasOtherInstance else {
+            throw CinderError.audio("A running Cinder instance is not accepting window commands.")
+        }
+        let owner = try SessionOwner(directory: directory)
+        initialWindow = destination
+        withExtendedLifetime(owner) { CinderApp.main() }
+    }
+
+    private static var hasOtherInstance: Bool {
+        NSRunningApplication.runningApplications(withBundleIdentifier: Identity.bundleID)
+            .contains { $0.processIdentifier != getpid() }
+    }
+
     static func terminal(_ args: [String]) throws {
         switch args {
         case ["--help"], ["-h"], ["help"]: print(usage)
@@ -127,14 +149,17 @@ struct TerminalPlan {
             }
         default:
             guard args.first == "run" else {
+                if case let .window(destination) = try TerminalControl(args) {
+                    try openInterface(destination, arguments: args)
+                    return
+                }
                 let directory = SettingsStore().directory.appendingPathComponent("Terminal")
                 print(try TerminalPort.send(args, directory: directory))
                 return
             }
             let plan = try TerminalPlan(Array(args.dropFirst()))
             // Older GUI builds do not take the shared history lock.
-            guard !NSRunningApplication.runningApplications(withBundleIdentifier: Identity.bundleID)
-                .contains(where: { $0.processIdentifier != getpid() }) else {
+            guard !hasOtherInstance else {
                 throw CinderError.audio("Cinder is already open. Finish its session before running standalone.")
             }
             let owner = try SessionOwner(directory: SettingsStore().directory)
