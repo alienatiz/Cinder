@@ -627,5 +627,6 @@
   "macOS output changed": "macOS output changed",
   "Cinder output disconnected": "Cinder output disconnected",
   "Cinder output unavailable": "Cinder output unavailable",
-  "Clear output changes?": "Clear the output change history?"
+  "Clear output changes?": "Clear the output change history?",
+  "The selected output changed or disconnected. Playback stopped.": "Playback stopped because the selected output changed or disconnected. Check the device before restarting."
 }

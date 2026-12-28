@@ -96,6 +96,18 @@ final class OutputRouteTests: XCTestCase {
         }
     }
 
+    @MainActor func testDisconnectExplainsHowToRecoverInEachLanguage() {
+        for language in ["en", "ko", "ja"] {
+            withModel { model in
+                model.language = language
+                model.state = .paused
+                model.updateDevices([speaker])
+                XCTAssertEqual(model.error, model.t(CinderError.deviceChanged.localizedDescription))
+                XCTAssertNotEqual(model.error, CinderError.deviceChanged.localizedDescription)
+            }
+        }
+    }
+
     @MainActor func testNewInstanceWithSameUIDCancelsSchedule() {
         withModel { model in
             model.armed = Date().addingTimeInterval(3600)
