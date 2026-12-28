@@ -17,7 +17,7 @@ when the final Intel build becomes [Intel Legacy](Docs/RELEASING.md#intel-beta-a
 | Priority | What users experienced | What to verify next |
 |---|---|---|
 | Before release | A nine-hour full cycle could not start with four tracks totaling 17:55. The duration cap is gone and the next music stage continues the playlist. | Run nine hours at 384 kHz with the main window closed. Check playlist position, memory, energy, pauses and interruption records across cycles. |
-| Before release | Cinder can use a DAC separately from the macOS default. | Switch the default between speakers during a USB DAC session. Check the actual signal, rate and route log. Disconnect the DAC during playback, pause and a split rest. Verify no speaker fallback or automatic restart. |
+| Before release | [PureAural tests](VALIDATION.md#independent-output) confirmed separate speaker playback and DAC burn-in. Changing the default kept the session running. Unplugging the DAC ended it during playback, pause and split rest. | Repeat on an installed build with another DAC and with rate conversion. Check both outputs for audible gaps or spillover. Confirm that reconnecting never starts playback or the next split session. |
 | Before release | Noise occasionally sounds interrupted even when the timer continues. | Listen on a physical DAC through boost changes, pause and resume, and long runs. Compare listener marks with render timing and silence events. |
 | Before release | The seven built-in arrangements need more variation. | Listen to each full loop, identify repetitive passages and review revisions with listeners. |
 | Before release | Selecting tracks could obscure the player button. | Check the smallest window in three languages, including long filenames, paging and trackpad controls. |
@@ -33,7 +33,7 @@ burn-in tools and macOS players. Implementation and validation are tracked separ
 
 | Category | Scope |
 |---|---|
-| 1.1 core | Continuous playback, output control, time/rest plans, Quick Play Lite, seven-track quality, schedules, settings, installation checks |
+| 1.1 core | Continuous playback, independent output selection, time/rest plans, Quick Play Lite, seven-track quality, schedules, settings, installation checks |
 | 1.1 priorities | Clear time accounting, local history and interruption reasons, summary export, optional completion/error notifications |
 | Advanced settings | Theme editor, meter style, DAC reference specs, preset files, update channel, changelog |
 | Plan recovery | Manually continue interrupted sessions and split plans from history after reviewing output and gain |
@@ -114,11 +114,11 @@ and leave modal confirmations intact.
 | Build | Source checks on push and manual staging for macOS | Verify the signed distribution build and installation |
 | OS compatibility | Deployment target macOS 14; Xcode 27 / Swift 6.4 build tools retained | Run on macOS 14, 15, and 26; prioritize oldest/latest OS physical playback, menu/window, settings and sleep/wake checks |
 | Swift 6 | Swift 5 mode with complete concurrency diagnostics and a separate Swift 6 check | Review concurrency and resource lifetimes before changing the default |
-| Audio | Continuous noise generation and offline source-node checks | Listen on wired, USB and Bluetooth outputs. Test switches and disconnections |
+| Audio | The MacBook Pro speakers played media at 48 kHz while Cinder used a 384 kHz USB DAC for 30 seconds. See [test conditions and limits](VALIDATION.md#independent-output). | Check longer sessions, other USB devices, the headphone jack and Bluetooth. Verify the selected output after default changes and device loss. |
 | Music | Offline tests cover playlist continuation, file loss and preset conversion | Measure streaming on a physical DAC and review the seven arrangements |
 | UI/settings | Four main areas, pagination, offline help, playback shortcuts, Quick Play Lite implemented | Menu popup use, three languages, themes, minimum window, VoiceOver, errors, upgrades |
 | Scheduling | One-time/repeating schedules and presets implemented | Time zones, DST, wake from sleep, cancellation on quit |
-| Long sessions | Continuous/split 40-hour plans and custom duration; simulated transitions/rests passed | 1/8/40-hour playback, device output after rests, CPU/memory/energy, repeated cancellation |
+| Long sessions | 40-hour plans support continuous and split playback. Unplugging the DAC during a two-minute rest canceled the next session. | Test normal restart after a rest with the DAC connected. Measure CPU, memory and energy over 1, 8 and 40 hours, including simultaneous speaker playback and repeated cancellation. |
 | Distribution | Local app with CLI and standalone CLI installers for Apple Silicon | Verify both installs, command lookup, app relocation, upgrades and settings retention. Complete Developer ID signing and notarization |
 | Time/history | Time breakdown, whole-plan finish estimate, 500 local records, interruption reasons/export | Real long-session records, interrupted recovery, UI validation |
 | Completion/errors | Optional notifications, preferences, denial/delivery-failure checks passed | Real signed-app banners and permission settings |
