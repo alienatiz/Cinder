@@ -619,5 +619,6 @@
   "Session count %d": "全%d回",
   "02:00 once": "02:00 1回",
   "02:00 daily for 3 days": "02:00 3日間毎日",
-  "Pink noise in step 4": "ステップ4はピンクノイズ"
+  "Pink noise in step 4": "ステップ4はピンクノイズ",
+  "Pinned output help": "Macの出力を変更しても、Cinderは選択した機器で再生します。接続が切れると再生を停止します。"
 }

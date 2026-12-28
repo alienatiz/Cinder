@@ -48,17 +48,31 @@ extension AppModel {
                             Button(model.t("Device details…")) { deviceDetails = true }
                         }
                     }) {
-                        HStack(spacing: 12) {
-                            if model.isLocked, let device = model.device {
-                                Label(device.name, systemImage: "speaker.wave.2")
-                                    .font(.headline).lineLimit(1).truncationMode(.middle)
-                                    .textSelection(.enabled).help(device.name)
-                            } else {
-                                DevicePicker(model: model).labelsHidden()
+                        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                            GridRow {
+                                Label("Cinder", systemImage: "pin.fill")
+                                    .help(model.t("Pinned output help"))
+                                    .accessibilityHint(model.t("Pinned output help"))
+                                if model.isLocked, let device = model.device {
+                                    Text(device.name).font(.headline)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .textSelection(.enabled).help(device.name)
+                                } else {
+                                    DevicePicker(model: model).labelsHidden()
+                                }
+                                OutputCheckButton(model: model)
                             }
-                            Spacer(minLength: 0)
-                            OutputCheckButton(model: model)
+                            GridRow {
+                                Label("macOS", systemImage: "speaker.wave.2")
+                                Text(model.systemOutputName).textSelection(.enabled)
+                                    .help(model.systemOutputName)
+                                    .gridCellUnsizedAxes(.horizontal)
+                                    .gridCellColumns(2)
+                            }
+                            .foregroundStyle(.secondary)
+                            .accessibilityElement(children: .combine)
                         }
+                        .lineLimit(1).truncationMode(.middle)
                         if let device = model.device {
                             Divider()
                             HStack(alignment: .top, spacing: 12) {

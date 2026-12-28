@@ -17,6 +17,21 @@ final class OutputRouteTests: XCTestCase {
         try body(model)
     }
 
+    @MainActor func testSystemOutputChangesDoNotMoveThePinnedDevice() {
+        withModel { model in
+            model.state = .playing
+            for output in [SystemOutput(id: 2, name: "Speakers"), nil, SystemOutput(id: 4, name: "Display")] {
+                model.updateSystemOutput(output)
+                XCTAssertEqual(model.systemOutput, output)
+                XCTAssertEqual(model.device, dac)
+                XCTAssertEqual(model.state, .playing)
+                XCTAssertTrue(model.outputRouteDescription.contains(dac.name))
+                XCTAssertTrue(model.outputRouteDescription.contains(output?.name ?? model.t("Not reported")))
+            }
+            model.state = .idle
+        }
+    }
+
     @MainActor func testLossNeverSelectsSpeakersOrRestartsOnReconnect() {
         for state in [PlaybackState.playing, .preparing, .paused] {
             withModel { model in

@@ -105,7 +105,8 @@ private struct PlaybackBar: View {
             }
             .buttonStyle(.plain)
             .onHover { hoveringOutput = $0 }
-            .help(model.t("Output details"))
+            .help(model.outputRouteDescription)
+            .accessibilityValue(model.outputRouteDescription)
             .accessibilityHint(model.t("Output details"))
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.controlSize(.large).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
@@ -181,8 +182,10 @@ struct Panel<Content: View, Accessory: View>: View {
                 Panel(title: model.t("Burn-in session"), compact: true) {
                     HStack {
                         if model.isLocked {
-                            Label(model.device?.name ?? model.t("Select output"), systemImage: "speaker.wave.2")
+                            Label(model.device?.name ?? model.t("Select output"), systemImage: "pin.fill")
                                 .lineLimit(1).truncationMode(.middle)
+                                .help(model.outputRouteDescription)
+                                .accessibilityHint(model.t("Pinned output help"))
                         } else {
                             DevicePicker(model: model)
                         }

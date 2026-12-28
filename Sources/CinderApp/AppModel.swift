@@ -28,6 +28,7 @@ import CinderStorage
         get { playbackDisplay.snapshot }
         set { playbackDisplay.update(newValue) }
     }
+    @Published private(set) var systemOutput: SystemOutput?
     @Published var devices: [OutputDevice] = []
     @Published var selectedUID = "" {
         didSet {
@@ -294,7 +295,9 @@ import CinderStorage
         } catch { self.error = error.localizedDescription }
         do { updateChannel = try storage.loadUpdatePreferences().channel }
         catch { self.error = t("Update channel could not be loaded. Choose a channel to save it again.") }
-        monitor.start { [weak self] in self?.refreshDevices() }
+        monitor.start(devicesChanged: { [weak self] in self?.refreshDevices() },
+                      defaultChanged: { [weak self] in self?.updateSystemOutput(AudioDevices.defaultOutput) })
+        updateSystemOutput(AudioDevices.defaultOutput)
         audio.configurationChanged = { [weak self] in self?.fail(CinderError.deviceChanged) }
         loadCustomizations()
         loadSchedulingPresets()
@@ -339,7 +342,21 @@ import CinderStorage
         selectedUID = uid
         refreshOutputInfo(); saveUI()
     }
+    var systemOutputName: String {
+        guard let name = systemOutput?.name, !name.isEmpty else { return t("Not reported") }
+        return name
+    }
+    var outputRouteDescription: String {
+        "Cinder  " + (device?.name ?? t("Select output")) + "\nmacOS  " + systemOutputName
+    }
+    func updateSystemOutput(_ output: SystemOutput?) {
+        guard systemOutput != output else { return }
+        audio.verifyOutput()
+        musicTransport.verifyOutput()
+        systemOutput = output
+    }
     func refreshDevices() {
+        updateSystemOutput(AudioDevices.defaultOutput)
         do { updateDevices(try AudioDevices.outputs()) }
         catch { updateDevices([]); self.error = error.localizedDescription }
     }

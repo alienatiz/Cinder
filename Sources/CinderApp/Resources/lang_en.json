@@ -619,5 +619,6 @@
   "Session count %d": "%d sessions",
   "02:00 once": "02:00 once",
   "02:00 daily for 3 days": "02:00 daily for 3 days",
-  "Pink noise in step 4": "Pink noise in step 4"
+  "Pink noise in step 4": "Pink noise in step 4",
+  "Pinned output help": "Cinder keeps using the selected device when the Mac’s output changes. If the device disconnects, playback stops."
 }

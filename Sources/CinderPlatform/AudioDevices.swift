@@ -40,7 +40,22 @@ public struct OutputDeviceDetails: Equatable, Sendable {
     public let availableSampleRates: [ClosedRange<Double>]
 }
 
+public struct SystemOutput: Equatable, Sendable {
+    public let id: AudioDeviceID
+    public let name: String
+}
+
 public enum AudioDevices {
+    public static var defaultOutput: SystemOutput? {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+        var id = AudioDeviceID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout.size(ofValue: id))
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address,
+                                         0, nil, &size, &id) == noErr, id != kAudioObjectUnknown else { return nil }
+        return SystemOutput(id: id, name: text(id, kAudioObjectPropertyName))
+    }
+
     public static var modelIdentifier: String {
         var size = 0
         guard sysctlbyname("hw.model", nil, &size, nil, 0) == 0, size > 0 else { return "Unknown Mac" }
@@ -156,13 +171,20 @@ public enum AudioDevices {
     private var rateListener: AudioObjectPropertyListenerBlock?
     private var rateAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate,
                                                           mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    private var defaultListener: AudioObjectPropertyListenerBlock?
+    private var defaultAddress = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+        mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     private var listener: AudioObjectPropertyListenerBlock?
     private var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     public init() {}
-    public func start(_ changed: @escaping @MainActor () -> Void) {
+    public func start(devicesChanged: @escaping @MainActor () -> Void,
+                      defaultChanged: @escaping @MainActor () -> Void) {
         stop()
-        let block: AudioObjectPropertyListenerBlock = { _, _ in Task { @MainActor in changed() } }
-        if AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, block) == noErr { listener = block }
+        let system = AudioObjectID(kAudioObjectSystemObject)
+        let block: AudioObjectPropertyListenerBlock = { _, _ in Task { @MainActor in devicesChanged() } }
+        if AudioObjectAddPropertyListenerBlock(system, &address, .main, block) == noErr { listener = block }
+        let output: AudioObjectPropertyListenerBlock = { _, _ in Task { @MainActor in defaultChanged() } }
+        if AudioObjectAddPropertyListenerBlock(system, &defaultAddress, .main, output) == noErr { defaultListener = output }
     }
     public func watchOutput(of device: OutputDevice?, changed: @escaping @MainActor () -> Void) {
         guard device?.id != watchedDevice else { return }
@@ -188,5 +210,9 @@ public enum AudioDevices {
         stopWatchingOutput()
         if let listener { AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener) }
         listener = nil
+        if let defaultListener {
+            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &defaultAddress, .main, defaultListener)
+        }
+        defaultListener = nil
     }
 }

@@ -619,5 +619,6 @@
   "Session count %d": "총 %d회",
   "02:00 once": "02:00 한 번",
   "02:00 daily for 3 days": "02:00 매일 3일간",
-  "Pink noise in step 4": "4단계 핑크 노이즈"
+  "Pink noise in step 4": "4단계 핑크 노이즈",
+  "Pinned output help": "Mac의 출력이 바뀌어도 Cinder는 선택한 장치로 재생합니다. 장치가 분리되면 재생을 멈춥니다."
 }
