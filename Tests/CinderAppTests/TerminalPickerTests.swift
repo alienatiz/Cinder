@@ -158,6 +158,21 @@ final class TerminalPickerTests: XCTestCase {
         }
     }
 
+    @MainActor func testClippedMusicRowsShowDistinctFoldersBeforeConfirmation() throws {
+        let file = "Very long recording - Song 01.flac"
+        let tracks = ["Album A", "Album B"].map { "/Music/\($0)/Disc 1/\(file)" }
+        let labels = TerminalQuick.Music.labels(for: tracks)
+        for width: UInt16 in [32, 48, 80] {
+            let text = try withKeys("j \r", columns: width) { input in
+                XCTAssertEqual(try input.choice("Music", labels: labels), 1)
+            }
+            let rows = text.split(separator: "\n")
+            XCTAssertTrue(rows.contains { $0.contains("○ 1") && $0.contains("Album A") })
+            XCTAssertTrue(rows.contains { $0.contains("● 2") && $0.contains("Album B") })
+            if width == 80 { XCTAssertTrue(text.contains(labels[1])) }
+        }
+    }
+
     @MainActor func testLongMenusNumberEntryAndNarrowFallback() throws {
         let items = (1...14).map { "장치 \($0)\n\u{1B}[2J" }
         let text = try withKeys("k \r") { input in
@@ -172,5 +187,13 @@ final class TerminalPickerTests: XCTestCase {
             XCTAssertEqual(try input.output([first, second], savedUID: nil), second)
         }
         XCTAssertFalse(plain.contains("\u{1B}"))
+
+        let shared = String(repeating: "Track", count: 10)
+        let labels = ["A", "B", "B"].enumerated().map { "\(shared) \($1) \(shared) \($0)" }
+        let numbered = try withKeys("", columns: 32) { input in
+            XCTAssertEqual(try input.choice("Music", labels: labels), 1)
+        }
+        XCTAssertFalse(numbered.contains("\u{1B}"))
+        XCTAssertTrue(labels.allSatisfy(numbered.contains))
     }
 }

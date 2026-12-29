@@ -29,11 +29,30 @@ struct TerminalPicker {
         return result
     }
 
+    private func rowLabels(_ labels: [String], columns: Int) -> [String]? {
+        // Reserve space for the cursor, selection mark, row number and padding.
+        let available = columns - 8 - String(labels.count).count
+        let groups = Dictionary(grouping: labels.indices) { clipped(labels[$0], columns: available) }
+        var result = labels
+        for group in groups.values where group.count > 1 {
+            // A shared filename can push the distinguishing folder off the right edge.
+            let common = group.dropFirst().reduce(labels[group[0]]) { $0.commonPrefix(with: labels[$1]) }
+            let context = common.suffix(7)
+            for index in group {
+                result[index] = "…" + context + labels[index].dropFirst(common.count)
+            }
+        }
+        // Use the numbered prompt if even the shortened rows would be ambiguous.
+        guard Set(result.map { clipped($0, columns: available) }).count == labels.count else { return nil }
+        return result
+    }
+
     func choose(_ title: String, labels: [String], selected: Int?, write: (String) -> Void) throws -> Int? {
         var size = winsize()
         var saved = termios()
         guard !labels.isEmpty, ioctl(descriptor, TIOCGWINSZ, &size) == 0,
-              size.ws_col >= 32, size.ws_row >= 5, tcgetattr(descriptor, &saved) == 0 else { return nil }
+              size.ws_col >= 32, size.ws_row >= 5, tcgetattr(descriptor, &saved) == 0,
+              let visibleLabels = rowLabels(labels, columns: Int(size.ws_col)) else { return nil }
         var mode = saved
         mode.c_lflag &= ~tcflag_t(ICANON | ECHO | ISIG | IEXTEN)
         withUnsafeMutableBytes(of: &mode.c_cc) {
@@ -66,7 +85,7 @@ struct TerminalPicker {
         func confirm(_ index: Int) -> Int {
             // Leave one line per completed step in the terminal history.
             for _ in 0...rows { write("\r\u{1B}[2K\u{1B}[1A") }
-            line("\(title)  \(labels[index])")
+            line("\(title)  \(visibleLabels[index])")
             return index
         }
         while true {
@@ -82,7 +101,7 @@ struct TerminalPicker {
                 write("\n")
                 let pointer = index == cursor ? "›" : " "
                 let mark = index == marked ? "●" : "○"
-                line("\(pointer) \(mark) \(index + 1)  \(labels[index])", emphasis: index == cursor)
+                line("\(pointer) \(mark) \(index + 1)  \(visibleLabels[index])", emphasis: index == cursor)
             }
             write("\n")
             if needsSelection {

@@ -226,6 +226,8 @@ both `quickset` and `run`. Selecting a profile never reapplies a declined
 preset. Choose a signal. For Music or Full cycle, choose a
 built-in track, a library track or a local file path. The menu shows filenames
 first. If two names match, check the folders in brackets before confirming.
+Narrow menus shorten the shared part of long names. If the rows still look
+identical, Cinder shows the full numbered list instead.
 
 Enter hours and minutes as `7:30` for seven hours and thirty minutes.
 For whole hours, use `7h`. A number alone means minutes, so `600` means ten
