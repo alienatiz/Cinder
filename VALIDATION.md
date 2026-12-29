@@ -35,7 +35,7 @@ after release. Intel hardware remains untested.
 
 ## CLI quick setup after 1.1.0-beta0, 2026-12-29
 
-At `4c20fbc` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4,
+At `1399d39` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4,
 the default and Swift 6 checks each passed 138 core and 215 app tests.
 The CLI-only configuration passed 82 terminal and update channel tests.
 
@@ -46,10 +46,10 @@ Both summaries showed `7 h 30 min` for `7:30`. Answering `N` returned to the
 prompt with the library unchanged. No audio played. A separate test verified
 that the app received a 450-minute plan.
 
-The filename change (`4c20fbc`) uses the review screen in `7f5f47d`.
+The filename change (`1399d39`) uses the review screen in `561964d`.
 In an isolated checkout, reverting the filename change first and the review
-screen second restored the tree at `43ba2ac`. Reverting the menu and prompt
-changes in reverse order then restored `9f2c26f`.
+screen second restored the tree at `9411e94`. Reverting the menu and prompt
+changes in reverse order then restored `661e7c0`.
 
 ## 1.1.0-beta0 published update checks, 2026-12-29
 
