@@ -1,5 +1,27 @@
 # Cinder validation status
 
+## CLI interaction with the running app, 2026-12-29
+
+On macOS 27.3 arm64, the installed 1.1.0-beta0 app kept playing during
+`status` requests from its own prompt and both development CLI editions.
+Elapsed time advanced on the same six-hour Full cycle session. The selected
+output remained PureAural and app gain stayed at −40 dB. Both `exit` and
+end of input left the session available. Audible continuity was not measured.
+
+An isolated receiver recorded the requests from four app launch forms and
+eight window commands. Each sent one window request. In three batches of
+eight concurrent processes, the receiver got exactly the expected 18 window
+and status requests. No second session started. The test settings and
+history stayed unchanged.
+
+The existing test bundles from `1399d39` (Xcode 27.3, Swift 6.4.4) passed
+215 app tests in each language mode (Swift 5 and Swift 6), including 74
+Terminal tests. The CLI-only bundle passed 82 focused tests. These covered
+session ownership, window attachment, busy-state checks and restoration of
+the previous plan after `quickset`. Only release lookup changed under
+`Sources/` between `1399d39` and `0ded95a`. Its 11 tests passed separately
+in both modes.
+
 ## Release checksums, 2026-12-29
 
 On macOS 27.3 arm64, `shasum -a 256 -c SHA256SUMS` verified all 14 package
