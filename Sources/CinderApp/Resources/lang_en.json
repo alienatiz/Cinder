@@ -643,6 +643,7 @@
   "Terminal command": "cinder command",
   "Register command": "Register Command",
   "Remove command": "Remove Command",
+  "Terminal execute permission": "The cinder command lacks execute permission. Choose Remove Command, then Register Command.",
   "Terminal registration help": "Not registered. To use cinder and cinder cli in your shell, register the command and add ~/.local/bin to PATH. Cinder leaves your shell settings unchanged.",
   "Terminal path help": "Registered. If you see “command not found”, run the line below in Terminal, then try cinder --version. Add the line to ~/.zshrc to keep it for new zsh windows.",
   "Terminal command conflict": "A different file already uses this name. Cinder will leave it in place.",

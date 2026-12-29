@@ -57,6 +57,9 @@ Use `cinder` to open the main window or `cinder cli` for the prompt.
 The first GUI launch from the shell occupies that terminal until you quit
 the app. Use another window for commands or open a prompt from Settings.
 
+If Settings reports that the command lacks execute permission, choose
+**Remove Command**, then **Register Command** to recreate the launcher.
+
 Choose **Remove Command** before moving the app. Register again from the new
 location. If a different file already occupies that path, Cinder leaves it
 untouched. You can still use **Open in Terminal**.

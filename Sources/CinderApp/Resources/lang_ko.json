@@ -643,6 +643,7 @@
   "Terminal command": "cinder 명령어",
   "Register command": "명령어 등록",
   "Remove command": "등록 해제",
+  "Terminal execute permission": "cinder 명령어에 실행 권한이 없습니다. ‘등록 해제’를 누른 뒤 ‘명령어 등록’을 다시 누르세요.",
   "Terminal registration help": "미등록 상태입니다. 터미널에서 cinder와 cinder cli를 쓰려면 명령어를 등록하고 PATH에 ~/.local/bin을 추가하세요. 셸 설정은 자동으로 바뀌지 않습니다.",
   "Terminal path help": "등록했습니다. command not found가 뜨면 터미널에서 아래 명령을 실행한 뒤 cinder --version으로 확인하세요. 새 창에도 적용하려면 아래 줄을 ~/.zshrc에 추가하세요.",
   "Terminal command conflict": "같은 이름의 파일이 있어 등록할 수 없습니다. 기존 파일은 그대로 유지됩니다.",

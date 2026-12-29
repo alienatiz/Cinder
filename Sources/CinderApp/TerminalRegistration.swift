@@ -1,7 +1,11 @@
 import Foundation
 
 struct TerminalRegistration {
-    enum Status { case available, registered, occupied, unavailable }
+    enum Status {
+        case available, registered, notExecutable, occupied, unavailable
+
+        var canRemove: Bool { self == .registered || self == .notExecutable }
+    }
 
     let home: URL
     let executable: URL?
@@ -35,7 +39,7 @@ struct TerminalRegistration {
                   attributes[.ownerAccountID] as? UInt32 == geteuid(),
                   attributes[.size] as? Int == launcher.count,
                   try Data(contentsOf: command) == launcher else { return .occupied }
-            return .registered
+            return FileManager.default.isExecutableFile(atPath: command.path) ? .registered : .notExecutable
         } catch CocoaError.fileReadNoSuchFile { return .available }
         catch { return .unavailable }
     }
@@ -55,7 +59,7 @@ struct TerminalRegistration {
     }
 
     func unregister() throws {
-        guard status == .registered else { throw CocoaError(.fileWriteNoPermission) }
+        guard status.canRemove else { throw CocoaError(.fileWriteNoPermission) }
         guard unlink(command.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
 }

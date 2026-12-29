@@ -45,8 +45,8 @@ struct TerminalSettingsView: View {
                 HStack(spacing: 12) {
                     Text(verbatim: "~/.local/bin/cinder").monospaced().textSelection(.enabled)
                     Spacer()
-                    if status == .available || status == .registered {
-                        let remove = status == .registered
+                    if status == .available || status.canRemove {
+                        let remove = status.canRemove
                         Button(model.t(remove ? "Remove command" : "Register command")) {
                             do {
                                 if remove { try registration.unregister() }
@@ -86,6 +86,7 @@ struct TerminalSettingsView: View {
         return switch status {
         case .available: "Terminal registration help"
         case .registered: "Terminal path help"
+        case .notExecutable: "Terminal execute permission"
         case .occupied: "Terminal command conflict"
         case .unavailable: "Terminal registration failed"
         }

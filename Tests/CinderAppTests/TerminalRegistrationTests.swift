@@ -60,6 +60,18 @@ final class TerminalRegistrationTests: XCTestCase {
         XCTAssertFalse(files.fileExists(atPath: home.appendingPathComponent(".zshrc").path))
     }
 
+    func testLauncherWithoutExecutePermissionCanBeRemovedAndRegisteredAgain() throws {
+        let registration = TerminalRegistration(home: home, executable: URL(fileURLWithPath: "/bin/echo"))
+        try registration.register()
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: registration.command.path)
+        XCTAssertEqual(registration.status, .notExecutable)
+        XCTAssertThrowsError(try registration.register())
+        try registration.unregister()
+        try registration.register()
+        XCTAssertEqual(registration.status, .registered)
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: registration.command.path))
+    }
+
     func testLeaveConflictingFilesAndDanglingLinksUntouched() throws {
         let registration = TerminalRegistration(home: home, executable: URL(fileURLWithPath: "/bin/echo"))
         let files = FileManager.default

@@ -643,6 +643,7 @@
   "Terminal command": "cinder コマンド",
   "Register command": "コマンドを登録",
   "Remove command": "登録を解除",
+  "Terminal execute permission": "cinder コマンドに実行権限がありません。「登録を解除」を選んでから「コマンドを登録」を選んでください。",
   "Terminal registration help": "未登録です。シェルで cinder と cinder cli を使うには、コマンドを登録し、PATH に ~/.local/bin を追加します。シェル設定は自動で変更されません。",
   "Terminal path help": "登録済みです。command not found と表示されたら、下の行を実行し、cinder --version で確認します。新しい zsh ウインドウでも使うには、下の行を ~/.zshrc に追加します。",
   "Terminal command conflict": "同じ名前のファイルがあるため登録できません。既存のファイルはそのまま残ります。",
