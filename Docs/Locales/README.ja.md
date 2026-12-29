@@ -22,7 +22,20 @@ Macの内蔵スピーカーで音楽を聴きながら、USB DACに接続した�
 </p>
 
 <details>
-<summary>バーンインプレイリスト、メニューバー、新しいイヤホンの確認画面を見る</summary>
+<summary>ほかの画面を見る</summary>
+
+**出力先の使い分け**<br>
+この例では、Cinder は 384 kHz の USB DAC にバーンイン信号を送り、ほかのアプリは MacBook Pro のスピーカーから音を出します。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/output-ja-dark.png">
+    <img src="../Images/output-ja-light.png" width="100%" alt="Cinder の出力先に USB DAC、macOS の出力先に MacBook Pro のスピーカーを選んだ画面">
+  </picture>
+</p>
+
+**バーンインプレイリスト**<br>
+次の音楽区間では、前の区間で止まった位置から再生を再開します。
 
 <p align="center">
   <picture>
@@ -30,6 +43,8 @@ Macの内蔵スピーカーで音楽を聴きながら、USB DACに接続した�
     <img src="../Images/playlist-ja-light.png" width="100%" alt="音楽 → 詳細設定でサンプル音源4曲を選択した画面。合計17分55秒で、96 kHzから48 kHzに変換して再生します。">
   </picture>
 </p>
+
+**メニューバーと新しいイヤホンの確認**
 
 <p align="center">
   <picture>

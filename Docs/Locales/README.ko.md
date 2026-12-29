@@ -22,7 +22,20 @@ Mac 내장 스피커로 음악을 들으면서 USB DAC에 연결한 이어폰만
 </p>
 
 <details>
-<summary>번인 플레이리스트와 메뉴 막대, 새 이어폰 점검 화면 보기</summary>
+<summary>화면 더 보기</summary>
+
+**출력 장치 분리**<br>
+이 예시에서 Cinder는 384 kHz USB DAC로 번인 신호를 보내고, 다른 앱은 MacBook Pro 스피커로 소리를 재생합니다.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../Images/output-ko-dark.png">
+    <img src="../Images/output-ko-light.png" width="100%" alt="Cinder는 USB DAC를, macOS는 MacBook Pro 스피커를 사용하도록 설정한 출력 화면">
+  </picture>
+</p>
+
+**번인 플레이리스트**<br>
+다음 음악 구간이 시작되면 이전 구간에서 멈춘 지점부터 이어서 재생합니다.
 
 <p align="center">
   <picture>
@@ -30,6 +43,8 @@ Mac 내장 스피커로 음악을 들으면서 USB DAC에 연결한 이어폰만
     <img src="../Images/playlist-ko-light.png" width="100%" alt="음악 → 고급에서 예시 음원 4곡을 선택한 화면. 총 17분 55초이며 96 kHz에서 48 kHz로 변환해 재생합니다.">
   </picture>
 </p>
+
+**메뉴 막대와 새 이어폰 점검**
 
 <p align="center">
   <picture>

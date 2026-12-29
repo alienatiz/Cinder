@@ -23,7 +23,20 @@ review past sessions.
 </p>
 
 <details>
-<summary>Burn-in playlist, menu bar controls and new earphone check</summary>
+<summary>See more screenshots</summary>
+
+**Separate outputs**<br>
+In this example, Cinder sends burn-in audio to a USB DAC at 384 kHz. Other apps use the MacBook Pro speakers.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Images/output-en-dark.png">
+    <img src="Docs/Images/output-en-light.png" width="100%" alt="Output showing a USB DAC selected in Cinder and MacBook Pro speakers selected in macOS">
+  </picture>
+</p>
+
+**Burn-in playlist**<br>
+The next music stage picks up where the previous one ended.
 
 <p align="center">
   <picture>
@@ -31,6 +44,8 @@ review past sessions.
     <img src="Docs/Images/playlist-en-light.png" width="100%" alt="Music → Advanced with four example tracks totaling 17:55 and conversion from 96 to 48 kHz">
   </picture>
 </p>
+
+**Menu bar controls and new earphone check**
 
 <p align="center">
   <picture>
