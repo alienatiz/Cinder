@@ -61,6 +61,12 @@ struct TerminalInput {
         return device
     }
 
+    static func confirmedName(_ device: OutputDevice, among devices: [OutputDevice]) -> String {
+        let name = TerminalPicker.singleLine(device.name)
+        let duplicate = devices.contains { $0.id != device.id && TerminalPicker.singleLine($0.name) == name }
+        return duplicate ? "#\(device.id)  \(name)" : name
+    }
+
     static func outputLabels(_ devices: [OutputDevice], forMenu: Bool) throws -> [String] {
         guard !devices.isEmpty else { throw CinderError.audio("No connected audio outputs found.") }
         let names = devices.map { TerminalPicker.singleLine($0.name) }

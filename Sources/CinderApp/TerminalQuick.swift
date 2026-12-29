@@ -80,7 +80,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
                         gain: gain, program: program, music: music?.source, minutes: minutes)
         input.write("\nReview burn-in\n")
-        input.write("  Output     \(TerminalPicker.singleLine(output.name))  \(output.connectionLabel)\n")
+        input.write("  Output     \(TerminalInput.confirmedName(output, among: devices))  \(output.connectionLabel)\n")
         if let profile { input.write("  Earphones  \(TerminalPicker.singleLine(profile.name))\n") }
         input.write("  Gain       \(GainPolicy.display(gain))\n")
         input.write("  Signal     \(program.label)\n")

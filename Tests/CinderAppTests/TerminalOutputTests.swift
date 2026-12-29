@@ -16,12 +16,14 @@ final class TerminalOutputTests: XCTestCase {
     @MainActor func testClosedSelectionPreservesOtherSettingsAndRequiresExclusiveAccess() throws {
         var ui = UIPreferences(language: "ko", appearance: "dark", needle: true, outputUID: "old", menuBarDisplay: .finish)
         try store.saveUI(ui)
-        let input = TerminalInput(read: { "2" }, write: { _ in })
+        var text = ""
+        let input = TerminalInput(read: { "2" }, write: { text += $0 })
         let duplicate = OutputDevice(id: 2, uid: "other", name: dac.name, transport: 0)
         let devices = [duplicate, dac]
         XCTAssertThrowsError(try CinderEntry.setDAC([dac.name], input: input, store: store) { devices })
         XCTAssertEqual(try store.loadUI(), ui)
         try CinderEntry.setDAC([], input: input, store: store) { devices }
+        XCTAssertTrue(text.hasSuffix("Cinder output  #0  USB DAC\n"))
         ui.outputUID = dac.uid
         XCTAssertEqual(try store.loadUI(), ui)
         let owner = try SessionOwner(directory: store.directory)

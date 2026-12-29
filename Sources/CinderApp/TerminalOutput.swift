@@ -33,12 +33,12 @@ extension CinderEntry {
         }
         let output = TerminalOutput(id: device.id, uid: device.uid, name: device.name)
         try output.validate(in: outputs())
-        let name = try preferenceRequest(["_set-output", String(output.id), output.uid, output.name], store: store) {
+        _ = try preferenceRequest(["_set-output", String(output.id), output.uid, output.name], store: store) {
             var ui = try store.loadUI() ?? UIPreferences(language: AppModel.preferredLanguage)
             ui.outputUID = output.uid
             try store.saveUI(ui)
             return output.name
         }
-        input.write("Cinder output  \(TerminalPicker.singleLine(name))\n")
+        input.write("Cinder output  \(TerminalInput.confirmedName(device, among: devices))\n")
     }
 }
