@@ -52,6 +52,10 @@ struct TerminalPicker {
         var marked = selected
         let styled = ProcessInfo.processInfo.environment["NO_COLOR"] == nil
         let digitLimit = String(labels.count).count
+        let hint = [
+            "↑↓ Move  Space Select  Enter Confirm  Number + Enter  q Cancel",
+            "↑↓ Move  Space Select  Enter Confirm  q Cancel"
+        ].first { clipped($0, columns: Int(size.ws_col)) == $0 } ?? "↑↓ Space Select Enter OK q"
         var digits = ""
         var needsSelection = false
         var redraw = false
@@ -84,13 +88,7 @@ struct TerminalPicker {
             if needsSelection {
                 line("Press Space to select a row")
             } else if digits.isEmpty {
-                if size.ws_col >= 64 {
-                    line("↑↓ Move  Space Select  Enter Confirm  Number + Enter  q Cancel")
-                } else if size.ws_col >= 47 {
-                    line("↑↓ Move  Space Select  Enter Confirm  q Cancel")
-                } else {
-                    line("↑↓  Space Select  Enter OK  q")
-                }
+                line(hint)
             } else if let number = Int(digits), (1...labels.count).contains(number) {
                 line("\(digits)  Space Select  Enter OK")
             } else {

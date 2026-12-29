@@ -133,6 +133,18 @@ final class TerminalPickerTests: XCTestCase {
         XCTAssertNil(try history.load().earphones?.selectedID)
     }
 
+    @MainActor func testNarrowMenusKeepSelectionConfirmationAndCancelKeysVisible() throws {
+        for width: UInt16 in [32, 47, 49, 50, 64, 65, 66] {
+            let text = try withKeys(" \r", columns: width) { input in
+                XCTAssertEqual(try input.choice("Output", labels: ["DAC"]), 0)
+            }
+            let hint = try XCTUnwrap(text.split(separator: "\n").first { $0.contains("Space Select") })
+            XCTAssertTrue(hint.contains("Enter"), "\(width): \(hint)")
+            XCTAssertTrue(hint.contains(" q"), "\(width): \(hint)")
+            XCTAssertFalse(hint.contains("…"), "\(width): \(hint)")
+        }
+    }
+
     @MainActor func testOutOfRangeNumberNeverConfirmsATruncatedPrefix() throws {
         let labels = (1...14).map { "Item \($0)" }
         for invalid in ["0120", "0015", String(repeating: "9", count: 40)] {
