@@ -3,10 +3,9 @@ import AppKit
 
 @MainActor struct PlaybackCommands: Commands {
     @ObservedObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
-            Button(model.t("Settings")) { show(3) }.keyboardShortcut(",", modifiers: .command)
+            Button(model.t("Settings")) { model.presentWindow?(.settings) }.keyboardShortcut(",", modifiers: .command)
         }
         CommandMenu(model.t("Playback")) {
             if model.playerCommands {
@@ -26,17 +25,13 @@ import AppKit
             }.keyboardShortcut("g", modifiers: [.command, .option])
                 .disabled(model.state != .playing || model.sessionRecorder == nil)
             Divider()
-            Button(model.t("Quick Play")) { show(0) }.keyboardShortcut("1", modifiers: .command)
-            Button(model.t("Music")) { show(1) }.keyboardShortcut("2", modifiers: .command)
-            Button(model.t("Output")) { show(2) }.keyboardShortcut("3", modifiers: .command)
-            Button(model.t("Settings")) { show(3) }.keyboardShortcut("4", modifiers: .command)
+            Button(model.t("Quick Play")) { model.presentWindow?(.quick) }.keyboardShortcut("1", modifiers: .command)
+            Button(model.t("Music")) { model.presentWindow?(.music) }.keyboardShortcut("2", modifiers: .command)
+            Button(model.t("Output")) { model.presentWindow?(.output) }.keyboardShortcut("3", modifiers: .command)
+            Button(model.t("Settings")) { model.presentWindow?(.settings) }.keyboardShortcut("4", modifiers: .command)
             Button(model.t("Compact Player")) {
-                openWindow(id: "compact")
-                NSApp.activate()
+                model.presentWindow?(.compact)
             }.keyboardShortcut("5", modifiers: .command)
         }
-    }
-    private func show(_ tab: Int) {
-        model.tab = tab; openWindow(id: "main"); NSApp.activate()
     }
 }

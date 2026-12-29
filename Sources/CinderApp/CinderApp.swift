@@ -24,12 +24,12 @@ import CinderCore
         let model = CinderEntry.launch.model()
         _model = StateObject(wrappedValue: model)
     }
-    private let compactFirst = CinderEntry.launch.window == .compact
+    private let firstWindow = PlayerWindow(CinderEntry.launch.window) ?? .main
 
     var body: some Scene {
-        window(compact: compactFirst)
+        window(firstWindow)
             .commands { PlaybackCommands(model: model) }
-        window(compact: !compactFirst)
+        window(firstWindow.other)
         MenuBarExtra {
             MenuBarStatusView(model: model)
         } label: {
@@ -39,8 +39,9 @@ import CinderCore
         .menuBarExtraStyle(.window)
     }
 
-    private func window(compact: Bool) -> some Scene {
-        Window(compact ? model.t("Compact Player") : model.appDisplayName, id: compact ? "compact" : "main") {
+    private func window(_ player: PlayerWindow) -> some Scene {
+        let compact = player == .compact
+        return Window(compact ? model.t("Compact Player") : model.appDisplayName, id: player.rawValue) {
             Group {
                 if compact { CompactPlayerView(model: model) }
                 else { mainContent }
@@ -68,27 +69,27 @@ private struct WindowCommands: ViewModifier {
     let model: AppModel
     let delegate: AppDelegate
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     func body(content: Content) -> some View {
-        content.onAppear { [model, openWindow, delegate] in
+        content.onAppear { [model, openWindow, dismissWindow, delegate] in
             model.presentWindow = { [weak model] destination in
                 guard let model else { return }
-                if destination == .hide {
+                guard let player = PlayerWindow(destination) else {
                     NSApp.hide(nil)
                     return
                 }
                 model.selectWindow(destination)
                 NSApp.unhide(nil)
-                openWindow(id: destination == .compact ? "compact" : "main")
+                player.show(open: { openWindow(id: $0) }, dismiss: { dismissWindow(id: $0) })
                 NSApp.activate()
             }
             if delegate.model !== model {
                 delegate.model = model
                 model.applyNativeAppearance()
                 // A terminal launch may receive no macOS open-application event.
-                DispatchQueue.main.async {
-                    openWindow(id: CinderEntry.launch.window == .compact ? "compact" : "main")
-                    NSApp.activate()
+                DispatchQueue.main.async { [weak model] in
+                    model?.presentWindow?(CinderEntry.launch.window)
                 }
             }
         }

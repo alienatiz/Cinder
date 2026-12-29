@@ -6,7 +6,6 @@ import CinderCore
 /// Uses the app's existing playback owner; closing either view cannot end a session.
 @MainActor struct MenuBarStatusView: View {
     @ObservedObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var scheme
     @State private var editingDuration = false
     @State private var pendingGain: GainPresetConfirmation?
@@ -83,8 +82,7 @@ import CinderCore
             HStack {
                 Button(model.t("Open Cinder")) {
                     model.selectMusicTabIfNeeded()
-                    openWindow(id: "main")
-                    NSApp.activate()
+                    model.presentWindow?(.main)
                 }
                 CompactPlayerButton(model: model)
                 Spacer()

@@ -87,7 +87,8 @@ window to that run, ending playback also ends its foreground process.
 
 Run the executable without arguments or use the following commands. If the app
 is open, the command goes to its existing windows. Opening a tab does not start
-playback or change the selected output.
+playback or change the selected output. On `dev`, `compact` replaces the main
+window and `ui` switches back. Both commands keep the current session running.
 
 | Command | Result |
 |---|---|

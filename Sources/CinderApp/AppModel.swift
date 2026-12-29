@@ -233,7 +233,7 @@ import CinderStorage
     var selectedDAC: DACProfile? { dacProfiles.first { $0.name == dacSelection } }
     var macProfile: MacProfile? { macProfiles.first { $0.identifiers.contains(modelIdentifier) } }
     @Published var editingTheme = false
-    var presentWindow: ((TerminalWindow) throws -> Void)?
+    var presentWindow: ((TerminalWindow) -> Void)?
     var terminalPort: TerminalPort?
     var quickSessionDefaults: QuickSessionDefaults?
     let terminal: Bool

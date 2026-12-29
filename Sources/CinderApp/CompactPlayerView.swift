@@ -4,12 +4,10 @@ import CinderCore
 
 struct CompactPlayerButton: View {
     @ObservedObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Button {
-            openWindow(id: "compact")
-            NSApp.activate()
+            model.presentWindow?(.compact)
         } label: {
             Label(model.t("Compact Player"), systemImage: "pip.enter")
         }
@@ -63,7 +61,6 @@ struct CompactClock {
 @MainActor struct CompactPlayerView: View {
     @ObservedObject var model: AppModel
     @ObservedObject private var display: PlaybackDisplay
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
@@ -111,8 +108,7 @@ struct CompactClock {
     private var openMain: some View {
         Button {
             model.selectMusicTabIfNeeded()
-            openWindow(id: "main")
-            NSApp.activate()
+            model.presentWindow?(.main)
         } label: {
             Label(model.t("Open Cinder"), systemImage: "arrow.up.left.and.arrow.down.right")
         }.labelStyle(.iconOnly).controlSize(.large).help(model.t("Open Cinder"))

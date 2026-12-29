@@ -78,7 +78,7 @@ extension AppModel {
         switch command {
         case .window(let destination):
             guard let presentWindow else { throw CinderError.audio("Cinder windows are not available yet.") }
-            try presentWindow(destination)
+            presentWindow(destination)
             return destination.rawValue
         case .savedOutput:
             try requireIdleForPreferences()
