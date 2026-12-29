@@ -247,6 +247,22 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertNil(model.sessionRecorder)
     }
 
+    func testLibraryShowsFilenamesAndDistinguishesDuplicatesWithoutChangingPaths() throws {
+        let folder = "/Users/example/Library/Mobile Documents/com~apple~CloudDocs/Audio/"
+        let paths = ["Album A/Disc 1/Intro.flac", "Album B/Disc 1/Intro.flac", "Album B/02 - Starlight.flac"]
+            .map { folder + $0 }
+        try Documents.write(MusicPlaylist(paths: paths, selected: []),
+                            to: store.directory.appendingPathComponent("swift-music-library-v1.json"))
+        var text = ""
+        let plan = try prompt(["1", "-40", "5", "9", "7:30", "y"]) { text += $0 }
+        XCTAssertTrue(text.contains("8  Intro.flac  [Album A/Disc 1]"))
+        XCTAssertTrue(text.contains("9  Intro.flac  [Album B/Disc 1]"))
+        XCTAssertTrue(text.contains("10  02 - Starlight.flac\n"))
+        XCTAssertTrue(text.contains("Music      Intro.flac  [Album B/Disc 1]"))
+        XCTAssertFalse(text.contains("/Users/"))
+        XCTAssertEqual(plan.music, .track(paths[1]))
+    }
+
     @MainActor func testSelectOneLocalSongWithoutChangingSavedLibrary() throws {
         let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("Sources/CinderApp/Resources/preset-balanced.flac").path

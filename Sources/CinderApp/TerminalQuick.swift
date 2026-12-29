@@ -9,11 +9,26 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         case preset(PresetMusic)
         case track(String)
 
-        var label: String {
-            switch self {
-            case .preset(let preset): preset.label
-            case .track(let path): path
+        static func labels(for tracks: [String]) -> [String] {
+            let files = tracks.map { URL(fileURLWithPath: $0) }
+            let names = files.map { TerminalPicker.singleLine($0.lastPathComponent) }
+            let groups = Dictionary(grouping: names.indices) { names[$0] }
+            var labels = names
+            for group in groups.values where group.count > 1 {
+                let folders = group.map { files[$0].deletingLastPathComponent().pathComponents.dropFirst() }
+                var depth = 1
+                while true {
+                    let suffixes = folders.map { TerminalPicker.singleLine($0.suffix(depth).joined(separator: "/")) }
+                    if Set(suffixes).count == group.count || !folders.contains(where: { $0.count > depth }) {
+                        for (index, suffix) in zip(group, suffixes) {
+                            labels[index] += "  [\(suffix.isEmpty ? "/" : suffix)]"
+                        }
+                        break
+                    }
+                    depth += 1
+                }
             }
+            return labels
         }
     }
 
@@ -63,7 +78,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let music = program.usesMusic ? try chooseMusic(input, store: store) : nil
         let minutes = try askDuration(input, program: program)
         let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
-                        gain: gain, program: program, music: music, minutes: minutes)
+                        gain: gain, program: program, music: music?.source, minutes: minutes)
         input.write("\nReview burn-in\n")
         input.write("  Output     \(TerminalPicker.singleLine(output.name))  \(output.connectionLabel)\n")
         if let profile { input.write("  Earphones  \(TerminalPicker.singleLine(profile.name))\n") }
@@ -122,15 +137,17 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         return (PlaybackDuration.minimumMinutes...PlaybackDuration.maximumMinutes).contains(value) ? value : nil
     }
 
-    private static func chooseMusic(_ input: TerminalInput, store: SettingsStore) throws -> Music {
-        let presets = PresetMusic.allCases.map(Music.preset)
+    private static func chooseMusic(_ input: TerminalInput, store: SettingsStore) throws -> (source: Music, label: String) {
+        let presets = PresetMusic.allCases
         let library = try store.savedPlaylist()?.paths ?? []
-        let choices = presets + library.map(Music.track)
-        let index = try input.choice("Music", labels: choices.map(\.label) + ["Enter a local file path"])
-        if index < choices.count { return choices[index] }
+        let labels = presets.map(\.label) + Music.labels(for: library)
+        let index = try input.choice("Music", labels: labels + ["Enter a local file path"])
+        if index < presets.count { return (.preset(presets[index]), labels[index]) }
+        if index < labels.count { return (.track(library[index - presets.count]), labels[index]) }
         let path = try input.ask("Audio file path (without quotes)")
         guard !path.isEmpty else { throw CancellationError() }
-        return .track(URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL.path)
+        let file = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
+        return (.track(file.path), file.lastPathComponent)
     }
 
     var request: [String] {
