@@ -1,5 +1,44 @@
 # Cinder validation status
 
+## Six-hour playback on 1.1.0-beta0, 2026-12-29
+
+The installed Apple Silicon app on macOS 27.3 completed a six-hour Full
+cycle on a NICEHCK PureAural at −40 dB. The same process reported
+`completed` and saved one session with five hours of signal, one hour of
+scheduled silence and no pauses. Cinder recorded no render timing jumps,
+late callbacks, unexpected silence in continuous noise, manual gap marks
+or diagnostic overflows.
+
+The main and compact windows were opened from the GUI and CLI. With both
+closed, the first rest ended and the next noise stage started on schedule.
+After reopening Quick Play, the timer and spectrum updated during the
+next noise and music stages. The fourth cycle was visible after three hours.
+All 350 periodic status requests succeeded, split evenly between the
+installed executable and its interactive prompt. Neither reported a
+backward time step, a different gain or a different output.
+
+Independent Core Audio monitoring began about ten minutes into the run.
+The nominal rate stayed at 384 kHz and each route check during playback
+showed only the PureAural. The first inactive reading followed the recorded end
+of the session. The observer could not read the DAC sample clock. Route
+polling and the app's diagnostics cannot establish audible continuity at
+the earphones. Pause, resume and device loss were outside this run.
+
+## Player window and menu bar checks, 2026-12-29
+
+The installed beta0 left both windows visible after opening Compact
+Player. In a separate SwiftUI test on macOS 27.3, the revised window
+action left only the requested window visible across seven requests and
+seven more after closing both windows. The window routing and panel tests
+ran with the revised Swift sources and existing test modules. The app
+sources passed Swift 5 and Swift 6 type checks and the CLI-only Swift 5
+type check.
+
+English, Korean and Japanese panel layout tests covered Light, Dark, Cinder
+Light, Cinder Dark and High Contrast with active and inactive controls.
+The previews used sample sessions. Check the actual menu extra, focus
+changes and window switching during playback in the next installed build.
+
 ## CLI interaction with the running app, 2026-12-29
 
 On macOS 27.3 arm64, the installed 1.1.0-beta0 app kept playing during

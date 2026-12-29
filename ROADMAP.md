@@ -66,17 +66,21 @@ Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
 The [pre-beta0 command audit](VALIDATION.md#cli-command-audit-before-110-beta0-2026-12-28)
 covered both debug executables. The [USB DAC checks](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
 covered terminal closure, concurrent commands and interrupted session
-recovery in the debug app. Repeat these checks on installed copies of each
-edition. Add a regression test for each reported failure.
+recovery in the debug app. The [six-hour beta0 run](VALIDATION.md#six-hour-playback-on-110-beta0-2026-12-29)
+confirmed that status queries and opening or closing windows kept the
+same session running on the PureAural. Repeat the remaining checks on
+installed copies of each edition. Add a regression test for each reported failure.
 
 - Run with and without a registered command or saved DAC. Check invalid
   options, canceled prompts, simultaneous launches and profile gain limits.
 - Repeat the [quick setup checks](VALIDATION.md#cli-quick-setup-after-110-beta0-2026-12-29)
   in the installed editions. Check Space and Enter on a narrow terminal,
   duplicate filenames and the duration shown for `7:30` in a completed run.
-- Attach the app and compact window to a Terminal session. Close and reopen
-  them, pause and resume, then stop during a split rest. Verify one history
-  entry, no unintended restart and no change to the output or sample rate.
+- Attach the app to a Terminal session. Switch to Compact Player and back
+  using the window buttons, menu bar, keyboard and CLI. Verify that only
+  the requested window stays open. Close and reopen both windows, pause and
+  resume, then stop during a split rest. Check for one history entry, no
+  unintended restart and no change to the output or sample rate.
 - Switch between System, Light, Dark, Cinder Light, Cinder Dark, High Contrast
   and Custom. Reopen the app and check the saved palette, button contrast,
   disabled states and meter alignment in English, Korean and Japanese.
