@@ -124,9 +124,10 @@ persistent background service.
 
 ## Choose Cinder’s output
 
-Run `cinder set-dac` to see the connected outputs. Use **↑** and **↓** to move,
-then press **Space** to save the highlighted output. An asterisk marks the
-saved output. Press Return to keep it, or **q** or **Esc** to cancel. If two
+Run `cinder set-dac` to see the connected outputs. Move the cursor (`›`) with
+**↑/↓**. Press **Space** to mark an output (`●`), then **Enter** to save it.
+You can move and press **Space** again to change your selection. The saved
+output starts marked. Press **q** or **Esc** to cancel without saving. If two
 outputs have the same display name, `cinder devices` shows their device IDs
 in a third column. Match the ID to the `#` number in the `set-dac` menu.
 Use the menu to select one of these outputs. A name alone is ambiguous.
@@ -145,8 +146,9 @@ the output. Selecting a device never starts playback.
 
 Wait until Cinder is idle. These commands also work in the CLI-only edition.
 
-Run `cinder iem` and use **↑/↓** and **Space** to choose **Add profile** or
-an existing profile. Choose **Use profile**, **Edit profile**, **Gain preset**
+Run `cinder iem`. Use **↑/↓** to move to **Add profile** or an existing
+profile, **Space** to select it and **Enter** to confirm.
+Choose **Use profile**, **Edit profile**, **Gain preset**
 or **Delete profile**. Browsing keeps the current selection. Each command
 returns after one action. Press **q** or **Esc** in a menu to cancel.
 With redirected input or output, `cinder iem` prints the list only.

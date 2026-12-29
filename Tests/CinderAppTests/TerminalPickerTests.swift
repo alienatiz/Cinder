@@ -55,30 +55,51 @@ final class TerminalPickerTests: XCTestCase {
         return text
     }
 
-    @MainActor func testDownSpaceSavesTheRightUIDAndStartsAtSavedRowNextTime() throws {
-        let text = try withKeys("\u{1B}[B ") { input in
+    @MainActor func testOnlyEnterConfirmsTheMarkedRow() throws {
+        let rows = ["First", "Second", "Third"]
+        let text = try withKeys("\rj k\r") { input in
+            XCTAssertEqual(try input.choice("Output", labels: rows), 1)
+        }
+        XCTAssertTrue(text.contains("Space Select"))
+        XCTAssertTrue(text.contains("Enter Confirm"))
+        XCTAssertTrue(text.contains("Press Space to select a row"))
+        XCTAssertTrue(text.contains("● 2  Second"))
+        XCTAssertTrue(text.hasSuffix("Output  Second\n"))
+        _ = try withKeys(" j \r") { input in
+            XCTAssertEqual(try input.choice("Output", labels: rows), 1)
+        }
+        _ = try withKeys("2 j\r", columns: 32) { input in
+            XCTAssertEqual(try input.choice("Output", labels: rows), 1)
+        }
+        _ = try withKeys("\r") { input in
+            XCTAssertEqual(try input.choice("Output", labels: rows, selected: 2), 2)
+        }
+    }
+
+    @MainActor func testDownSpaceEnterSavesTheRightUIDAndStartsAtSavedRowNextTime() throws {
+        let text = try withKeys("\u{1B}[B \r") { input in
             try CinderEntry.setDAC([], input: input, store: store) { [first, second] }
         }
-        XCTAssertTrue(text.contains("Space Pick"))
+        XCTAssertTrue(text.contains("Space Select"))
         XCTAssertTrue(text.contains("#1  USB DAC"))
-        XCTAssertTrue(text.contains(">  2  #2  USB DAC"))
+        XCTAssertTrue(text.contains("› ● 2  #2  USB DAC"))
         XCTAssertEqual(try store.loadUI()?.outputUID, second.uid)
-        let next = try withKeys("\u{1B}[A ") { input in
+        let next = try withKeys("\u{1B}[A \r") { input in
             try CinderEntry.setDAC([], input: input, store: store) { [first, second] }
         }
-        XCTAssertTrue(next.contains(">* 2"))
+        XCTAssertTrue(next.contains("› ● 2"))
         XCTAssertEqual(try store.loadUI()?.outputUID, first.uid)
     }
 
     @MainActor func testCancellationAndDisconnectDoNotChangeSavedDevice() throws {
         try store.saveUI(UIPreferences(outputUID: first.uid))
         for key in ["q", "\u{3}", "\u{4}", "\u{1B}"] {
-            XCTAssertThrowsError(try withKeys("j" + key) { input in
+            XCTAssertThrowsError(try withKeys("j " + key) { input in
                 try CinderEntry.setDAC([], input: input, store: store) { [first, second] }
             }) { XCTAssertTrue($0 is CancellationError) }
         }
         var lists = [[first, second], [first]].makeIterator()
-        XCTAssertThrowsError(try withKeys("j ") { input in
+        XCTAssertThrowsError(try withKeys("j \r") { input in
             try CinderEntry.setDAC([], input: input, store: store) { lists.next()! }
         })
         XCTAssertEqual(try store.loadUI()?.outputUID, first.uid)
@@ -93,21 +114,21 @@ final class TerminalPickerTests: XCTestCase {
                 try CinderEntry.manageIEM([], input: input, store: store) { [] }
             }
         }
-        XCTAssertTrue(try menu(" ", ["B90", "", ""]).contains("Add profile"))
-        try menu("\u{1B}[B ", ["Other", "90", "-45"])
+        XCTAssertTrue(try menu(" \r", ["B90", "", ""]).contains("Add profile"))
+        try menu("\u{1B}[B \r", ["Other", "90", "-45"])
         XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
-        let actions = try menu("k j ", ["B90 Blue", "", ""])
+        let actions = try menu("k \rj \r", ["B90 Blue", "", ""])
         XCTAssertTrue(actions.contains("Edit profile"))
         XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
-        try menu("k jj  ")
+        try menu("k \rjj \r \r")
         XCTAssertEqual(try history.load().earphones?.profiles.first?.gainPresetID, preset.id)
-        try menu("k  ")
+        try menu("k \r \r")
         XCTAssertEqual(try history.load().earphones?.selected?.name, "B90 Blue")
         let before = try history.load()
-        XCTAssertThrowsError(try menu(" k ", [""]))
-        XCTAssertThrowsError(try menu(" q"))
+        XCTAssertThrowsError(try menu(" \rk \r", [""]))
+        XCTAssertThrowsError(try menu(" \rq"))
         XCTAssertEqual(try history.load(), before)
-        try menu(" k ", ["yes"])
+        try menu(" \rk \r", ["yes"])
         XCTAssertEqual(try history.load().earphones?.profiles.map(\.name), ["Other"])
         XCTAssertNil(try history.load().earphones?.selectedID)
     }
@@ -127,7 +148,7 @@ final class TerminalPickerTests: XCTestCase {
 
     @MainActor func testLongMenusNumberEntryAndNarrowFallback() throws {
         let items = (1...14).map { "장치 \($0)\n\u{1B}[2J" }
-        let text = try withKeys("k ") { input in
+        let text = try withKeys("k \r") { input in
             XCTAssertEqual(try input.choice("Outputs", labels: items), 13)
         }
         XCTAssertTrue(text.contains("14/14"))

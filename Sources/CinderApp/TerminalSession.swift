@@ -153,9 +153,9 @@ struct TerminalPlan {
         #endif
         let commands = windows + [
             "devices",
-            "set-dac [NAME] (choose with ↑/↓ and Space, or use an exact name)",
+            "set-dac [NAME] (choose an output or use an exact name)",
             "set-iem [NAME] (select saved earphones and review linked gain)",
-            "iem (browse profiles and actions with ↑/↓ and Space)",
+            "iem (browse profiles and actions)",
             "iem list", "iem add [NAME]", "iem edit [NAME]", "iem delete [NAME]",
             "iem gain [NAME] (create, link or unlink a gain preset)",
             "update [--check] (\(update))",
@@ -173,6 +173,9 @@ struct TerminalPlan {
         }
         for command in commands where topic.isEmpty || command == topic || command.hasPrefix(topic + " ") {
             lines.append(prefix + command)
+        }
+        if topic.isEmpty || ["run", "quickset", "set-dac", "set-iem", "iem"].contains(topic) {
+            lines.append("Menus: ↑↓ move, Space selects, Enter confirms, q cancels.")
         }
         if topic.isEmpty || topic == "run" || topic == "quickset" {
             lines.append("""

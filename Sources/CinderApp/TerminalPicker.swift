@@ -49,36 +49,57 @@ struct TerminalPicker {
 
         let rows = min(labels.count, Int(size.ws_row) - 3, 10)
         var cursor = selected ?? 0
-        var moved = false
+        var marked = selected
+        let styled = ProcessInfo.processInfo.environment["NO_COLOR"] == nil
         let digitLimit = String(labels.count).count
         var digits = ""
+        var needsSelection = false
         var redraw = false
-        func line(_ text: String) {
-            write("\r\u{1B}[2K" + clipped(text, columns: Int(size.ws_col)))
+        func line(_ text: String, emphasis: Bool = false) {
+            let label = clipped(text, columns: Int(size.ws_col))
+            write("\r\u{1B}[2K" + (styled && emphasis ? "\u{1B}[1m\(label)\u{1B}[0m" : label))
+        }
+        func confirm(_ index: Int) -> Int {
+            // Leave one line per completed step in the terminal history.
+            for _ in 0...rows { write("\r\u{1B}[2K\u{1B}[1A") }
+            line("\(title)  \(labels[index])")
+            return index
         }
         while true {
             if redraw { write("\u{1B}[\(rows + 1)A") }
             redraw = true
             let first = min(max(0, cursor - rows / 2), labels.count - rows)
-            line("\(title)  \(cursor + 1)/\(labels.count)")
+            var selection = ""
+            if let marked, !(first..<(first + rows)).contains(marked) {
+                selection = "  ● \(marked + 1)"
+            }
+            line("\(title)  \(cursor + 1)/\(labels.count)\(selection)", emphasis: true)
             for index in first..<(first + rows) {
                 write("\n")
-                let mark = index == cursor ? ">" : " "
-                let saved = index == selected ? "*" : " "
-                line("\(mark)\(saved) \(index + 1)  \(labels[index])")
+                let pointer = index == cursor ? "›" : " "
+                let mark = index == marked ? "●" : "○"
+                line("\(pointer) \(mark) \(index + 1)  \(labels[index])", emphasis: index == cursor)
             }
             write("\n")
-            let hint = size.ws_col >= 53 ? "↑↓ Move  Space Pick  Number + Return  q Cancel" : "↑↓ Move  Space Pick  q Cancel"
-            if digits.isEmpty {
-                line(hint)
+            if needsSelection {
+                line("Press Space to select a row")
+            } else if digits.isEmpty {
+                if size.ws_col >= 64 {
+                    line("↑↓ Move  Space Select  Enter Confirm  Number + Enter  q Cancel")
+                } else if size.ws_col >= 47 {
+                    line("↑↓ Move  Space Select  Enter Confirm  q Cancel")
+                } else {
+                    line("↑↓  Space Select  Enter OK  q")
+                }
             } else if let number = Int(digits), (1...labels.count).contains(number) {
-                line("Choose \(digits)  Return to confirm")
+                line("\(digits)  Space Select  Enter OK")
             } else {
                 line("Enter a number from 1 to \(labels.count)")
             }
             fflush(nil)
 
             var key = try byte()
+            needsSelection = false
             if key == 27 {
                 let prefix = try byte(afterEscape: true)
                 guard prefix == 91 || prefix == 79 else { throw CancellationError() }
@@ -93,7 +114,6 @@ struct TerminalPicker {
             case 106, 107: // j / k
                 digits = ""
                 cursor = (cursor + (key == 106 ? 1 : labels.count - 1)) % labels.count
-                moved = true
             case 48...57:
                 // Keep one excess digit so an oversized entry can never select its prefix.
                 if digits == "0" { digits = "" }
@@ -102,10 +122,18 @@ struct TerminalPicker {
                 if !digits.isEmpty { digits.removeLast() }
             case 32, 10, 13:
                 if !digits.isEmpty {
-                    if let number = Int(digits), (1...labels.count).contains(number) { return number - 1 }
+                    let number = Int(digits)
                     digits = ""
-                } else if key == 32 || moved || selected != nil {
-                    return cursor
+                    guard let number, (1...labels.count).contains(number) else { continue }
+                    cursor = number - 1
+                    marked = cursor
+                }
+                if key == 32 {
+                    marked = cursor
+                } else if let marked {
+                    return confirm(marked)
+                } else {
+                    needsSelection = true
                 }
             default: continue
             }

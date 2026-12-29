@@ -182,8 +182,8 @@ window controls. The instructions below cover the app edition.
 | `cinder` | Open the main window. |
 | `cinder cli` | Open the interactive prompt. |
 | `cinder devices` | List available audio outputs and connection types. |
-| `cinder set-dac [NAME]` | Choose a connected output with ↑/↓ and Space or pass its name. The macOS output and DAC sample rate stay the same. |
-| `cinder iem` | Browse profiles with ↑/↓ and Space. Add a profile or select one to use, edit, link a gain preset or delete. |
+| `cinder set-dac [NAME]` | Move with ↑/↓, select with Space and save with Enter, or pass the output name. The macOS output and DAC sample rate stay the same. |
+| `cinder iem` | Select a profile or action with Space and confirm with Enter. Add, edit or delete profiles and link gain presets. |
 | `cinder iem add [NAME]` | Create and select a profile with a target time and optional gain limit. Use `cinder iem list` to see totals. |
 | `cinder iem edit [NAME]` | Rename a profile or change its target and gain limit without losing progress. |
 | `cinder iem delete [NAME]` | Confirm deletion of the profile and its total. Session records and presets remain. |
