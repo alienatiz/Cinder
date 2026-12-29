@@ -17,14 +17,34 @@ sys.path.insert(0, str(ROOT / 'Tools'))
 from release_version import BRIDGE_VERSION, DUAL_NAME_BETA, LEGACY_BETAS, download_stems, parse_version
 
 
-def verify_checksum(path):
-    expected = path.with_name(path.name + '.sha256').read_text().split()
+def read_checksums(manifest):
+    entries = {}
+    for line in manifest.read_text(encoding='ascii').splitlines():
+        match = re.fullmatch(r'([0-9a-f]{64})  (Cinder-[A-Za-z0-9._-]+\.(?:dmg|zip))', line)
+        if not match or match[2] in entries:
+            raise ValueError('Invalid or duplicate SHA256SUMS entry')
+        entries[match[2]] = match[1]
+    return entries
+
+
+def verify_checksum(path, aliases=()):
+    manifest = path.with_name('SHA256SUMS')
+    if manifest.exists():
+        entries = read_checksums(manifest)
+        expected = entries.get(path.name)
+        if any(entries.get(name) != expected for name in aliases):
+            raise ValueError(f'Checksum mismatch for compatibility copy of {path.name}')
+    else:
+        # Older downloads and the original Actions artifacts have per-file checksums.
+        entries = read_checksums(path.with_name(path.name + '.sha256'))
+        expected = entries.get(path.name) if len(entries) == 1 else None
     digest = hashlib.sha256()
     with path.open('rb') as stream:
         while chunk := stream.read(1024 * 1024):
             digest.update(chunk)
-    if not path.stat().st_size or expected != [digest.hexdigest(), path.name]:
+    if not path.stat().st_size or expected != digest.hexdigest():
         raise ValueError(f'Checksum mismatch or empty file: {path.name}')
+    return expected
 
 
 def prepare_downloads(directory, env):

@@ -55,7 +55,7 @@ class ReleasePolicyTests(unittest.TestCase):
             directory = Path(tmp)
             path = directory / 'Cinder-1.1.0-arm64.dmg'
             path.write_bytes(b'changed')
-            path.with_suffix('.dmg.sha256').write_text(f'wrong  {path.name}\n')
+            path.with_suffix('.dmg.sha256').write_text(f'{"0" * 64}  {path.name}\n')
             with self.assertRaisesRegex(ValueError, 'Checksum'):
                 policy.prepare_downloads(directory, dict(VERSION='1.1.0', GITHUB_SHA=SHA, ARM_ARTIFACT=path.stem))
             self.assertFalse((directory / 'Cinder-v1.1.0-arm64.dmg').exists())

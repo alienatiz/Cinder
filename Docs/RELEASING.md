@@ -242,8 +242,10 @@ resolve the pinned Sparkle tools. Keep the private key for the
 a protected backup separately. Only the public key belongs in the repository.
 
 1. Check the draft target and Actions run. Download only the primary app ZIP
-   for each architecture and its matching `.zip.sha256` into a new folder.
-   Compare each ZIP in the draft with its trusted artifact digest.
+   for each architecture into a new folder. Add the release's `SHA256SUMS`
+   or, for older releases, each matching `.zip.sha256`. Compare each ZIP in
+   the draft with its trusted artifact digest. The signing tool checks every
+   ZIP name it will sign against the manifest, including compatibility copies.
 2. Run `python3 Tools/Sign-Updates.py /path/to/reviewed/*.zip`. The tool checks
    the archive name, checksum, app metadata and key against the checkout. It
    signs each ZIP once, signs a separate feed for each URL and verifies the

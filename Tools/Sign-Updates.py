@@ -40,7 +40,7 @@ def checked_package(path, identity, revision):
             break
     else:
         raise ValueError('Unexpected ZIP name for this revision')
-    policy.verify_checksum(path)
+    policy.verify_checksum(path, (stem + '.zip' for stem in stems))
     with zipfile.ZipFile(path) as archive:
         name = identity['APP_NAME'] + '.app/Contents/Info.plist'
         if [p for p in archive.namelist() if p.endswith('.app/Contents/Info.plist') and

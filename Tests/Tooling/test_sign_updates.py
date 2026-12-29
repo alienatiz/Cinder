@@ -56,7 +56,7 @@ class SigningTests(unittest.TestCase):
             with zipfile.ZipFile(file, 'w') as archive:
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
-            file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
+            file.with_name('SHA256SUMS').write_text(f'{digest}  {file.name}\n')
             self.check_feed(file, identity, sha, '1.1.0')
             self.assertEqual(list(file.parent.glob('*.xml')), [file.with_suffix('.xml')])
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
@@ -89,7 +89,13 @@ class SigningTests(unittest.TestCase):
                     with zipfile.ZipFile(file, 'w') as archive:
                         archive.writestr('Cinder (Beta).app/Contents/Info.plist', plistlib.dumps(metadata))
                     digest = hashlib.sha256(file.read_bytes()).hexdigest()
-                    file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
+                    line = f'{digest}  {file.name}\n'
+                    if version == '1.1.0-beta0':
+                        file.with_suffix('.zip.sha256').write_text(line)
+                    else:
+                        if alias:
+                            line += f'{digest}  {alias}.zip\n'
+                        file.with_name('SHA256SUMS').write_text(f'{"a" * 64}  {stem}.dmg\n' + line)
 
                 for key in ['CFBundleName', 'CFBundleDisplayName']:
                     write_package({**info, key: 'Cinder (Dev)'})
@@ -99,6 +105,15 @@ class SigningTests(unittest.TestCase):
                 self.check_feed(file, identity, sha, tag, alias)
                 if version == '1.1.0-beta2':
                     self.assertFalse((file.parent / (legacy + '.xml')).exists())
+                if alias:
+                    manifest = file.with_name('SHA256SUMS')
+                    good = manifest.read_text()
+                    primary = ''.join(good.splitlines(keepends=True)[:-1])
+                    for bad in [primary, primary + f'{"0" * 64}  {alias}.zip\n']:
+                        manifest.write_text(bad)
+                        with self.assertRaisesRegex(ValueError, 'Checksum'):
+                            tool.checked_package(file, identity, sha)
+                    manifest.write_text(good)
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):
                         tool.checked_package(file, dict(identity, **{key: '9.0.0'}), sha)
@@ -107,3 +122,16 @@ class SigningTests(unittest.TestCase):
                 file.write_bytes(b'changed')
                 with self.assertRaises(ValueError):
                     tool.checked_package(file, identity, sha)
+
+    def test_invalid_manifest_never_falls_back_to_a_valid_sidecar(self):
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory) / 'Cinder-1.1.0-beta2-arm64.zip'
+            package.write_bytes(b'fixture')
+            digest = hashlib.sha256(package.read_bytes()).hexdigest()
+            line = f'{digest}  {package.name}\n'
+            package.with_suffix('.zip.sha256').write_text(line)
+            for content in ['', line * 2, line + 'bad', line.replace('arm64', 'x86_64'),
+                            line.replace(digest, 'f' * 64), line.replace('  ', '  ../')]:
+                with self.subTest(content=content), self.assertRaises(ValueError):
+                    package.with_name('SHA256SUMS').write_text(content)
+                    tool.policy.verify_checksum(package)
