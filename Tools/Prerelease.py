@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from release_history import commit_links
-from release_version import parse_version
+from release_version import download_stems, parse_version
 
 DOCS = Path(__file__).resolve().parents[1] / 'Docs'
 
@@ -83,11 +83,13 @@ def render(env, *, stable=False):
     source = f'{repo}/blob/{sha}'
     files = f'{repo}/releases/download/{tag}'
 
-    def package(label, filename):
+    def package(label, filename, arch):
+        if filename != download_stems(version, sha, arch)[0]:
+            raise ValueError(f'Unexpected {arch} download name')
         base = f'{files}/{filename}'
         return f'- **{label}** — [DMG]({base}.dmg) or [ZIP]({base}.zip)'
 
-    downloads = [package('Apple Silicon (macOS 14+)', env['ARM_ARTIFACT'])]
+    downloads = [package('Apple Silicon (macOS 14+)', env['ARM_ARTIFACT'], 'arm64')]
     install = {
         'en': ('- Remove earphones and lower Mac and DAC volume. Reset uses saved gain, including 0 dB, or −30 dB. '
                f'[Installation guide]({source}/Docs/INSTALLING.md)'),
@@ -95,7 +97,7 @@ def render(env, *, stable=False):
         'ja': 'イヤホンを外し、Mac と DAC の音量を下げてください。ゲインのリセット時は保存値を使い、未設定なら −30 dB に戻ります。',
     }
     if not stable and env.get('INTEL_ARTIFACT'):
-        downloads.append(package('Intel Beta (macOS 14–26)', env['INTEL_ARTIFACT']))
+        downloads.append(package('Intel Beta (macOS 14–26)', env['INTEL_ARTIFACT'], 'x86_64'))
         install['en'] += (f'\n- [Intel Beta]({source}/Docs/INSTALLING-INTEL.md) was tested only under Rosetta. '
                           'It moves to Legacy when macOS 28 ships.')
         install['ko'] += ' Intel 베타는 Rosetta에서만 확인했으며 macOS 28 출시 시 레거시로 전환합니다.'

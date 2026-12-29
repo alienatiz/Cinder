@@ -19,6 +19,8 @@ class PrereleaseTests(unittest.TestCase):
             self.assertIn('VERSION: ${{ needs.source.outputs.version }}', job)
             self.assertNotIn('BUILD_VERSION', job)
             self.assertEqual(re.findall(r'--title "([^"]*)"', job), ['$VERSION'])
+            self.assertLess(job.index('Tools/Check-Release.py --prepare-downloads release-assets'),
+                            job.index('gh release create'))
 
     def test_draft_uses_public_version_and_only_available_packages(self):
         notes = (ROOT / 'Docs/PRERELEASE.md').read_text()
@@ -28,8 +30,8 @@ class PrereleaseTests(unittest.TestCase):
             self.assertEqual(version, current)
         sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         tag = f'test-{version}-{sha[:7]}' if version in ('1.1.0-beta', '1.1.0-beta0') else version
-        prefix = f'Cinder-staging-{version}-{sha[:7]}'
-        for intel in ('', prefix + '-x86_64-experimental'):
+        prefix = f'Cinder-{version}' if tag == version else f'Cinder-staging-{version}-{sha[:7]}'
+        for intel in ('', prefix + ('-x86_64' if tag == version else '-x86_64-experimental')):
             with self.subTest(intel=bool(intel)):
                 env = dict(os.environ, VERSION=version, GITHUB_SHA=sha, GH_REPO='alienatiz/Cinder',
                            GITHUB_SERVER_URL='https://github.com', GITHUB_RUN_ID='12345678901',
@@ -51,6 +53,23 @@ class PrereleaseTests(unittest.TestCase):
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):
                     for suffix in ['zip', 'dmg']:
                         self.assertIn(f'/releases/download/{tag}/{name}.{suffix})', body)
+
+    def test_beta1_draft_links_only_to_short_names(self):
+        path = ROOT / 'Docs/PRERELEASE.md'
+        notes = Prerelease.read_notes(path, path.read_text().splitlines()[0][2:])
+        sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        version = '1.1.0-beta1'
+        env = dict(VERSION=version, TEST_TAG=version, GITHUB_SHA=sha, GH_REPO='alienatiz/Cinder',
+                   GITHUB_SERVER_URL='https://github.com', GITHUB_RUN_ID='123', BUILD_DATE='2026-01-01 12:34 UTC',
+                   ARM_ARTIFACT='Cinder-1.1.0-beta1-arm64', INTEL_ARTIFACT='Cinder-1.1.0-beta1-x86_64')
+        with patch.object(Prerelease, 'read_notes', return_value=notes):
+            body = Prerelease.render(env)
+            with self.assertRaisesRegex(ValueError, 'download name'):
+                Prerelease.render(dict(env, ARM_ARTIFACT=f'Cinder-staging-{version}-{sha[:7]}-arm64'))
+        self.assertEqual(body.count('/releases/download/'), 4)
+        for arch in ('arm64', 'x86_64'):
+            for ext in ('dmg', 'zip'):
+                self.assertIn(f'/releases/download/{version}/Cinder-{version}-{arch}.{ext})', body)
 
     def assert_release_layout(self, body, version, notes, sha):
         if version.startswith('1.1.0'):
@@ -121,7 +140,7 @@ class PrereleaseTests(unittest.TestCase):
         if '-beta' not in current:
             self.assertEqual(version, current)
         sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-        name = f'Cinder-v{version}-arm64'
+        name = f'Cinder-{version}-arm64'
         env = dict(os.environ, VERSION=version, RELEASE_TAG=version, GITHUB_SHA=sha,
                    GH_REPO='alienatiz/Cinder', GITHUB_SERVER_URL='https://github.com',
                    GITHUB_RUN_ID='12345678901', BUILD_DATE='2026-01-01 12:34 UTC',

@@ -93,7 +93,7 @@ jobs:
           source ./Build-Identity.sh
           ditto -c -k --sequesterRsrc --keepParent "dist/$APP_NAME.app" "dist/$ARTIFACT_NAME.zip"
           cd dist
-          DMG_NAME="${PRODUCT_NAME}-v${PUBLIC_VERSION}-${TARGET_ARCH}.dmg"
+          DMG_NAME="${PRODUCT_NAME}-${PUBLIC_VERSION}-${TARGET_ARCH}.dmg"
           if [[ "$DMG_NAME" != "$ARTIFACT_NAME.dmg" ]]; then
             mv "$DMG_NAME" "$ARTIFACT_NAME.dmg"
             rm "$DMG_NAME.sha256"
@@ -127,9 +127,11 @@ jobs:
           source ./Build-Identity.sh
           cd dist/intel-experimental
           ditto -c -k --sequesterRsrc --keepParent "$APP_NAME.app" "$ARTIFACT_NAME.zip"
-          DMG_NAME="${PRODUCT_NAME}-v${PUBLIC_VERSION}-x86_64-experimental.dmg"
-          mv "$DMG_NAME" "$ARTIFACT_NAME.dmg"
-          rm "$DMG_NAME.sha256"
+          DMG_NAME="${PRODUCT_NAME}-${PUBLIC_VERSION}-x86_64.dmg"
+          if [[ "$DMG_NAME" != "$ARTIFACT_NAME.dmg" ]]; then
+            mv "$DMG_NAME" "$ARTIFACT_NAME.dmg"
+            rm "$DMG_NAME.sha256"
+          fi
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
           printf 'Channel: %s\nVersion: %s\nCommit: %s\nArchitecture: x86_64 (Intel Beta)\nTarget macOS: 14 through 26 only\nValidation: Rosetta on Apple Silicon only\nSigning: local ad-hoc; not notarized\n' \
@@ -199,6 +201,7 @@ jobs:
           ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
           INTEL_ARTIFACT: ${{ needs.source.outputs.intel_artifact }}
         run: |
+          python3 Tools/Check-Release.py --prepare-downloads release-assets
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
             --jq '.[].tag_name' > "$RUNNER_TEMP/test-release-tags.txt"
           python3 Tools/Check-Release.py --check-existing "$RUNNER_TEMP/test-release-tags.txt"
@@ -256,6 +259,7 @@ jobs:
           BUILD_DATE: ${{ needs.macos.outputs.build_date }}
           ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
         run: |
+          python3 Tools/Check-Release.py --prepare-downloads release-assets
           python3 Tools/Prerelease.py --stable > "$RUNNER_TEMP/release-notes.md"
           gh release create "$RELEASE_TAG" release-assets/* \
             --verify-tag --draft --title "$VERSION" \

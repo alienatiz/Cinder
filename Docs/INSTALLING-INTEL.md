@@ -18,11 +18,10 @@ If no update appears, use the latest Intel Beta DMG.
 
 ## Install and open
 
-1. Find **Intel Beta** in a pre-release from
-   [Cinder Releases](https://github.com/alienatiz/Cinder/releases) and use the DMG
-   whose filename ends in **x86_64-experimental.dmg**. Cinder uses this filename
-   to find updates for existing Intel installations. Apple Silicon
-   users should use the standard **arm64.dmg** package instead.
+1. Open [Cinder Releases](https://github.com/alienatiz/Cinder/releases).
+   Under **Downloads**, choose **DMG** next to **Intel Beta**. From
+   `1.1.0-beta1` onward, the filename ends in `x86_64.dmg`. Earlier releases
+   use `x86_64-experimental.dmg`. For Apple Silicon, choose `arm64.dmg`.
 2. Finish playback and quit any existing copy. Open the DMG and drag **Cinder (Beta)**
    into Applications. Eject the disk image, then open the app from Applications.
 3. This test build is ad-hoc signed, not Developer ID signed or notarized. After
@@ -34,7 +33,7 @@ If no update appears, use the latest Intel Beta DMG.
 
 Intel Macs run this app natively and do not need Rosetta. Existing Cinder settings
 are shared, so this package does not provide a separate settings profile.
-The matching **x86_64-experimental.zip** is an alternative containing the same app.
+The **ZIP** link next to **Intel Beta** contains the same app.
 SHA-256 files accompany both packages.
 
 ## Testing and feedback

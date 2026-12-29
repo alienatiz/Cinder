@@ -157,7 +157,7 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assertIn("startsWith(github.ref, 'refs/tags/') && needs.source.outputs.channel == 'release'", workflow)
         result = self.plan(version='1.0.0', ref='refs/tags/1.0.0', on_main=True)
         self.assertEqual(result['channel'], 'release')
-        self.assertEqual(result['artifact'], 'Cinder-v1.0.0-arm64')
+        self.assertEqual(result['artifact'], 'Cinder-1.0.0-arm64')
         self.assertEqual(policy.release_tag('1.10.12', SHA), '1.10.12')
         self.assertEqual(self.plan(version='1.10.12', ref='refs/tags/1.10.12', on_main=True)['channel'], 'release')
         for version, ref, on_main in [
@@ -209,11 +209,23 @@ class ReleasePolicyTests(unittest.TestCase):
                 args = dict(version=version, ref='refs/heads/beta', event='workflow_dispatch')
                 self.assertNotIn('intel_artifact', self.plan(**args))
                 draft = self.plan(**args, test_release=True)
-                self.assertEqual(draft['artifact'], f'Cinder-staging-{version}-aaaaaaa-arm64')
-                self.assertEqual(draft['intel_artifact'], f'Cinder-staging-{version}-aaaaaaa-x86_64-experimental')
+                if version == '1.1.0-beta0':
+                    self.assertEqual(draft['artifact'], f'Cinder-staging-{version}-aaaaaaa-arm64')
+                    self.assertEqual(draft['intel_artifact'], f'Cinder-staging-{version}-aaaaaaa-x86_64-experimental')
+                else:
+                    self.assertEqual(draft['artifact'], 'Cinder-1.1.0-beta1-arm64')
+                    self.assertEqual(draft['intel_artifact'], 'Cinder-1.1.0-beta1-x86_64')
                 self.assertEqual(draft, self.plan(**args, test_release=True, intel_experimental=True))
         stable = self.plan(version='1.1.0', ref='refs/tags/1.1.0', on_main=True)
         self.assertNotIn('intel_artifact', stable)
+
+    def test_new_beta_download_names_do_not_depend_on_the_commit(self):
+        for version in ('1.1.0-beta2', '1.2.0-beta'):
+            for sha in (SHA, 'b' * 40):
+                plan = policy.build_plan(version, 'refs/heads/beta', 'workflow_dispatch', '', sha,
+                                         test_release=True, intel_experimental=True)
+                self.assertEqual(plan['artifact'], f'Cinder-{version}-arm64')
+                self.assertEqual(plan['intel_artifact'], f'Cinder-{version}-x86_64')
 
     def test_short_tags_wait_for_published_compatibility_packages(self):
         tag = 'test-1.1.0-beta0-aaaaaaa'

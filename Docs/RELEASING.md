@@ -65,7 +65,7 @@ version for the next release. For a stable release in the future, put the
    For other betas, select **Include Intel Beta** to add Intel packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
-5. Download `Cinder-staging-1.1.0-beta-<commit>-arm64` from the run's **Artifacts**.
+5. Download the artifact for your architecture, such as `Cinder-1.1.0-beta1-arm64`.
    Unzip the artifact container to find the DMG, app ZIP, checksums, and build details.
 
 The branch choice selects its current commit when the run is dispatched; later
@@ -184,6 +184,29 @@ limits. Publishing a test pre-release does not satisfy the stable release gates.
 For a local DMG without GitHub Actions, run `bash Build-DMG.command`; see the
 [build guide](BUILDING.md).
 
+### Download names and beta0 updates
+
+From `1.1.0-beta1`, link only `Cinder-<version>-<architecture>.dmg` and
+the matching ZIP in **Downloads** and [All versions](RELEASES.md).
+Use `arm64` for Apple Silicon and `x86_64` for Intel Beta.
+
+Beta0 selects the newest release on its channel before looking for files.
+To support users who skip a version, keep the following files in each
+applicable release while beta0 updates are supported.
+
+- For beta, include `Cinder-staging-<version>-<sha7>-arm64` and, when
+  offering Intel, `Cinder-staging-<version>-<sha7>-x86_64-experimental`.
+- For stable, include `Cinder-v<version>-arm64` for users switching channels.
+
+Actions verifies each primary DMG and ZIP against its checksum and attaches
+the same bytes under the compatibility names. Each ZIP URL needs its own
+signed XML feed. Check both sets in **Assets** before publishing.
+No extra tag is needed.
+
+The workflow depends on the filename and signing tools. If you revert the
+change, revert the workflow and draft links first, then the tools, then the
+app lookup. Preserve all published files and their URLs.
+
 ### Intel Beta and Legacy
 
 Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
@@ -193,10 +216,9 @@ Intel Mac compatibility remains unverified.
 For other Intel Beta drafts, select both manual options on `beta`. Selecting
 only the Intel option keeps both packages in Actions. Automatic runs, `main` and
 stable tags exclude Intel. A failed Intel build or test blocks the combined draft.
-The workflow input `intel_experimental`, local command
+Keep the workflow input `intel_experimental` and local command
 [`bash Build-DMG.command intel-experimental`](BUILDING.md#intel-beta-package)
-and filename suffix `x86_64-experimental` stay unchanged. Existing installations
-look for that exact suffix when downloading updates.
+for Intel Beta packages.
 
 #### Transition at the public release of macOS 28
 
@@ -216,13 +238,15 @@ resolve the pinned Sparkle tools. Keep the private key for the
 `local.chu.cinder.updates` account in the signing Mac's login keychain. Store
 a protected backup separately. Only the public key belongs in the repository.
 
-1. Check the draft target and Actions run. Download each reviewed app ZIP and
-   its matching `.zip.sha256` into a new folder. Compare the digests with the
-   trusted build artifacts before signing.
+1. Check the draft target and Actions run. Download only the primary app ZIP
+   for each architecture and its matching `.zip.sha256` into a new folder.
+   Compare both ZIP names in the draft with the trusted artifact digest.
 2. Run `python3 Tools/Sign-Updates.py /path/to/reviewed/*.zip`. The tool checks
    the archive name, checksum, app metadata and key against the checkout. It
-   signs the ZIP and verifies both signatures locally.
+   signs each ZIP once, signs a separate feed for each URL and verifies the
+   signatures locally.
 3. Attach each resulting `.xml` to the matching draft alongside its unchanged ZIP.
+   For `1.1.0-beta1`, expect four XML files for the two architectures.
    Check the printed tag, filenames and architecture. Changing a signed file
    requires signing it again. Keep the DMG and its checksum for manual installs.
 
@@ -283,8 +307,8 @@ within that image. The app itself is built on the `xcode-27` macOS runner.
 New push/PR checks cancel older checks of the same event kind and branch. A manual
 or tag build already in progress is allowed to finish. Logs are
 retained for 7 days and app artifacts for 14 days; neither build products nor local
-working records belong in the repository. Staging filenames include the version
-and short commit hash to distinguish builds. The beta app displays
+working records belong in the repository. Use the artifact's `.txt` file
+to identify the exact commit behind a staging build. The beta app displays
 `Cinder (Beta)` and the public version from `VERSION`.
 
 GitHub's `xcode-27` runner was in **public preview** when checked on 2026-09-24.

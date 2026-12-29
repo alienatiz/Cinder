@@ -1,5 +1,21 @@
 # Cinder validation status
 
+## Download names after 1.1.0-beta0, 2026-12-29
+
+On macOS 27.3 arm64, the published beta0 lookup from `8bf2fdb` rejected
+short filenames alone for both architectures. With the compatibility files
+present, it selected the expected ZIP and feed for simulated beta1 and
+beta2 releases, including a direct jump to beta2. The revised lookup
+preferred short names. Both accepted the stable fixture on Apple Silicon.
+All 11 isolated release lookup tests passed in Swift 5 and Swift 6 modes.
+
+Sparkle verified ten feed and ZIP pairs using a temporary test key and
+metadata-only ZIPs. The startup check offered beta1, allowed deferral,
+blocked busy sessions and sent a single request to a simulated installer.
+The release key, installed app and playback were untouched. Verify the
+published files, installation, relaunch and saved settings on an idle Mac
+after release. Intel hardware remains untested.
+
 ## CLI quick setup after 1.1.0-beta0, 2026-12-29
 
 At `4c20fbc` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4,

@@ -64,7 +64,7 @@ bash Build-PKG.command cli
 For a local test DMG, `bash Setup-Mac.command` followed by
 `bash Build-DMG.command` is sufficient: the latter already runs default-mode
 tests and builds the app. The current output is
-`dist/Cinder-v<version>-arm64.dmg` with a `.dmg.sha256` checksum file. The DMG
+`dist/Cinder-<version>-arm64.dmg` with a `.dmg.sha256` checksum file. The DMG
 contains the app, an Applications shortcut, and a standalone installation guide.
 Building it does not change the app version, create a branch, or publish a release.
 The [release guide](RELEASING.md#build-the-current-development-version) covers
@@ -113,7 +113,7 @@ The Intel package is available only for beta versions.
 Use `bash Build-App.command intel-experimental` to build only the app.
 
 Outputs are kept in `dist/intel-experimental/`, including
-`Cinder-v<version>-x86_64-experimental.dmg` and its SHA-256 file. They do not replace
+`Cinder-<version>-x86_64.dmg` and its SHA-256 file. They do not replace
 the arm64 outputs. Logs use `.build/golden-gate-app-intel-experimental/`.
 The DMG contains the [Intel installation guide](INSTALLING-INTEL.md).
 

@@ -64,7 +64,6 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
         if not on_main:
             raise ValueError('Release commit must already be on origin/main')
         channel = 'release'
-        artifact = f'Cinder-v{version}-arm64'
     else:
         if event == 'pull_request':
             if not re.fullmatch(r'refs/pull/[1-9]\d*/merge', ref):
@@ -83,12 +82,15 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
         channel = ('staging' if event == 'workflow_dispatch' else
                    'review' if event == 'pull_request' else
                    'candidate' if branch == 'main' else branch)
+    if channel in ('staging', 'release'):
+        artifact = download_stems(version, sha, 'arm64')[0]
+    else:
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
     if intel_experimental or (test_release and version in {BRIDGE_VERSION, '1.1.0-beta1'}):
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Intel Beta packages require a manual beta build')
-        result['intel_artifact'] = f'Cinder-staging-{version}-{sha[:7]}-x86_64-experimental'
+        result['intel_artifact'] = download_stems(version, sha, 'x86_64')[0]
     if test_release:
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Test release drafts require a manual beta build')

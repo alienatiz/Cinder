@@ -56,6 +56,10 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
 ## Before 1.1.0-beta1
 
+The [download checks](VALIDATION.md#download-names-after-110-beta0-2026-12-29)
+used simulated releases. Check both sets of files against the draft before
+publication, then test **Install Now** from the installed beta0 app on an idle Mac.
+
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
 The [pre-beta0 command audit](VALIDATION.md#cli-command-audit-before-110-beta0-2026-12-28)
 covered both debug executables. The [USB DAC checks](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
