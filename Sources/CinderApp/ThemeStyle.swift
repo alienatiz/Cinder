@@ -32,6 +32,8 @@ extension AppModel {
 
 private struct ThemeKey: EnvironmentKey { static let defaultValue: ThemeDocument? = nil }
 extension EnvironmentValues {
+    @Entry var menuBarControls = false
+
     var cinderTheme: ThemeDocument? {
         get { self[ThemeKey.self] }
         set { self[ThemeKey.self] = newValue }
@@ -41,6 +43,9 @@ extension EnvironmentValues {
 /// Keep the native bezel, focus ring and hit area when switching palettes.
 struct PlaybackButtonStyle: PrimitiveButtonStyle {
     @Environment(\.cinderTheme) private var theme
+    @Environment(\.menuBarControls) private var menuBarControls
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var scheme
     @Environment(\.controlActiveState) private var activeState
     @Environment(\.isEnabled) private var isEnabled
@@ -53,7 +58,15 @@ struct PlaybackButtonStyle: PrimitiveButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        if prominent && isEnabled {
+        if #available(macOS 26, *), menuBarControls, !reduceTransparency,
+           contrast != .increased, theme?.id != "high-contrast" {
+            // A menu panel can respond to clicks while the main window is inactive.
+            Button(configuration)
+                .buttonStyle(.glass)
+                .tint(nil)
+                .foregroundStyle(prominent && isEnabled ? Color.playbackAccent(theme, scheme) : Color.primary)
+                .environment(\.controlActiveState, .active)
+        } else if prominent && isEnabled {
             Button(configuration)
                 .buttonStyle(.borderedProminent)
                 .tint(Color(hex: theme?.colors["selection.background"] ?? Color.systemButtonBackground(scheme)))

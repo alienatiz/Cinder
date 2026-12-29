@@ -6,6 +6,39 @@ import CinderStorage
 @testable import CinderApp
 
 final class MenuBarPanelTests: XCTestCase {
+    @MainActor func testLivePanelFitsWithProgressAndGapMarkerAcrossAppearances() {
+        let app = NSApplication.shared
+        let original = app.appearance
+        defer { app.appearance = original }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: directory), terminal: true)
+        defer {
+            model.sessionRecorder = nil
+            model.shutdown()
+            try? FileManager.default.removeItem(at: directory)
+        }
+        model.applyMinutes(999 * 60)
+        model.settings.program = .fullCycle
+        model.beginSessionRecord()
+        model.state = .playing
+        model.snapshot.elapsed = 901
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            for theme in ["light", "dark", "cinder-light", "cinder-dark", "high-contrast"] {
+                model.chooseTheme(theme)
+                for focus in [ControlActiveState.key, .inactive] {
+                    let panel = MenuBarStatusView(model: model)
+                        .environment(\.controlActiveState, focus)
+                    let size = NSHostingView(rootView: panel).fittingSize
+                    XCTAssertEqual(size.width, 356, accuracy: 1)
+                    XCTAssertLessThan(size.height, 600)
+                    XCTAssertEqual(model.snapshot.elapsed, 901)
+                    XCTAssertEqual(model.state, .playing)
+                }
+            }
+        }
+    }
+
     @MainActor func testMusicPanelFitsWhileIdleAndAdvancing() {
         _ = NSApplication.shared
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

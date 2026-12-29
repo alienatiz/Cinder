@@ -45,7 +45,8 @@ The next music stage picks up where the previous one ended.
   </picture>
 </p>
 
-**Menu bar controls and new earphone check**
+**Menu bar controls and new earphone check**<br>
+The menu bar preview shows the `dev` layout. Click the remaining time to see progress and control playback.
 
 <p align="center">
   <picture>

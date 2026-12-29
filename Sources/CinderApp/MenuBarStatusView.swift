@@ -64,17 +64,9 @@ import CinderCore
                 if !editingDuration, let issue = model.startIssue { warning(issue) }
             }
             if let error = model.error { warning(model.t(error)) }
-            if !model.showsMusicControls {
-                HStack {
-                    PlaybackButtons(model: model, editing: editingDuration)
-                    if model.state == .playing, let id = model.sessionRecorder?.record.id {
-                        Button { model.markPlaybackGap(for: id) } label: {
-                            Label(model.t("Mark a gap"), systemImage: "flag")
-                        }
-                        .labelStyle(.iconOnly).help(model.t("Mark a gap"))
-                    }
-                }.frame(maxWidth: .infinity)
-                if let result = model.finishedSession, !active, !editingDuration {
+            if !model.showsMusicControls, !active {
+                playback
+                if let result = model.finishedSession, !editingDuration {
                     SessionResultView(model: model, record: result, compact: true)
                 }
             }
@@ -89,6 +81,8 @@ import CinderCore
                 Button(model.t("Quit Cinder")) { NSApp.terminate(nil) }
                     .help(model.t("Quit stops playback and cancels pending sessions."))
             }
+            .controlSize(.large)
+            .buttonStyle(PlaybackButtonStyle())
             if active {
                 Text(model.t("Quit stops playback and cancels pending sessions."))
                     .font(.callout).foregroundStyle(model.secondaryText).fixedSize(horizontal: false, vertical: true)
@@ -99,12 +93,28 @@ import CinderCore
         .background(model.customTheme.map { Color(hex: $0.colors["window.background"]!) } ?? .clear)
         .foregroundStyle(model.customTheme.map { Color(hex: $0.colors["text.primary"]!) } ?? Color.primary)
         .tint(accent)
+        .environment(\.menuBarControls, true)
         .environment(\.cinderTheme, model.customTheme)
         .environment(\.colorScheme, model.customTheme.map { $0.prefersDark ? .dark : .light } ?? scheme)
         .modifier(GainPresetPrompt(model: model, pending: $pendingGain))
         .onReceive(model.playbackDisplay.$snapshot.map { Int($0.elapsed) }.removeDuplicates()) { elapsed = $0 }
         .onChange(of: model.isLocked) { _, locked in if locked { editingDuration = false } }
         .onDisappear { editingDuration = false; pendingGain = nil }
+    }
+
+    private var playback: some View {
+        HStack(spacing: 12) {
+            PlaybackButtons(model: model, editing: editingDuration)
+            if model.state == .playing, let id = model.sessionRecorder?.record.id {
+                Button { model.markPlaybackGap(for: id) } label: {
+                    Label(model.t("Mark a gap"), systemImage: "flag")
+                        .labelStyle(.iconOnly).frame(minHeight: 24)
+                }
+                .controlSize(.large)
+                .buttonStyle(PlaybackButtonStyle())
+                .help(model.t("Mark a gap"))
+            }
+        }.frame(maxWidth: .infinity)
     }
 
     @ViewBuilder private var session: some View {
@@ -117,19 +127,28 @@ import CinderCore
         } else if model.state.locksSettings, !model.checkingOutput {
             let duration = max(1, Int(ceil(model.sessionDurationSeconds)))
             let position = min(duration, max(0, elapsed))
-            VStack(spacing: 8) {
-                clock(model.t("Remaining session time"), seconds: Double(duration - position))
-                HStack(spacing: 12) {
-                    ProgressView(value: Double(position) / Double(duration))
-                        .tint(accent).accessibilityLabel(Text(model.t("Session progress")))
-                    Text(verbatim: "\(position * 100 / duration)%")
-                        .monospacedDigit().font(.callout.weight(.semibold)).foregroundStyle(accent)
-                        .accessibilityHidden(true)
+            HStack(spacing: 14) {
+                let percent = "\(position * 100 / duration)%"
+                ZStack {
+                    Circle().stroke(accent.opacity(0.18), lineWidth: 5)
+                    Circle().trim(from: 0, to: Double(position) / Double(duration))
+                        .stroke(accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text(verbatim: percent).font(.headline.monospacedDigit())
+                }
+                .frame(width: 64, height: 64).padding(3)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(model.t("Session progress"))
+                .accessibilityValue(percent)
+                VStack(alignment: .leading, spacing: 3) {
+                    clock(model.t("Remaining session time"), seconds: Double(duration - position), alignment: .leading)
+                    UpcomingStageView(model: model, elapsed: Double(position))
+                        .foregroundStyle(model.secondaryText)
                 }
             }
-            UpcomingStageView(model: model, elapsed: Double(position))
-                .foregroundStyle(model.secondaryText)
         }
+        playback
+        Divider()
         VStack(spacing: 7) {
             if let earphone = model.activeEarphone { detail("Earphones", earphone.name) }
             detail("Output device", model.device?.name ?? model.t("Select output"))
@@ -149,7 +168,10 @@ import CinderCore
             HStack {
                 Text(model.t(model.boost.band.label) + " +\(model.boost.db) dB")
                 Spacer()
-                Button(model.t("Off")) { model.setBoost(BandBoost()) }.disabled(!model.canAdjustBoost)
+                Button(model.t("Off")) { model.setBoost(BandBoost()) }
+                    .controlSize(.large)
+                    .buttonStyle(PlaybackButtonStyle())
+                    .disabled(!model.canAdjustBoost)
             }
         }
         if let run = model.planRun, run.isActive {
@@ -160,13 +182,13 @@ import CinderCore
         }
     }
 
-    private func clock(_ title: String, seconds: Double) -> some View {
-        VStack(spacing: 2) {
+    private func clock(_ title: String, seconds: Double, alignment: HorizontalAlignment = .center) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(title).font(.callout).foregroundStyle(model.secondaryText)
             Text(Cycle.time(seconds)).font(.system(size: 38, weight: .semibold, design: .rounded))
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
-            Text(title).font(.callout).foregroundStyle(model.secondaryText)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(Cycle.time(seconds))
