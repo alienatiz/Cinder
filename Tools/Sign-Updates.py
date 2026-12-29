@@ -1,6 +1,5 @@
-"""Sign reviewed Cinder release ZIPs and produce one Sparkle feed per architecture."""
+"""Sign reviewed Cinder ZIPs and produce a Sparkle feed for each download URL."""
 import argparse
-import hashlib
 import importlib.util
 from pathlib import Path
 import plistlib
@@ -12,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'Tools'))
-from release_version import read_identity
+from release_version import download_stems, read_identity
 
 BIN = ROOT / '.build/golden-gate-app/package/artifacts/sparkle/Sparkle/bin'
 ACCOUNT = 'local.chu.cinder.updates'
@@ -23,7 +22,7 @@ policy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(policy)
 
 
-def checked_tag(path, identity, revision):
+def checked_package(path, identity, revision):
     version = identity['PUBLIC_VERSION']
     beta = identity['RELEASE_CHANNEL'] == 'beta'
     tag = policy.release_tag(version, revision)
@@ -35,14 +34,13 @@ def checked_tag(path, identity, revision):
                              test_release=beta, intel_experimental=beta)
     if plan['build'] != identity['BUILD_VERSION']:
         raise ValueError('Unexpected bundle version')
-    arch = 'arm64'
-    if beta and path.name == plan['intel_artifact'] + '.zip':
-        arch = 'x86_64'
-    elif path.name != plan['artifact'] + '.zip':
+    for arch in (('arm64', 'x86_64') if beta else ('arm64',)):
+        stems = download_stems(version, revision, arch)
+        if path.stem in stems and path.suffix == '.zip':
+            break
+    else:
         raise ValueError('Unexpected ZIP name for this revision')
-    expected = path.with_suffix('.zip.sha256').read_text().split()
-    if expected != [hashlib.sha256(path.read_bytes()).hexdigest(), path.name]:
-        raise ValueError('ZIP checksum mismatch')
+    policy.verify_checksum(path)
     with zipfile.ZipFile(path) as archive:
         name = identity['APP_NAME'] + '.app/Contents/Info.plist'
         if [p for p in archive.namelist() if p.endswith('.app/Contents/Info.plist') and
@@ -56,14 +54,20 @@ def checked_tag(path, identity, revision):
                     SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'], LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
     if 'CinderWidgetGroup' in info or any(info.get(k) != v for k, v in required.items()):
         raise ValueError('ZIP metadata does not match this checkout')
-    return tag
+    return tag, stems if path.stem == stems[0] else (path.stem,)
 
 
 def sign(path, identity, revision):
-    tag = checked_tag(path, identity, revision)
+    tag, stems = checked_package(path, identity, revision)
     signer = [BIN / 'sign_update', '--account', ACCOUNT]
     signature = subprocess.check_output([*signer, '-p', path], text=True).strip()
     subprocess.run([*signer, '--verify', path, signature], check=True)
+    # Each client checks the exact archive URL, even when the ZIP bytes match.
+    for stem in stems:
+        write_feed(path, identity, tag, signer, signature, stem)
+
+
+def write_feed(path, identity, tag, signer, signature, stem):
     rss = ET.Element('rss', version='2.0')
     channel = ET.SubElement(rss, 'channel')
     ET.SubElement(channel, 'title').text = 'Cinder'
@@ -73,11 +77,11 @@ def sign(path, identity, revision):
     for element, field in [('version', 'BUILD_VERSION'), ('shortVersionString', 'PUBLIC_VERSION'),
                            ('minimumSystemVersion', 'MINIMUM_MACOS')]:
         ET.SubElement(item, f'{{{NS}}}{element}').text = identity[field]
-    url = f'https://github.com/alienatiz/Cinder/releases/download/{tag}/{path.name}'
+    url = f'https://github.com/alienatiz/Cinder/releases/download/{tag}/{stem}.zip'
     enclosure = ET.SubElement(item, 'enclosure', url=url, type='application/octet-stream',
                               length=str(path.stat().st_size))
     enclosure.set(f'{{{NS}}}edSignature', signature)
-    feed = path.with_suffix('.xml')
+    feed = path.with_name(stem + '.xml')
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         draft = Path(tmp) / feed.name
         ET.ElementTree(rss).write(draft, encoding='utf-8', xml_declaration=True)

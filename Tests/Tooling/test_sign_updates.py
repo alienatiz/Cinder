@@ -15,15 +15,20 @@ spec.loader.exec_module(tool)
 
 
 class SigningTests(unittest.TestCase):
-    def check_feed(self, archive, identity, sha, tag):
+    def check_feed(self, archive, identity, sha, tag, alias=None):
         # Exercise release validation and XML generation without a signing key.
         with patch.object(tool.subprocess, 'check_output', return_value='zip-signature\n'), \
                 patch.object(tool.subprocess, 'run') as command, patch('builtins.print'):
             command.return_value.returncode = 0
             tool.sign(archive, identity, sha)
 
+        self.check_enclosure(archive, identity, tag, archive.stem)
+        if alias:
+            self.check_enclosure(archive, identity, tag, alias)
+
+    def check_enclosure(self, archive, identity, tag, stem):
         sparkle = '{http://www.andymatuschak.org/xml-namespaces/sparkle}'
-        channel = ET.parse(archive.with_suffix('.xml')).find('channel')
+        channel = ET.parse(archive.with_name(stem + '.xml')).find('channel')
         self.assertEqual(channel.findtext(sparkle + 'bundleIdentifier'), identity['BUNDLE_ID'])
         item, = channel.findall('item')
         self.assertEqual(item.findtext(sparkle + 'version'), identity['BUILD_VERSION'])
@@ -31,7 +36,7 @@ class SigningTests(unittest.TestCase):
         self.assertEqual(item.findtext(sparkle + 'minimumSystemVersion'), identity['MINIMUM_MACOS'])
         enclosure, = item.findall('enclosure')
         base = 'https://github.com/alienatiz/Cinder/releases/download'
-        self.assertEqual(enclosure.get('url'), f'{base}/{tag}/{archive.name}')
+        self.assertEqual(enclosure.get('url'), f'{base}/{tag}/{stem}.zip')
         self.assertEqual(enclosure.get('length'), str(archive.stat().st_size))
         self.assertEqual(enclosure.get(sparkle + 'edSignature'), 'zip-signature')
 
@@ -47,15 +52,15 @@ class SigningTests(unittest.TestCase):
                     LSArchitecturePriority=['arm64'], SUPublicEDKey=identity['SPARKLE_PUBLIC_KEY'],
                     LSMinimumSystemVersion=identity['MINIMUM_MACOS'])
         with tempfile.TemporaryDirectory() as directory:
-            file = Path(directory) / 'Cinder-v1.1.0-arm64.zip'
+            file = Path(directory) / 'Cinder-1.1.0-arm64.zip'
             with zipfile.ZipFile(file, 'w') as archive:
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
             file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-            self.check_feed(file, identity, sha, '1.1.0')
+            self.check_feed(file, identity, sha, '1.1.0', 'Cinder-v1.1.0-arm64')
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
                 with self.assertRaises(ValueError):
-                    tool.checked_tag(file, dict(identity, **invalid), sha)
+                    tool.checked_package(file, dict(identity, **invalid), sha)
 
     def test_only_exact_build_and_architecture_with_matching_checksum(self):
         for version, build, tag in [('1.1.0-beta0', '101.0.1', 'test-1.1.0-beta0-aaaaaaa'),
@@ -69,7 +74,9 @@ class SigningTests(unittest.TestCase):
         sha = 'a' * 40
         with tempfile.TemporaryDirectory() as directory:
             for arch, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64-experimental')]:
-                file = Path(directory) / f'Cinder-staging-{version}-aaaaaaa-{suffix}.zip'
+                legacy = f'Cinder-staging-{version}-aaaaaaa-{suffix}'
+                alias = legacy if version == '1.1.0-beta1' else None
+                file = Path(directory) / (f'Cinder-{version}-{arch}.zip' if alias else legacy + '.zip')
                 info = dict(CFBundleIdentifier='test', CinderPublicVersion=version, CFBundleVersion=build,
                             CFBundleName='Cinder (Beta)', CFBundleDisplayName='Cinder (Beta)',
                             CinderSourceRevision=sha, CinderReleaseChannel='beta', LSArchitecturePriority=[arch],
@@ -84,14 +91,14 @@ class SigningTests(unittest.TestCase):
                 for key in ['CFBundleName', 'CFBundleDisplayName']:
                     write_package({**info, key: 'Cinder (Dev)'})
                     with self.assertRaisesRegex(ValueError, 'ZIP metadata'):
-                        tool.checked_tag(file, identity, sha)
+                        tool.checked_package(file, identity, sha)
                 write_package(info)
-                self.check_feed(file, identity, sha, tag)
+                self.check_feed(file, identity, sha, tag, alias)
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):
-                        tool.checked_tag(file, dict(identity, **{key: '9.0.0'}), sha)
+                        tool.checked_package(file, dict(identity, **{key: '9.0.0'}), sha)
                 with self.assertRaises(ValueError):
-                    tool.checked_tag(file, identity, 'a' * 39 + 'b')
+                    tool.checked_package(file, identity, 'a' * 39 + 'b')
                 file.write_bytes(b'changed')
                 with self.assertRaises(ValueError):
-                    tool.checked_tag(file, identity, sha)
+                    tool.checked_package(file, identity, sha)

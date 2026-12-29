@@ -1,6 +1,8 @@
 from pathlib import Path
+import hashlib
 import importlib.util
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +14,35 @@ SHA = 'a' * 40
 
 
 class ReleasePolicyTests(unittest.TestCase):
+    def test_beta0_gets_the_same_downloads_as_newer_clients(self):
+        env = dict(VERSION='1.1.0-beta1', GITHUB_SHA=SHA, ARM_ARTIFACT='Cinder-1.1.0-beta1-arm64',
+                   INTEL_ARTIFACT='Cinder-1.1.0-beta1-x86_64')
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            pairs = []
+            for key, suffix in [('ARM_ARTIFACT', 'arm64'), ('INTEL_ARTIFACT', 'x86_64-experimental')]:
+                for ext in ('.dmg', '.zip'):
+                    path = directory / (env[key] + ext)
+                    path.write_bytes(path.name.encode())
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    path.with_name(path.name + '.sha256').write_text(f'{digest}  {path.name}\n')
+                    pairs.append((path, directory / f'Cinder-staging-1.1.0-beta1-aaaaaaa-{suffix}{ext}'))
+            with self.assertRaisesRegex(ValueError, 'Expected'):
+                policy.prepare_downloads(directory, dict(env, ARM_ARTIFACT=env['INTEL_ARTIFACT']))
+            policy.prepare_downloads(directory, env)
+            for primary, legacy in pairs:
+                self.assertEqual(primary.read_bytes(), legacy.read_bytes())
+
+    def test_invalid_download_is_not_shared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            path = directory / 'Cinder-1.1.0-arm64.dmg'
+            path.write_bytes(b'changed')
+            path.with_suffix('.dmg.sha256').write_text(f'wrong  {path.name}\n')
+            with self.assertRaisesRegex(ValueError, 'Checksum'):
+                policy.prepare_downloads(directory, dict(VERSION='1.1.0', GITHUB_SHA=SHA, ARM_ARTIFACT=path.stem))
+            self.assertFalse((directory / 'Cinder-v1.1.0-arm64.dmg').exists())
+
     def plan(self, version='1.1.0-beta', ref='refs/heads/dev', event='push', base='', on_main=False, **options):
         return policy.build_plan(version, ref, event, base, SHA, on_main, **options)
 

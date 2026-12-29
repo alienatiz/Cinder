@@ -4,6 +4,7 @@ No branches, tags or releases are created by this script. Short-tag release
 checks also use GitHub CLI to verify the published compatibility release.
 """
 from pathlib import Path
+import hashlib
 import importlib.util
 import json
 import os
@@ -13,15 +14,38 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'Tools'))
-from release_version import parse_version
+from release_version import BRIDGE_VERSION, LEGACY_BETAS, download_stems, parse_version
 
 
-BRIDGE_VERSION = '1.1.0-beta0'
+def verify_checksum(path):
+    expected = path.with_name(path.name + '.sha256').read_text().split()
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    if not path.stat().st_size or expected != [digest.hexdigest(), path.name]:
+        raise ValueError(f'Checksum mismatch or empty file: {path.name}')
+
+
+def prepare_downloads(directory, env):
+    """Share the verified DMG and ZIP with beta0 under its required filenames."""
+    packages = {'arm64': env['ARM_ARTIFACT']}
+    if env.get('INTEL_ARTIFACT'):
+        packages['x86_64'] = env['INTEL_ARTIFACT']
+    for arch, name in packages.items():
+        primary, *aliases = download_stems(env['VERSION'], env['GITHUB_SHA'], arch)
+        if name != primary:
+            raise ValueError(f'Expected {primary} for {arch}')
+        for suffix in ('.dmg', '.zip'):
+            path = directory / (primary + suffix)
+            verify_checksum(path)
+            for alias in aliases:
+                os.link(path, directory / (alias + suffix))
 
 
 def release_tag(version, sha):
     parse_version(version)
-    if version in {'1.1.0-beta', BRIDGE_VERSION}:
+    if version in LEGACY_BETAS:
         return f'test-{version}-{sha[:7]}'
     return version
 
@@ -164,6 +188,8 @@ if __name__ == '__main__':
     try:
         if len(sys.argv) == 3 and sys.argv[1] == '--check-existing':
             check_existing(os.environ['VERSION'], os.environ['TEST_TAG'], Path(sys.argv[2]).read_text().splitlines())
+        elif len(sys.argv) == 3 and sys.argv[1] == '--prepare-downloads':
+            prepare_downloads(Path(sys.argv[2]), os.environ)
         else:
             main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:

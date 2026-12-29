@@ -3,6 +3,8 @@ import re
 import sys
 
 VERSION_PATTERN = r'([1-9][0-9]?)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(?:-(beta(0|[1-9][0-9]?)?))?'
+BRIDGE_VERSION = '1.1.0-beta0'
+LEGACY_BETAS = {'1.1.0-beta', BRIDGE_VERSION}
 
 
 def parse_version(version):
@@ -14,6 +16,23 @@ def parse_version(version):
     if beta and stage >= 99:
         raise ValueError('Advance the patch version before beta98')
     return ('beta' if beta else 'stable'), f'{int(major) * 100 + int(minor)}.{patch}.{stage}'
+
+
+def download_stems(version, sha, arch):
+    """Public download first, followed by the exact name required by beta0."""
+    channel, _ = parse_version(version)
+    if not re.fullmatch('[0-9a-f]{40}', sha) or arch not in ('arm64', 'x86_64'):
+        raise ValueError('Invalid release revision or architecture')
+    if channel == 'stable':
+        if arch != 'arm64':
+            raise ValueError('Intel packages require a beta release')
+        legacy = f'Cinder-v{version}-arm64'
+    else:
+        suffix = 'x86_64-experimental' if arch == 'x86_64' else arch
+        legacy = f'Cinder-staging-{version}-{sha[:7]}-{suffix}'
+    if version in LEGACY_BETAS:
+        return (legacy,)
+    return (f'Cinder-{version}-{arch}', legacy)
 
 
 def read_identity(root):
