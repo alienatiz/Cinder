@@ -221,6 +221,39 @@ final class TerminalQuickTests: XCTestCase {
         }
     }
 
+    @MainActor func testCompletedQuicksetKeepsHoursAndMinutesInHistory() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        let previous = model.settings
+        let plan = try prompt(["1", "-51", "5", "2", "7:30", "yes"])
+        guard case .quick(let confirmed) = try TerminalControl(plan.request) else { return XCTFail() }
+        try model.startQuickSession(confirmed)
+        let id = try XCTUnwrap(model.sessionRecorder?.record.id)
+        model.state = .playing
+        model.snapshot.elapsed = model.sessionDurationSeconds
+        model.snapshot.sound = PlaybackTiming.signalTime(elapsed: model.snapshot.elapsed, program: .fullCycle)
+        model.updateSessionRecord(snapshot: model.snapshot, force: true)
+        model.state = .completed
+        model.sessionRecorder?.completeSession()
+        model.planRun?.finishSession(at: Date())
+        model.finishSessionRecord(.completed)
+        XCTAssertEqual(model.settings, previous)
+        model.historyWriter.flush()
+        let records = try SessionHistoryStore(directory: store.directory).load().records
+        XCTAssertEqual(records.map(\.id), [id])
+        let record = try XCTUnwrap(records.first)
+        XCTAssertEqual(record.outcome, .completed)
+        XCTAssertEqual(record.settings.durationMinutes, 450)
+        XCTAssertEqual(record.elapsedSeconds, 27_000)
+        XCTAssertEqual(record.signalSeconds, 22_500)
+        XCTAssertEqual(record.cycleRestSeconds, 4_500)
+        for language in ["en", "ko", "ja"] {
+            model.language = language
+            XCTAssertTrue(model.sessionSummary(record).contains("07:30:00"))
+        }
+    }
+
     @MainActor func testCompletionAndFailureRestoreDefaultsAfterHistoryIsRecorded() throws {
         for completes in [true, false] {
             let model = AppModel(storage: store, terminal: true)
