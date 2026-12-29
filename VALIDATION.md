@@ -1,5 +1,41 @@
 # Cinder validation status
 
+## Local checks before 1.1.0-beta1, 2026-12-29
+
+On macOS 27.3 arm64, the installed beta0 executable and the two local
+development editions each passed 116 command checks with isolated settings.
+With a saved PureAural and a −50 dB earphone limit, all three rejected
+−40 dB and kept the saved files unchanged after cancellation. The device
+reported 384 kHz. No audio was sent to it during these checks.
+
+The revised picker kept Space, Enter and cancel visible at seven widths
+from 32 to 66 columns. A 32-column prompt distinguished two tracks by
+folder and returned the selected path. Output confirmations retained the
+device number for matching names. Re-registering a launcher without execute
+permission restored access without editing shell startup files.
+
+Simulated completion of a `7:30` Full cycle saved one record with 6 h 15 min
+of signal and 1 h 15 min of rest. The summary showed `07:30:00` in all three
+languages. Stopping a split plan during rest after switching players
+canceled the next start. A second stop left the single saved record intact.
+
+Isolated SwiftUI windows covered English, Korean and Japanese at 1180 × 740,
+including a 100-track playlist with long names. All seven theme choices
+and the custom palette survived reloading. Simulated clicks opened help and
+stage times, adjusted gain in 1 dB steps and switched bands. Window buttons
+and menu controls sent the expected requests. Command-1 through Command-5
+left only the requested player visible in the keyboard tests.
+
+The existing test bundles from `1399d39` passed 138 core and 215 app tests
+in each Swift language mode and 82 CLI-only checks. Current app sources
+passed type checking in Swift 5 and 6 and in the CLI-only Swift 5 configuration.
+Focused tests used the revised sources with existing modules. The 47 tooling
+tests and the [simulated update checks](#release-checksums-2026-12-29) passed.
+
+Repeat on installed beta1 packages with live playback, pause and resume,
+physical touch input and the system menu bar. Verify the draft downloads
+and an actual beta0 update and relaunch on an idle Mac.
+
 ## Six-hour playback on 1.1.0-beta0, 2026-12-29
 
 The installed Apple Silicon app on macOS 27.3 completed a six-hour Full
