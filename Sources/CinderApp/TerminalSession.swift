@@ -180,13 +180,22 @@ struct TerminalPlan {
         if topic.isEmpty || topic == "run" || topic == "quickset" {
             lines.append("""
 
-            run uses the saved Cinder output unless you pass --device. If unavailable,
-            choose an output in Terminal. Both run and quickset use the selected earphones.
+            Both run and quickset use the selected earphones.
             \(run)
-            Press Control-C to stop. Choose 1 to 60000 minutes
-            (at least 60 for fullCycle). The default signal is pink. Music uses the
-            built-in preset. Gain is limited to -60 through -30 dB and the earphone limit.
+            Press Control-C to stop. Gain is limited to -60 through -30 dB and the earphone limit.
             Remove earphones and lower the Mac and DAC volume before playback.
+            """)
+        }
+        if topic.isEmpty || topic == "quickset" {
+            lines.append("quickset accepts 7:30 for 7 h 30 min, 7h for 7 hours or a number of minutes.")
+            lines.append("Full cycle needs at least 1 hour. Review your choices and type y to start.")
+        }
+        if topic.isEmpty || topic == "run" {
+            lines.append("""
+
+            run uses the saved Cinder output unless you pass --device. If unavailable,
+            choose an output in Terminal. Choose 1 to 60000 minutes (at least 60 for fullCycle).
+            The default signal is pink. Music uses the built-in preset.
             """)
         }
         return lines.count == 1 ? "" : lines.joined(separator: "\n")

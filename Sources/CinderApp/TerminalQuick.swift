@@ -43,14 +43,15 @@ struct TerminalQuick: Equatable, Codable, Sendable {
             defaults = try Defaults(outputUID: store.loadUI()?.outputUID ?? "", gain: store.load().gainDB,
                                     profile: library?.selected.map { .init($0, selectedID: $0.id) })
         }
+        input.write("\nQuick setup    q Cancel\n")
         let output = try input.output(devices, savedUID: defaults.outputUID)
         let profile = defaults.profile
         let limit = min(GainPolicy.initial, profile?.limit ?? GainPolicy.initial)
         let preferred = min(defaults.gain, limit)
-        if let profile { input.write("Earphones  \(profile.name)\n") }
+        if let profile { input.write("Earphones  \(TerminalPicker.singleLine(profile.name))\n") }
         let gain: Double
         while true {
-            let reply = try input.ask("App gain in dB (-60 to \(limit)) [\(preferred)]")
+            let reply = try input.ask("Gain  (-60 to \(GainPolicy.display(limit)))  [\(GainPolicy.display(preferred))]")
             if let value = reply.isEmpty ? preferred : Double(reply), (GainPolicy.minimum...limit).contains(value) {
                 gain = value
                 break
@@ -60,21 +61,16 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let programs: [PlaybackProgram] = [.pink, .band, .sweep, .music, .fullCycle]
         let program = try programs[input.choice("Signal", labels: programs.map(\.label))]
         let music = program.usesMusic ? try chooseMusic(input, store: store) : nil
-        let minutes: Int
-        let minimum = program == .fullCycle ? 60 : PlaybackDuration.minimumMinutes
-        while true {
-            let reply = try input.ask("Duration in minutes or H:MM (\(minimum) to \(PlaybackDuration.maximumMinutes) minutes)")
-            if let value = duration(reply), value >= minimum {
-                minutes = value
-                break
-            }
-            input.write("Check the duration. For nine hours enter 540 or 9:00.\n")
-        }
+        let minutes = try askDuration(input, program: program)
         let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
                         gain: gain, program: program, music: music, minutes: minutes)
-        input.write("\n\(TerminalPicker.singleLine(output.name))  \(output.connectionLabel)  \(GainPolicy.display(gain))\n")
-        input.write("\(program.label)  \(Cycle.time(Double(minutes * 60)))\n")
-        if let music { input.write(TerminalPicker.singleLine(music.label) + "\n") }
+        input.write("\nReview burn-in\n")
+        input.write("  Output     \(TerminalPicker.singleLine(output.name))  \(output.connectionLabel)\n")
+        if let profile { input.write("  Earphones  \(TerminalPicker.singleLine(profile.name))\n") }
+        input.write("  Gain       \(GainPolicy.display(gain))\n")
+        input.write("  Signal     \(program.label)\n")
+        if let music { input.write("  Music      \(TerminalPicker.singleLine(music.label))\n") }
+        input.write("  Duration   \(durationLabel(minutes))\n\n")
         input.write("Remove earphones and lower the Mac and DAC volume before playback.\n")
         guard ["y", "yes"].contains(try input.ask("Start burn-in? [y/N]").lowercased()) else {
             throw CancellationError()
@@ -82,7 +78,36 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         return plan
     }
 
+    private static func askDuration(_ input: TerminalInput, program: PlaybackProgram) throws -> Int {
+        let minimum = program == .fullCycle ? 60 : PlaybackDuration.minimumMinutes
+        let range = "\(durationLabel(minimum)) to \(durationLabel(PlaybackDuration.maximumMinutes))"
+        input.write("Duration   \(range)\n")
+        input.write("  7:30 = 7 h 30 min    7h = 7 hours    90 = 90 minutes\n")
+        while true {
+            let reply = try input.ask("Duration (H:MM)  ›")
+            if let minutes = duration(reply) {
+                if minutes >= minimum { return minutes }
+                input.write("Full cycle needs at least 1 hour. Enter 1:00 or more.\n")
+            } else {
+                input.write("Enter a duration from \(range). Use H:MM, for example 7:30.\n")
+            }
+        }
+    }
+
+    private static func durationLabel(_ minutes: Int) -> String {
+        let hours = minutes / 60
+        let rest = minutes % 60
+        if hours == 0 { return "\(rest) min" }
+        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+    }
+
     static func duration(_ text: String) -> Int? {
+        if text.last == "h" || text.last == "H" {
+            guard let hours = Int(text.dropLast()), (1...PlaybackDuration.maximumMinutes / 60).contains(hours) else {
+                return nil
+            }
+            return hours * 60
+        }
         let parts = text.split(separator: ":", omittingEmptySubsequences: false)
         guard let first = parts.first, let number = Int(first), number >= 0 else { return nil }
         let value: Int

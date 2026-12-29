@@ -20,17 +20,41 @@ final class TerminalQuickTests: XCTestCase {
     }
 
     func testDurationBoundariesAndNoImplicitStart() throws {
-        for text in ["0", "1:60", "-2:00", "0:0", "1000:01", "60001", "1.1", "9223372036854775807:00"] {
+        for text in ["0", "1:60", "-2:00", "0:0", "1000:01", "60001", "1.1", "9223372036854775807:00",
+                     "0h", "1:30h", "1001h", "9223372036854775807h"] {
             XCTAssertNil(TerminalQuick.duration(text))
         }
         XCTAssertEqual(TerminalQuick.duration("1000:00"), 60000)
         XCTAssertEqual(TerminalQuick.duration("0:01"), 1)
+        XCTAssertEqual(TerminalQuick.duration("7h"), 420)
+        XCTAssertEqual(TerminalQuick.duration("1000H"), 60000)
+        XCTAssertEqual(TerminalQuick.duration("600"), 600)
         for lines in [[], ["q"], ["1", "q"], ["1", "-45", "1", "9:00"], ["1", "-45", "1", "540", ""]] {
             XCTAssertThrowsError(try prompt(lines)) { XCTAssertTrue($0 is CancellationError) }
         }
         let pink = try prompt(["1", "-45", "1", "540", "y"])
         XCTAssertEqual(pink.program, .pink)
         XCTAssertNil(pink.music)
+    }
+
+    @MainActor func testHoursAndMinutesSurviveReviewAndTransferToTheApp() throws {
+        var text = ""
+        let plan = try prompt(["1", "-40", "5", "2", "7:60", "0:59", "7:30", "yes"]) { text += $0 }
+        XCTAssertTrue(text.contains("Duration (H:MM)"))
+        XCTAssertTrue(text.contains("Full cycle needs at least 1 hour"))
+        XCTAssertTrue(text.contains("Review burn-in"))
+        XCTAssertTrue(text.contains("Duration   7 h 30 min"))
+        XCTAssertTrue(text.contains("Gain       -40 dB"))
+        XCTAssertEqual(plan.minutes, 450)
+        guard case .quick(let received) = try TerminalControl(plan.request) else { return XCTFail() }
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        try received.configure(model)
+        XCTAssertEqual(model.settings.hours, 7.5)
+        XCTAssertEqual(model.settings.durationMinutes, 450)
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertThrowsError(try prompt(["1", "-40", "5", "2", "7:30", "N"]))
     }
 
     @MainActor func testConfirmationKeepsDeviceAndPathOnSingleLinesWithoutChangingThePlan() throws {
@@ -63,7 +87,7 @@ final class TerminalQuickTests: XCTestCase {
         model.devices = [dac]
         var summary = ""
         let quick = try prompt(["1", "nan", "-29", "-44", "-48", "5", "2", "59", "9:00", "YES"]) { summary += $0 }
-        XCTAssertTrue(summary.contains("09:00:00"))
+        XCTAssertTrue(summary.contains("Duration   9 h"))
         XCTAssertTrue(summary.contains("Balanced"))
         XCTAssertTrue(summary.contains("Test DAC"))
         try quick.configure(model)

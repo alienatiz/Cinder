@@ -215,17 +215,23 @@ an automatic update package show the GitHub page for manual installation.
 ## Quick setup
 
 Enter `cinder quickset` in your shell or `quickset` at the Cinder prompt.
+Use **↑/↓** to move, **Space** to select and **Enter** to confirm each list.
+
 When the app is idle, Return accepts its current output and gain, including
 unsaved changes. With the app closed, the prompt uses saved settings. The
 suggested gain never exceeds −30 dB. You can override either value for this
 session. The selected earphone profile and its gain limit apply to
 both `quickset` and `run`. Selecting a profile never reapplies a declined
 preset. Choose a signal. For Music or Full cycle, choose a
-built-in track, a library track or a local file path. Enter the duration in
-minutes or hours and minutes (`540` and `9:00` both mean nine hours).
-Full cycle needs at least 60 minutes. The earphone profile can lower the
-maximum gain. Review the output, gain, signal, track and duration. Only
-`y` or `yes` starts playback. Enter `q` at any step to cancel.
+built-in track, a library track or a local file path.
+
+Enter hours and minutes as `7:30` for seven hours and thirty minutes.
+For whole hours, use `7h`. A number alone means minutes, so `600` means ten
+hours. Full cycle requires at least one hour. Other signals start at one
+minute. All plans allow up to 1,000 hours.
+
+Review the output, gain, signal, track and duration. Only `y` or `yes` starts
+playback. Enter `q` at any step to cancel.
 
 If the app is idle, it runs the confirmed plan and restores the previous
 plan and playlist when playback ends. The restored plan starts at zero.

@@ -197,9 +197,10 @@ window controls. The instructions below cover the app edition.
 | `cinder ui` or `cinder compact` | Show the same session in the main window or Compact Player. |
 | `cinder stop` | End the active burn-in and cancel the rest of its plan. |
 
-**Example for a nine-hour session.** At `cinder>`, enter `quickset` and choose
-your DAC. Enter `9:00` or `540` for the duration. Remove your earphones and lower
-the Mac and DAC volume before confirming with `y`. Enter `q` to cancel setup.
+At `cinder>`, type `quickset` or `cinder quickset`. Move with ↑/↓, select with
+Space and confirm with Enter. Use `7:30` for 7 hours and 30 minutes or `7h` for
+7 hours. A number alone means minutes. Review the settings, remove your
+earphones and lower the Mac and DAC volume. Type `y` to start or `q` to cancel.
 
 If you start a windowless session with `cinder run`, use a second Terminal window
 to run `cinder ui` without restarting playback. See the [Terminal guide](Docs/TERMINAL.md)
