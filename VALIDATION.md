@@ -1,5 +1,19 @@
 # Cinder validation status
 
+## Release checksums, 2026-12-29
+
+On macOS 27.3 arm64, `shasum -a 256 -c SHA256SUMS` verified all 14 package
+entries across simulated beta1, beta2 and stable releases. The drafts had
+one checksum list each and no individual checksum or build information files.
+The signing tool rejected missing, duplicate and altered ZIP entries.
+Sparkle verified seven XML and ZIP pairs with a temporary key.
+
+Using those listings, the published beta0 lookup found beta1 and the revised
+lookup found beta2 for both architectures. Only Apple Silicon received
+stable. The simulated installer accepted one request per update and ignored
+busy sessions. These checks used placeholder DMGs and metadata-only ZIPs.
+An installed app update and relaunch still need a published build.
+
 ## Download names after 1.1.0-beta0, 2026-12-29
 
 On macOS 27.3 arm64, the published beta0 lookup from `8bf2fdb` found the

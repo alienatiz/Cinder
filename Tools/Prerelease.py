@@ -104,6 +104,8 @@ def render(env, *, stable=False):
         install['ko'] += ' Intel 베타는 Rosetta에서만 확인했으며 macOS 28 출시 시 레거시로 전환합니다.'
         install['ja'] += 'Intel ベータ版は Rosetta でのみ検証済みです。macOS 28 の公開時にレガシー版へ移行します。'
 
+    downloads.append(f'- [SHA256SUMS]({files}/SHA256SUMS)')
+
     def localized(lang, title, feature_title, guide):
         intro, changes, steps = notes[lang]
         return details(title, '\n\n'.join([

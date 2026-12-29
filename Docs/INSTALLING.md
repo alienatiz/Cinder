@@ -69,9 +69,15 @@ that the build came from this repository or your own local source, go to
 app. Follow [Apple's instructions](https://support.apple.com/en-us/102445) if the
 option does not appear. Organization-managed Macs may disallow this exception.
 
-The ZIP is an alternative containing the same app; extract it and move the app to
-Applications. SHA-256 files accompany both packages so you can check download
-integrity. They do not replace Developer ID signing or notarization.
+The ZIP contains the same app. Extract it and move the app to Applications.
+
+### Check a download
+
+From `1.1.0-beta1` onward, **Downloads** includes one `SHA256SUMS` file for
+all DMGs and ZIPs in the release. In Terminal, type `shasum -a 256`, add a
+space, drag the package into the window and press Return. Compare the
+result with the line for that exact filename in `SHA256SUMS`. If they
+differ, discard the download. Older releases have individual `.sha256` files.
 
 ## Testing and feedback
 

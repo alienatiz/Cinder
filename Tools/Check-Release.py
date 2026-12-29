@@ -47,20 +47,27 @@ def verify_checksum(path, aliases=()):
     return expected
 
 
-def prepare_downloads(directory, env):
-    """Verify each download and add compatibility names only for 1.1.0-beta1."""
+def prepare_downloads(directory, output, env):
+    """Stage only verified packages and a single checksum list for the draft."""
     packages = {'arm64': env['ARM_ARTIFACT']}
     if env.get('INTEL_ARTIFACT'):
         packages['x86_64'] = env['INTEL_ARTIFACT']
+    downloads = {}
     for arch, name in packages.items():
         primary, *aliases = download_stems(env['VERSION'], env['GITHUB_SHA'], arch)
         if name != primary:
             raise ValueError(f'Expected {primary} for {arch}')
         for suffix in ('.dmg', '.zip'):
             path = directory / (primary + suffix)
-            verify_checksum(path)
+            digest = verify_checksum(path)
+            downloads[path.name] = (path, digest)
             for alias in aliases:
-                os.link(path, directory / (alias + suffix))
+                downloads[alias + suffix] = (path, digest)
+    output.mkdir()
+    with (output / 'SHA256SUMS').open('x', encoding='ascii') as manifest:
+        for name, (path, digest) in sorted(downloads.items()):
+            os.link(path, output / name)
+            manifest.write(f'{digest}  {name}\n')
 
 
 def release_tag(version, sha):
@@ -210,10 +217,12 @@ if __name__ == '__main__':
     try:
         if len(sys.argv) == 3 and sys.argv[1] == '--check-existing':
             check_existing(os.environ['VERSION'], os.environ['TEST_TAG'], Path(sys.argv[2]).read_text().splitlines())
-        elif len(sys.argv) == 3 and sys.argv[1] == '--prepare-downloads':
-            prepare_downloads(Path(sys.argv[2]), os.environ)
-        else:
+        elif len(sys.argv) == 4 and sys.argv[1] == '--prepare-downloads':
+            prepare_downloads(Path(sys.argv[2]), Path(sys.argv[3]), os.environ)
+        elif len(sys.argv) == 1:
             main()
+        else:
+            raise ValueError('Expected --check-existing FILE or --prepare-downloads INPUT OUTPUT')
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'FAIL: {error}', file=sys.stderr)
         sys.exit(1)

@@ -19,7 +19,9 @@ class PrereleaseTests(unittest.TestCase):
             self.assertIn('VERSION: ${{ needs.source.outputs.version }}', job)
             self.assertNotIn('BUILD_VERSION', job)
             self.assertEqual(re.findall(r'--title "([^"]*)"', job), ['$VERSION'])
-            self.assertLess(job.index('Tools/Check-Release.py --prepare-downloads release-assets'),
+            self.assertIn('path: build-artifacts', job)
+            self.assertIn('release-assets/*', job)
+            self.assertLess(job.index('Tools/Check-Release.py --prepare-downloads build-artifacts release-assets'),
                             job.index('gh release create'))
 
     def test_draft_uses_public_version_and_only_available_packages(self):
@@ -51,7 +53,8 @@ class PrereleaseTests(unittest.TestCase):
                 self.assertEqual(body.count('macOS 28'), 3 if intel else 0)
                 self.assertIn('CLI preview', body)
                 self.assertNotIn('experimental', re.sub(r'https://[^ )]+', '', body))
-                self.assertEqual(body.count('/releases/download/'), 4 if intel else 2)
+                self.assertEqual(body.count('/releases/download/'), 5 if intel else 3)
+                self.assertIn(f'/releases/download/{tag}/SHA256SUMS)', body)
                 for name in filter(None, [env['ARM_ARTIFACT'], intel]):
                     for suffix in ['zip', 'dmg']:
                         self.assertIn(f'/releases/download/{tag}/{name}.{suffix})', body)
@@ -68,7 +71,8 @@ class PrereleaseTests(unittest.TestCase):
             body = Prerelease.render(env)
             with self.assertRaisesRegex(ValueError, 'download name'):
                 Prerelease.render(dict(env, ARM_ARTIFACT=f'Cinder-staging-{version}-{sha[:7]}-arm64'))
-        self.assertEqual(body.count('/releases/download/'), 4)
+        self.assertEqual(body.count('/releases/download/'), 5)
+        self.assertIn(f'/releases/download/{version}/SHA256SUMS)', body)
         for arch in ('arm64', 'x86_64'):
             for ext in ('dmg', 'zip'):
                 self.assertIn(f'/releases/download/{version}/Cinder-{version}-{arch}.{ext})', body)
@@ -160,7 +164,8 @@ class PrereleaseTests(unittest.TestCase):
             [sys.executable, 'Tools/Prerelease.py', '--stable'], cwd=ROOT, env=env, text=True)
         self.assert_release_layout(body, version, notes, sha)
         self.assertIn(env['BUILD_TOOLS'], body)
-        self.assertEqual(body.count('/releases/download/'), 2)
+        self.assertEqual(body.count('/releases/download/'), 3)
+        self.assertIn(f'/releases/download/{version}/SHA256SUMS)', body)
         for ext in ['dmg', 'zip']:
             self.assertIn(f'/releases/download/{version}/{name}.{ext})', body)
         for label in ['CLI preview', 'CLI 미리 보기', 'CLI プレビュー', 'Intel', 'Cinder (Beta)', '-stable']:

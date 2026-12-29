@@ -29,13 +29,14 @@ Install the latest Intel Beta DMG once to resume in-app updates.
    verifying its source, allow the first launch in **System Settings > Privacy &
    Security > Open Anyway** if macOS blocks it. Follow
    [Apple's instructions](https://support.apple.com/en-us/102445) if needed.
-   Managed Macs may disallow this exception. The accompanying SHA-256 file checks
-   download integrity; it does not replace signing or notarization.
+   Managed Macs may disallow this exception.
 
 Intel Macs run this app natively and do not need Rosetta. Existing Cinder settings
 are shared, so this package does not provide a separate settings profile.
 The **ZIP** link next to **Intel Beta** contains the same app.
-SHA-256 files accompany both packages.
+From `1.1.0-beta1`, use the `x86_64` entry for your DMG or ZIP in
+[`SHA256SUMS`](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING.md#check-a-download)
+to check the download.
 
 ## Testing and feedback
 

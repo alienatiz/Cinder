@@ -7,7 +7,7 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
 | Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP and checksums retained in Actions for 14 days |
-| Test distribution | Manual `beta` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
+| Test distribution | Manual `beta` run with **Prepare a test release draft** selected | A pre-release draft with the packages and one `SHA256SUMS` file |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
 | Release point | A tag such as `1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
@@ -195,6 +195,15 @@ From `1.1.0-beta1`, link only `Cinder-<version>-<architecture>.dmg` and
 the matching ZIP in **Downloads** and [All versions](RELEASES.md).
 Use `arm64` for Apple Silicon and `x86_64` for Intel Beta.
 
+Both draft jobs verify the original Actions checksums, then stage the
+DMGs, ZIPs and one `SHA256SUMS` file in a clean directory. Each published
+package name has its own entry, including the beta1 compatibility copies.
+The individual `.sha256` files stay in Actions. To verify all packages,
+download them and the manifest into one folder and run
+`shasum -a 256 -c SHA256SUMS` there. The signed XML feeds are added later
+and verified by Sparkle. If rolling back this format, revert publication
+before removing manifest support from the signing tool.
+
 Only `1.1.0-beta1` includes a second copy of each verified DMG and ZIP
 under the names beta0 expects. Each ZIP URL needs its own signed XML feed.
 From `1.1.0-beta2` onward, including stable releases and new beta series,
@@ -253,7 +262,8 @@ a protected backup separately. Only the public key belongs in the repository.
 3. Attach each resulting `.xml` to the matching draft alongside its unchanged ZIP.
    For `1.1.0-beta1`, expect four XML files for the two architectures.
    Check the printed tag, filenames and architecture. Changing a signed file
-   requires signing it again. Keep the DMG and its checksum for manual installs.
+   requires signing it again. If any ZIP or DMG changes, regenerate the
+   manifest and check it against the reviewed artifacts before publication.
 
 The build scripts derive `CFBundleVersion` from the public version.
 The feed names match the ZIP stems. Each signed feed targets one architecture

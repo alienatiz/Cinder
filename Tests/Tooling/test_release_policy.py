@@ -19,20 +19,28 @@ class ReleasePolicyTests(unittest.TestCase):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         path.with_name(path.name + '.sha256').write_text(f'{digest}  {path.name}\n')
 
+    def assert_release_files(self, output, names):
+        self.assertEqual({path.name for path in output.iterdir()}, names | {'SHA256SUMS'})
+        expected = ''.join(f'{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n'
+                           for name in sorted(names))
+        self.assertEqual((output / 'SHA256SUMS').read_text(), expected)
+
     def test_beta1_shares_downloads_with_beta0(self):
         env = dict(VERSION='1.1.0-beta1', GITHUB_SHA=SHA, ARM_ARTIFACT='Cinder-1.1.0-beta1-arm64',
                    INTEL_ARTIFACT='Cinder-1.1.0-beta1-x86_64')
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
+            output = directory / 'public'
             pairs = []
             for key, suffix in [('ARM_ARTIFACT', 'arm64'), ('INTEL_ARTIFACT', 'x86_64-experimental')]:
                 for ext in ('.dmg', '.zip'):
                     path = directory / (env[key] + ext)
                     self.write_download(path)
-                    pairs.append((path, directory / f'Cinder-staging-1.1.0-beta1-aaaaaaa-{suffix}{ext}'))
+                    pairs.append((path, output / f'Cinder-staging-1.1.0-beta1-aaaaaaa-{suffix}{ext}'))
             with self.assertRaisesRegex(ValueError, 'Expected'):
-                policy.prepare_downloads(directory, dict(env, ARM_ARTIFACT=env['INTEL_ARTIFACT']))
-            policy.prepare_downloads(directory, env)
+                policy.prepare_downloads(directory, output, dict(env, ARM_ARTIFACT=env['INTEL_ARTIFACT']))
+            policy.prepare_downloads(directory, output, env)
+            self.assert_release_files(output, {file.name for pair in pairs for file in pair})
             for primary, legacy in pairs:
                 self.assertEqual(primary.read_bytes(), legacy.read_bytes())
 
@@ -46,9 +54,12 @@ class ReleasePolicyTests(unittest.TestCase):
                 for name in filter(None, [env['ARM_ARTIFACT'], env.get('INTEL_ARTIFACT')]):
                     for ext in ('.dmg', '.zip'):
                         self.write_download(directory / (name + ext))
-                expected = set(directory.iterdir())
-                policy.prepare_downloads(directory, env)
-                self.assertEqual(set(directory.iterdir()), expected)
+                expected = {path.name for path in directory.iterdir() if path.suffix in ('.dmg', '.zip')}
+                (directory / 'notes.txt').write_text('private build information')
+                (directory / 'unrelated.zip').write_bytes(b'not a release asset')
+                output = directory / 'public'
+                policy.prepare_downloads(directory, output, env)
+                self.assert_release_files(output, expected)
 
     def test_invalid_download_is_not_shared(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -57,8 +68,9 @@ class ReleasePolicyTests(unittest.TestCase):
             path.write_bytes(b'changed')
             path.with_suffix('.dmg.sha256').write_text(f'{"0" * 64}  {path.name}\n')
             with self.assertRaisesRegex(ValueError, 'Checksum'):
-                policy.prepare_downloads(directory, dict(VERSION='1.1.0', GITHUB_SHA=SHA, ARM_ARTIFACT=path.stem))
-            self.assertFalse((directory / 'Cinder-v1.1.0-arm64.dmg').exists())
+                policy.prepare_downloads(directory, directory / 'public',
+                                         dict(VERSION='1.1.0', GITHUB_SHA=SHA, ARM_ARTIFACT=path.stem))
+            self.assertFalse((directory / 'public').exists())
 
     def plan(self, version='1.1.0-beta', ref='refs/heads/dev', event='push', base='', on_main=False, **options):
         return policy.build_plan(version, ref, event, base, SHA, on_main, **options)
