@@ -70,6 +70,50 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertNil(try store.loadUI())
     }
 
+    @MainActor func testTerminalStopDuringSplitRestSavesOneRecordAfterWindowChanges() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: directory), terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        model.devices = [OutputDevice(id: 0, uid: "demo", name: "USB DAC", transport: 0)]
+        model.selectedUID = "demo"
+        model.outputRate = 384_000
+        model.settings.gainDB = -48
+        model.settings.program = .fullCycle
+        let plan = PlaybackPlan(mode: .split40, sessionMinutes: 60, restMinutes: 30)
+        model.settings.playbackPlan = plan
+        model.planRun = try PlaybackPlanRun(plan: plan, customMinutes: 60, program: .fullCycle)
+        model.state = .playing
+        model.beginSessionRecord()
+        let id = try XCTUnwrap(model.sessionRecorder?.record.id)
+        let main = InterfaceLaunch(window: .quick, session: model).model()
+        main.snapshot.elapsed = 3600
+        main.snapshot.sound = 3000
+        main.updateSessionRecord(snapshot: main.snapshot, force: true)
+        main.state = .completed
+        main.sessionRecorder?.completeSession()
+        main.planRun?.finishSession(at: Date())
+        main.armed = main.planRun?.nextStart
+        main.snapshot = AudioSnapshot()
+        main.updateSessionRecord(snapshot: main.snapshot, force: true)
+
+        let compact = InterfaceLaunch(window: .compact, session: main).model()
+        XCTAssertEqual(try compact.controlBurnIn(.status), "resting")
+        XCTAssertThrowsError(try compact.controlBurnIn(.resume))
+        XCTAssertTrue(try compact.controlBurnIn(.stop).hasPrefix("idle"))
+        XCTAssertThrowsError(try main.controlBurnIn(.stop))
+        XCTAssertNil(model.armed)
+        XCTAssertEqual(model.planRun?.phase, .cancelled)
+        XCTAssertEqual(model.selectedUID, "demo")
+        XCTAssertEqual(model.outputRate, 384_000)
+        XCTAssertEqual(model.settings.gainDB, -48)
+        model.historyWriter.flush()
+        let records = try SessionHistoryStore(directory: directory).load().records
+        XCTAssertEqual(records.map(\.id), [id])
+        XCTAssertEqual(records.first?.outcome, .stopped)
+        XCTAssertEqual(records.first?.elapsedSeconds, 3600)
+        XCTAssertEqual(records.first?.signalSeconds, 3000)
+    }
+
     func testParseAndRejectUnsafeOrAmbiguousPlans() throws {
         let plan = try TerminalPlan(options + ["--signal", "fullCycle", "--gain", "-48"])
         XCTAssertEqual(plan.program, .fullCycle)
