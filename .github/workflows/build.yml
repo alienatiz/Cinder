@@ -75,6 +75,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       build_date: ${{ steps.built.outputs.date }}
+      build_tools: ${{ steps.built.outputs.tools }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,7 +89,6 @@ jobs:
       - name: Archive app with executable permissions
         env:
           ARTIFACT_NAME: ${{ needs.source.outputs.artifact }}
-          BUILD_CHANNEL: ${{ needs.source.outputs.channel }}
         run: |
           source ./Build-Identity.sh
           ditto -c -k --sequesterRsrc --keepParent "dist/$APP_NAME.app" "dist/$ARTIFACT_NAME.zip"
@@ -100,8 +100,6 @@ jobs:
           fi
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
-          printf 'Channel: %s\nVersion: %s\nCommit: %s\nSigning: local ad-hoc; not notarized\n' \
-            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
       - name: Upload app and DMG
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -111,7 +109,6 @@ jobs:
             dist/${{ needs.source.outputs.artifact }}.dmg.sha256
             dist/${{ needs.source.outputs.artifact }}.zip
             dist/${{ needs.source.outputs.artifact }}.zip.sha256
-            dist/${{ needs.source.outputs.artifact }}.txt
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -122,7 +119,6 @@ jobs:
         if: needs.source.outputs.intel_artifact != ''
         env:
           ARTIFACT_NAME: ${{ needs.source.outputs.intel_artifact }}
-          BUILD_CHANNEL: ${{ needs.source.outputs.channel }}
         run: |
           source ./Build-Identity.sh
           cd dist/intel-experimental
@@ -134,8 +130,6 @@ jobs:
           fi
           shasum -a 256 "$ARTIFACT_NAME.dmg" > "$ARTIFACT_NAME.dmg.sha256"
           shasum -a 256 "$ARTIFACT_NAME.zip" > "$ARTIFACT_NAME.zip.sha256"
-          printf 'Channel: %s\nVersion: %s\nCommit: %s\nArchitecture: x86_64 (Intel Beta)\nTarget macOS: 14 through 26 only\nValidation: Rosetta on Apple Silicon only\nSigning: local ad-hoc; not notarized\n' \
-            "$BUILD_CHANNEL" "$PUBLIC_VERSION" "$GITHUB_SHA" > "$ARTIFACT_NAME.txt"
       - name: Upload Intel Beta app and DMG
         if: needs.source.outputs.intel_artifact != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -146,13 +140,16 @@ jobs:
             dist/intel-experimental/${{ needs.source.outputs.intel_artifact }}.dmg.sha256
             dist/intel-experimental/${{ needs.source.outputs.intel_artifact }}.zip
             dist/intel-experimental/${{ needs.source.outputs.intel_artifact }}.zip.sha256
-            dist/intel-experimental/${{ needs.source.outputs.intel_artifact }}.txt
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-      - name: Record build completion time
+      - name: Record build date and tool versions
         id: built
-        run: echo "date=$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_OUTPUT"
+        run: |
+          xcode="$(xcodebuild -version | awk '/^Xcode / {print $2}')"
+          swift="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p')"
+          echo "tools=macOS $(sw_vers -productVersion), Xcode ${xcode:?}, Swift ${swift:?}" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_OUTPUT"
       - name: Upload validation logs
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -198,6 +195,7 @@ jobs:
           TEST_TAG: ${{ needs.source.outputs.test_tag }}
           VERSION: ${{ needs.source.outputs.version }}
           BUILD_DATE: ${{ needs.macos.outputs.build_date }}
+          BUILD_TOOLS: ${{ needs.macos.outputs.build_tools }}
           ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
           INTEL_ARTIFACT: ${{ needs.source.outputs.intel_artifact }}
         run: |
@@ -257,6 +255,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.source.outputs.version }}
           BUILD_DATE: ${{ needs.macos.outputs.build_date }}
+          BUILD_TOOLS: ${{ needs.macos.outputs.build_tools }}
           ARM_ARTIFACT: ${{ needs.source.outputs.artifact }}
         run: |
           python3 Tools/Check-Release.py --prepare-downloads release-assets

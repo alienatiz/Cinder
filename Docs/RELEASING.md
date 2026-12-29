@@ -6,7 +6,7 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 | Stage | Source | Automated result |
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
-| Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP, SHA-256 files, and commit identification; retained in Actions for 14 days |
+| Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP and checksums retained in Actions for 14 days |
 | Test distribution | Manual `beta` run with **Prepare a test release draft** selected | The same files in a GitHub Release **draft**, marked as a pre-release |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
 | Release point | A tag such as `1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
@@ -66,7 +66,7 @@ version for the next release. For a stable release in the future, put the
 4. Start the workflow. Confirm its commit matches the intended source, and wait
    for source checks and the macOS job to pass.
 5. Download the artifact for your architecture, such as `Cinder-1.1.0-beta1-arm64`.
-   Unzip the artifact container to find the DMG, app ZIP, checksums, and build details.
+   Unzip the artifact container to find the DMG, app ZIP and checksums.
 
 The branch choice selects its current commit when the run is dispatched; later
 commits do not change that run's source. Check the displayed commit before using
@@ -103,7 +103,8 @@ Preview either draft offline with `python3 Tools/Prerelease.py` or add
 `--stable`. Supply `VERSION`, `BUILD_DATE` (`YYYY-MM-DD HH:MM UTC`),
 `GITHUB_SERVER_URL`, `GH_REPO`, `GITHUB_SHA`, `GITHUB_RUN_ID` and
 `ARM_ARTIFACT`. Set `TEST_TAG` and optionally `INTEL_ARTIFACT` for a beta,
-or `RELEASE_TAG` equal to `VERSION` for stable. Use a checkout with full
+or `RELEASE_TAG` equal to `VERSION` for stable. To preview the runner versions,
+set `BUILD_TOOLS` to the macOS, Xcode and Swift versions. Use a checkout with full
 history. The renderer prints Markdown and does not upload anything.
 
 Set `Previous commit` to the full SHA of the last public build on this line
@@ -115,6 +116,9 @@ counts the commits in each range and links to the exact comparison. Use a
 single group for a small fix. Never include the raw commit log in the highlights.
 
 `Tools/Prerelease.py` uses the UTC time recorded after packaging on macOS.
+**Guides and build details** lists the channel, architectures, runner versions,
+app signing, source commit and test logs. Check the signing statement against
+the packaged app before publishing.
 It adds the available downloads, localized features, installation notes,
 commit groups and guides. Keep drafts under 9,900 characters so the release
 list shows every link. Review the links and the rendered text before publishing.
@@ -299,15 +303,15 @@ within that image. The app itself is built on the `xcode-27` macOS runner.
 1. Check metadata, translations, music hashes, Bash syntax, and branch/tag policy.
 2. Prepare dependencies on GitHub's `xcode-27` arm64 runner.
 3. Run the separate Swift 6 check, default-mode XCTest, and release-configuration app build.
-4. Create and verify a DMG; store it alongside an app ZIP preserving executable permissions, checksums, and build identification in Actions.
+4. Store the verified DMG, app ZIP with executable permissions and checksums in Actions.
    When requested on `beta`, repeat the default-mode tests and packaging for Intel Beta.
 5. Create a Release draft for a stable version tag, or a pre-release draft when explicitly requested on `beta`. Never publish either automatically.
 
 New push/PR checks cancel older checks of the same event kind and branch. A manual
 or tag build already in progress is allowed to finish. Logs are
 retained for 7 days and app artifacts for 14 days; neither build products nor local
-working records belong in the repository. Use the artifact's `.txt` file
-to identify the exact commit behind a staging build. The beta app displays
+working records belong in the repository. The Actions run links to the
+exact commit behind a staging build. The beta app displays
 `Cinder (Beta)` and the public version from `VERSION`.
 
 GitHub's `xcode-27` runner was in **public preview** when checked on 2026-09-24.

@@ -43,6 +43,8 @@ class PrereleaseTests(unittest.TestCase):
                 self.assertNotRegex(body, r'(?i)(?:build|빌드|ビルド)\s*\d+')
                 self.assertIn('Cinder (Beta)', body)
                 self.assertEqual('Intel' in body, bool(intel))
+                self.assertEqual('x86_64' in body.split('<summary>Guides and build details</summary>')[1],
+                                 bool(intel))
                 for label in ('Intel Beta (macOS 14–26)', 'Intel 베타', 'Intel ベータ版',
                               'Legacy', '레거시', 'レガシー'):
                     self.assertEqual(label in body, bool(intel), label)
@@ -96,6 +98,11 @@ class PrereleaseTests(unittest.TestCase):
                                         cwd=ROOT, text=True).strip()
         self.assertTrue(summaries[6].startswith(count + ' commit'))
         self.assertIn(f'/compare/{previous}...{sha}', body)
+        details = body.split('<summary>Guides and build details</summary>')[1].split('</details>')[0]
+        self.assertIn('Beta' if '-beta' in version else 'Stable', details)
+        self.assertIn('arm64', details)
+        self.assertIn('ad hoc', details)
+        self.assertIn(f'[`{sha[:7]}`](', details)
         self.assertIn('/actions/runs/12345678901', body)
         self.assertIn('/commit/' + sha, body)
         self.assertIn(f'/blob/{sha}/RELEASE-NOTES.md', body)
@@ -118,6 +125,9 @@ class PrereleaseTests(unittest.TestCase):
 
     def test_prerelease_uses_mac_build_date_and_full_history(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        self.assertNotIn('$ARTIFACT_NAME.txt', workflow)
+        self.assertNotIn('artifact }}.txt', workflow)
+        self.assertEqual(workflow.count('BUILD_TOOLS: ${{ needs.macos.outputs.build_tools }}'), 2)
         self.assertIn("date -u '+%Y-%m-%d %H:%M UTC'", workflow)
         self.assertIn('build_date: ${{ steps.built.outputs.date }}', workflow)
         job = workflow.split('\n  test-release:\n')[1].split('\n  release:\n')[0]
@@ -144,10 +154,12 @@ class PrereleaseTests(unittest.TestCase):
         env = dict(os.environ, VERSION=version, RELEASE_TAG=version, GITHUB_SHA=sha,
                    GH_REPO='alienatiz/Cinder', GITHUB_SERVER_URL='https://github.com',
                    GITHUB_RUN_ID='12345678901', BUILD_DATE='2026-01-01 12:34 UTC',
+                   BUILD_TOOLS='macOS 27.0.1, Xcode 27.1, Swift 6.4',
                    ARM_ARTIFACT=name, INTEL_ARTIFACT='unavailable')
         body = subprocess.check_output(
             [sys.executable, 'Tools/Prerelease.py', '--stable'], cwd=ROOT, env=env, text=True)
         self.assert_release_layout(body, version, notes, sha)
+        self.assertIn(env['BUILD_TOOLS'], body)
         self.assertEqual(body.count('/releases/download/'), 2)
         for ext in ['dmg', 'zip']:
             self.assertIn(f'/releases/download/{version}/{name}.{ext})', body)

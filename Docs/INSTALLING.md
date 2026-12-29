@@ -81,7 +81,7 @@ Beta builds share existing Cinder preferences. Installing a different
 test build does not provide an isolated settings profile.
 
 When [reporting an issue](https://github.com/alienatiz/Cinder/issues), include the
-build's commit from the release notes or accompanying text file, macOS version,
+commit linked under **Guides and build details** in the release, macOS version,
 output device, and steps to reproduce the problem. See the
 [user guide](https://github.com/alienatiz/Cinder/blob/dev/README.md) for playback
 controls and language options.

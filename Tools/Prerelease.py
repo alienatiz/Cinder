@@ -96,7 +96,8 @@ def render(env, *, stable=False):
         'ko': '이어폰을 빼고 Mac과 DAC의 음량을 낮추세요. 게인을 초기화하면 저장한 값이 적용되며 기본값이 없으면 −30 dB로 돌아갑니다.',
         'ja': 'イヤホンを外し、Mac と DAC の音量を下げてください。ゲインのリセット時は保存値を使い、未設定なら −30 dB に戻ります。',
     }
-    if not stable and env.get('INTEL_ARTIFACT'):
+    intel = not stable and bool(env.get('INTEL_ARTIFACT'))
+    if intel:
         downloads.append(package('Intel Beta (macOS 14–26)', env['INTEL_ARTIFACT'], 'x86_64'))
         install['en'] += (f'\n- [Intel Beta]({source}/Docs/INSTALLING-INTEL.md) was tested only under Rosetta. '
                           'It moves to Legacy when macOS 28 ships.')
@@ -111,14 +112,20 @@ def render(env, *, stable=False):
         ]))
 
     intro, changes, steps = notes['en']
-    guides = [f'- [User guide]({source}/README.md)']
+    channel = 'Stable' if stable else 'Beta'
+    targets = 'arm64' + (' and x86_64 (tested with Rosetta)' if intel else '')
+    guides = [f'- **Channel:** {channel}', f'- **Architecture:** {targets}']
+    if env.get('BUILD_TOOLS'):
+        guides.append(f"- **Built with:** {env['BUILD_TOOLS']}")
+    guides.extend([
+        '- **App signing:** ad hoc, no Apple notarization',
+        f'- **Commit:** [`{sha[:7]}`]({repo}/commit/{sha})',
+        f"- [Test logs]({repo}/actions/runs/{env['GITHUB_RUN_ID']})",
+        f'- [User guide]({source}/README.md)',
+    ])
     if not stable:
         guides.append(f'- [Terminal guide]({source}/Docs/TERMINAL.md)')
-    guides.extend([
-        f'- [Release notes]({source}/RELEASE-NOTES.md)',
-        f'- [Source]({repo}/commit/{sha})',
-        f"- [Test logs]({repo}/actions/runs/{env['GITHUB_RUN_ID']})",
-    ])
+    guides.append(f'- [Release notes]({source}/RELEASE-NOTES.md)')
     body = '\n\n'.join([
         f'- **Version:** {version}\n- **Build date:** {build_date}',
         intro, details('All features in this version', features['en']),
