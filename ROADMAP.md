@@ -65,6 +65,9 @@ edition. Add a regression test for each reported failure.
 
 - Run with and without a registered command or saved DAC. Check invalid
   options, canceled prompts, simultaneous launches and profile gain limits.
+- Repeat the [quick setup checks](VALIDATION.md#cli-quick-setup-after-110-beta0-2026-12-29)
+  in the installed editions. Check Space and Enter on a narrow terminal,
+  duplicate filenames and the duration shown for `7:30` in a completed run.
 - Attach the app and compact window to a Terminal session. Close and reopen
   them, pause and resume, then stop during a split rest. Verify one history
   entry, no unintended restart and no change to the output or sample rate.
