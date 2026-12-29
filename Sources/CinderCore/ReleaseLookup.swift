@@ -164,18 +164,20 @@ public struct ReleaseLookup: Sendable {
             let base = String(version.prefix { $0 != "-" })
             guard version.hasSuffix("-dev"), remote.compare(base, options: .numeric) != .orderedAscending else { return .current }
         }
-        let filename = channel == .stable
+        let arch = package == "x86_64-experimental" ? "x86_64" : package
+        guard arch == "arm64" || (channel == .beta && arch == "x86_64") else { return .incompatible }
+        let legacy = channel == .stable
             ? "Cinder-v\(remote)-\(package).dmg"
             : "Cinder-staging-\(remote)-\(entry.target_commitish.prefix(7))-\(package).dmg"
-        guard let asset = entry.assets.first(where: { $0.name == filename && $0.state == "uploaded" && $0.size > 0 })
-        else { return .incompatible }
-        var update = ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
-                                   filename: filename, size: asset.size, digest: asset.digest,
-                                   revision: channel == .stable ? nil : entry.target_commitish, build: number)
-        func uploaded(_ url: URL) -> Entry.Asset? {
-            entry.assets.first { $0.name == url.lastPathComponent && $0.state == "uploaded" && $0.size > 0 }
+        func uploaded(_ name: String) -> Entry.Asset? {
+            entry.assets.first { $0.name == name && $0.state == "uploaded" && $0.size > 0 }
         }
-        if uploaded(update.feed) != nil, let zip = uploaded(update.archive) {
+        guard let asset = uploaded("Cinder-\(remote)-\(arch).dmg") ?? uploaded(legacy) else { return .incompatible }
+        // The signed feed must reference the ZIP with the same stem as the chosen DMG.
+        var update = ReleaseUpdate(version: remote, published: published, tag: entry.tag_name,
+                                   filename: asset.name, size: asset.size, digest: asset.digest,
+                                   revision: channel == .stable ? nil : entry.target_commitish, build: number)
+        if uploaded(update.feed.lastPathComponent) != nil, let zip = uploaded(update.archive.lastPathComponent) {
             update.archiveSize = UInt64(zip.size)
         }
         return .available(update)

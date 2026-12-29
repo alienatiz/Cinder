@@ -49,6 +49,47 @@ final class ReleaseLookupTests: XCTestCase {
         }
     }
 
+    func testShortDownloadsTakePriorityAndNeverMixUpdatePackages() throws {
+        for (package, arch) in [("arm64", "arm64"), ("x86_64-experimental", "x86_64")] {
+            var next = beta("1.1.0-beta1", package: package)
+            next["tag_name"] = "1.1.0-beta1"
+            let legacy = try XCTUnwrap(next["assets"] as? [[String: Any]])
+            let stem = "Cinder-1.1.0-beta1-\(arch)"
+            let short = ["dmg", "zip", "xml"].map {
+                ["name": "\(stem).\($0)", "state": "uploaded", "size": 123] as [String: Any]
+            }
+            for assets in [short, legacy + short] {
+                next["assets"] = assets
+                guard case .available(let update) = try check([next], version: "1.1.0-beta0", package: package)
+                else { return XCTFail() }
+                XCTAssertEqual(update.filename, stem + ".dmg")
+                XCTAssertEqual(update.feed.lastPathComponent, stem + ".xml")
+                XCTAssertEqual(update.archive.lastPathComponent, stem + ".zip")
+                XCTAssertTrue(update.matches(archive: update.archive, size: 123, version: "1.1.0-beta1", build: "101.0.2"))
+            }
+            next["assets"] = short
+            XCTAssertEqual(try check([next], package: arch == "arm64" ? "x86_64-experimental" : "arm64"), .incompatible)
+            for missing in [1, 2] {
+                var partial = short
+                partial.remove(at: missing)
+                next["assets"] = legacy + partial
+                guard case .available(let manual) = try check([next], package: package) else { return XCTFail() }
+                XCTAssertNil(manual.archiveSize)
+            }
+        }
+    }
+
+    func testShortStableDownloadKeepsIntelOnBeta() throws {
+        var final = entry("1.1.0", sha: nil)
+        final["tag_name"] = "1.1.0"
+        final["assets"] = ["arm64", "x86_64"].map {
+            ["name": "Cinder-1.1.0-\($0).dmg", "state": "uploaded", "size": 123] as [String: Any]
+        }
+        guard case .available(let update) = try check([final], .stable, version: "1.1.0-beta1") else { return XCTFail() }
+        XCTAssertEqual(update.filename, "Cinder-1.1.0-arm64.dmg")
+        XCTAssertEqual(try check([final], .stable, package: "x86_64-experimental"), .incompatible)
+    }
+
     func testStableTagsKeepOriginalDownloadURLsAndExcludePrereleases() throws {
         var final = entry("1.1.0", sha: nil)
         final["assets"] = ["dmg", "xml", "zip"].map { ext in
