@@ -5,6 +5,7 @@ import sys
 VERSION_PATTERN = r'([1-9][0-9]?)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)(?:-(beta(0|[1-9][0-9]?)?))?'
 BRIDGE_VERSION = '1.1.0-beta0'
 LEGACY_BETAS = {'1.1.0-beta', BRIDGE_VERSION}
+DUAL_NAME_BETA = '1.1.0-beta1'
 
 
 def parse_version(version):
@@ -19,20 +20,18 @@ def parse_version(version):
 
 
 def download_stems(version, sha, arch):
-    """Public download first, followed by the exact name required by beta0."""
+    """Only 1.1.0-beta1 also publishes the filenames expected by beta0."""
     channel, _ = parse_version(version)
     if not re.fullmatch('[0-9a-f]{40}', sha) or arch not in ('arm64', 'x86_64'):
         raise ValueError('Invalid release revision or architecture')
-    if channel == 'stable':
-        if arch != 'arm64':
-            raise ValueError('Intel packages require a beta release')
-        legacy = f'Cinder-v{version}-arm64'
-    else:
-        suffix = 'x86_64-experimental' if arch == 'x86_64' else arch
-        legacy = f'Cinder-staging-{version}-{sha[:7]}-{suffix}'
-    if version in LEGACY_BETAS:
-        return (legacy,)
-    return (f'Cinder-{version}-{arch}', legacy)
+    if channel == 'stable' and arch != 'arm64':
+        raise ValueError('Intel packages require a beta release')
+    primary = f'Cinder-{version}-{arch}'
+    if version not in LEGACY_BETAS and version != DUAL_NAME_BETA:
+        return (primary,)
+    suffix = 'x86_64-experimental' if arch == 'x86_64' else arch
+    legacy = f'Cinder-staging-{version}-{sha[:7]}-{suffix}'
+    return (primary, legacy) if version == DUAL_NAME_BETA else (legacy,)
 
 
 def read_identity(root):

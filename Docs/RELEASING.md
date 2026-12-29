@@ -136,8 +136,8 @@ pinned to its own revision.
 
 | Distribution | Git tag | Release title |
 |---|---|---|
-| Last compatibility beta | `test-1.1.0-beta0-<sha>` | `1.1.0-beta0` |
-| Subsequent beta | `1.1.0-beta1` | `1.1.0-beta1` |
+| Last commit-based tag | `test-1.1.0-beta0-<sha>` | `1.1.0-beta0` |
+| First version-only tag | `1.1.0-beta1` | `1.1.0-beta1` |
 | First beta of a new series | `1.2.0-beta` | `1.2.0-beta` |
 | Stable | `1.1.0` | `1.1.0` |
 
@@ -145,9 +145,9 @@ The 5.5.1 updater and the first 1.1 beta only recognize the original tag
 format. Both the compatibility beta and the first short-tag beta include
 Apple Silicon and Intel packages so Intel users can update across the change.
 Publish `1.1.0-beta0` with both signed feeds before using short tags. Keep
-its tag and files available to users who update later. Each short-tag release
-requires the published compatibility tag on `beta` and both sets of DMG, ZIP
-and XML assets. Staging builds without a release are unaffected.
+its tag and files available to users who update later. Before a version-only
+release, the workflow checks that the beta0 tag is on `beta` and its original
+DMG, ZIP and XML files are still available for both architectures.
 
 Before publishing each update, check the matching DMG, ZIP and signed XML
 for each architecture. After publication, verify **Install Now** and relaunch
@@ -155,7 +155,8 @@ on an idle test Mac. Check the installed version in Settings and confirm
 that the channel and playback preferences survived.
 
 - On Beta, test both 5.5.1 and `1.1.0-beta` to `1.1.0-beta0`, then `1.1.0-beta0` to `1.1.0-beta1`.
-- On Apple Silicon, switch to Stable from `1.1.0-beta0` and `1.1.0-beta1` separately and check for `1.1.0`.
+- When beta2 ships, test the in-app update from beta1 and a manual installation from beta0.
+- On Apple Silicon, switch to Stable from `1.1.0-beta1` or later and check for `1.1.0`.
 - Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
 Keep signed URLs unchanged. Do not add tag aliases. Development builds stay
@@ -190,18 +191,16 @@ From `1.1.0-beta1`, link only `Cinder-<version>-<architecture>.dmg` and
 the matching ZIP in **Downloads** and [All versions](RELEASES.md).
 Use `arm64` for Apple Silicon and `x86_64` for Intel Beta.
 
-Beta0 selects the newest release on its channel before looking for files.
-To support users who skip a version, keep the following files in each
-applicable release while beta0 updates are supported.
+Only `1.1.0-beta1` includes a second copy of each verified DMG and ZIP
+under the names beta0 expects. Each ZIP URL needs its own signed XML feed.
+From `1.1.0-beta2` onward, including stable releases and new beta series,
+check **Assets** for one DMG, one ZIP and one signed XML per architecture.
 
-- For beta, include `Cinder-staging-<version>-<sha7>-arm64` and, when
-  offering Intel, `Cinder-staging-<version>-<sha7>-x86_64-experimental`.
-- For stable, include `Cinder-v<version>-arm64` for users switching channels.
-
-Actions verifies each primary DMG and ZIP against its checksum and attaches
-the same bytes under the compatibility names. Each ZIP URL needs its own
-signed XML feed. Check both sets in **Assets** before publishing.
-No extra tag is needed.
+Beta0 checks only the newest release on its channel. Once beta2 is public,
+beta0 cannot fall back to beta1 even if beta1 is still available. In the
+beta2 installation notes, direct users who skipped beta1 to the latest
+[DMG for their Mac](INSTALLING.md#updating-a-beta). They can skip installing
+intermediate versions.
 
 The workflow depends on the filename and signing tools. If you revert the
 change, revert the workflow and draft links first, then the tools, then the
@@ -240,7 +239,7 @@ a protected backup separately. Only the public key belongs in the repository.
 
 1. Check the draft target and Actions run. Download only the primary app ZIP
    for each architecture and its matching `.zip.sha256` into a new folder.
-   Compare both ZIP names in the draft with the trusted artifact digest.
+   Compare each ZIP in the draft with its trusted artifact digest.
 2. Run `python3 Tools/Sign-Updates.py /path/to/reviewed/*.zip`. The tool checks
    the archive name, checksum, app metadata and key against the checkout. It
    signs each ZIP once, signs a separate feed for each URL and verifies the
@@ -266,7 +265,7 @@ published `X.Y.Z-beta` and `X.Y.Z-betaN` tags plus the original
 `X.Y.Z-stable` and `vX.Y.Z` forms. Downloads keep the original tag. For a newer version,
 the app and CLI compare the release tag with `beta` or `main` on GitHub. A
 tag outside the selected branch is skipped. Drafts, old dev tags and Actions
-artifacts are excluded. On Apple Silicon, switch to Stable in `1.1.0-beta0` or later
+artifacts are excluded. On Apple Silicon, switch to Stable in `1.1.0-beta1` or later
 to receive `1.1.0`. The app name can change because the bundle identifier stays the same.
 When no stable release exists, the app reports an empty channel.
 

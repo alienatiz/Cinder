@@ -57,14 +57,16 @@ class SigningTests(unittest.TestCase):
                 archive.writestr('Cinder.app/Contents/Info.plist', plistlib.dumps(info))
             digest = hashlib.sha256(file.read_bytes()).hexdigest()
             file.with_suffix('.zip.sha256').write_text(f'{digest}  {file.name}\n')
-            self.check_feed(file, identity, sha, '1.1.0', 'Cinder-v1.1.0-arm64')
+            self.check_feed(file, identity, sha, '1.1.0')
+            self.assertEqual(list(file.parent.glob('*.xml')), [file.with_suffix('.xml')])
             for invalid in [dict(APP_NAME='Cinder (Beta)'), dict(BUNDLE_ID='different'), dict(BUILD_VERSION='101.0.1')]:
                 with self.assertRaises(ValueError):
                     tool.checked_package(file, dict(identity, **invalid), sha)
 
     def test_only_exact_build_and_architecture_with_matching_checksum(self):
         for version, build, tag in [('1.1.0-beta0', '101.0.1', 'test-1.1.0-beta0-aaaaaaa'),
-                                    ('1.1.0-beta1', '101.0.2', '1.1.0-beta1')]:
+                                    ('1.1.0-beta1', '101.0.2', '1.1.0-beta1'),
+                                    ('1.1.0-beta2', '101.0.3', '1.1.0-beta2')]:
             with self.subTest(version=version):
                 self.check_beta_packages(version, build, tag)
 
@@ -76,7 +78,8 @@ class SigningTests(unittest.TestCase):
             for arch, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64-experimental')]:
                 legacy = f'Cinder-staging-{version}-aaaaaaa-{suffix}'
                 alias = legacy if version == '1.1.0-beta1' else None
-                file = Path(directory) / (f'Cinder-{version}-{arch}.zip' if alias else legacy + '.zip')
+                stem = legacy if version == '1.1.0-beta0' else f'Cinder-{version}-{arch}'
+                file = Path(directory) / (stem + '.zip')
                 info = dict(CFBundleIdentifier='test', CinderPublicVersion=version, CFBundleVersion=build,
                             CFBundleName='Cinder (Beta)', CFBundleDisplayName='Cinder (Beta)',
                             CinderSourceRevision=sha, CinderReleaseChannel='beta', LSArchitecturePriority=[arch],
@@ -94,6 +97,8 @@ class SigningTests(unittest.TestCase):
                         tool.checked_package(file, identity, sha)
                 write_package(info)
                 self.check_feed(file, identity, sha, tag, alias)
+                if version == '1.1.0-beta2':
+                    self.assertFalse((file.parent / (legacy + '.xml')).exists())
                 for key in ['SPARKLE_PUBLIC_KEY', 'BUILD_VERSION']:
                     with self.assertRaises(ValueError):
                         tool.checked_package(file, dict(identity, **{key: '9.0.0'}), sha)

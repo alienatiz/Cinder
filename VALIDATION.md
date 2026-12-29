@@ -2,15 +2,18 @@
 
 ## Download names after 1.1.0-beta0, 2026-12-29
 
-On macOS 27.3 arm64, the published beta0 lookup from `8bf2fdb` rejected
-short filenames alone for both architectures. With the compatibility files
-present, it selected the expected ZIP and feed for simulated beta1 and
-beta2 releases, including a direct jump to beta2. The revised lookup
-preferred short names. Both accepted the stable fixture on Apple Silicon.
+On macOS 27.3 arm64, the published beta0 lookup from `8bf2fdb` found the
+compatibility ZIP and feed while beta1 was the latest simulated beta.
+Once beta2 appeared with short filenames only, beta0 reported no compatible
+package on either architecture, regardless of listing order. It also
+rejected the short-name stable fixture. Users who skip beta1 need the DMG.
+The revised lookup found beta2 on both architectures and the stable package
+on Apple Silicon.
 All 11 isolated release lookup tests passed in Swift 5 and Swift 6 modes.
 
-Sparkle verified ten feed and ZIP pairs using a temporary test key and
-metadata-only ZIPs. The startup check offered beta1, allowed deferral,
+Sparkle verified four feed and ZIP pairs for beta1, two for beta2 and one
+for stable using a temporary test key and metadata-only ZIPs.
+The startup check offered beta1, allowed deferral,
 blocked busy sessions and sent a single request to a simulated installer.
 The release key, installed app and playback were untouched. Verify the
 published files, installation, relaunch and saved settings on an idle Mac

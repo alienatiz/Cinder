@@ -14,7 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'Tools'))
-from release_version import BRIDGE_VERSION, LEGACY_BETAS, download_stems, parse_version
+from release_version import BRIDGE_VERSION, DUAL_NAME_BETA, LEGACY_BETAS, download_stems, parse_version
 
 
 def verify_checksum(path):
@@ -28,7 +28,7 @@ def verify_checksum(path):
 
 
 def prepare_downloads(directory, env):
-    """Share the verified DMG and ZIP with beta0 under its required filenames."""
+    """Verify each download and add compatibility names only for 1.1.0-beta1."""
     packages = {'arm64': env['ARM_ARTIFACT']}
     if env.get('INTEL_ARTIFACT'):
         packages['x86_64'] = env['INTEL_ARTIFACT']
@@ -87,7 +87,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
     else:
         artifact = f'Cinder-{channel}-{version}-{sha[:7]}-arm64'
     result = {'version': version, 'build': build, 'channel': channel, 'artifact': artifact}
-    if intel_experimental or (test_release and version in {BRIDGE_VERSION, '1.1.0-beta1'}):
+    if intel_experimental or (test_release and version in {BRIDGE_VERSION, DUAL_NAME_BETA}):
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Intel Beta packages require a manual beta build')
         result['intel_artifact'] = download_stems(version, sha, 'x86_64')[0]

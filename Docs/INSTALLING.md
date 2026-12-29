@@ -36,6 +36,10 @@ continue to use [Intel Beta](https://github.com/alienatiz/Cinder/blob/dev/Docs/I
 Choose **Beta** in **Settings → Updates** and click **Check for Updates**.
 If no update appears, download the latest beta DMG for your processor.
 
+If you still use `1.1.0-beta0` when `1.1.0-beta2` or a newer beta is available,
+[install the latest beta DMG](#install-and-open) once. You can skip beta1.
+Future updates will appear in **Settings → Updates**.
+
 ### If Finder still shows Cinder (Dev)
 
 An in-place update can keep the old filename. Check **Settings → Updates → Installed app**.

@@ -14,7 +14,12 @@ SHA = 'a' * 40
 
 
 class ReleasePolicyTests(unittest.TestCase):
-    def test_beta0_gets_the_same_downloads_as_newer_clients(self):
+    def write_download(self, path):
+        path.write_bytes(path.name.encode())
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        path.with_name(path.name + '.sha256').write_text(f'{digest}  {path.name}\n')
+
+    def test_beta1_shares_downloads_with_beta0(self):
         env = dict(VERSION='1.1.0-beta1', GITHUB_SHA=SHA, ARM_ARTIFACT='Cinder-1.1.0-beta1-arm64',
                    INTEL_ARTIFACT='Cinder-1.1.0-beta1-x86_64')
         with tempfile.TemporaryDirectory() as tmp:
@@ -23,15 +28,27 @@ class ReleasePolicyTests(unittest.TestCase):
             for key, suffix in [('ARM_ARTIFACT', 'arm64'), ('INTEL_ARTIFACT', 'x86_64-experimental')]:
                 for ext in ('.dmg', '.zip'):
                     path = directory / (env[key] + ext)
-                    path.write_bytes(path.name.encode())
-                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                    path.with_name(path.name + '.sha256').write_text(f'{digest}  {path.name}\n')
+                    self.write_download(path)
                     pairs.append((path, directory / f'Cinder-staging-1.1.0-beta1-aaaaaaa-{suffix}{ext}'))
             with self.assertRaisesRegex(ValueError, 'Expected'):
                 policy.prepare_downloads(directory, dict(env, ARM_ARTIFACT=env['INTEL_ARTIFACT']))
             policy.prepare_downloads(directory, env)
             for primary, legacy in pairs:
                 self.assertEqual(primary.read_bytes(), legacy.read_bytes())
+
+    def test_after_beta1_only_primary_downloads_are_attached(self):
+        for version in ('1.1.0-beta2', '1.1.0', '1.1.1-beta', '1.2.0-beta1'):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                env = dict(VERSION=version, GITHUB_SHA=SHA, ARM_ARTIFACT=f'Cinder-{version}-arm64')
+                if '-beta' in version:
+                    env['INTEL_ARTIFACT'] = f'Cinder-{version}-x86_64'
+                for name in filter(None, [env['ARM_ARTIFACT'], env.get('INTEL_ARTIFACT')]):
+                    for ext in ('.dmg', '.zip'):
+                        self.write_download(directory / (name + ext))
+                expected = set(directory.iterdir())
+                policy.prepare_downloads(directory, env)
+                self.assertEqual(set(directory.iterdir()), expected)
 
     def test_invalid_download_is_not_shared(self):
         with tempfile.TemporaryDirectory() as tmp:

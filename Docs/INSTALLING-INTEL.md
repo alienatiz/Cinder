@@ -14,7 +14,8 @@ will keep their settings. The switch does not require a reinstall.
 ## Updates
 
 Choose **Beta** in **Settings → Updates** to receive Intel releases.
-If no update appears, use the latest Intel Beta DMG.
+If you skipped `1.1.0-beta1`, beta0 cannot find beta2 or later updates.
+Install the latest Intel Beta DMG once to resume in-app updates.
 
 ## Install and open
 
