@@ -36,13 +36,14 @@ enum TerminalPrompt {
                                write: (String) -> Void = { print($0, terminator: "") },
                                execute: ([String]) throws -> Void) {
         write("Cinder \(Identity.displayVersion)\n\(notice)\n")
-        write("Type help for commands, status for playback or exit to leave the prompt.\n")
+        write("quickset  Set up burn-in    status  Playback    help  Commands    exit  Leave\n")
         while true {
             write("cinder> ")
             fflush(nil)
             guard let line = read() else { write("\n"); return }
             do {
-                let args = try arguments(line)
+                var args = try arguments(line)
+                if args.first?.lowercased() == "cinder" { args.removeFirst() }
                 switch args {
                 case []: continue
                 case ["exit"], ["quit"]: return

@@ -72,6 +72,15 @@ final class TerminalPromptTests: XCTestCase {
         }
     }
 
+    @MainActor func testPromptAcceptsPastedShellCommandsAndKeepsArgumentsLiteral() {
+        var lines = ["  cinder quickset ", "quickset", "Cinder set-dac 'cinder DAC'",
+                     "cinder iem add cinder", "cinder cli", "cinder exit", "stop"].makeIterator()
+        var commands: [[String]] = []
+        TerminalPrompt.run(read: { lines.next() }, write: { _ in }) { commands.append($0) }
+        XCTAssertEqual(commands, [["quickset"], ["quickset"], ["set-dac", "cinder DAC"],
+                                  ["iem", "add", "cinder"]])
+    }
+
     @MainActor func testInteractiveExitAndErrorsDoNotEndPlayback() {
         var input = ["  ", "cli", "start --device 'unclosed", "bad", "ui output", "status", "exit", "stop"].makeIterator()
         var commands: [TerminalControl] = []

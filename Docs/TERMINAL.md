@@ -66,7 +66,8 @@ untouched. You can still use **Open in Terminal**.
 Launching Cinder normally opens its window. In the packaged app, choose
 **Settings → Terminal → Open in Terminal** to control the current session.
 This works without registering a command. To open the same prompt manually, type
-`"$cinder" cli`. At `cinder>`, enter commands without the executable name.
+`"$cinder" cli`. At `cinder>`, both `quickset` and `cinder quickset` work.
+You can paste commands from the examples with the `cinder` prefix.
 
 ```text
 help
