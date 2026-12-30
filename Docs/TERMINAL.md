@@ -144,7 +144,8 @@ menus and `quickset`. To skip the menu, use an exact, unique name from
 The choice applies to Cinder and is saved even when the app is closed.
 It leaves the macOS default output and DAC sample rate unchanged. Wait for
 playback, output checks and scheduled sessions to finish before changing
-the output. Selecting a device never starts playback.
+the output. If the selection changes in another window while the menu is
+open, run `cinder set-dac` again. Selecting a device never starts playback.
 
 ## Manage earphone profiles
 

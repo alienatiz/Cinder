@@ -63,6 +63,39 @@ final class TerminalOutputTests: XCTestCase {
         XCTAssertEqual(try store.loadUI()?.outputUID, remote.uid)
     }
 
+    @MainActor func testSetDACDoesNotOverwriteASelectionMadeInTheApp() throws {
+        let other = OutputDevice(id: 7, uid: "other", name: "Other DAC", transport: 0)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac, other]
+        model.selectedUID = dac.uid
+        try model.listenForTerminalCommands()
+        let input = TerminalInput(read: {
+            model.selectOutput(other.uid)
+            model.persistUI()
+            return ""
+        }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setDAC([], input: input, store: store) { model.devices })
+        XCTAssertEqual(model.selectedUID, other.uid)
+        XCTAssertEqual(try store.loadUI()?.outputUID, other.uid)
+
+        try CinderEntry.setDAC([dac.name], store: store) { model.devices }
+        XCTAssertEqual(model.selectedUID, dac.uid)
+        XCTAssertEqual(try store.loadUI()?.outputUID, dac.uid)
+    }
+
+    @MainActor func testSetDACDoesNotOverwriteAnotherTerminalWhenTheAppIsClosed() throws {
+        let other = OutputDevice(id: 7, uid: "other", name: "Other DAC", transport: 0)
+        let devices = [dac, other]
+        let input = TerminalInput(read: {
+            do { try CinderEntry.setDAC([other.name], store: self.store) { devices } }
+            catch { XCTFail(error.localizedDescription) }
+            return "1"
+        }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setDAC([], input: input, store: store) { devices })
+        XCTAssertEqual(try store.loadUI()?.outputUID, other.uid)
+    }
+
     @MainActor func testSetDACFallsBackOnlyWhenTheOwnerLacksOutputOptions() throws {
         let directory = store.directory.appendingPathComponent("Terminal")
         var reply = "busy"
@@ -72,7 +105,7 @@ final class TerminalOutputTests: XCTestCase {
             switch command {
             case .outputOptions: throw CinderError.audio(reply)
             case .savedOutput: return self.dac.uid
-            case .setOutput(let output): return output.name
+            case .setOutput(let output, _): return output.name
             default: throw CinderError.deviceChanged
             }
         }

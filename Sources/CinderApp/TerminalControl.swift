@@ -18,7 +18,7 @@ enum TerminalWindow: String, Sendable {
 enum TerminalControl: Equatable, Sendable {
     case status, pause, resume, stop, start(String), window(TerminalWindow)
     case quickReady, quick(TerminalQuick)
-    case savedOutput, outputOptions, setOutput(TerminalOutput)
+    case savedOutput, outputOptions, setOutput(TerminalOutput, expectedUID: String? = nil)
     case earphones(TerminalEarphones)
     case update(TerminalUpdate.Action, TerminalUpdate.Selection)
 
@@ -34,9 +34,10 @@ enum TerminalControl: Equatable, Sendable {
             self = .window(destination)
         case ["_saved-output"]: self = .savedOutput
         case ["_saved-output", "devices"]: self = .outputOptions
-        case let args where args.count == 4 && args[0] == "_set-output":
+        case let args where (4...5).contains(args.count) && args[0] == "_set-output":
             guard let id = UInt32(args[1]), !args[2].isEmpty, !args[3].isEmpty else { throw CinderError.deviceChanged }
-            self = .setOutput(TerminalOutput(id: id, uid: args[2], name: args[3]))
+            self = .setOutput(TerminalOutput(id: id, uid: args[2], name: args[3]),
+                              expectedUID: args.count == 5 ? args[4] : nil)
         case let args where args.count == 2 && args[0] == "_earphones":
             self = .earphones(try JSONDecoder().decode(TerminalEarphones.self, from: Data(args[1].utf8)))
         case let args where args.count == 3 && args[0] == "_update":
@@ -86,10 +87,12 @@ extension AppModel {
             return selectedUID
         case .outputOptions:
             try requireIdleForPreferences()
-            let options = TerminalOutput.Options(uid: selectedUID, outputs: devices.map(TerminalOutput.snapshot))
+            let options = TerminalOutput.Options(uid: selectedUID, outputs: devices.map(TerminalOutput.snapshot),
+                                                 checksSelection: true)
             return String(decoding: try JSONEncoder().encode(options), as: UTF8.self)
-        case .setOutput(let output):
+        case .setOutput(let output, let expectedUID):
             try requireIdleForPreferences()
+            try TerminalOutput.checkSelection(selectedUID, expected: expectedUID)
             try output.validate(in: devices)
             try persistUI(outputUID: output.uid)
             selectedUID = output.uid

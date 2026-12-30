@@ -7,6 +7,7 @@ struct TerminalOutput: Codable, Equatable, Sendable {
     struct Options: Codable {
         let uid: String
         let outputs: [TerminalOutput]?
+        var checksSelection: Bool?
     }
 
     let id: UInt32
@@ -15,6 +16,12 @@ struct TerminalOutput: Codable, Equatable, Sendable {
 
     static func snapshot(_ device: OutputDevice) -> Self {
         Self(id: device.id, uid: device.uid, name: device.name)
+    }
+
+    static func checkSelection(_ current: String, expected: String?) throws {
+        if let expected, current != expected {
+            throw CinderError.audio("The selected output changed. Run cinder set-dac again.")
+        }
     }
 
     // Core Audio can assign different object IDs to the CLI and the running app.
@@ -47,10 +54,12 @@ extension CinderEntry {
         } catch CinderError.audio("Invalid command. See Cinder --help.") {
             // Earlier betas only return the saved UID.
         }
+        var closed = false
         let uid = try preferenceRequest(["_saved-output"], store: store) {
-            try store.loadUI()?.outputUID ?? ""
+            closed = true
+            return try store.loadUI()?.outputUID ?? ""
         }
-        return TerminalOutput.Options(uid: uid, outputs: nil)
+        return TerminalOutput.Options(uid: uid, outputs: nil, checksSelection: closed)
     }
 
     static func setDAC(_ args: [String], input: TerminalInput = TerminalInput(),
@@ -68,9 +77,12 @@ extension CinderEntry {
         let local = TerminalOutput.snapshot(device)
         try local.validate(in: outputs())
         let output = try local.forOwner(saved.outputs)
-        _ = try preferenceRequest(["_set-output", String(output.id), output.uid, output.name], store: store) {
+        var request = ["_set-output", String(output.id), output.uid, output.name]
+        if saved.checksSelection == true { request.append(saved.uid) }
+        _ = try preferenceRequest(request, store: store) {
             guard saved.outputs == nil else { throw CinderError.deviceChanged }
             var ui = try store.loadUI() ?? UIPreferences(language: AppModel.preferredLanguage)
+            try TerminalOutput.checkSelection(ui.outputUID, expected: saved.uid)
             ui.outputUID = output.uid
             try store.saveUI(ui)
             return output.name
