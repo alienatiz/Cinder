@@ -12,24 +12,39 @@ macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel M
 compatibility is unverified. Intel stays in beta until the public release of macOS 28,
 when the final Intel build becomes [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy).
 
+## Compatibility and limits
+
+Local checks on Apple Silicon running macOS 27.3 cover CLI selection,
+session history and window layouts. Runtime checks on macOS 14, 15 and 26
+are still pending. See the [release checklist](#implementation-and-release-validation)
+for outstanding installation and playback tests.
+
+### Independent output
+
+In a 30-second test with a development build, the MacBook Pro speakers
+played media at 48 kHz while Cinder played only through a NICEHCK PureAural
+at 384 kHz. Changing the macOS default to the speakers kept Cinder on the
+DAC. Unplugging the DAC during playback, pause or a split rest ended the
+plan. Reconnecting it did not restart playback.
+
+The rates are device settings. The test covered routing on one Mac and DAC.
+Long sessions, other devices and audible noise continuity still need testing.
+
 ## Feedback and next checks
 
 | Priority | What users experienced | What to verify next |
 |---|---|---|
 | Before release | A nine-hour full cycle could not start with four tracks totaling 17:55. The duration cap is gone and the next music stage continues the playlist. | Run nine hours at 384 kHz with the main window closed. Check playlist position, memory, energy, pauses and interruption records across cycles. |
-| Before release | [PureAural tests](VALIDATION.md#independent-output) confirmed separate speaker playback and DAC burn-in. Changing the default kept the session running. Unplugging the DAC ended it during playback, pause and split rest. | Repeat on an installed build with another DAC and with rate conversion. Check both outputs for audible gaps or spillover. Confirm that reconnecting never starts playback or the next split session. |
+| Before release | [Independent playback](#independent-output) worked with one USB DAC and the built-in speakers. | Repeat on an installed build with another DAC and with rate conversion. Check both outputs for audible gaps or spillover. Confirm that reconnecting never starts playback or the next split session. |
 | Before release | Noise occasionally sounds interrupted even when the timer continues. | Listen on a physical DAC through boost changes, pause and resume, and long runs. Compare listener marks with render timing and silence events. |
 | Before release | The seven built-in arrangements need more variation. | Listen to each full loop, identify repetitive passages and review revisions with listeners. |
 | Before release | Selecting tracks could obscure the player button. | Check the smallest window in three languages, including long filenames, paging and trackpad controls. |
-| Before release | In [live update checks](VALIDATION.md#110-beta0-published-update-checks-2026-12-29), the 5.5.1 and first beta updaters found the correct signed `1.1.0-beta0` packages for both architectures. | On an idle Mac, test **Later** and **Install Now** from both versions. Confirm relaunch, saved preferences and manual DMG installation. Check that active playback blocks installation. Repeat the [upgrade checks](Docs/RELEASING.md#release-tags) for the first short tag. |
+| Before release | In live update checks, the 5.5.1 and first beta updaters found the correct signed `1.1.0-beta0` packages for both architectures. | On an idle Mac, test **Later** and **Install Now** from both versions. Confirm relaunch, saved preferences and manual DMG installation. Check that active playback blocks installation. Repeat the [upgrade checks](Docs/RELEASING.md#release-tags) for the first short tag. |
 
 See the [playback glossary](GLOSSARY.md) and [release review](Docs/RELEASING.md#public-change-history).
-Keep an item open until its acceptance check has evidence in [validation](VALIDATION.md).
+Close each item only after verifying the reported behavior on the target setup.
 
 ## Feature scope
-
-The [1.1 scope](Docs/RELEASE-SCOPE.md) draws on official feature descriptions of
-burn-in tools and macOS players. Implementation and validation are tracked separately.
 
 | Category | Scope |
 |---|---|
@@ -57,10 +72,11 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 ## Before 1.1.0-beta1
 
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
-The [local conflict tests](VALIDATION.md#cli-and-gui-selection-conflicts-2026-12-30)
-passed with simulated outputs. The [beta0 Full cycle](VALIDATION.md#quick-setup-on-110-beta0-2026-12-30)
-completed with the GUI closed. The same DAC had different device numbers
-in the CLI and the running app, which blocked the first attempt.
+With simulated outputs, pending CLI prompts preserved newer choices made
+in the app or a second terminal, including standalone `quickset`. The installed
+beta0 completed a `7:30` Full cycle with the GUI closed. With the app open,
+the CLI and GUI saw different device numbers for the same DAC, blocking
+the first attempt. Repeat the checks below on the installed candidate.
 
 ### Installed editions
 
@@ -69,16 +85,16 @@ in the CLI and the running app, which blocked the first attempt.
   cancellation and simultaneous launches. Only one process should own
   the session.
 - [ ] While `quickset` is open, change the output, lower the gain or edit
-  the active earphones in the app. Confirming the old plan must leave the
-  app idle with the new settings intact. Retry with a one-time override
-  and confirm that the previous plan returns when the session ends.
+  the active earphones in the app. Repeat with the app closed using a
+  second terminal. Confirming the old plan must leave playback idle and
+  preserve the newer settings. Retry with a one-time override and confirm
+  that the previous plan returns when the session ends.
 - [ ] Change the selection in the app or a second terminal while `set-dac`,
   `set-iem` or **Use profile** in `iem` is open. Confirming the old menu
   must preserve the newer choice. Edit the profile's gain limit and
   check that a linked preset still requires confirmation.
-- [ ] Repeat the [picker checks](VALIDATION.md#cli-quick-setup-after-110-beta0-2026-12-29)
-  on a narrow terminal with duplicate filenames. Space should select a
-  row and Enter should confirm it.
+- [ ] Choose between duplicate filenames in a narrow terminal. Space should
+  select a row and Enter should confirm it.
 
 ### Playback and windows
 
@@ -87,14 +103,14 @@ in the CLI and the running app, which blocked the first attempt.
   Complete a `7:30` Full cycle with the main window closed. Check for one
   completed record showing 6 h 15 min of signal and 1 h 15 min of rest.
 - [ ] Attach the GUI to a session started with the bundled CLI. Close the
-  [original terminal](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
-  after `cinder ui` returns. Playback should continue. Switch between the
-  main window and Compact Player using the window buttons, menu bar,
-  keyboard and CLI. Only the requested window should stay open.
+  original terminal after `cinder ui` returns. Playback should continue.
+  Switch between the main window and Compact Player using the window
+  buttons, menu bar, keyboard and CLI. Only the requested window should
+  stay open.
 - [ ] Close and reopen both windows, pause and resume from another
   terminal, then stop during a split rest. Verify one stopped record,
   no restart and no change to the output or sample rate.
-- [ ] Repeat the [USB checks](VALIDATION.md#independent-output)
+- [ ] Repeat the [USB checks](#independent-output)
   during playback, pause and split rest. Confirm that changing the macOS
   default keeps playback on the DAC at 384 kHz. Disconnecting must never
   redirect audio to the speakers. Reconnecting must not resume playback.
@@ -111,7 +127,7 @@ in the CLI and the running app, which blocked the first attempt.
 
 ### Release draft
 
-- [ ] Before publication, repeat the [simulated download checks](VALIDATION.md#download-names-after-110-beta0-2026-12-29)
+- [ ] Before publication, repeat the [download checks](Docs/RELEASING.md#download-names-and-beta0-updates)
   against the draft. Verify the short and beta0-compatible DMG and ZIP
   names for Apple Silicon and Intel Beta, the four signed feeds and the
   single `SHA256SUMS` file.
@@ -164,7 +180,7 @@ and leave modal confirmations intact.
 | Build | Source checks on push and manual staging for macOS | Verify the signed distribution build and installation |
 | OS compatibility | Deployment target macOS 14; Xcode 27 / Swift 6.4 build tools retained | Run on macOS 14, 15, and 26; prioritize oldest/latest OS physical playback, menu/window, settings and sleep/wake checks |
 | Swift 6 | Swift 5 mode with complete concurrency diagnostics and a separate Swift 6 check | Review concurrency and resource lifetimes before changing the default |
-| Audio | The MacBook Pro speakers played media at 48 kHz while Cinder used a 384 kHz USB DAC for 30 seconds. See [test conditions and limits](VALIDATION.md#independent-output). | Check longer sessions, other USB devices, the headphone jack and Bluetooth. Verify the selected output after default changes and device loss. |
+| Audio | [Independent output](#independent-output) tested on a MacBook Pro with a PureAural DAC | Check longer sessions, other USB devices, the headphone jack and Bluetooth. Verify the selected output after default changes and device loss. |
 | Music | Offline tests cover playlist continuation, file loss and preset conversion | Measure streaming on a physical DAC and review the seven arrangements |
 | UI/settings | Four main areas, pagination, offline help, playback shortcuts, Quick Play Lite implemented | Menu popup use, three languages, themes, minimum window, VoiceOver, errors, upgrades |
 | Scheduling | One-time/repeating schedules and presets implemented | Time zones, DST, wake from sleep, cancellation on quit |
@@ -177,7 +193,6 @@ and leave modal confirmations intact.
 
 Automated signal tests do not establish listening quality on physical outputs.
 Real-device noise continuity and all seven arrangements remain open release items.
-Environment details and evidence are recorded in [VALIDATION.md](VALIDATION.md).
 
 Development stays on `dev`; app builds run manually at staging. Promote source
 that meets these gates to `main` and manage releases with tags. Consider LTS only

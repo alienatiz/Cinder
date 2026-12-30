@@ -124,7 +124,7 @@ commit groups and guides. Keep drafts under 9,900 characters so the release
 list shows every link. Review the links and the rendered text before publishing.
 Existing releases are unchanged when a template changes.
 
-When output routing changes, use the [independent output tests](../VALIDATION.md#independent-output)
+When output routing changes, use the [independent output tests](../ROADMAP.md#independent-output)
 to check the notes in all three languages. Distinguish changing the macOS
 default from losing the selected device. If you include test results, name
 the devices, rates and duration. Only describe fixes present in the release
@@ -345,9 +345,10 @@ Before each version build, review feedback and prepare the documents in this ord
 
 1. Compare changes since the last distributed commit with incoming reports.
    Record the reproducible symptom, release priority and next check in
-   [Feedback and next checks](../ROADMAP.md#feedback-and-next-checks). Link
-   [evidence](../VALIDATION.md) before closing an item. Keep device listening
-   and long-session checks open until tested. Exclude private paths and logs.
+   [Feedback and next checks](../ROADMAP.md#feedback-and-next-checks). Summarize
+   [verified behavior and limits](../ROADMAP.md#compatibility-and-limits) before
+   closing an item. Keep device listening and long-session checks open until
+   tested. Keep detailed logs, test histories and private paths local.
 2. Review the release notes and all three in-app summaries against the selected
    commit. Update the three READMEs for changes in setup or playback. Update the
    [glossary](../GLOSSARY.md) when product terms change and record significant

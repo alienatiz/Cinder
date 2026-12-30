@@ -12,7 +12,7 @@ For staging, prioritize physical playback, menu/window behavior, settings, and
 sleep/wake checks on macOS 14 and the latest target OS. Check launch and core
 playback on intermediate target versions (currently 15 and 26) before claiming
 support. Use each major version's latest available patch for validation. Keep
-the [runtime evidence](../VALIDATION.md) separate from deployment metadata.
+the [runtime evidence](../ROADMAP.md#compatibility-and-limits) separate from deployment metadata.
 
 ## Compiler, language mode, and app channel
 
@@ -168,10 +168,16 @@ and the `.icns` fallback from the same SVG layers for both build variants.
 
 ## Optional SDK checks
 
-Run `bash Check-LiveActivities.command` to probe Live Activities SDK availability.
-Use `--require-supported` as the gate before implementing an integration. The
-[SDK guide](LIVE-ACTIVITIES.md) explains the current limitations and how dependency
-preparation is kept separate from runtime features.
+Run `bash Check-LiveActivities.command` to check whether the selected macOS
+SDK supports ActivityKit's lifecycle APIs and WidgetKit's `ActivityConfiguration`.
+The macOS 27 SDK accepted both imports but marked those APIs unavailable.
+The probe runs outside the app targets and writes logs to
+`.build/live-activities-sdk/check.*/`.
+
+Use `bash Check-LiveActivities.command --require-supported` before integrating
+Live Activities. Exit code 0 means the APIs compiled, 2 means the SDK marks
+them unavailable and 1 indicates a probe error. Permissions and presentation
+still require runtime tests.
 
 ## Documentation and contribution
 

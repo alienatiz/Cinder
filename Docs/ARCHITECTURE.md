@@ -76,8 +76,8 @@ Normal development needs the project and Xcode. Python tools validate sources,
 create archives, or optionally regenerate music offline. Using the supplied FLAC
 files does not require Python, FluidSynth, or a SoundFont at runtime.
 
-Live output, memory, and energy are checked separately on a Mac. See
-[VALIDATION.md](../VALIDATION.md) for the current evidence and limits.
+See [compatibility and limits](../ROADMAP.md#compatibility-and-limits)
+for device coverage and remaining playback tests.
 
 ## Main navigation
 
@@ -108,11 +108,20 @@ rejects invalid records before saving. A FIFO background queue writes about ever
 5 seconds and on state transitions, and drains at actual app termination.
 Encoding and file I/O never enter the render callback.
 
-An unfinished record can be marked `interrupted` at its last saved timestamp on
-next load. This is historical state, not an instruction to restore playback or
-schedules. Playback integration and the history view depend on this storage;
-revert integration before the foundation. Records omit music file paths and
-output device UIDs.
+On the next launch, an unfinished record can be marked `interrupted` at its
+last saved timestamp. Loading history never starts playback or restores a
+schedule. Records omit music file paths and output device UIDs.
+
+Each 60-minute Full cycle includes two five-minute rests. A continuous
+40-hour plan therefore schedules 33 hours 20 minutes of signal and 6 hours
+40 minutes of rest. Signal time includes silence within music files.
+
+Diagnostics record sample timeline jumps. They also flag render callbacks
+that arrive at least 50 ms late.
+For pink-like and band-limited noise, 50 ms of consecutive zero samples
+also trigger an event. History keeps counts and the latest eight events
+per plan without recording audio. Compare events with listener marks.
+Buffering can mask late callbacks, and downstream gaps can escape detection.
 
 ## System notifications
 
@@ -122,10 +131,6 @@ when the user enables notifications, and sends silent banners. Initialization
 alone never requests permission; CLI/XCTest hosts do not access the system service.
 `SessionNotifying` isolates app tests from real permission dialogs and delivery.
 Preferences are stored separately and default to disabled.
-
-The settings view and completion/error delivery depend on this foundation.
-Revert app integration first, not the foundation alone. Notifications are optional
-and not a prerequisite for playback.
 
 After a record becomes final, the app notifies only for completion, device change,
 failure, or missed schedule. Permission is requested when enabled in Settings;

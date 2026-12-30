@@ -65,7 +65,7 @@ The current version is **1.1.0-beta0**, targeting **Apple Silicon Macs running m
 This is a beta for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
 Compatibility testing on macOS 14, 15, and 26 is still in progress. See the
-[current limitations and validation status](VALIDATION.md).
+[current limitations and validation status](ROADMAP.md#compatibility-and-limits).
 
 **Intel Beta** targets macOS 14–26. We test it with Rosetta on Apple Silicon
 and have not verified it on an Intel Mac. When Apple releases macOS 28 to the
@@ -86,7 +86,7 @@ Built-in signals and music work without an account or internet connection.
 ## Features
 
 - **Independent output selection** lets you choose a different device for burn-in. When macOS lists the speakers and USB DAC separately, set the speakers as the Mac’s default and select the DAC in **Quick Play**. Changing the default leaves burn-in on the DAC.
-  In a [30-second playback test](VALIDATION.md#independent-output), the speakers played at 48 kHz while the DAC stayed at 384 kHz.
+  In a [30-second playback test](ROADMAP.md#independent-output), the speakers played at 48 kHz while the DAC stayed at 384 kHz.
 - **Quick Play:** Choose noise, music, a frequency sweep, or the 60-minute full cycle. Start, pause, resume, and stop in one view.
 - **Quick Play Lite:** The menu bar shows the time left in the current session, the countdown between split sessions or the scheduled start time. Click the icon to select an output and duration or control playback.
 - In **Settings → Language & Appearance → Menu bar**, choose the icon alone, a progress ring, elapsed or remaining session time, session progress or the estimated finish of the entire plan.
@@ -172,7 +172,7 @@ summaries include the chosen profile name but omit music paths and device identi
 
 This is a beta. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
-[validation status](VALIDATION.md) for confirmed checks and remaining limitations.
+[validation status](ROADMAP.md#compatibility-and-limits) for confirmed checks and remaining limitations.
 
 ## Terminal
 

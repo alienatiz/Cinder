@@ -44,7 +44,7 @@ not forced to be equal across bands.
 
 Source checks and app packaging verify music hashes. XCTest checks sample-rate
 conversion through AVAudioConverter and loop playback. Signal tests are separate
-from musical quality and real listening evaluation. See [validation status](../../VALIDATION.md).
+from musical quality and real listening evaluation. See [validation status](../../ROADMAP.md#compatibility-and-limits).
 
 Regeneration is optional. Pass `--library`, `--bank`, `--output`, and `--previews`
 paths to the [generator](../../Tools/Generate-PresetMusic.py). Check the

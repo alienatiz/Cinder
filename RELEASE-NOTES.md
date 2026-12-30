@@ -21,7 +21,7 @@ Changing the default during playback leaves Cinder on the selected DAC.
 In this beta, native stereo burn-in on supported USB DACs
 now goes directly to the selected device. This fixes a brief switch to the
 speaker route observed when unplugging a NICEHCK PureAural. The
-[routing tests](VALIDATION.md#independent-output) also covered 30 seconds of simultaneous
+[routing tests](ROADMAP.md#independent-output) also covered 30 seconds of simultaneous
 playback on MacBook Pro speakers at 48 kHz and the PureAural at 384 kHz.
 Long sessions and other devices still need testing.
 
@@ -123,4 +123,4 @@ through Rosetta. The last Intel build moves to Legacy when macOS 28 ships public
 See the [installation guide](Docs/INSTALLING.md) for signing and first-launch
 information. Physical output continuity, listening checks for the seven tracks,
 long sessions and compatibility with macOS 14, 15 and 26 remain under review.
-See [validation status](VALIDATION.md) for details.
+See [validation status](ROADMAP.md#compatibility-and-limits) for details.
