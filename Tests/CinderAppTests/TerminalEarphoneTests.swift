@@ -64,6 +64,64 @@ final class TerminalEarphoneTests: XCTestCase {
         XCTAssertEqual(try store.load().gainDB, -55)
     }
 
+    func testProfileSelectionStillExchangesRequestsWithTheFirstBeta() throws {
+        enum Legacy: Codable, Equatable { case select(UUID, String) }
+        let profile = try prepare()
+        let legacy = Legacy.select(profile.id, profile.name)
+        let original = try JSONEncoder().encode(legacy)
+        XCTAssertEqual(try JSONDecoder().decode(TerminalEarphones.self, from: original), .select(profile.id, profile.name))
+
+        let previous = try history.load().earphones?.selectedID
+        let choice = TerminalEarphones.Choice(profile, selectedID: previous)
+        let updated = TerminalEarphones.select(profile.id, profile.name, reviewed: choice, previousID: previous)
+        XCTAssertEqual(try JSONDecoder().decode(Legacy.self, from: JSONEncoder().encode(updated)), legacy)
+    }
+
+    @MainActor func testSetIEMKeepsANewerAppSelectionWhenTheTargetWasNotSelected() throws {
+        let target = try prepare()
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        try model.saveEarphone(id: nil, name: "Third", targetMinutes: 90, captureSetup: false)
+        let third = try XCTUnwrap(model.activeEarphone?.id)
+        let other = try XCTUnwrap(model.earphones.profiles.first { $0.name == "Other" })
+        model.selectEarphone(other.id)
+        try model.listenForTerminalCommands()
+        let input = TerminalInput(read: {
+            model.selectEarphone(third)
+            model.historyWriter.flush()
+            return "1"
+        }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setIEM([], input: input, store: store) { [dac] })
+        XCTAssertEqual(model.activeEarphone?.id, third)
+        XCTAssertEqual(try history.load().earphones?.selectedID, third)
+        XCTAssertEqual(model.settings.gainDB, -55)
+
+        let decline = TerminalInput(read: { "n" }, write: { _ in })
+        try CinderEntry.setIEM([target.name], input: decline, store: store) { [dac] }
+        XCTAssertEqual(model.activeEarphone?.id, target.id)
+        XCTAssertEqual(model.settings.gainDB, -55)
+    }
+
+    @MainActor func testSetIEMRequiresReviewAfterTheDisplayedLimitChanges() throws {
+        let target = try prepare()
+        let input = TerminalInput(read: {
+            do {
+                var saved = try self.history.load()
+                let selected = saved.earphones?.selectedID
+                var edited = target
+                edited.maximumGainDB = -58
+                try saved.earphones?.save(edited)
+                saved.earphones?.selectedID = selected
+                try self.history.save(saved)
+            } catch { XCTFail(error.localizedDescription) }
+            return "1"
+        }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setIEM([], input: input, store: store) { [dac] })
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "Other")
+        XCTAssertEqual(try history.load().earphones?.profiles.first?.id, target.id)
+        XCTAssertEqual(try store.load().gainDB, -55)
+    }
+
     @MainActor func testRunningOwnerRejectsStaleConsentAndBusyChanges() throws {
         let profile = try prepare(limit: -5)
         let model = AppModel(storage: store, terminal: true)

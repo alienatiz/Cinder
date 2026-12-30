@@ -191,6 +191,8 @@ needed. A new preset keeps the previous one available to other profiles.
 Run `cinder set-iem "My IEM"` or use `cinder set-iem` to pick a saved
 profile from the list. The selection is saved immediately. It keeps the
 current output and plan, and the profile’s gain limit takes effect.
+If someone switches earphones or edits the listed profile while the menu
+is open, reopen the menu to review the current selection and gain limit.
 
 If the profile has a linked gain preset and the output is connected, review
 the proposed change. Cinder identifies presets saved for another output.

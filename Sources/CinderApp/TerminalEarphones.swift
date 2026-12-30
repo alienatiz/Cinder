@@ -11,7 +11,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
     case presets
     case create(Choice, GainSource, String, Double)
     case link(Choice, GainPreset?)
-    case select(UUID, String)
+    case select(UUID, String, reviewed: Choice? = nil, previousID: UUID? = nil)
     case apply(Review)
 
     struct GainSource: Codable, Equatable, Sendable {
@@ -182,7 +182,14 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             try update(profile)
             guard let preset else { return "Unlinked gain preset from \(profile.name)." }
             return "Linked \(preset.name) to \(profile.name). Use cinder set-iem to review and apply the gain."
-        case .select(let selected, let label): (id, name) = (selected, label)
+        case .select(let selected, let label, let reviewed, let previousID):
+            if let reviewed {
+                guard library.selectedID == previousID, reviewed.id == selected else {
+                    throw CinderError.audio("The selected earphones changed. Run cinder set-iem again.")
+                }
+                _ = try current(reviewed)
+            }
+            (id, name) = (selected, label)
         case .apply(let review): (id, name) = (review.id, review.name)
         }
         guard let profile = library.profiles.first(where: { $0.id == id && $0.name == name }) else {
@@ -231,12 +238,12 @@ extension CinderEntry {
         }
         let profiles = try JSONDecoder().decode([TerminalEarphones.Choice].self, from: Data(send(.list).utf8))
         let profile = try input.earphone(profiles, name: args.first)
-        try selectIEM(profile, input: input, send: send)
+        try selectIEM(profile, previousID: profiles.first(where: \.selected)?.id, input: input, send: send)
     }
 
-    static func selectIEM(_ profile: TerminalEarphones.Choice, input: TerminalInput,
+    static func selectIEM(_ profile: TerminalEarphones.Choice, previousID: UUID?, input: TerminalInput,
                           send: (TerminalEarphones) throws -> String) throws {
-        let result = try send(.select(profile.id, profile.name))
+        let result = try send(.select(profile.id, profile.name, reviewed: profile, previousID: previousID))
         let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(result.utf8))
         input.write("Earphones  \(review.name)  App gain  \(GainPolicy.display(review.current))\n")
         guard let preset = review.preset else {

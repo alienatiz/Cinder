@@ -50,7 +50,7 @@ extension CinderEntry {
         }
         let profile = try picked ?? input.earphone(profiles, name: name)
         if action == .select {
-            try selectIEM(profile, input: input, send: send)
+            try selectIEM(profile, previousID: profiles.first(where: \.selected)?.id, input: input, send: send)
             return
         }
         if action == .gain {
