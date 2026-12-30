@@ -3,6 +3,9 @@ import CinderCore
 import CinderPlatform
 
 @MainActor final class UpdateCheck: ObservableObject {
+    enum Source: Sendable {
+        case launch, settings, terminal
+    }
     enum State: Equatable {
         case idle, checking, result(ReleaseStatus), failed
     }
@@ -13,15 +16,23 @@ import CinderPlatform
     @Published private(set) var state: State = .idle
     @Published private(set) var transfer: Transfer = .idle
     @Published var showingLaunchOffer = false
+    @Published var showingStableOffer = false
+    @Published private(set) var stableVersion: String?
     var terminalSelection: TerminalUpdate.Selection?
     private var checkedAtLaunch = false
     private var task: Task<Void, Never>?
-    private let lookup: @Sendable (UpdateChannel) async throws -> ReleaseStatus
+    private let lookup: @Sendable (UpdateChannel, Source) async throws -> AppUpdateResult
 
-    init(lookup: @escaping @Sendable (UpdateChannel) async throws -> ReleaseStatus = {
-        try await ReleaseLookup().check($0)
+    init(lookup: @escaping @Sendable (UpdateChannel, Source) async throws -> AppUpdateResult = { channel, source in
+        let client = ReleaseLookup()
+        if source == .terminal { return AppUpdateResult(status: try await client.check(channel)) }
+        return try await client.checkForApp(channel)
     }) {
         self.lookup = lookup
+    }
+
+    convenience init(lookup: @escaping @Sendable (UpdateChannel) async throws -> ReleaseStatus) {
+        self.init { channel, _ in AppUpdateResult(status: try await lookup(channel)) }
     }
 
     @discardableResult
@@ -29,7 +40,7 @@ import CinderPlatform
         guard !checkedAtLaunch else { return nil }
         checkedAtLaunch = true
         guard case .idle = state else { return nil }
-        return check(channel, atLaunch: true)
+        return check(channel, source: .launch)
     }
 
     var available: ReleaseUpdate? {
@@ -37,30 +48,40 @@ import CinderPlatform
         return nil
     }
 
-    func reset() {
+    private func clearOffers() {
         terminalSelection = nil
         showingLaunchOffer = false
+        showingStableOffer = false
+        stableVersion = nil
         task?.cancel()
         task = nil
+    }
+
+    func reset() {
+        clearOffers()
         state = .idle
         transfer = .idle
     }
 
     @discardableResult
-    func check(_ channel: UpdateChannel, atLaunch: Bool = false) -> Task<Void, Never> {
-        terminalSelection = nil
-        showingLaunchOffer = false
-        task?.cancel()
+    func check(_ channel: UpdateChannel, source: Source = .terminal) -> Task<Void, Never> {
+        clearOffers()
         state = .checking
         transfer = .idle
         let request = Task { [weak self, lookup] in
-            let next: State
-            do { next = .result(try await lookup(channel)) }
-            catch { next = .failed }
-            guard !Task.isCancelled else { return }
-            self?.state = next
-            if atLaunch, self?.terminalSelection == nil, case .result(.available) = next {
-                self?.showingLaunchOffer = true
+            do {
+                let result = try await lookup(channel, source)
+                guard let self, !Task.isCancelled else { return }
+                state = .result(result.status)
+                guard terminalSelection == nil, source != .terminal else { return }
+                if channel == .beta, let version = result.stableVersion {
+                    stableVersion = version
+                    showingStableOffer = source == .launch
+                } else if source == .launch, available != nil {
+                    showingLaunchOffer = true
+                }
+            } catch {
+                if !Task.isCancelled { self?.state = .failed }
             }
         }
         task = request

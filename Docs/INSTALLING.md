@@ -16,9 +16,14 @@ stable release.
 
 ## Installing Cinder 1.1.0
 
-When 1.1.0 is available for Apple Silicon, install it directly from the
-[release DMG](https://github.com/alienatiz/Cinder/releases). Intel Macs
-continue to use [Intel Beta](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING-INTEL.md).
+When 1.1.0 ships, Apple Silicon users who see the release notice can choose
+**Switch to Stable**. This opens **Settings → Updates**. Choose **Install Now**
+when you are ready. **Later** keeps you on Beta. You can switch at any time
+by selecting **Stable** in **Settings → Updates**.
+
+If your version has no notice or cannot install the update, use the
+[release DMG](https://github.com/alienatiz/Cinder/releases) for Apple Silicon.
+Intel Macs continue to use [Intel Beta](https://github.com/alienatiz/Cinder/blob/dev/Docs/INSTALLING-INTEL.md).
 
 1. Open the DMG and check that it contains **Cinder**. Let playback finish.
 2. If you registered `cinder` in the old app, use **Settings → Terminal → Remove Command**

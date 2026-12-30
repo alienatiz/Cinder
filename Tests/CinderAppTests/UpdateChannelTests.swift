@@ -109,6 +109,116 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(installer.requests, 1)
     }
 
+    @MainActor func testStableInvitationCanWaitForAnExplicitSwitchWithoutInstalling() async throws {
+        let release = availableUpdate()
+        let updates = UpdateCheck { channel, _ in
+            if channel == .stable { return AppUpdateResult(status: .current) }
+            return AppUpdateResult(status: .available(release), stableVersion: "1.1.0")
+        }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
+        let model = AppModel(storage: store, updates: updates)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let installer = Installer()
+        model.updateInstaller = installer
+        await updates.checkAtLaunch(.beta)?.value
+        XCTAssertTrue(updates.showingStableOffer)
+        XCTAssertFalse(updates.showingLaunchOffer)
+        XCTAssertEqual(updates.available, release)
+        updates.showingStableOffer = false
+        XCTAssertNil(updates.checkAtLaunch(.beta))
+        XCTAssertEqual(model.updateChannel, .beta)
+        XCTAssertEqual(try store.loadUpdatePreferences().channel, .beta)
+        XCTAssertEqual(updates.stableVersion, "1.1.0")
+
+        await updates.check(.beta, source: .settings).value
+        XCTAssertFalse(updates.showingStableOffer)
+        model.switchToStable("1.1.1")
+        XCTAssertEqual(model.updateChannel, .beta)
+        model.state = .playing
+        model.switchToStable("1.1.0")
+        XCTAssertEqual(try store.loadUpdatePreferences().channel, .stable)
+        XCTAssertEqual(model.updateChannel, .stable)
+        XCTAssertEqual(model.tab, TerminalWindow.settings.tab)
+        XCTAssertTrue(model.openUpdateSettings)
+        XCTAssertEqual(model.state, .playing)
+        XCTAssertNil(updates.stableVersion)
+        XCTAssertNil(updates.available)
+        XCTAssertEqual(updates.transfer, .idle)
+        await updates.check(.stable, source: .settings).value
+        XCTAssertEqual(updates.state, .result(.current))
+        XCTAssertFalse(updates.showingStableOffer)
+        XCTAssertEqual(installer.requests, 0)
+    }
+
+    @MainActor func testIntelLaunchOffersOnlyTheMatchingBetaWhenStableShips() async throws {
+        let sha = String(repeating: "a", count: 40)
+        let data = try JSONSerialization.data(withJSONObject: [
+            ["tag_name": "1.1.0", "draft": false, "prerelease": false, "target_commitish": "main",
+             "published_at": "2026-12-01T00:00:00Z",
+             "assets": [["name": "Cinder-1.1.0-arm64.dmg", "state": "uploaded", "size": 400]]],
+            ["tag_name": "1.1.0-beta2", "draft": false, "prerelease": true, "target_commitish": sha,
+             "published_at": "2026-11-01T00:00:00Z",
+             "assets": [["name": "Cinder-1.1.0-beta2-x86_64.dmg", "state": "uploaded", "size": 400]]]
+        ])
+        let client = ReleaseLookup(version: "1.1.0-beta1", package: "x86_64-experimental")
+        let updates = UpdateCheck { channel, _ in
+            try await client.checkForApp(channel) { url in
+                if url == ReleaseLookup.endpoint { return data }
+                XCTAssertEqual(url.lastPathComponent, "1.1.0-beta2...beta")
+                return try JSONSerialization.data(withJSONObject: [
+                    "base_commit": ["sha": sha], "merge_base_commit": ["sha": sha]
+                ])
+            }
+        }
+        await updates.checkAtLaunch(.beta)?.value
+        XCTAssertEqual(updates.available?.filename, "Cinder-1.1.0-beta2-x86_64.dmg")
+        XCTAssertTrue(updates.showingLaunchOffer)
+        XCTAssertFalse(updates.showingStableOffer)
+        XCTAssertNil(updates.stableVersion)
+    }
+
+    @MainActor func testSupersededLaunchAndTerminalRequestsNeverOfferStable() async {
+        let release = availableUpdate()
+        let updates = UpdateCheck { _, _ in
+            AppUpdateResult(status: .available(release), stableVersion: "1.1.0")
+        }
+        let first = updates.checkAtLaunch(.beta)
+        let selection = TerminalUpdate.Selection(release, channel: .beta)
+        updates.terminalSelection = selection
+        await first?.value
+        XCTAssertEqual(updates.terminalSelection, selection)
+        XCTAssertEqual(updates.available, release)
+        XCTAssertNil(updates.stableVersion)
+        XCTAssertFalse(updates.showingStableOffer)
+        XCTAssertFalse(updates.showingLaunchOffer)
+        await updates.check(.beta).value
+        XCTAssertNil(updates.stableVersion)
+        let pending = updates.check(.beta, source: .settings)
+        updates.reset()
+        await pending.value
+        XCTAssertEqual(updates.state, .idle)
+        XCTAssertNil(updates.stableVersion)
+    }
+
+    @MainActor func testStableInvitationStaysOnBetaIfTheChoiceCannotBeSaved() async throws {
+        let updates = UpdateCheck { _, _ in AppUpdateResult(status: .current, stableVersion: "1.1.0") }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
+        let model = AppModel(storage: store, updates: updates)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        model.error = nil
+        await updates.checkAtLaunch(.beta)?.value
+        let file = store.directory.appendingPathComponent("swift-updates-v1.json")
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        model.switchToStable("1.1.0")
+        XCTAssertEqual(model.updateChannel, .beta)
+        XCTAssertEqual(updates.stableVersion, "1.1.0")
+        XCTAssertFalse(model.openUpdateSettings)
+        XCTAssertNotNil(model.error)
+    }
+
     @MainActor func testLaunchQuietWhenCurrentOfflineOrSuperseded() async {
         for status in [ReleaseStatus.current, .incompatible, .noRelease] {
             let updates = UpdateCheck { _ in status }

@@ -83,6 +83,7 @@ import CinderStorage
         didSet { widgetPublisher?.changed(self) }
     }
     @Published private(set) var updateChannel: UpdateChannel = .installedDefault
+    @Published var openUpdateSettings = false
     let updates: UpdateCheck
     @Published private(set) var installingUpdate = false
     lazy var updateInstaller: any UpdateInstalling = UpdateInstaller()
@@ -355,6 +356,16 @@ import CinderStorage
             updateChannel = channel
         } catch { self.error = t("Update channel could not be saved. Your previous choice is unchanged.") }
     }
+
+    func switchToStable(_ version: String) {
+        guard updateChannel == .beta, updates.stableVersion == version,
+              updates.terminalSelection == nil, updates.transfer != .downloading, !installingUpdate else { return }
+        selectUpdateChannel(.stable)
+        guard updateChannel == .stable else { return }
+        openUpdateSettings = true
+        selectWindow(.settings)
+    }
+
     /// Selection must refresh validation and persist even when the main window is closed.
     func selectOutput(_ uid: String) {
         guard !isLocked, uid.isEmpty || devices.contains(where: { $0.uid == uid }) else { return }

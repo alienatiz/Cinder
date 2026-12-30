@@ -68,7 +68,7 @@ struct SettingsView: View {
                         .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
                 case .appearance: appearance
                 case .terminal: TerminalSettingsView(model: model)
-                case .updates: UpdateSettingsView(model: model)
+                case .updates: UpdateSettingsView(model: model, updates: model.updates)
                 case .notifications: NotificationSettingsView(model: model)
                 case .history: SessionHistoryView(model: model)
                 case .about: AboutView(model: model)
@@ -77,6 +77,12 @@ struct SettingsView: View {
         }
         .onChange(of: model.editingTheme, initial: true) { _, editing in
             if editing { category = .appearance }
+        }
+        .onChange(of: model.openUpdateSettings, initial: true) { _, requested in
+            if requested {
+                category = .updates
+                model.openUpdateSettings = false
+            }
         }
         .sheet(isPresented: $model.editingTheme) {
             DetailSheet(title: model.t("Theme Editor"), done: model.t("Done")) { ThemeEditorView(model: model) }

@@ -160,9 +160,11 @@ each reported failure.
   version, channel and saved settings after relaunch.
 - [ ] If beta2 is needed, verify a single set of downloads per architecture, an
   in-app update from beta1 and a direct DMG installation from beta0.
-- [ ] At the first stable release, explain how Apple Silicon users can
-  switch to Stable for fixes and features. Verify that channel choice
-  survives relaunch and that Intel Beta never offers an Apple Silicon build.
+- [ ] Verify the [Stable invitation](Docs/RELEASING.md#channel-selection-in-the-app)
+  in a packaged Apple Silicon beta when 1.1.0 ships. Simulated releases cover
+  deferral, channel saving and Intel filtering. Confirm that **Later** keeps
+  Beta selected, switching survives relaunch, and installation waits for
+  consent. Check that Intel Beta still offers only Intel updates.
 - [ ] Decide how to maintain Intel Beta between major releases before
   [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy) takes effect.
 

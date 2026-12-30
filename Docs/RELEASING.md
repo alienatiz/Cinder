@@ -292,7 +292,7 @@ and release. A Sparkle signature does not provide Apple notarization.
 
 ## Channel selection in the app
 
-Choose **Beta** or **Stable** in Settings → Updates. The choice is saved in
+On Apple Silicon, choose **Beta** or **Stable** in Settings → Updates. The choice is saved in
 `swift-updates-v1.json`. Existing `dev` preferences map to Beta. Stable
 preferences stay on Stable. Changing channels keeps playback and schedules intact.
 
@@ -306,8 +306,16 @@ artifacts are excluded. On Apple Silicon, switch to Stable in `1.1.0-beta1` or l
 to receive `1.1.0`. The app name can change because the bundle identifier stays the same.
 When no stable release exists, the app reports an empty channel.
 
-For the first stable release, direct existing users to the
-[1.1.0 DMG installation steps](INSTALLING.md#installing-cinder-110).
+In 1.1.0 betas that include the release notice, the app checks the same
+GitHub listing for a published 1.x Stable tag on `main` with an Apple Silicon
+DMG. The notice takes priority over a beta prompt once per launch. **Later**
+keeps Beta selected and leaves the notice in Settings → Updates.
+**Switch to Stable** saves the selection and opens Updates for a fresh check.
+Installation requires a separate action. Intel Beta and CLI checks stay on
+the selected channel and never prompt for this switch.
+
+For older clients, include the
+[manual switch and DMG installation steps](INSTALLING.md#installing-cinder-110).
 Keep the upgrade test matrix in this guide and omit historical build
 numbers from the release posts.
 
