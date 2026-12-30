@@ -7,14 +7,15 @@ version tags. The first stable target is 1.1.0. No stable or LTS release has shi
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
 | Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP and checksums retained in Actions for 14 days |
-| Test distribution | Manual `beta` run with **Prepare a test release draft** selected | A pre-release draft with the packages and one `SHA256SUMS` file |
+| Public beta | Manual `beta` run with **Prepare a public beta draft** selected for the 1.1.0 launch or a new major version | A prerelease draft with the packages and one `SHA256SUMS` file |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
 | Release point | A tag such as `1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
 
-Use `dev` for development and pull requests. Promote only the reviewed commit
-to `beta` with a fast-forward push. Subsequent development on `dev` stays
-out of that release. Create `main` when promoting the first stable release.
+Use `dev` for development and pull requests. Create `main` when promoting the
+first stable release. After `1.1.0`, only new major versions such as `2.0.0`
+and `3.0.0` qualify for a public beta. Patch and minor updates go through
+internal validation and [stable promotion](#promoting-a-version).
 
 ## When to build
 
@@ -33,12 +34,27 @@ history. Keep testing each change and group related work in one commit.
 At 35 or more, review the changes, feedback and test results against the
 [roadmap](../ROADMAP.md). Defer the build if the candidate still needs work.
 
+After `1.1.0` ships, an urgent patch for a crash, lost data or unsafe output
+routing may bypass the commit count. Use the next patch version and review
+the fix, regression tests, package and upgrade path before distribution.
+The exception affects timing only. It never enables a public patch beta.
+
 ## Select a release commit
 
-Complete the [release review](#public-change-history) on `dev`. Commit the
-version, release notes and validation record together with the subject
-`Prepare 1.1.0-beta` (use the exact value of `VERSION`). Push the commit to
-`dev`. Promote that same commit to `beta` without a merge commit. For example,
+Start the [release review](#public-change-history) on `dev`. Keep a beta
+version in `VERSION` on `dev` and `beta`. This identifies a test package.
+Only an eligible manual run on `beta` can prepare a public prerelease.
+
+**Patch and minor updates.** Test on `dev` with the draft option off.
+For example, `1.1.1-beta` and `1.2.0-beta` may be used internally. Keep
+`Docs/PRERELEASE.md` at the last public candidate. Prepare `1.1.1` or
+`1.2.0` directly for `main` using the [stable steps](#promoting-a-version).
+Skip the public beta branch and tag.
+
+**Public betas.** Check [eligibility](#beta-numbering) first. Commit the
+version, release notes and summaries on `dev` with the exact subject
+`Prepare <VERSION>`, for example `Prepare 2.0.0-beta`. Fast-forward `beta`
+to that reviewed commit.
 
 ```bash
 git push origin dev
@@ -52,17 +68,17 @@ branch for every beta. To revise an unpublished candidate, make the fixes on
 `dev` and use `Prepare <VERSION> revision` for the new beta commit. The suffix
 appears only in the commit subject. Keep the same version, tag, release title
 and download names. Once a version is distributed, advance the
-version for the next release. For a stable release in the future, put the
-`X.Y.Z` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
+version for the next release.
 
 ## Build the current development version
 
 1. Check [when to build](#when-to-build) and push the tested changes to `dev`.
    For beta distribution, run
    `git push origin <reviewed-commit>:refs/heads/beta`. Never force this update.
-2. Open **Actions → Build → Run workflow** and select **beta**. Select **dev**
-   only for an Actions-only Apple Silicon staging build without a release draft.
-3. Select **Prepare a test release draft (beta only)** for distribution.
+2. Open **Actions → Build → Run workflow**. Select **dev** for internal
+   Apple Silicon validation or **beta** for a reviewed beta candidate.
+3. Leave **Prepare a public beta draft** off for internal builds. Enable it
+   only for an eligible public beta on **beta**.
    Drafts for `1.1.0-beta0` and `1.1.0-beta1` include both architectures.
    For other betas, select **Include Intel Beta** to add Intel packages.
 4. Start the workflow. Confirm its commit matches the intended source, and wait
@@ -81,7 +97,7 @@ If GitHub CLI is installed and authenticated with repository write access:
 ```bash
 # Build files only.
 gh workflow run build.yml --repo alienatiz/Cinder --ref dev
-# Also prepare a test release draft.
+# Prepare an unpublished draft for an eligible public beta.
 gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=true
 # Prepare one test draft containing Apple Silicon and Intel Beta files.
 gh workflow run build.yml --repo alienatiz/Cinder --ref beta -f test_release=true -f intel_experimental=true
@@ -144,8 +160,10 @@ pinned to its own revision.
 |---|---|---|
 | Last commit-based tag | `test-1.1.0-beta0-<sha>` | `1.1.0-beta0` |
 | First version-only tag | `1.1.0-beta1` | `1.1.0-beta1` |
-| First beta of a new series | `1.2.0-beta` | `1.2.0-beta` |
-| Stable | `1.1.0` | `1.1.0` |
+| First stable release | `1.1.0` | `1.1.0` |
+| Patch | `1.1.1` | `1.1.1` |
+| Minor | `1.2.0` | `1.2.0` |
+| First beta of the next major version | `2.0.0-beta` | `2.0.0-beta` |
 
 The 5.5.1 updater and the first 1.1 beta only recognize the original tag
 format. Both the compatibility beta and the first short-tag beta include
@@ -161,14 +179,13 @@ on an idle test Mac. Check the installed version in Settings and confirm
 that the channel and playback preferences survived.
 
 - On Beta, test both 5.5.1 and `1.1.0-beta` to `1.1.0-beta0`, then `1.1.0-beta0` to `1.1.0-beta1`.
-- When beta2 ships, test the in-app update from beta1 and a manual installation from beta0.
+- If beta2 ships, test the in-app update from beta1 and a manual installation from beta0.
 - On Apple Silicon, switch to Stable from `1.1.0-beta1` or later and check for `1.1.0`.
 - Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
-Keep signed URLs unchanged. Do not add tag aliases. Development builds stay
-on `dev`. If a development release needs a build number, use `X.Y.Z-dev(build)`
-for the tag and `X.Y.Z-dev (build)` for the title. Each version identifies one
-distribution. Use a new version for a different public package.
+Keep signed URLs unchanged. Do not add tag aliases. Internal builds stay
+in Actions. Each public version identifies one distribution. Use a new
+version for a different public package.
 
 New beta runs and reruns of the same commit use the same tag. If its release already
 exists for that full commit and contains all requested asset filenames, the job
@@ -227,12 +244,14 @@ Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
 on the beta channel. Tests run through Rosetta on Apple Silicon. Physical
 Intel Mac compatibility remains unverified.
 
-For other Intel Beta drafts, select both manual options on `beta`. Selecting
-only the Intel option keeps both packages in Actions. Automatic runs, `main` and
+For eligible drafts after beta1, select both manual options on `beta`.
+Selecting only the Intel option keeps both packages in Actions. Automatic runs, `main` and
 stable tags exclude Intel. A failed Intel build or test blocks the combined draft.
 Keep the workflow input `intel_experimental` and local command
 [`bash Build-DMG.command intel-experimental`](BUILDING.md#intel-beta-package)
-for Intel Beta packages.
+for Intel Beta packages. The Intel option cannot authorize a public beta
+for a patch or minor update. Review Intel maintenance between major releases
+separately. Keep existing Intel downloads available.
 
 #### Transition at the public release of macOS 28
 
@@ -303,10 +322,10 @@ locks playback until Cinder reopens or the update ends.
 
 ## Automation
 
-The repository uses one workflow, `.github/workflows/build.yml`. Pushes and pull
-requests run only step 1 below. After the [build review](#when-to-build), choose
+The repository uses one workflow, `.github/workflows/build.yml`. Branch pushes
+and pull requests run only step 1. After the [build review](#when-to-build), choose
 `dev` under Actions → Build → Run workflow to start staging validation. The
-35-commit minimum is checked during review and never triggers a build.
+commit threshold and urgent patch exception are checked during review.
 Stable version tags also trigger app builds. There is no always-on
 server or scheduled build.
 
@@ -319,7 +338,8 @@ within that image. The app itself is built on the `xcode-27` macOS runner.
 3. Run the separate Swift 6 check, default-mode XCTest, and release-configuration app build.
 4. Store the verified DMG, app ZIP with executable permissions and checksums in Actions.
    When requested on `beta`, repeat the default-mode tests and packaging for Intel Beta.
-5. Create a Release draft for a stable version tag, or a pre-release draft when explicitly requested on `beta`. Never publish either automatically.
+5. Create a stable draft for an approved version tag or a prerelease draft
+   for an eligible public beta requested on `beta`. Both require manual publication.
 
 New push/PR checks cancel older checks of the same event kind and branch. A manual
 or tag build already in progress is allowed to finish. Logs are
@@ -369,20 +389,20 @@ per public version.
 
 ## Promoting a version
 
-`beta` is the distribution branch for reviewed commits from `dev`. Reserve `main` for reviewed stable versions.
-The numbered betas for 1.1 are `1.1.0-beta0`, `1.1.0-beta1` and `1.1.0-beta2`.
-Each new series starts with an unnumbered beta. Keep the app identifier
+Prepare the stable commit from the reviewed source. Keep the app identifier
 `local.chu.cinder` and settings directory `Swinder` across channel changes.
 
 Update `VERSION`, the Swift identity in `Sources/CinderCore/Models.swift`,
 `changelog.json` and the draft notes together. The build scripts derive the
 marketing version, channel, app name and numeric bundle version from `VERSION`.
 The app, widget, installer and Sparkle feed share the same numeric order.
-A stable version follows every beta with the same base number. Never assign
-a separate build number.
+The stable build sorts above any betas with the same base version. Never
+assign a separate build number.
 
-Promote source that satisfies [ROADMAP.md](../ROADMAP.md) to `main`, then tag the
-release commit with the exact `VERSION` value, such as `1.1.0`. Do not move or
+Once the source meets the [release criteria](../ROADMAP.md), commit the
+stable identity and notes as `Prepare X.Y.Z` on the line destined for `main`.
+Keep the stable commit off `dev` and `beta`. After the commit reaches `main`,
+tag it with the exact `VERSION` value, such as `1.1.1`. Do not move or
 overwrite tags. Release checks reject invalid tags, development version tags,
 and commits that are not included in `main`.
 
@@ -398,12 +418,20 @@ Replace the ad hoc packages with reviewed distribution packages.
 
 ## Beta numbering
 
-A release series has an initial beta and up to three follow-ups (`beta0`,
-`beta1` and `beta2`). Use `1.1.1-beta` for the next fixes, or `1.2.0-beta` for
-a larger feature update. Promote to a stable version only after release review.
-For a critical defect only, describe the issue in the **Critical bug** input
-when dispatching a later beta. Source checks and local builds stay available.
-A draft or published tag for a different commit blocks reuse of its version.
+The first stable launch is the only exception to the major-version rule.
+Keep `1.1.0-beta1` as the current candidate. Use `1.1.0-beta2` only if
+another public test is needed. Publishing `1.1.0` ends that exception.
+
+For major versions starting at `2.0.0`, both minor and patch numbers must
+be zero. Start with `2.0.0-beta`, then use `beta0`, `beta1` and `beta2`
+as needed. An additional beta requires a description in **Critical bug**.
+This input cannot open a closed series or authorize a minor or patch beta.
+
+Actions checks the release list before allocating a Mac and again before
+creating the beta draft. A published stable release closes the matching
+series. A tag alone or an unpublished stable draft leaves it open.
+Before publishing manually, confirm the series is still open and the
+draft targets the reviewed commit. Existing drafts and tags stay in place.
 
 ## When to add LTS
 

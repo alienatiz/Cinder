@@ -61,13 +61,23 @@ Close each item only after verifying the reported behavior on the target setup.
 
 ## Release cadence
 
-Review the next app build after at least **35 new commits** since the last
-successful app build on the same line of development. Review feedback and
-test results before starting a build. See [when to build](Docs/RELEASING.md#when-to-build).
+The current candidate is `1.1.0-beta1`. Use `1.1.0-beta2` only if the first
+stable release needs another public test. Publishing `1.1.0` closes this
+initial beta series.
 
-The current candidate is `1.1.0-beta1`. The last planned beta is `beta2`. Move routine fixes to
-`1.1.1` and larger changes to `1.2.0`. Only a critical bug can extend a beta
-series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
+After `1.1.0`, reserve public betas for major releases.
+
+| Update | Examples | Route to release |
+|---|---|---|
+| Patch | `1.1.1`, `2.0.1` | Verify the fix internally and ship on Stable |
+| Minor | `1.2.0`, `1.3.0` | Test new features and upgrades internally and ship on Stable |
+| Major | `2.0.0`, `3.0.0` | Test internally, invite public beta feedback, then review for Stable |
+
+Review routine builds after **35 new commits** since the last successful
+app build on the same line. After `1.1.0`, an urgent patch may proceed
+sooner. Every release still needs regression tests, package verification
+and review. See [when to build](Docs/RELEASING.md#when-to-build) and
+[beta numbering](Docs/RELEASING.md#beta-numbering).
 
 ## Before 1.1.0-beta1
 
@@ -148,8 +158,13 @@ each reported failure.
 - [ ] Verify that beta0 can defer the update and blocks installation
   during playback. On an idle Mac, choose **Install Now** and check the
   version, channel and saved settings after relaunch.
-- [ ] For beta2, verify a single set of downloads per architecture, an
+- [ ] If beta2 is needed, verify a single set of downloads per architecture, an
   in-app update from beta1 and a direct DMG installation from beta0.
+- [ ] At the first stable release, explain how Apple Silicon users can
+  switch to Stable for fixes and features. Verify that channel choice
+  survives relaunch and that Intel Beta never offers an Apple Silicon build.
+- [ ] Decide how to maintain Intel Beta between major releases before
+  [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy) takes effect.
 
 ## 1.2.0 theme editor and sharing
 
