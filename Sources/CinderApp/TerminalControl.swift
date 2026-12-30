@@ -18,7 +18,7 @@ enum TerminalWindow: String, Sendable {
 enum TerminalControl: Equatable, Sendable {
     case status, pause, resume, stop, start(String), window(TerminalWindow)
     case quickReady, quick(TerminalQuick)
-    case savedOutput, setOutput(TerminalOutput)
+    case savedOutput, outputOptions, setOutput(TerminalOutput)
     case earphones(TerminalEarphones)
     case update(TerminalUpdate.Action, TerminalUpdate.Selection)
 
@@ -33,6 +33,7 @@ enum TerminalControl: Equatable, Sendable {
             }
             self = .window(destination)
         case ["_saved-output"]: self = .savedOutput
+        case ["_saved-output", "devices"]: self = .outputOptions
         case let args where args.count == 4 && args[0] == "_set-output":
             guard let id = UInt32(args[1]), !args[2].isEmpty, !args[3].isEmpty else { throw CinderError.deviceChanged }
             self = .setOutput(TerminalOutput(id: id, uid: args[2], name: args[3]))
@@ -83,6 +84,10 @@ extension AppModel {
         case .savedOutput:
             try requireIdleForPreferences()
             return selectedUID
+        case .outputOptions:
+            try requireIdleForPreferences()
+            let options = TerminalOutput.Options(uid: selectedUID, outputs: devices.map(TerminalOutput.snapshot))
+            return String(decoding: try JSONEncoder().encode(options), as: UTF8.self)
         case .setOutput(let output):
             try requireIdleForPreferences()
             try output.validate(in: devices)

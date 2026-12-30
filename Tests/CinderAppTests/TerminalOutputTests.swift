@@ -43,6 +43,50 @@ final class TerminalOutputTests: XCTestCase {
         XCTAssertThrowsError(try CinderEntry.terminal(["_set-output", "0", "dac", dac.name]))
     }
 
+    @MainActor func testSetDACUsesTheOwnersIDAndRejectsAChangeDuringSelection() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let local = OutputDevice(id: 97, uid: dac.uid, name: dac.name, transport: 0)
+        let remote = OutputDevice(id: 99, uid: dac.uid, name: dac.name, transport: 0)
+        let other = OutputDevice(id: 97, uid: "other", name: dac.name, transport: 0)
+        model.devices = [other, remote]
+        model.selectedUID = other.uid
+        try model.listenForTerminalCommands()
+        let changed = TerminalInput(read: { model.devices = [local]; return "1" }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setDAC([], input: changed, store: store) { [local] })
+        XCTAssertNil(try store.loadUI())
+        XCTAssertEqual(model.selectedUID, other.uid)
+
+        model.devices = [other, remote]
+        try CinderEntry.setDAC([dac.name], store: store) { [local] }
+        XCTAssertEqual(model.device, remote)
+        XCTAssertEqual(try store.loadUI()?.outputUID, remote.uid)
+    }
+
+    @MainActor func testSetDACFallsBackOnlyWhenTheOwnerLacksOutputOptions() throws {
+        let directory = store.directory.appendingPathComponent("Terminal")
+        var reply = "busy"
+        var requests: [TerminalControl] = []
+        let port = try TerminalPort(directory: directory) { command in
+            requests.append(command)
+            switch command {
+            case .outputOptions: throw CinderError.audio(reply)
+            case .savedOutput: return self.dac.uid
+            case .setOutput(let output): return output.name
+            default: throw CinderError.deviceChanged
+            }
+        }
+        defer { withExtendedLifetime(port) {} }
+        let input = TerminalInput(read: { "" }, write: { _ in })
+        XCTAssertThrowsError(try CinderEntry.setDAC([], input: input, store: store) { [dac] })
+        XCTAssertEqual(requests, [.outputOptions])
+        requests = []
+        reply = "Invalid command. See Cinder --help."
+        try CinderEntry.setDAC([], input: input, store: store) { [dac] }
+        XCTAssertEqual(requests, [.outputOptions, .savedOutput, .setOutput(.snapshot(dac))])
+        XCTAssertNil(try store.loadUI())
+    }
+
     @MainActor func testRunningOwnerChecksBusyStateAndIdentityAgainAtCommit() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

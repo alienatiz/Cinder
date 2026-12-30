@@ -4,6 +4,11 @@ import CinderPlatform
 import CinderStorage
 
 struct TerminalOutput: Codable, Equatable, Sendable {
+    struct Options: Codable {
+        let uid: String
+        let outputs: [TerminalOutput]?
+    }
+
     let id: UInt32
     let uid: String
     let name: String
@@ -31,23 +36,40 @@ struct TerminalOutput: Codable, Equatable, Sendable {
 }
 
 extension CinderEntry {
+    private static func outputOptions(store: SettingsStore) throws -> TerminalOutput.Options {
+        let port = store.directory.appendingPathComponent("Terminal")
+        do {
+            if let reply = try TerminalPort.sendIfRunning(["_saved-output", "devices"], directory: port) {
+                let options = try JSONDecoder().decode(TerminalOutput.Options.self, from: Data(reply.utf8))
+                guard options.outputs != nil else { throw CinderError.deviceChanged }
+                return options
+            }
+        } catch CinderError.audio("Invalid command. See Cinder --help.") {
+            // Earlier betas only return the saved UID.
+        }
+        let uid = try preferenceRequest(["_saved-output"], store: store) {
+            try store.loadUI()?.outputUID ?? ""
+        }
+        return TerminalOutput.Options(uid: uid, outputs: nil)
+    }
+
     static func setDAC(_ args: [String], input: TerminalInput = TerminalInput(),
                        store: SettingsStore = SettingsStore(),
                        outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws {
         guard args.count <= 1, args.first != "" else { throw CinderError.audio("Usage: cinder set-dac [NAME]") }
-        let saved = try preferenceRequest(["_saved-output"], store: store) {
-            try store.loadUI()?.outputUID ?? ""
-        }
+        let saved = try outputOptions(store: store)
         let devices = try outputs()
         let device: OutputDevice
         if let name = args.first {
             device = try TerminalInput.namedOutput(name, in: devices)
         } else {
-            device = try input.output(devices, savedUID: saved)
+            device = try input.output(devices, savedUID: saved.uid)
         }
-        let output = TerminalOutput(id: device.id, uid: device.uid, name: device.name)
-        try output.validate(in: outputs())
+        let local = TerminalOutput.snapshot(device)
+        try local.validate(in: outputs())
+        let output = try local.forOwner(saved.outputs)
         _ = try preferenceRequest(["_set-output", String(output.id), output.uid, output.name], store: store) {
+            guard saved.outputs == nil else { throw CinderError.deviceChanged }
             var ui = try store.loadUI() ?? UIPreferences(language: AppModel.preferredLanguage)
             ui.outputUID = output.uid
             try store.saveUI(ui)
