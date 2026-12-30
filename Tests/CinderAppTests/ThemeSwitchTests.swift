@@ -6,6 +6,28 @@ import CinderStorage
 @testable import CinderApp
 
 final class ThemeSwitchTests: XCTestCase {
+    @MainActor func testSavedBuiltInThemeUsesCurrentColorsWithoutReplacingCustomColors() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+
+        for id in ["cinder-dark", "cinder-light", "high-contrast"] {
+            let current = try XCTUnwrap(model.themes.first { $0.id == id })
+            var previous = current
+            previous.colors["selection.background"] = "#123456"
+            var saved = ThemeState(choice: id, theme: previous, audiophile: true, inactiveCustomTheme: previous)
+            saved.restorePalette(from: model.themes)
+            XCTAssertEqual(saved.theme?.colors, current.colors)
+            XCTAssertEqual(saved.customPalette?.colors, previous.colors)
+            XCTAssertTrue(saved.audiophile)
+
+            // Imported palettes may have the same identifier as a built-in theme.
+            var imported = ThemeState(choice: "custom", theme: previous, audiophile: false)
+            imported.restorePalette(from: model.themes)
+            XCTAssertEqual(imported.theme?.colors, previous.colors)
+        }
+    }
+
     @MainActor func testCustomColorsRemainSelectableAfterSwitchingAndRelaunching() throws {
         let app = NSApplication.shared
         let original = app.appearance

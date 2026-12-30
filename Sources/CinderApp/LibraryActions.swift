@@ -16,6 +16,13 @@ struct ThemeState: Codable {
     var customPalette: ThemeDocument? {
         choice == "custom" ? theme : inactiveCustomTheme
     }
+
+    mutating func restorePalette(from builtIns: [ThemeDocument]) {
+        // A saved copy of a built-in theme can predate its current button colors.
+        if choice != "custom", let current = builtIns.first(where: { $0.id == choice }) {
+            theme = current
+        }
+    }
 }
 
 extension AppModel {
@@ -152,6 +159,7 @@ extension AppModel {
                 var saved = try Documents.read(ThemeState.self, at: file)
                 try saved.theme?.validate()
                 try saved.inactiveCustomTheme?.validate()
+                saved.restorePalette(from: themes)
                 if saved.theme == nil { saved.choice = appearance }
                 themeState = saved
             } catch { self.error = error.localizedDescription }
