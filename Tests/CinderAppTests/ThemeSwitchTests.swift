@@ -90,6 +90,8 @@ final class ThemeSwitchTests: XCTestCase {
         let followsDark = app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         XCTAssertEqual(model.effectiveTheme?.colors["accent"], followsDark ? "#66B2FF" : "#005DBB")
         model.chooseTheme("cinder-dark")
+        XCTAssertEqual(model.customTheme?.colors["selection.background"], "#943D00")
+        XCTAssertEqual(model.customTheme?.colors["selection.foreground"], "#FFFFFF")
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .dark), Color(hex: "#F0B561"))
         XCTAssertEqual(Color.meterFill(model.customTheme, .dark), Color(hex: "#F0B561"))
         model.chooseTheme("cinder-light")
