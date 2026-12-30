@@ -243,6 +243,40 @@ class ReleasePolicyTests(unittest.TestCase):
                 policy.check_beta_cycle(version, '  ')
             policy.check_beta_cycle(version, 'Fix a crash on launch')
 
+    def test_only_a_published_stable_release_closes_its_beta_series(self):
+        stable = dict(tag_name='1.1.0', draft=False, prerelease=False, published_at='2027-01-01T00:00:00Z')
+        pending = [dict(stable, draft=True), dict(stable, published_at=None), dict(stable, prerelease=True)]
+        for version in ('1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2', '1.1.0-beta3'):
+            tag = policy.release_tag(version, SHA)
+            with self.subTest(version=version):
+                policy.check_beta_draft(version, tag, pending)
+                with self.assertRaisesRegex(ValueError, 'already shipped'):
+                    policy.check_beta_draft(version, tag, [*pending, stable])
+        policy.check_beta_draft('2.0.0-beta', '2.0.0-beta', [stable])
+        with self.assertRaisesRegex(ValueError, 'already shipped'):
+            policy.check_beta_draft('2.0.0-beta1', '2.0.0-beta1', [stable, dict(stable, tag_name='2.0.0')])
+
+    def test_draft_job_rechecks_releases_after_packaging(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        draft = workflow.split('  test-release:', 1)[1].split('  release:', 1)[0]
+        self.assertLess(draft.index('--prepare-downloads'), draft.index('--check-beta-draft'))
+        self.assertLess(draft.index('--check-beta-draft'), draft.index('gh release create'))
+        with self.assertRaisesRegex(ValueError, 'public beta'):
+            policy.check_beta_draft('1.2.0-beta', '1.2.0-beta', [])
+        with self.assertRaisesRegex(ValueError, 'next public version'):
+            policy.check_beta_draft('1.1.0-beta1', '1.1.0-beta1',
+                                    [dict(tag_name='test-1.1.0-beta1-aaaaaaa', draft=True)])
+
+    def test_preflight_finds_a_stable_release_on_later_pages(self):
+        pages = '[[{"tag_name":"1.1.0-beta1","draft":true}], ' \
+                '[{"tag_name":"1.1.0","draft":false,"prerelease":false,"published_at":"2027-01-01"}]]'
+        with patch.object(policy.subprocess, 'check_output', return_value=pages) as query:
+            releases = policy.github_releases()
+        self.assertIn('--paginate', query.call_args.args[0])
+        self.assertIn('--slurp', query.call_args.args[0])
+        with self.assertRaisesRegex(ValueError, 'already shipped'):
+            policy.check_beta_draft('1.1.0-beta2', '1.1.0-beta2', releases)
+
     def test_one_distribution_per_beta_version_allows_reruns(self):
         tag = 'test-1.1.0-beta-aaaaaaa'
         policy.check_existing('1.1.0-beta', tag, [tag, 'test-1.1.0-beta0-bbbbbbb', 'v1.1.0'])

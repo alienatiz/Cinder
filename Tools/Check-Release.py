@@ -1,7 +1,7 @@
 """Validate CI branch/tag intent before building or preparing a release draft.
 
-No branches, tags or releases are created by this script. Short-tag release
-checks also use GitHub CLI to verify the published compatibility release.
+No branches, tags or releases are created by this script. Draft checks use
+GitHub CLI to read existing releases and verify update compatibility.
 """
 from pathlib import Path
 import hashlib
@@ -78,6 +78,12 @@ def release_tag(version, sha):
     return version
 
 
+def check_public_beta(version):
+    if not is_public_beta_series(version):
+        raise ValueError(f'{version} is ineligible for a public beta. Disable the draft option '
+                         'to test internally, then release the reviewed stable version from main.')
+
+
 def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_release=False,
                intel_experimental=False):
     release_channel, build = parse_version(version)
@@ -122,9 +128,7 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
     if test_release:
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Test release drafts require a manual beta build')
-        if not is_public_beta_series(version):
-            raise ValueError(f'{version} is ineligible for a public beta. Disable the draft option '
-                             'to test internally, then release the reviewed stable version from main.')
+        check_public_beta(version)
         result['test_tag'] = release_tag(version, sha)
     return result
 
@@ -140,6 +144,23 @@ def check_existing(version, tag, tags):
     prefix = f'test-{version}-'
     if any(other != tag and (other == version or other.startswith(prefix)) for other in tags):
         raise ValueError(f'{version} already has another release. Use the next public version.')
+
+
+def github_releases():
+    pages = json.loads(subprocess.check_output(
+        ['gh', 'api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100'],
+        cwd=ROOT, text=True))
+    return [release for page in pages for release in page]
+
+
+def check_beta_draft(version, tag, releases):
+    check_public_beta(version)
+    base = version.partition('-beta')[0]
+    for release in releases:
+        if (release['tag_name'] == base and not release['draft'] and not release['prerelease']
+                and release['published_at']):
+            raise ValueError(f'{base} already shipped. Its public beta series is closed.')
+    check_existing(version, tag, (release['tag_name'] for release in releases))
 
 
 def check_bridge(releases, refs):
@@ -205,15 +226,16 @@ def main():
                         intel_experimental=os.environ.get('CINDER_INTEL_EXPERIMENTAL') == 'true')
     if ref == 'refs/heads/beta' and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
         check_beta_cycle(version, os.environ.get('CINDER_CRITICAL_FIX', ''))
-    if 'test_tag' in result:
-        check_existing(version, result['test_tag'], git('tag', '--list', version, f'test-{version}-*').splitlines())
-    if result.get('test_tag') == version or result['channel'] == 'release':
-        pages = json.loads(subprocess.check_output(
-            ['gh', 'api', '--paginate', '--slurp', 'repos/{owner}/{repo}/releases?per_page=100'],
-            cwd=ROOT, text=True))
-        refs = git('tag', '--merged', 'refs/remotes/origin/beta', '--format=%(refname:short) %(objectname)',
-                   '--list', f'test-{BRIDGE_VERSION}-*')
-        check_bridge((entry for page in pages for entry in page), dict(line.split() for line in refs.splitlines()))
+    tag = result.get('test_tag')
+    if tag or result['channel'] == 'release':
+        releases = github_releases()
+        if tag:
+            check_beta_draft(version, tag, releases)
+            check_existing(version, tag, git('tag', '--list', version, f'test-{version}-*').splitlines())
+        if tag == version or result['channel'] == 'release':
+            refs = git('tag', '--merged', 'refs/remotes/origin/beta', '--format=%(refname:short) %(objectname)',
+                       '--list', f'test-{BRIDGE_VERSION}-*')
+            check_bridge(releases, dict(line.split() for line in refs.splitlines()))
     output = ''.join(f'{key}={value}\n' for key, value in result.items())
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
@@ -223,14 +245,17 @@ def main():
 
 if __name__ == '__main__':
     try:
-        if len(sys.argv) == 3 and sys.argv[1] == '--check-existing':
-            check_existing(os.environ['VERSION'], os.environ['TEST_TAG'], Path(sys.argv[2]).read_text().splitlines())
+        if sys.argv[1:] == ['--check-beta-draft']:
+            releases = github_releases()
+            check_beta_draft(os.environ['VERSION'], os.environ['TEST_TAG'], releases)
+            for release in releases:
+                print(release['tag_name'])
         elif len(sys.argv) == 4 and sys.argv[1] == '--prepare-downloads':
             prepare_downloads(Path(sys.argv[2]), Path(sys.argv[3]), os.environ)
         elif len(sys.argv) == 1:
             main()
         else:
-            raise ValueError('Expected --check-existing FILE or --prepare-downloads INPUT OUTPUT')
+            raise ValueError('Expected --check-beta-draft or --prepare-downloads INPUT OUTPUT')
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         print(f'FAIL: {error}', file=sys.stderr)
         sys.exit(1)

@@ -200,9 +200,7 @@ jobs:
           INTEL_ARTIFACT: ${{ needs.source.outputs.intel_artifact }}
         run: |
           python3 Tools/Check-Release.py --prepare-downloads build-artifacts release-assets
-          gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
-            --jq '.[].tag_name' > "$RUNNER_TEMP/test-release-tags.txt"
-          python3 Tools/Check-Release.py --check-existing "$RUNNER_TEMP/test-release-tags.txt"
+          python3 Tools/Check-Release.py --check-beta-draft > "$RUNNER_TEMP/test-release-tags.txt"
           if grep -Fxq "$TEST_TAG" "$RUNNER_TEMP/test-release-tags.txt"; then
             existing_target="$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)"
             if [[ "$existing_target" != "$GITHUB_SHA" ]]; then
