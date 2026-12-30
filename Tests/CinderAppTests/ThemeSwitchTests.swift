@@ -123,6 +123,34 @@ final class ThemeSwitchTests: XCTestCase {
         XCTAssertEqual(model.secondaryText, Color.primary.opacity(0.76))
     }
 
+    @MainActor func testLegacyCustomPlaybackColorsLeaveSavedPaletteAndEditedButtonsIntact() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        for (id, fill, text) in [("cinder-dark", "#F0B561", "#17212B"), ("cinder-light", "#9A4300", "#FFFFFF")] {
+            let current = try XCTUnwrap(model.themes.first { $0.id == id })
+            var edited = current
+            edited.id = "custom"
+            edited.colors["accent"] = "#58DAC0"
+            edited.colors["selection.background"] = fill
+            edited.colors["selection.foreground"] = text
+            let display = edited.playbackTheme(from: model.themes)
+            XCTAssertEqual(display.colors["selection.background"], current.colors["selection.background"])
+            XCTAssertEqual(display.colors["selection.foreground"], current.colors["selection.foreground"])
+            XCTAssertEqual(display.colors["accent"], "#58DAC0")
+            XCTAssertEqual(edited.colors["selection.background"], fill)
+            XCTAssertEqual(edited.colors["selection.foreground"], text)
+
+            for token in ["selection.background", "selection.foreground", "window.background"] {
+                var distinct = edited
+                distinct.colors[token] = "#335577"
+                XCTAssertEqual(distinct.playbackTheme(from: model.themes).colors, distinct.colors)
+            }
+            edited.id = "imported"
+            XCTAssertEqual(edited.playbackTheme(from: model.themes).colors, edited.colors)
+        }
+    }
+
     @MainActor func testButtonSizesStayFixedAcrossThemes() {
         _ = NSApplication.shared
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

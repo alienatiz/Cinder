@@ -1,9 +1,29 @@
 import SwiftUI
 import CinderCore
 
+extension ThemeDocument {
+    func playbackTheme(from builtIns: [ThemeDocument]) -> ThemeDocument {
+        guard id == "custom" else { return self }
+        // Older edits to unrelated colors copied the entire built-in palette.
+        let source: String
+        switch (colors["selection.background"], colors["selection.foreground"]) {
+        case ("#F0B561", "#17212B"): source = "cinder-dark"
+        case ("#9A4300", "#FFFFFF"): source = "cinder-light"
+        default: return self
+        }
+        guard let current = builtIns.first(where: { $0.id == source }),
+              colors["window.background"] == current.colors["window.background"] else { return self }
+        var display = self
+        display.colors["selection.background"] = current.colors["selection.background"]
+        display.colors["selection.foreground"] = current.colors["selection.foreground"]
+        return display
+    }
+}
+
 /// The main window and menu bar share the same transport and command guards.
 struct PlaybackButtons: View {
     @ObservedObject var model: AppModel
+    @Environment(\.cinderTheme) private var theme
     var editing = false
 
     private var primary: some View {
@@ -27,6 +47,7 @@ struct PlaybackButtons: View {
     var body: some View {
         HStack(spacing: 12) {
             primary.buttonStyle(PlaybackButtonStyle(prominent: true))
+                .environment(\.cinderTheme, theme?.playbackTheme(from: model.themes))
             stop.buttonStyle(PlaybackButtonStyle())
         }.controlSize(.large).font(.headline)
     }
