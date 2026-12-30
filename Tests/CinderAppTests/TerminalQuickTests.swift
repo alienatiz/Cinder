@@ -204,6 +204,57 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertEqual(try confirm(nil, current: [dac]).deviceID, dac.id)
     }
 
+    @MainActor func testQuicksetRejectsAnOutdatedAppSelectionBeforeApplyingThePlan() throws {
+        let other = OutputDevice(id: 7, uid: "other", name: "Other DAC", transport: 0)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac, other]
+        model.selectedUID = dac.uid
+        model.setGain(-38)
+        let reply = try model.controlBurnIn(.quickReady)
+        var answers = ["", "", "1", "7:30", "y"].makeIterator()
+        let input = TerminalInput(read: { answers.next() }, write: { _ in })
+        let plan = try TerminalQuick.prompt(input, devices: model.devices, store: store, owner: reply)
+        guard case .quick(let received) = try TerminalControl(plan.request) else { return XCTFail() }
+
+        model.setGain(-55)
+        let quieter = model.settings
+        XCTAssertThrowsError(try received.configure(model))
+        XCTAssertEqual(model.settings, quieter)
+
+        model.setGain(-38)
+        model.selectedUID = other.uid
+        XCTAssertThrowsError(try received.configure(model))
+        XCTAssertEqual(model.selectedUID, other.uid)
+        XCTAssertNil(model.sessionRecorder)
+
+        var retry = ["1", "-52", "1", "7:30", "y"].makeIterator()
+        let fresh = try TerminalQuick.prompt(TerminalInput(read: { retry.next() }, write: { _ in }),
+                                             devices: model.devices, store: store,
+                                             owner: model.controlBurnIn(.quickReady))
+        try fresh.configure(model)
+        XCTAssertEqual(model.selectedUID, dac.uid)
+        XCTAssertEqual(model.settings.gainDB, -52)
+    }
+
+    @MainActor func testQuicksetRequiresReviewAfterEditingTheSameEarphones() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        try model.saveEarphone(id: nil, name: "First", targetMinutes: 60, captureSetup: false, maximumGainDB: -40)
+        let id = try XCTUnwrap(model.activeEarphone?.id)
+        model.setGain(-55)
+        var answers = ["", "", "1", "15", "y"].makeIterator()
+        let input = TerminalInput(read: { answers.next() }, write: { _ in })
+        let plan = try TerminalQuick.prompt(input, devices: [dac], store: store, owner: model.controlBurnIn(.quickReady))
+        try model.saveEarphone(id: id, name: "Second", targetMinutes: 60, captureSetup: false, maximumGainDB: -40)
+        XCTAssertThrowsError(try plan.configure(model))
+        try model.saveEarphone(id: id, name: "First", targetMinutes: 60, captureSetup: false, maximumGainDB: -45)
+        XCTAssertEqual(model.settings.gainDB, -55)
+        XCTAssertThrowsError(try plan.configure(model))
+    }
+
     @MainActor func testIdleAppRunsConfirmedPlanOnceAndRestoresUnsavedChanges() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

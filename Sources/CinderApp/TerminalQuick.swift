@@ -40,6 +40,14 @@ struct TerminalQuick: Equatable, Codable, Sendable {
     let program: PlaybackProgram
     let music: Music?
     let minutes: Int
+    var appSelection: AppSelection?
+
+    struct AppSelection: Codable, Equatable, Sendable {
+        let outputUID: String
+        let gain: Double
+        let profileName: String?
+        let gainLimit: Double?
+    }
 
     struct Defaults: Codable {
         let outputUID: String
@@ -51,10 +59,14 @@ struct TerminalQuick: Equatable, Codable, Sendable {
     static func prompt(_ input: TerminalInput, devices: [OutputDevice], store: SettingsStore,
                        owner: String? = nil, recheck: (() throws -> [OutputDevice])? = nil) throws -> Self {
         let defaults: Defaults
+        let appSelection: AppSelection?
         // The first beta replies with "ready" and keeps its defaults on disk.
         if let owner, owner != "ready" {
             defaults = try JSONDecoder().decode(Defaults.self, from: Data(owner.utf8))
+            appSelection = AppSelection(outputUID: defaults.outputUID, gain: defaults.gain,
+                                        profileName: defaults.profile?.name, gainLimit: defaults.profile?.limit)
         } else {
+            appSelection = nil
             let library = try SessionHistoryStore(directory: store.directory).load().earphones
             defaults = try Defaults(outputUID: store.loadUI()?.outputUID ?? "", gain: store.load().gainDB,
                                     profile: library?.selected.map { .init($0, selectedID: $0.id) })
@@ -81,7 +93,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let music = program.usesMusic ? try chooseMusic(input, store: store) : nil
         let minutes = try askDuration(input, program: program)
         let plan = Self(deviceID: target.id, uid: target.uid, name: target.name, profileID: profile?.id,
-                        gain: gain, program: program, music: music?.source, minutes: minutes)
+                        gain: gain, program: program, music: music?.source, minutes: minutes, appSelection: appSelection)
         input.write("\nReview burn-in\n")
         input.write("  Output     \(TerminalInput.confirmedName(output, among: devices))  \(output.connectionLabel)\n")
         if let profile { input.write("  Earphones  \(TerminalPicker.singleLine(profile.name))\n") }
@@ -162,6 +174,13 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         try model.checkQuickReadiness()
         guard profileID == model.activeEarphone?.id else {
             throw CinderError.audio("The earphone profile changed. Review the gain in quick setup again.")
+        }
+        if let appSelection {
+            let current = AppSelection(outputUID: model.selectedUID, gain: model.settings.gainDB,
+                                       profileName: model.activeEarphone?.name, gainLimit: model.activeEarphone?.maximumGainDB)
+            guard current == appSelection else {
+                throw CinderError.audio("The app output, gain or earphone profile changed. Run quickset again.")
+            }
         }
         guard let device = try TerminalInput.savedOutput(in: model.devices, uid: uid),
               device.id == deviceID, device.name == name else {
