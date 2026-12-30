@@ -120,6 +120,10 @@ the checks below on the installed candidate.
 
 ### Appearance and input
 
+In isolated window tests, the revised Cinder Dark and Cinder Light palettes
+improved Start button contrast without changing the timer or meter colors.
+Repeat the checks with saved themes from beta0 in the packaged app.
+
 - [ ] Switch between System, Light, Dark, Cinder Light, Cinder Dark, High Contrast
   and Custom. Reopen the app and check the saved palette, button contrast,
   disabled states and meter alignment in English, Korean and Japanese.

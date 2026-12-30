@@ -3,7 +3,7 @@
   "releases": [
     {
       "version": "1.1.0-beta1",
-      "change_count": 5,
+      "change_count": 6,
       "changes": {
         "ko": [
           {
@@ -21,6 +21,10 @@
           {
             "type": "플레이어 전환",
             "text": "메인 창과 컴팩트 플레이어를 전환하면 선택한 창만 표시됩니다. macOS 26 이상에서는 메뉴 막대의 재생 버튼에 Liquid Glass가 적용됩니다."
+          },
+          {
+            "type": "시작 버튼",
+            "text": "Cinder Dark와 Cinder Light에서 시작 버튼의 배경을 더 짙게 바꿔 흰색 글자와 재생 아이콘이 선명하게 보입니다."
           },
           {
             "type": "업데이트",
@@ -45,6 +49,10 @@
             "text": "Switching between the main window and Compact Player leaves only the selected window visible. Menu bar playback buttons use Liquid Glass on macOS 26 and later."
           },
           {
+            "type": "Start button",
+            "text": "Cinder Dark and Cinder Light use a deeper orange behind the white play icon and label. The timer and meters keep their original colors."
+          },
+          {
             "type": "Updates",
             "text": "Download names show the version and architecture. One SHA256SUMS file lists the checksums for all DMG and ZIP files."
           }
@@ -65,6 +73,10 @@
           {
             "type": "プレーヤーの切り替え",
             "text": "メインウインドウとコンパクトプレーヤーを切り替えると、選んだウインドウだけが表示されます。macOS 26 以降ではメニューバーの再生ボタンに Liquid Glass を採用しました。"
+          },
+          {
+            "type": "開始ボタン",
+            "text": "Cinder Dark と Cinder Light でボタンの背景を濃いオレンジ色に変更し、白い文字と再生アイコンを見やすくしました。"
           },
           {
             "type": "アップデート",

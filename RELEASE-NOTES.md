@@ -14,6 +14,7 @@ default of 0 dB remains 0 dB.
 - **DAC selection.** The app and Terminal can assign different numbers to the same connected DAC. This could prevent `quickset` or `set-dac` from accepting a valid output while Cinder was open. Both commands now match the device across processes.
 - **Settings.** If another window changes the output, gain or active earphone profile during setup, reopen the prompt to review the new choice. Cinder also preserves unreadable display settings instead of replacing them with defaults.
 - **Player windows.** Switching between the main window and Compact Player hides the previous window and keeps the session running. Menu bar playback buttons use Liquid Glass on macOS 26 and later when contrast and transparency settings allow it.
+- **Start button.** Cinder Dark and Cinder Light now use a deeper orange background behind the white play icon and label. The timer and meter colors stay the same. The new colors apply when you reopen Cinder with either theme selected.
 - **Downloads.** Choose the DMG or ZIP named for your version and processor. Longer filenames support updates from beta0. The single `SHA256SUMS` file covers both sets of downloads.
 
 ## Independent output selection
