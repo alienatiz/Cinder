@@ -95,6 +95,8 @@ final class ThemeSwitchTests: XCTestCase {
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .dark), Color(hex: "#F0B561"))
         XCTAssertEqual(Color.meterFill(model.customTheme, .dark), Color(hex: "#F0B561"))
         model.chooseTheme("cinder-light")
+        XCTAssertEqual(model.customTheme?.colors["selection.background"], "#702C00")
+        XCTAssertEqual(model.customTheme?.colors["selection.foreground"], "#FFFFFF")
         XCTAssertEqual(Color.playbackAccent(model.customTheme, .light), Color(hex: "#9A4300"))
         XCTAssertEqual(Color.meterFill(model.customTheme, .light), Color(hex: "#9A4300"))
         model.colorToken = "meter.fill"
