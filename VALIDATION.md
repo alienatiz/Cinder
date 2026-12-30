@@ -1,5 +1,28 @@
 # Cinder validation status
 
+## Quick setup on 1.1.0-beta0, 2026-12-30
+
+On macOS 27.3 arm64, the installed app initially rejected `quickset` while
+the GUI was idle. The CLI and GUI reported different Core Audio object IDs
+for the same PureAural UID and name. The rejected request created no session.
+
+With the idle GUI closed, the bundled CLI completed a `7:30` Full cycle
+using Balanced at −60 dB. The terminal printed `completed 07:30:00`.
+History retained all six earlier entries and added one completed session
+with 6 h 15 min of signal, 1 h 15 min of scheduled rest and no pauses.
+Saved playback, music library and interface settings stayed unchanged.
+
+All 450 status requests succeeded. No player window appeared in 1,347
+checks. Core Audio reported 384 kHz throughout and only the PureAural
+during playback. The first inactive reading came after the full duration,
+about 5 ms before Cinder recorded completion. Cinder logged no timing
+gaps, manual marks or diagnostic overflows. The DAC sample clock was
+unavailable. These checks cannot establish audible continuity.
+
+Focused Swift 5 and 6 tests reproduced the ID mismatch with simulated
+outputs and verified the fixes for `quickset` and `set-dac`. Repeat both
+commands against a running GUI in the next installed build.
+
 ## Local checks before 1.1.0-beta1, 2026-12-29
 
 On macOS 27.3 arm64, the installed beta0 executable and the two local
