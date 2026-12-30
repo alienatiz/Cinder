@@ -169,10 +169,14 @@ def git(*args):
 
 
 def check_release_commit(version, ref, event, subject):
-    if ref.startswith('refs/tags/') or (ref == 'refs/heads/beta' and event == 'workflow_dispatch'):
+    beta_run = ref == 'refs/heads/beta' and event == 'workflow_dispatch'
+    if ref.startswith('refs/tags/') or beta_run:
         expected = f'Prepare {version}'
+        if beta_run and parse_version(version)[0] == 'beta' and subject == f'{expected} revision':
+            return
         if subject != expected:
-            raise ValueError(f'Build the reviewed release commit with subject "{expected}"')
+            alternative = f' or "{expected} revision"' if beta_run else ''
+            raise ValueError(f'Build the reviewed release commit with subject "{expected}"{alternative}')
 
 
 def main():

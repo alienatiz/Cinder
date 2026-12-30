@@ -294,6 +294,21 @@ class ReleasePolicyTests(unittest.TestCase):
         policy.check_release_commit('1.1.0-beta', 'refs/heads/dev', 'workflow_dispatch', 'Fix playback')
         policy.check_release_commit('1.1.0-beta', 'refs/heads/beta', 'push', 'Fix playback')
 
+    def test_revision_subject_is_specific_to_the_exact_beta_version(self):
+        version = '1.1.0-beta1'
+        ref = 'refs/heads/beta'
+        policy.check_release_commit(version, ref, 'workflow_dispatch', f'Prepare {version} revision')
+        draft = policy.build_plan(version, ref, 'workflow_dispatch', '', SHA, test_release=True)
+        self.assertEqual(draft['test_tag'], version)
+        self.assertEqual(draft['version'], version)
+        self.assertEqual(draft['artifact'], f'Cinder-{version}-arm64')
+        self.assertEqual(draft['intel_artifact'], f'Cinder-{version}-x86_64')
+        for subject in ['Prepare 1.1.0-beta0 revision', f'Prepare {version} revision 2']:
+            with self.assertRaisesRegex(ValueError, 'reviewed release commit'):
+                policy.check_release_commit(version, ref, 'workflow_dispatch', subject)
+        with self.assertRaisesRegex(ValueError, 'reviewed release commit'):
+            policy.check_release_commit('1.1.0', 'refs/tags/1.1.0', 'push', 'Prepare 1.1.0 revision')
+
     def test_local_working_records_cannot_enter_tracked_tree(self):
         policy.check_tracked_files(['README.md', 'Sources/CinderApp/AppModel.swift'])
         for path in ['AGENTS.md', 'Sources/AGENTS.md', 'CHATGPT-HANDOFF.md',

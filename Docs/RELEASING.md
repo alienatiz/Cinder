@@ -49,7 +49,9 @@ Dispatch the beta workflow manually on `beta`. It checks the commit subject
 against `VERSION` before allocating a Mac runner. The run, release tag, assets
 and notes refer to that commit even if `dev` advances. Do not create a new
 branch for every beta. To revise an unpublished candidate, make the fixes on
-`dev` and prepare a new commit. Once a version is distributed, advance the
+`dev` and use `Prepare <VERSION> revision` for the new beta commit. The suffix
+appears only in the commit subject. Keep the same version, tag, release title
+and download names. Once a version is distributed, advance the
 version for the next release. For a stable release in the future, put the
 `X.Y.Z` tag on the `Prepare X.Y.Z` commit reviewed on `main`.
 
