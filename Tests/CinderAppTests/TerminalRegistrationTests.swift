@@ -72,6 +72,20 @@ final class TerminalRegistrationTests: XCTestCase {
         XCTAssertTrue(FileManager.default.isExecutableFile(atPath: registration.command.path))
     }
 
+    func testEmptyCommandDirectoryAndBlockedParentHaveDifferentStatuses() throws {
+        let registration = TerminalRegistration(home: home, executable: URL(fileURLWithPath: "/bin/echo"))
+        let bin = registration.command.deletingLastPathComponent()
+        let files = FileManager.default
+        try files.createDirectory(at: bin, withIntermediateDirectories: true)
+        XCTAssertEqual(registration.status, .available)
+        try files.removeItem(at: bin)
+        let contents = Data("existing file".utf8)
+        try contents.write(to: bin)
+        XCTAssertEqual(registration.status, .unavailable)
+        XCTAssertThrowsError(try registration.register())
+        XCTAssertEqual(try Data(contentsOf: bin), contents)
+    }
+
     func testLeaveConflictingFilesAndDanglingLinksUntouched() throws {
         let registration = TerminalRegistration(home: home, executable: URL(fileURLWithPath: "/bin/echo"))
         let files = FileManager.default

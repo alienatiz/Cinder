@@ -40,8 +40,10 @@ struct TerminalRegistration {
                   attributes[.size] as? Int == launcher.count,
                   try Data(contentsOf: command) == launcher else { return .occupied }
             return FileManager.default.isExecutableFile(atPath: command.path) ? .registered : .notExecutable
-        } catch CocoaError.fileReadNoSuchFile { return .available }
-        catch { return .unavailable }
+        } catch let error as NSError {
+            return error.domain == NSCocoaErrorDomain && error.code == NSFileReadNoSuchFileError
+                ? .available : .unavailable
+        }
     }
 
     func register() throws {
