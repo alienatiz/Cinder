@@ -1,5 +1,33 @@
 # Cinder validation status
 
+## CLI and update checks before beta1, 2026-12-30
+
+On macOS 27.3 arm64, the installed beta0 app and both existing development
+editions passed the command audit with isolated settings. With a saved
+PureAural at 384 kHz and a −50 dB earphone limit, each rejected −40 dB,
+accepted −55 dB and kept settings and history intact after cancellation.
+Three groups of eight simultaneous requests to a simulated session produced
+only the expected window and status messages.
+
+The updated duration parser rejected `-0:30` and preserved every valid
+minute from `0:01` through `1000:00`. A 32-column terminal distinguished
+two recordings with the same filename and selected the intended path.
+Focused checks used current CLI sources with existing modules. Full test
+bundles still cover the earlier source described in the December 29 checks.
+
+In the 1180 × 740 content area, switching between Peak/RMS and Spectrum
+changed only the meter area in English, Korean and Japanese in both light
+and dark modes. All seven theme selections retained the custom palette.
+Simulated window switches and stopping a split plan during rest preserved
+the selected output and left one stopped entry.
+
+Simulated beta1 releases offered the beta0 compatibility downloads for
+both architectures. The offline branch check rejected unverified updates
+even when Swift passed the connection error through Foundation as NSError.
+Repeat the GUI and CLI handoff on installed beta1 packages. Direct touch,
+physical playback continuity and installation from the actual draft remain
+open.
+
 ## Quick setup on 1.1.0-beta0, 2026-12-30
 
 On macOS 27.3 arm64, the installed app initially rejected `quickset` while
