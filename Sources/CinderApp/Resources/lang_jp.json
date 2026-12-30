@@ -546,6 +546,7 @@
   "Interrupted before last close": "正常終了前に中断",
   "Scheduled start missed": "予約開始時刻を経過",
   "Unknown output": "不明な出力",
+  "Cinder could not read swift-ui-v1.json. The file was left unchanged.": "画面設定ファイル swift-ui-v1.json を読み込めなかったため、元のファイルを保持しました。",
   "Session history could not be loaded. The existing file has been preserved.": "実行履歴を読み込めませんでした。既存のファイルは保持されています。",
   "Session history could not be saved. Recent progress remains available until the app quits.": "実行履歴を保存できませんでした。最近の進行状況はアプリ終了まで確認できます。",
   "Started": "開始",

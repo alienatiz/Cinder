@@ -672,6 +672,11 @@ import CinderStorage
         }
     }
     func persistUI(outputUID: String) throws {
+        // A failed load leaves the app with defaults. Never write those over unreadable preferences.
+        do { _ = try storage.loadUI() }
+        catch {
+            throw CinderError.audio(t("Cinder could not read swift-ui-v1.json. The file was left unchanged."))
+        }
         try storage.saveUI(UIPreferences(language: language, appearance: appearance, needle: needle,
                                          outputUID: outputUID, menuBarDisplay: menuBarDisplay))
     }

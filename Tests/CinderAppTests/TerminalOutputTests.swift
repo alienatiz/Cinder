@@ -13,6 +13,30 @@ final class TerminalOutputTests: XCTestCase {
         super.tearDown()
     }
 
+    @MainActor func testUnreadablePreferencesSurviveSetDACAndAutomaticSaves() throws {
+        let file = store.directory.appendingPathComponent("swift-ui-v1.json")
+        let original = Data(#"{"language":"ko","appearance":"dark","outputUID":"old""#.utf8)
+        try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
+        try original.write(to: file)
+        XCTAssertThrowsError(try CinderEntry.setDAC([dac.name], store: store) { [dac] })
+        XCTAssertEqual(try Data(contentsOf: file), original)
+
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.selectedUID = ""
+        model.error = nil
+        let command = TerminalControl.setOutput(.snapshot(dac))
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertEqual(model.selectedUID, "")
+        model.persistUI()
+        XCTAssertEqual(try Data(contentsOf: file), original)
+
+        try FileManager.default.moveItem(at: file, to: file.appendingPathExtension("backup"))
+        XCTAssertEqual(try model.controlBurnIn(command), dac.name)
+        XCTAssertEqual(try store.loadUI()?.outputUID, dac.uid)
+    }
+
     @MainActor func testClosedSelectionPreservesOtherSettingsAndRequiresExclusiveAccess() throws {
         var ui = UIPreferences(language: "ko", appearance: "dark", needle: true, outputUID: "old", menuBarDisplay: .finish)
         try store.saveUI(ui)

@@ -147,6 +147,11 @@ playback, output checks and scheduled sessions to finish before changing
 the output. If the selection changes in another window while the menu is
 open, run `cinder set-dac` again. Selecting a device never starts playback.
 
+If Cinder cannot read `swift-ui-v1.json`, it leaves the file unchanged.
+Quit Cinder when idle. In Finder, open `~/Library/Application Support/Swinder/`
+and move that file to a safe location. Restore a known good copy or reopen
+Cinder to choose your output and display settings again.
+
 ## Manage earphone profiles
 
 Wait until Cinder is idle. These commands also work in the CLI-only edition.
