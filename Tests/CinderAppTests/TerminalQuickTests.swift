@@ -154,6 +154,55 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertThrowsError(try TerminalQuick.prompt(input, devices: model.devices, store: store, owner: "invalid"))
     }
 
+    @MainActor func testQuicksetUsesTheOwnersDeviceNumberForTheSameDAC() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let local = OutputDevice(id: 97, uid: "usb", name: "Test DAC", transport: 0)
+        let remote = OutputDevice(id: 99, uid: local.uid, name: local.name, transport: 0)
+        let other = OutputDevice(id: 97, uid: "other", name: local.name, transport: 0)
+        model.devices = [other, remote]
+        model.selectedUID = remote.uid
+        var lines = ["", "-60", "5", "2", "7:30", "yes"].makeIterator()
+        let input = TerminalInput(read: { lines.next() }, write: { _ in })
+        let plan = try TerminalQuick.prompt(input, devices: [local], store: store,
+                                           owner: model.controlBurnIn(.quickReady), recheck: { [local] })
+        guard case .quick(let received) = try TerminalControl(plan.request) else { return XCTFail() }
+        XCTAssertEqual(received.deviceID, remote.id)
+        let original = model.settings
+        for stale in [[], [other], [local], [local, remote]] {
+            model.devices = stale
+            XCTAssertThrowsError(try received.configure(model))
+            XCTAssertEqual(model.settings, original)
+        }
+        model.devices = [other, remote]
+        try received.configure(model)
+        XCTAssertEqual(model.device, remote)
+        XCTAssertEqual(model.settings.durationMinutes, 450)
+        XCTAssertEqual(model.settings.gainDB, -60)
+        XCTAssertNil(model.sessionRecorder)
+    }
+
+    func testQuicksetRejectsChangesOnEitherSideOfThePrompt() throws {
+        let local = TerminalOutput.snapshot(dac)
+        let replacement = OutputDevice(id: 9, uid: dac.uid, name: dac.name, transport: 0)
+        let remote = TerminalOutput.snapshot(replacement)
+        func confirm(_ outputs: [TerminalOutput]?, current: [OutputDevice]) throws -> TerminalQuick {
+            let defaults = TerminalQuick.Defaults(outputUID: dac.uid, gain: -60, profile: nil, outputs: outputs)
+            let owner = String(decoding: try JSONEncoder().encode(defaults), as: UTF8.self)
+            var lines = ["", "", "1", "7:30", "yes"].makeIterator()
+            let input = TerminalInput(read: { lines.next() }, write: { _ in })
+            return try TerminalQuick.prompt(input, devices: [dac], store: store, owner: owner, recheck: { current })
+        }
+        for stale in [[], [remote, local], [.init(id: remote.id, uid: dac.uid, name: "Renamed")],
+                      [.init(id: remote.id, uid: "another", name: dac.name)]] {
+            XCTAssertThrowsError(try confirm(stale, current: [dac]))
+        }
+        for stale in [[], [replacement], [dac, replacement]] {
+            XCTAssertThrowsError(try confirm([remote], current: stale))
+        }
+        XCTAssertEqual(try confirm(nil, current: [dac]).deviceID, dac.id)
+    }
+
     @MainActor func testIdleAppRunsConfirmedPlanOnceAndRestoresUnsavedChanges() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }

@@ -45,10 +45,11 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let outputUID: String
         let gain: Double
         let profile: TerminalEarphones.Choice?
+        var outputs: [TerminalOutput]? = nil
     }
 
     static func prompt(_ input: TerminalInput, devices: [OutputDevice], store: SettingsStore,
-                       owner: String? = nil) throws -> Self {
+                       owner: String? = nil, recheck: (() throws -> [OutputDevice])? = nil) throws -> Self {
         let defaults: Defaults
         // The first beta replies with "ready" and keeps its defaults on disk.
         if let owner, owner != "ready" {
@@ -60,6 +61,8 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         }
         input.write("\nQuick setup    q Cancel\n")
         let output = try input.output(devices, savedUID: defaults.outputUID)
+        let local = TerminalOutput.snapshot(output)
+        let target = try local.forOwner(defaults.outputs)
         let profile = defaults.profile
         let limit = min(GainPolicy.initial, profile?.limit ?? GainPolicy.initial)
         let preferred = min(defaults.gain, limit)
@@ -77,7 +80,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         let program = try programs[input.choice("Signal", labels: programs.map(\.label))]
         let music = program.usesMusic ? try chooseMusic(input, store: store) : nil
         let minutes = try askDuration(input, program: program)
-        let plan = Self(deviceID: output.id, uid: output.uid, name: output.name, profileID: profile?.id,
+        let plan = Self(deviceID: target.id, uid: target.uid, name: target.name, profileID: profile?.id,
                         gain: gain, program: program, music: music?.source, minutes: minutes)
         input.write("\nReview burn-in\n")
         input.write("  Output     \(TerminalInput.confirmedName(output, among: devices))  \(output.connectionLabel)\n")
@@ -90,6 +93,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
         guard ["y", "yes"].contains(try input.ask("Start burn-in? [y/N]").lowercased()) else {
             throw CancellationError()
         }
+        if let recheck { try local.validate(in: recheck()) }
         return plan
     }
 

@@ -100,7 +100,8 @@ extension AppModel {
         case .quickReady:
             try checkQuickReadiness()
             let defaults = TerminalQuick.Defaults(outputUID: selectedUID, gain: settings.gainDB,
-                                                   profile: activeEarphone.map { .init($0, selectedID: $0.id) })
+                                                  profile: activeEarphone.map { .init($0, selectedID: $0.id) },
+                                                  outputs: devices.map(TerminalOutput.snapshot))
             return String(decoding: try JSONEncoder().encode(defaults), as: UTF8.self)
         case .quick(let plan):
             try startQuickSession(plan)

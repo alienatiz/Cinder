@@ -290,7 +290,8 @@ struct TerminalPlan {
             let store = SettingsStore()
             let port = store.directory.appendingPathComponent("Terminal")
             let owner = try TerminalPort.sendIfRunning(["quick-ready"], directory: port)
-            let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store, owner: owner)
+            let quick = try TerminalQuick.prompt(TerminalInput(), devices: AudioDevices.outputs(), store: store,
+                                                 owner: owner, recheck: AudioDevices.outputs)
             if owner != nil {
                 print(try TerminalPort.send(quick.request, directory: port))
             } else {

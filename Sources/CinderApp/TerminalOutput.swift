@@ -8,6 +8,20 @@ struct TerminalOutput: Codable, Equatable, Sendable {
     let uid: String
     let name: String
 
+    static func snapshot(_ device: OutputDevice) -> Self {
+        Self(id: device.id, uid: device.uid, name: device.name)
+    }
+
+    // Core Audio can assign different object IDs to the CLI and the running app.
+    func forOwner(_ outputs: [Self]?) throws -> Self {
+        guard let outputs else { return self }
+        let matches = outputs.filter { $0.uid == uid }
+        guard !uid.isEmpty, matches.count == 1, let output = matches.first, output.name == name else {
+            throw CinderError.deviceChanged
+        }
+        return output
+    }
+
     func validate(in devices: [OutputDevice]) throws {
         guard !uid.isEmpty, devices.filter({ $0.uid == uid }).count == 1,
               devices.contains(where: { $0.uid == uid && $0.id == id && $0.name == name }) else {
