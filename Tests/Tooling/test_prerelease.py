@@ -9,6 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools"))
 import Prerelease
+from release_version import is_public_beta_series
 
 
 class PrereleaseTests(unittest.TestCase):
@@ -28,7 +29,7 @@ class PrereleaseTests(unittest.TestCase):
         notes = (ROOT / 'Docs/PRERELEASE.md').read_text()
         current = (ROOT / 'VERSION').read_text().strip()
         version = notes.splitlines()[0].removeprefix('# ')
-        if '-beta' in current:
+        if is_public_beta_series(current):
             self.assertEqual(version, current)
         sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         tag = f'test-{version}-{sha[:7]}' if version in ('1.1.0-beta', '1.1.0-beta0') else version

@@ -14,7 +14,7 @@ on:
         type: string
         required: false
       test_release:
-        description: Prepare a test release draft (beta only)
+        description: Prepare a public beta draft (beta branch, 1.1.0 launch or a new major version only)
         type: boolean
         required: false
         default: false
@@ -167,7 +167,7 @@ jobs:
 
   test-release:
     name: Prepare test release draft
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta' && inputs.test_release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta' && inputs.test_release && needs.source.outputs.test_tag != ''
     needs: [source, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 10

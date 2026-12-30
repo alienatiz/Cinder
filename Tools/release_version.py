@@ -19,6 +19,14 @@ def parse_version(version):
     return ('beta' if beta else 'stable'), f'{int(major) * 100 + int(minor)}.{patch}.{stage}'
 
 
+def is_public_beta_series(version):
+    """The first stable launch and subsequent major releases have public betas."""
+    if parse_version(version)[0] != 'beta':
+        return False
+    major, minor, patch = map(int, version.split('-')[0].split('.'))
+    return (major, minor, patch) == (1, 1, 0) or (major >= 2 and minor == patch == 0)
+
+
 def download_stems(version, sha, arch):
     """Only 1.1.0-beta1 also publishes the filenames expected by beta0."""
     channel, _ = parse_version(version)

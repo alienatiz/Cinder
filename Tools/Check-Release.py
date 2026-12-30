@@ -14,7 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'Tools'))
-from release_version import BRIDGE_VERSION, DUAL_NAME_BETA, LEGACY_BETAS, download_stems, parse_version
+from release_version import (BRIDGE_VERSION, DUAL_NAME_BETA, LEGACY_BETAS, download_stems,
+                             is_public_beta_series, parse_version)
 
 
 def read_checksums(manifest):
@@ -121,6 +122,9 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
     if test_release:
         if event != 'workflow_dispatch' or ref != 'refs/heads/beta':
             raise ValueError('Test release drafts require a manual beta build')
+        if not is_public_beta_series(version):
+            raise ValueError(f'{version} is ineligible for a public beta. Disable the draft option '
+                             'to test internally, then release the reviewed stable version from main.')
         result['test_tag'] = release_tag(version, sha)
     return result
 
@@ -128,8 +132,8 @@ def build_plan(version, ref, event, base_ref, sha, on_main=False, *, test_releas
 def check_beta_cycle(version, critical_fix):
     base, _, index = version.partition('-beta')
     if index and int(index) >= 3 and not critical_fix.strip():
-        raise ValueError(f'{base} already allows three follow-up betas. Advance the patch version '
-                         'or describe the critical bug that needs another beta.')
+        raise ValueError(f'{base} already allows three follow-up betas. Describe the critical bug '
+                         'that needs another beta.')
 
 
 def check_existing(version, tag, tags):

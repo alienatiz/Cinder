@@ -45,7 +45,7 @@ class ReleasePolicyTests(unittest.TestCase):
                 self.assertEqual(primary.read_bytes(), legacy.read_bytes())
 
     def test_after_beta1_only_primary_downloads_are_attached(self):
-        for version in ('1.1.0-beta2', '1.1.0', '1.1.1-beta', '1.2.0-beta1'):
+        for version in ('1.1.0-beta2', '1.1.0', '1.1.1', '1.2.0', '2.0.0-beta1'):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
                 directory = Path(tmp)
                 env = dict(VERSION=version, GITHUB_SHA=SHA, ARM_ARTIFACT=f'Cinder-{version}-arm64')
@@ -121,6 +121,7 @@ class ReleasePolicyTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
         draft = workflow.split('  test-release:', 1)[1].split('  release:', 1)[0]
         self.assertIn("github.ref == 'refs/heads/beta'", draft)
+        self.assertIn("needs.source.outputs.test_tag != ''", draft)
         self.assertIn('--target "$GITHUB_SHA"', draft)
         self.assertIn('branches: [dev, beta, main]', workflow)
         self.assertEqual(self.plan(ref='refs/pull/12/merge', event='pull_request', base='beta')['channel'], 'review')
@@ -128,12 +129,34 @@ class ReleasePolicyTests(unittest.TestCase):
             self.plan('1.1.0', ref='refs/heads/beta')
 
     def test_test_tag_uses_exact_public_version(self):
-        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.1-beta', '1.2.0-beta']:
+        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2',
+                        '2.0.0-beta', '3.0.0-beta1', '10.0.0-beta2']:
             with self.subTest(version=version):
                 result = self.plan(version=version, ref='refs/heads/beta', event='workflow_dispatch', test_release=True)
                 expected = f'test-{version}-aaaaaaa' if version in ('1.1.0-beta', '1.1.0-beta0') else version
                 self.assertEqual(result['test_tag'], expected)
                 self.assertEqual(result['version'], version)
+
+    def test_minor_and_patch_betas_can_stage_but_cannot_create_drafts(self):
+        for version in ('1.1.1-beta', '1.2.0-beta0', '2.0.1-beta1', '2.1.0-beta', '3.1.2-beta3'):
+            with self.subTest(version=version):
+                self.assertEqual(self.plan(version)['channel'], 'dev')
+                self.assertNotIn('test_tag', self.plan(version, event='workflow_dispatch'))
+                options = dict(ref='refs/heads/beta', event='workflow_dispatch', intel_experimental=True)
+                internal = self.plan(version, **options)
+                self.assertIn('intel_artifact', internal)
+                self.assertNotIn('test_tag', internal)
+                with self.assertRaisesRegex(ValueError, 'public beta'):
+                    self.plan(version, **options, test_release=True)
+
+    def test_minor_and_patch_releases_go_directly_to_stable(self):
+        for version in ('1.1.1', '1.2.0', '2.0.1', '2.1.0'):
+            with self.subTest(version=version):
+                self.assertEqual(self.plan(version, 'refs/heads/main')['channel'], 'candidate')
+                release = self.plan(version, f'refs/tags/{version}', on_main=True)
+                self.assertEqual(release['channel'], 'release')
+                self.assertNotIn('test_tag', release)
+                self.assertNotIn('intel_artifact', release)
 
     def test_test_release_rejects_automatic_runs_and_other_refs(self):
         for options in [
@@ -212,10 +235,10 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.plan(event='pull_request', base='dev')
 
-    def test_three_follow_up_betas_then_advance_or_record_a_critical_fix(self):
-        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2', '1.1.1-beta', '1.2.0-beta']:
+    def test_three_follow_up_betas_then_require_a_critical_fix(self):
+        for version in ['1.1.0-beta', '1.1.0-beta0', '1.1.0-beta1', '1.1.0-beta2', '2.0.0-beta']:
             policy.check_beta_cycle(version, '')
-        for version in ['1.1.0-beta3', '1.1.0-beta10']:
+        for version in ['1.1.0-beta3', '1.1.0-beta10', '2.0.0-beta3']:
             with self.assertRaisesRegex(ValueError, 'critical bug'):
                 policy.check_beta_cycle(version, '  ')
             policy.check_beta_cycle(version, 'Fix a crash on launch')
@@ -249,7 +272,7 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assertNotIn('intel_artifact', stable)
 
     def test_new_beta_download_names_do_not_depend_on_the_commit(self):
-        for version in ('1.1.0-beta2', '1.2.0-beta'):
+        for version in ('1.1.0-beta2', '2.0.0-beta'):
             for sha in (SHA, 'b' * 40):
                 plan = policy.build_plan(version, 'refs/heads/beta', 'workflow_dispatch', '', sha,
                                          test_release=True, intel_experimental=True)
