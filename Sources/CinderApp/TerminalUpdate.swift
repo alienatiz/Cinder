@@ -33,7 +33,7 @@ import CinderStorage
                     startApp: () throws -> Void = {
                         try CinderEntry.openInterface(.main, arguments: ["ui"], fromPrompt: true)
                     }) throws {
-        let channel = try store.loadUpdatePreferences().channel
+        let channel = ReleaseLookup().effectiveChannel(try store.loadUpdatePreferences().channel)
         #if CINDER_CLI_ONLY
         input.write("Checking app releases. Update the standalone CLI with its own package.\n")
         #endif

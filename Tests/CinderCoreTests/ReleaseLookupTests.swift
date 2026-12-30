@@ -79,6 +79,32 @@ final class ReleaseLookupTests: XCTestCase {
         }
     }
 
+    @MainActor func testIntelBeta1WithSavedStablePreferenceFindsNextBeta() async throws {
+        let preference = try JSONDecoder().decode(UpdatePreferences.self, from: Data(#"{"channel":"stable"}"#.utf8))
+        let arm = ReleaseLookup(version: "1.1.0-beta1", package: "arm64")
+        XCTAssertEqual(arm.effectiveChannel(preference.channel), .stable)
+        var savedBeta = beta("1.1.0-beta2", package: "x86_64-experimental")
+        savedBeta["tag_name"] = "1.1.0-beta2"
+        savedBeta["assets"] = ["dmg", "zip", "xml"].map {
+            ["name": "Cinder-1.1.0-beta2-x86_64.\($0)", "state": "uploaded", "size": 123] as [String: Any]
+        }
+        let listing = try JSONSerialization.data(withJSONObject: [entry("1.1.0", sha: nil), savedBeta])
+        let revision = try XCTUnwrap(savedBeta["target_commitish"] as? String)
+        for package in ["x86_64", "x86_64-experimental"] {
+            let intel = ReleaseLookup(version: "1.1.0-beta1", package: package)
+            let result = try await intel.checkForApp(intel.effectiveChannel(preference.channel)) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                XCTAssertTrue(url.lastPathComponent.hasSuffix("...beta"))
+                return try JSONSerialization.data(withJSONObject: [
+                    "base_commit": ["sha": revision], "merge_base_commit": ["sha": revision]
+                ])
+            }
+            guard case .available(let update) = result.status else { return XCTFail(package) }
+            XCTAssertEqual(update.version, "1.1.0-beta2")
+            XCTAssertNil(result.stableVersion)
+        }
+    }
+
     func testShortStableDownloadKeepsIntelOnBeta() throws {
         var final = entry("1.1.0", sha: nil)
         final["tag_name"] = "1.1.0"

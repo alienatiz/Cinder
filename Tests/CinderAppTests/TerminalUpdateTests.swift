@@ -32,7 +32,11 @@ final class TerminalUpdateTests: XCTestCase {
         try store.saveUpdatePreferences(UpdatePreferences(channel: .stable))
         for status in [ReleaseStatus.available(release), .current, .noRelease, .incompatible] {
             let lookup = UpdateCheck { channel in
+                #if arch(x86_64)
+                XCTAssertEqual(channel, .beta)
+                #else
                 XCTAssertEqual(channel, .stable)
+                #endif
                 return status
             }
             try TerminalUpdate.run(checkOnly: true, store: store, input: input, check: lookup, supported: true) {
@@ -150,8 +154,8 @@ final class TerminalUpdateTests: XCTestCase {
         _ = try model.controlBurnIn(.update(.prepare, different))
         while updates.state == .checking { await Task.yield() }
         XCTAssertThrowsError(try model.controlBurnIn(.update(.install, different)))
-        model.selectUpdateChannel(.stable)
-        XCTAssertThrowsError(try model.controlBurnIn(prepare))
+        let wrongChannel = TerminalUpdate.Selection(release, channel: .stable)
+        XCTAssertThrowsError(try model.controlBurnIn(.update(.prepare, wrongChannel)))
         XCTAssertTrue(installer.requests.isEmpty)
     }
 }

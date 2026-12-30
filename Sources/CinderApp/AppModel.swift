@@ -307,7 +307,7 @@ import CinderStorage
                 }
             }
         } catch { self.error = error.localizedDescription }
-        do { updateChannel = try storage.loadUpdatePreferences().channel }
+        do { updateChannel = ReleaseLookup().effectiveChannel(try storage.loadUpdatePreferences().channel) }
         catch { self.error = t("Update channel could not be loaded. Choose a channel to save it again.") }
         monitor.start(devicesChanged: { [weak self] in self?.refreshDevices() },
                       defaultChanged: { [weak self] in self?.updateSystemOutput(AudioDevices.defaultOutput) })
@@ -349,7 +349,7 @@ import CinderStorage
     }
 
     func selectUpdateChannel(_ channel: UpdateChannel) {
-        guard !installingUpdate else { return }
+        guard !installingUpdate, ReleaseLookup().effectiveChannel(channel) == channel else { return }
         do {
             try storage.saveUpdatePreferences(UpdatePreferences(channel: channel))
             if updateChannel != channel { updates.reset() }

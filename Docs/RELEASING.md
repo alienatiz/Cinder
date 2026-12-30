@@ -293,8 +293,10 @@ and release. A Sparkle signature does not provide Apple notarization.
 ## Channel selection in the app
 
 On Apple Silicon, choose **Beta** or **Stable** in Settings → Updates. The choice is saved in
-`swift-updates-v1.json`. Existing `dev` preferences map to Beta. Stable
-preferences stay on Stable. Changing channels keeps playback and schedules intact.
+`swift-updates-v1.json`. Existing `dev` preferences map to Beta. The Intel app
+and CLI check Beta even if a previous installation saved Stable. Reading this
+preference leaves it intact for Apple Silicon. Changing channels keeps playback
+and schedules intact.
 
 Cinder checks GitHub at launch. **Later** defers the download. Beta recognizes
 published `X.Y.Z-beta` and `X.Y.Z-betaN` tags plus the original

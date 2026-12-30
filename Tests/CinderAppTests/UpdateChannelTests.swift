@@ -102,13 +102,19 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(installer.requests, 1)
         installer.finish?()
         model.selectUpdateChannel(.stable)
+        #if arch(x86_64)
+        XCTAssertEqual(model.updateChannel, .beta)
+        XCTAssertEqual(updates.available, release)
+        #else
         XCTAssertNil(updates.available)
+        #endif
         await updates.check(.stable).value
         XCTAssertFalse(updates.showingLaunchOffer)
         model.installUpdate(release)
         XCTAssertEqual(installer.requests, 1)
     }
 
+    #if arch(arm64)
     @MainActor func testStableInvitationCanWaitForAnExplicitSwitchWithoutInstalling() async throws {
         let release = availableUpdate()
         let updates = UpdateCheck { channel, _ in
@@ -150,6 +156,8 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertFalse(updates.showingStableOffer)
         XCTAssertEqual(installer.requests, 0)
     }
+
+    #endif
 
     @MainActor func testIntelLaunchOffersOnlyTheMatchingBetaWhenStableShips() async throws {
         let sha = String(repeating: "a", count: 40)
@@ -201,6 +209,7 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertNil(updates.stableVersion)
     }
 
+    #if arch(arm64)
     @MainActor func testStableInvitationStaysOnBetaIfTheChoiceCannotBeSaved() async throws {
         let updates = UpdateCheck { _, _ in AppUpdateResult(status: .current, stableVersion: "1.1.0") }
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
@@ -218,6 +227,8 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertFalse(model.openUpdateSettings)
         XCTAssertNotNil(model.error)
     }
+
+    #endif
 
     @MainActor func testLaunchQuietWhenCurrentOfflineOrSuperseded() async {
         for status in [ReleaseStatus.current, .incompatible, .noRelease] {
@@ -252,6 +263,18 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(failed.state, .idle)
     }
 
+    #if arch(x86_64)
+    @MainActor func testIntelUsesBetaWithoutOverwritingTheSavedStableChoice() throws {
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .stable))
+        let model = AppModel(storage: store)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        XCTAssertEqual(model.updateChannel, .beta)
+        model.selectUpdateChannel(.stable)
+        XCTAssertEqual(model.updateChannel, .beta)
+        XCTAssertEqual(try store.loadUpdatePreferences().channel, .stable)
+    }
+    #else
     @MainActor func testStableChoiceSurvivesRelaunchWithoutRelabelingOrStartingApp() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -274,6 +297,7 @@ final class UpdateChannelTests: XCTestCase {
         restored.selectUpdateChannel(.beta)
         XCTAssertEqual(try store.loadUpdatePreferences().channel, .beta)
     }
+    #endif
 
     @MainActor func testChannelChangeDoesNotAlterPlaybackScheduleOrUnsavedSettings() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -292,7 +316,7 @@ final class UpdateChannelTests: XCTestCase {
             model.state = state
             for channel in [UpdateChannel.stable, .beta] {
                 model.selectUpdateChannel(channel)
-                XCTAssertEqual(model.updateChannel, channel)
+                XCTAssertEqual(model.updateChannel, ReleaseLookup().effectiveChannel(channel))
                 XCTAssertEqual(model.state, state)
                 XCTAssertEqual(model.settings, settings)
                 XCTAssertEqual(model.planRun, run)
@@ -315,7 +339,7 @@ final class UpdateChannelTests: XCTestCase {
         // An existing directory blocks an atomic file replacement on every host.
         try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
         model.selectUpdateChannel(.beta)
-        XCTAssertEqual(model.updateChannel, .stable)
+        XCTAssertEqual(model.updateChannel, ReleaseLookup().effectiveChannel(.stable))
         XCTAssertEqual(model.error, "Update channel could not be saved. Your previous choice is unchanged.")
         XCTAssertEqual(model.state, .idle)
     }

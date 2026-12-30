@@ -72,6 +72,11 @@ public struct ReleaseLookup: Sendable {
         self.package = package
     }
 
+    /// A saved Stable choice may come from an older beta or a shared Apple Silicon installation.
+    public func effectiveChannel(_ preference: UpdateChannel) -> UpdateChannel {
+        package == "arm64" ? preference : .beta
+    }
+
     private static func fetch(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
