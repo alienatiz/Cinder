@@ -239,6 +239,24 @@ final class ReleaseLookupTests: XCTestCase {
         }
         XCTAssertEqual(unverified.status, result.status)
         XCTAssertNil(unverified.stableVersion)
+
+        let failedBeta = try await lookup.checkForApp(.beta) { url in
+            if url == ReleaseLookup.endpoint { return listing }
+            if url.lastPathComponent.hasSuffix("...beta") { throw URLError(.timedOut) }
+            return comparison
+        }
+        XCTAssertNil(failedBeta.status)
+        XCTAssertEqual(failedBeta.stableVersion, "1.1.0")
+        do {
+            _ = try await lookup.checkForApp(.beta) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                throw URLError(.timedOut)
+            }
+            XCTFail("Neither channel could be verified")
+        } catch {
+            XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+            XCTAssertEqual((error as NSError).code, NSURLErrorTimedOut)
+        }
     }
 
     @MainActor func testInvitationRequiresPublishedCompatibleStableOnMainAndLaunchSeries() async throws {

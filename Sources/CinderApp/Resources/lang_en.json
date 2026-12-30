@@ -520,6 +520,7 @@
   "No releases on this channel yet.": "No releases on this channel yet.",
   "No newer release found.": "No newer release found.",
   "No newer beta is available.": "No newer beta is available.",
+  "Could not check for beta updates. Try again later.": "Could not check for beta updates. Try again later.",
   "No disk image for this Mac.": "No disk image for this Mac.",
   "Could not check GitHub. Try again later.": "Could not check GitHub. Try again later.",
   "Update available": "Update available",

@@ -72,7 +72,7 @@ import CinderPlatform
             do {
                 let result = try await lookup(channel, source)
                 guard let self, !Task.isCancelled else { return }
-                state = .result(result.status)
+                state = result.status.map(State.result) ?? .failed
                 guard terminalSelection == nil, source != .terminal else { return }
                 if channel == .beta, let version = result.stableVersion {
                     stableVersion = version

@@ -30,11 +30,17 @@ public enum ReleaseStatus: Equatable, Sendable {
 }
 
 public struct AppUpdateResult: Equatable, Sendable {
-    public let status: ReleaseStatus
+    /// Nil when the Beta check failed but the Stable invitation was verified.
+    public let status: ReleaseStatus?
     public let stableVersion: String?
 
     public init(status: ReleaseStatus, stableVersion: String? = nil) {
         self.status = status
+        self.stableVersion = stableVersion
+    }
+
+    fileprivate init(stableVersion: String) {
+        self.status = nil
         self.stableVersion = stableVersion
     }
 }
@@ -102,17 +108,31 @@ public struct ReleaseLookup: Sendable {
 
     func checkForApp(_ channel: UpdateChannel, fetch: @Sendable (URL) async throws -> Data) async throws -> AppUpdateResult {
         let listing = try await fetch(Self.endpoint)
-        let status = try await verifiedStatus(channel, listing: listing, fetch: fetch)
         guard channel == .beta, package == "arm64", version.hasPrefix("1.1.0-beta"),
-              Self.bundleVersion(version) != nil else { return AppUpdateResult(status: status) }
-
-        // The invitation is optional. Only the selected channel supplies an installable update.
-        let stable = try? await verifiedStatus(.stable, listing: listing, fetch: fetch)
-        try Task.checkCancellation()
-        guard case .available(let release) = stable, release.version.hasPrefix("1.") else {
-            return AppUpdateResult(status: status)
+              Self.bundleVersion(version) != nil else {
+            return AppUpdateResult(status: try await verifiedStatus(channel, listing: listing, fetch: fetch))
         }
-        return AppUpdateResult(status: status, stableVersion: release.version)
+
+        // Verify both branches independently. Only Beta can supply an installable update here.
+        async let invitation = stableInvitation(listing: listing, fetch: fetch)
+        let status: ReleaseStatus
+        do {
+            status = try await verifiedStatus(.beta, listing: listing, fetch: fetch)
+        } catch {
+            try Task.checkCancellation()
+            guard let version = await invitation else { throw error }
+            try Task.checkCancellation()
+            return AppUpdateResult(stableVersion: version)
+        }
+        let version = await invitation
+        try Task.checkCancellation()
+        return AppUpdateResult(status: status, stableVersion: version)
+    }
+
+    private func stableInvitation(listing: Data, fetch: @Sendable (URL) async throws -> Data) async -> String? {
+        guard case .available(let release) = try? await verifiedStatus(.stable, listing: listing, fetch: fetch),
+              release.version.hasPrefix("1.") else { return nil }
+        return release.version
     }
 
     private func verifiedStatus(_ channel: UpdateChannel, listing: Data,

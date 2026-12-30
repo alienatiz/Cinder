@@ -343,4 +343,55 @@ final class UpdateChannelTests: XCTestCase {
         XCTAssertEqual(model.error, "Update channel could not be saved. Your previous choice is unchanged.")
         XCTAssertEqual(model.state, .idle)
     }
+
+    #if arch(arm64)
+    @MainActor func testFailedBetaCheckStillAllowsAnExplicitVerifiedStableUpdate() async throws {
+        let revision = String(repeating: "a", count: 40)
+        let listing = try JSONSerialization.data(withJSONObject: ["1.1.0-beta2", "1.1.0"].map { version in
+            ["tag_name": version, "draft": false, "prerelease": version.contains("-beta"),
+             "target_commitish": revision, "published_at": "2026-12-01T00:00:00Z",
+             "assets": ["dmg", "xml", "zip"].map {
+                 ["name": "Cinder-\(version)-arm64.\($0)", "state": "uploaded", "size": 123] as [String: Any]
+             }] as [String: Any]
+        })
+        let client = ReleaseLookup(version: "1.1.0-beta1", package: "arm64")
+        let updates = UpdateCheck { channel, _ in
+            try await client.checkForApp(channel) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                if url.lastPathComponent.hasSuffix("...beta") { throw URLError(.timedOut) }
+                XCTAssertEqual(url.lastPathComponent, "1.1.0...main")
+                return try JSONSerialization.data(withJSONObject: [
+                    "base_commit": ["sha": revision], "merge_base_commit": ["sha": revision]
+                ])
+            }
+        }
+        let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        try store.saveUpdatePreferences(UpdatePreferences(channel: .beta))
+        let model = AppModel(storage: store, updates: updates)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
+        let installer = Installer()
+        model.updateInstaller = installer
+        await updates.checkAtLaunch(model.updateChannel)?.value
+        XCTAssertEqual(updates.state, .failed)
+        XCTAssertNil(updates.available)
+        XCTAssertTrue(updates.showingStableOffer)
+        XCTAssertFalse(updates.showingLaunchOffer)
+        XCTAssertEqual(model.updateChannel, .beta)
+        model.switchToStable(try XCTUnwrap(updates.stableVersion))
+        XCTAssertEqual(try store.loadUpdatePreferences().channel, .stable)
+        XCTAssertEqual(updates.state, .idle)
+        await updates.check(model.updateChannel, source: .settings).value
+        let stable = try XCTUnwrap(updates.available)
+        XCTAssertEqual(stable.feed.lastPathComponent, "Cinder-1.1.0-arm64.xml")
+        XCTAssertTrue(stable.matches(archive: stable.archive, size: 123, version: "1.1.0", build: "101.0.99"))
+        XCTAssertEqual(installer.requests, 0)
+        model.state = .playing
+        model.installUpdate(stable)
+        XCTAssertEqual(installer.requests, 0)
+        model.state = .idle
+        model.installUpdate(stable)
+        XCTAssertEqual(installer.requests, 1)
+        installer.finish?()
+    }
+    #endif
 }

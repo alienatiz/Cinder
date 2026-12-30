@@ -106,7 +106,9 @@ private struct UpdateResultView: View {
                     Text(model.t("Checking GitHub…"))
                 }
             case .failed:
-                Text(model.t("Could not check GitHub. Try again later."))
+                Text(model.t(updates.stableVersion == nil
+                             ? "Could not check GitHub. Try again later."
+                             : "Could not check for beta updates. Try again later."))
             case .result(.noRelease), .result(.current):
                 if updates.stableVersion != nil {
                     Text(model.t("No newer beta is available."))

@@ -505,6 +505,7 @@
   "Beta": "개발판",
   "Stable": "정식판",
   "No newer beta is available.": "새로 나온 개발판은 없습니다.",
+  "Could not check for beta updates. Try again later.": "개발판 업데이트를 확인할 수 없습니다. 나중에 다시 시도하세요.",
   "Cinder %@ is now available on Stable": "Cinder %@ 정식판이 출시되었습니다",
   "Switch to Stable": "정식판으로 전환",
   "Switch channels to get stable updates. Choose when to install in Settings → Updates.": "채널을 전환하면 앞으로 정식판 업데이트를 받습니다. 설치는 설정 → 업데이트에서 원할 때 시작하세요.",
