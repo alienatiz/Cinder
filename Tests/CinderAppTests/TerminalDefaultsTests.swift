@@ -60,6 +60,34 @@ final class TerminalDefaultsTests: XCTestCase {
         XCTAssertNil(model.sessionRecorder)
     }
 
+    @MainActor func testRunRejectsAChangedDefaultBeforeApplyingItsPlan() throws {
+        let devices = [dac, other]
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        let saved = try TerminalPlan.resolve(options, store: store, prompt: nil) { devices }
+        try store.saveUI(UIPreferences(outputUID: "offline"))
+        let prompt = TerminalInput(read: {
+            do { try self.store.saveUI(UIPreferences(outputUID: self.other.uid)) }
+            catch { XCTFail(error.localizedDescription) }
+            return "1"
+        }, write: { _ in })
+        let picked = try TerminalPlan.resolve(options, store: store, prompt: prompt) { devices }
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = devices
+        model.selectedUID = other.uid
+        let settings = model.settings
+        for stale in [saved, picked] {
+            XCTAssertThrowsError(try stale.configure(model))
+            XCTAssertEqual(model.selectedUID, other.uid)
+            XCTAssertEqual(model.settings, settings)
+            XCTAssertNil(model.sessionRecorder)
+        }
+        let explicit = try TerminalPlan.resolve(options + ["--device", dac.name], store: store) { devices }
+        try explicit.configure(model)
+        XCTAssertEqual(model.selectedUID, dac.uid)
+        XCTAssertEqual(try store.loadUI()?.outputUID, other.uid)
+    }
+
     @MainActor func testExplicitOutputCannotResolveToAnotherDeviceWithTheSameUID() throws {
         let alias = OutputDevice(id: 2, uid: dac.uid, name: "Another output", transport: 0)
         let model = AppModel(storage: store, terminal: true)

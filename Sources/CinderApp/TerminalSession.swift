@@ -25,11 +25,12 @@ final class SessionOwner {
 struct TerminalPlan {
     let output: String
     let pinnedOutput: OutputDevice?
+    private let savedOutputUID: String?
     let hours: Double
     let program: PlaybackProgram
     let gain: Double?
 
-    init(_ arguments: [String], defaultOutput: () throws -> OutputDevice = {
+    init(_ arguments: [String], defaultOutput: () throws -> (device: OutputDevice, savedUID: String) = {
         throw CinderError.audio("Specify an output with --device NAME.")
     }) throws {
         var options = [String: String]()
@@ -62,10 +63,12 @@ struct TerminalPlan {
             guard !name.isEmpty else { throw CinderError.audio("Specify a valid output name.") }
             output = name
             pinnedOutput = nil
+            savedOutputUID = nil
         } else {
-            let device = try defaultOutput()
+            let (device, savedUID) = try defaultOutput()
             output = device.name
             pinnedOutput = device
+            savedOutputUID = savedUID
         }
     }
 
@@ -85,18 +88,22 @@ struct TerminalPlan {
                         outputs: () throws -> [OutputDevice] = AudioDevices.outputs) throws -> Self {
         try Self(arguments) {
             let devices = try outputs()
-            let savedUID = try store.loadUI()?.outputUID
-            if let saved = try TerminalInput.savedOutput(in: devices, uid: savedUID) { return saved }
+            let savedUID = try store.loadUI()?.outputUID ?? ""
+            if let saved = try TerminalInput.savedOutput(in: devices, uid: savedUID) { return (saved, savedUID) }
             guard let prompt else {
                 throw CinderError.audio("No saved output is connected. Use cinder set-dac or pass --device NAME.")
             }
-            return try prompt.output(devices, savedUID: nil)
+            return (try prompt.output(devices, savedUID: nil), savedUID)
         }
     }
 
     @MainActor func configure(_ model: AppModel) throws {
         guard !model.isLocked, model.historyWritable, model.error == nil else {
             throw CinderError.audio(model.error ?? model.historyError ?? "Cinder is busy.")
+        }
+        // The output menu runs before the standalone session acquires its lock.
+        if let savedOutputUID, try (model.storage.loadUI()?.outputUID ?? "") != savedOutputUID {
+            throw CinderError.audio("The saved output changed. Run the command again to review the output.")
         }
         let selected = try device(in: model.devices)
         model.selectedUID = selected.uid

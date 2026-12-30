@@ -263,6 +263,8 @@ pick one from the list or cancel with `q`. With redirected input, `run`
 requires a connected saved device or `--device NAME`. This also applies
 inside `cinder cli` so the next command stays available to the prompt.
 Cinder checks the duration, signal and gain before asking for an output.
+If another terminal changes the saved output before playback starts, `run`
+stops before applying the old choice. Review the new output and retry.
 
 For a single run on a different device, pass its exact, unique name from
 `cinder devices`.
