@@ -21,11 +21,12 @@ final class TerminalQuickTests: XCTestCase {
 
     func testDurationBoundariesAndNoImplicitStart() throws {
         for text in ["0", "1:60", "-2:00", "0:0", "1000:01", "60001", "1.1", "9223372036854775807:00",
-                     "0h", "1:30h", "1001h", "9223372036854775807h"] {
+                     "0h", "1:30h", "1001h", "9223372036854775807h", "-0:30", "-00:01"] {
             XCTAssertNil(TerminalQuick.duration(text))
         }
         XCTAssertEqual(TerminalQuick.duration("1000:00"), 60000)
         XCTAssertEqual(TerminalQuick.duration("0:01"), 1)
+        XCTAssertEqual(TerminalQuick.duration("00:30"), 30)
         XCTAssertEqual(TerminalQuick.duration("7h"), 420)
         XCTAssertEqual(TerminalQuick.duration("1000H"), 60000)
         XCTAssertEqual(TerminalQuick.duration("600"), 600)

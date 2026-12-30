@@ -128,7 +128,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
             return hours * 60
         }
         let parts = text.split(separator: ":", omittingEmptySubsequences: false)
-        guard let first = parts.first, let number = Int(first), number >= 0 else { return nil }
+        guard let first = parts.first, !first.hasPrefix("-"), let number = Int(first) else { return nil }
         let value: Int
         switch parts.count {
         case 1: value = number
