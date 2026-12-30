@@ -56,41 +56,78 @@ series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
 ## Before 1.1.0-beta1
 
-The [download checks](VALIDATION.md#download-names-after-110-beta0-2026-12-29)
-used simulated releases. Check both sets of files against the draft before
-publication, then test **Install Now** from the installed beta0 app on an idle Mac.
-For beta2, verify a single set of downloads per architecture, an in-app
-update from beta1 and a direct DMG installation for users still on beta0.
-
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
-The [pre-beta0 command audit](VALIDATION.md#cli-command-audit-before-110-beta0-2026-12-28)
-covered both debug executables. The [USB DAC checks](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
-covered terminal closure, concurrent commands and interrupted session
-recovery in the debug app. The [six-hour beta0 run](VALIDATION.md#six-hour-playback-on-110-beta0-2026-12-29)
-confirmed that status queries and opening or closing windows kept the
-same session running on the PureAural. Repeat the remaining checks on
-installed copies of each edition. Add a regression test for each reported failure.
+The [local conflict tests](VALIDATION.md#cli-and-gui-selection-conflicts-2026-12-30)
+passed with simulated outputs. The [beta0 Full cycle](VALIDATION.md#quick-setup-on-110-beta0-2026-12-30)
+completed with the GUI closed. The same DAC had different device numbers
+in the CLI and the running app, which blocked the first attempt.
 
-- Run with and without a registered command or saved DAC. Check invalid
-  options, canceled prompts, simultaneous launches and profile gain limits.
-- Repeat the [quick setup checks](VALIDATION.md#cli-quick-setup-after-110-beta0-2026-12-29)
-  in the installed editions. Check Space and Enter on a narrow terminal,
-  duplicate filenames and the duration shown for `7:30` in a completed run.
-- Attach the app to a Terminal session. Switch to Compact Player and back
-  using the window buttons, menu bar, keyboard and CLI. Verify that only
-  the requested window stays open. Close and reopen both windows, pause and
-  resume, then stop during a split rest. Check for one history entry, no
-  unintended restart and no change to the output or sample rate.
-- Switch between System, Light, Dark, Cinder Light, Cinder Dark, High Contrast
+### Installed editions
+
+- [ ] Test both editions with and without a saved DAC. Run the bundled
+  CLI directly and through the registered command. Check invalid options,
+  cancellation and simultaneous launches. Only one process should own
+  the session.
+- [ ] While `quickset` is open, change the output, lower the gain or edit
+  the active earphones in the app. Confirming the old plan must leave the
+  app idle with the new settings intact. Retry with a one-time override
+  and confirm that the previous plan returns when the session ends.
+- [ ] Change the selection in the app or a second terminal while `set-dac`,
+  `set-iem` or **Use profile** in `iem` is open. Confirming the old menu
+  must preserve the newer choice. Edit the profile's gain limit and
+  check that a linked preset still requires confirmation.
+- [ ] Repeat the [picker checks](VALIDATION.md#cli-quick-setup-after-110-beta0-2026-12-29)
+  on a narrow terminal with duplicate filenames. Space should select a
+  row and Enter should confirm it.
+
+### Playback and windows
+
+- [ ] With the app open and idle, use `set-dac` and `quickset` on the
+  PureAural at 384 kHz. Verify that both commands identify the same DAC.
+  Complete a `7:30` Full cycle with the main window closed. Check for one
+  completed record showing 6 h 15 min of signal and 1 h 15 min of rest.
+- [ ] Attach the GUI to a session started with the bundled CLI. Close the
+  [original terminal](VALIDATION.md#usb-dac-and-cli-sessions-2026-12-29)
+  after `cinder ui` returns. Playback should continue. Switch between the
+  main window and Compact Player using the window buttons, menu bar,
+  keyboard and CLI. Only the requested window should stay open.
+- [ ] Close and reopen both windows, pause and resume from another
+  terminal, then stop during a split rest. Verify one stopped record,
+  no restart and no change to the output or sample rate.
+- [ ] Repeat the [USB checks](VALIDATION.md#independent-output)
+  during playback, pause and split rest. Confirm that changing the macOS
+  default keeps playback on the DAC at 384 kHz. Disconnecting must never
+  redirect audio to the speakers. Reconnecting must not resume playback.
+  Compare any audible gaps with the session diagnostics.
+
+### Appearance and input
+
+- [ ] Switch between System, Light, Dark, Cinder Light, Cinder Dark, High Contrast
   and Custom. Reopen the app and check the saved palette, button contrast,
   disabled states and meter alignment in English, Korean and Japanese.
-- Check the 1180 × 740 window, menu bar and Compact Player with a keyboard,
+- [ ] Check the 1180 × 740 window, menu bar and Compact Player with a keyboard,
   pointer and direct touch. Verify access to help and stage times without
   hovering, and precise gain and band adjustments without dragging.
 
+### Release draft
+
+- [ ] Before publication, repeat the [simulated download checks](VALIDATION.md#download-names-after-110-beta0-2026-12-29)
+  against the draft. Verify the short and beta0-compatible DMG and ZIP
+  names for Apple Silicon and Intel Beta, the four signed feeds and the
+  single `SHA256SUMS` file.
+
 Hold promotion for reproducible failures that lose settings or history,
 interrupt playback, change the output or gain unexpectedly, or prevent
-someone from reading or using a core control.
+someone from reading or using a core control. Add a regression test for
+each reported failure.
+
+## After 1.1.0-beta1 publication
+
+- [ ] Verify that beta0 can defer the update and blocks installation
+  during playback. On an idle Mac, choose **Install Now** and check the
+  version, channel and saved settings after relaunch.
+- [ ] For beta2, verify a single set of downloads per architecture, an
+  in-app update from beta1 and a direct DMG installation from beta0.
 
 ## 1.2.0 theme editor and sharing
 

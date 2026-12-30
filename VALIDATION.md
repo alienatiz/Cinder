@@ -1,5 +1,45 @@
 # Cinder validation status
 
+## CLI and GUI selection conflicts, 2026-12-30
+
+On macOS 27.3 arm64 with Swift 6.4.4, three prompts could overwrite a
+newer choice made while the prompt was open. Tests reproduced each failure
+before the fix and verified the following behavior with temporary settings
+and simulated outputs.
+
+- **Quick setup** (`017620f`). Lowering the app gain from −38 to −55 dB
+  prevented a pending `quickset` plan from restoring −38 dB. Changing the
+  output, renaming the active earphones or editing their gain limit also
+  invalidated the plan. A fresh prompt still allowed a one-time override.
+- **Output** (`2fffea9`). Confirming an old `set-dac` menu kept the newer
+  output selected in the app, even with both DACs connected. With the app
+  closed, a second terminal's saved selection also survived.
+- **Earphones** (`46eca4a`). The selection handler shared by `set-iem` and
+  **Use profile** in `iem` rejected a changed selection or an edited gain
+  limit. Declining the linked preset kept the current gain. The first beta
+  and current selection message formats decoded in both directions.
+
+The app sources passed type checking in Swift 5 and Swift 6 modes and in
+the Swift 5 CLI-only configuration. In each configuration, 35 focused
+checks passed using current sources with existing modules. The combined
+check rejected `quickset`, `set-dac` and `set-iem` while the model was
+preparing, playing, pausing, paused or stopping. Once idle, the model
+accepted a fresh `7:30` plan as 450 minutes at −56 dB without starting
+playback.
+
+Ten additional session and window checks passed. Simulated completion
+saved one 450-minute record. Stopping during a split rest after switching
+players canceled the next start and saved one stopped record. In a separate
+test, the two existing development executables sent exactly 18 expected
+requests to a simulated session across three groups of eight concurrent
+processes. Settings and history stayed unchanged. All 47 tooling tests
+and 11 source and asset check groups passed.
+
+These checks did not exercise physical audio or an installed beta1 app.
+The [beta0 Full cycle](#quick-setup-on-110-beta0-2026-12-30) started with
+the GUI closed. See the [remaining beta1 checks](ROADMAP.md#before-110-beta1)
+for the running-app and device tests.
+
 ## CLI and update checks before beta1, 2026-12-30
 
 On macOS 27.3 arm64, the installed beta0 app and both existing development
