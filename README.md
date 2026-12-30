@@ -61,7 +61,7 @@ The menu bar preview shows the `dev` layout. Click the remaining time to see pro
 
 </details>
 
-The current version is **1.1.0-beta0**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
+The current version is **1.1.0-beta1**, targeting **Apple Silicon Macs running macOS 14 Sonoma or later**.
 This is a beta for the first stable release. See the
 [release notes](RELEASE-NOTES.md) for features and changes.
 Compatibility testing on macOS 14, 15, and 26 is still in progress. See the

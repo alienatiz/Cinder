@@ -2,6 +2,78 @@
   "schema_version": 2,
   "releases": [
     {
+      "version": "1.1.0-beta1",
+      "change_count": 5,
+      "changes": {
+        "ko": [
+          {
+            "type": "터미널 빠른 설정",
+            "text": "quickset에서 Space로 선택하고 Enter로 확정하세요. 7:30을 입력하면 시작 전에 7시간 30분으로 표시됩니다."
+          },
+          {
+            "type": "출력 장치와 음악",
+            "text": "앱을 열어 둔 상태에서 터미널이 같은 DAC를 다른 장치로 인식해 번인을 시작할 수 없던 문제를 수정했습니다. 이름이 같은 곡은 폴더로 구분할 수 있습니다."
+          },
+          {
+            "type": "설정 보호",
+            "text": "터미널에서 선택하는 동안 앱이나 다른 터미널에서 출력, 게인 또는 이어폰 프로필을 바꾸면 이전 선택으로 덮어쓰지 않습니다."
+          },
+          {
+            "type": "플레이어 전환",
+            "text": "메인 창과 컴팩트 플레이어를 전환하면 선택한 창만 표시됩니다. macOS 26 이상에서는 메뉴 막대의 재생 버튼에 Liquid Glass가 적용됩니다."
+          },
+          {
+            "type": "업데이트",
+            "text": "설치 파일명에 버전과 아키텍처를 표시합니다. 모든 다운로드의 체크섬을 SHA256SUMS 파일 하나에서 확인할 수 있습니다."
+          }
+        ],
+        "en": [
+          {
+            "type": "Quick setup in Terminal",
+            "text": "In quickset, press Space to select and Enter to confirm. Enter 7:30 and check that the plan shows 7 hours and 30 minutes before you start."
+          },
+          {
+            "type": "Outputs and tracks",
+            "text": "Fixed a start failure when the app and Terminal assigned different numbers to the same DAC. Folder names now distinguish tracks with identical filenames."
+          },
+          {
+            "type": "Saved settings",
+            "text": "If you change the output, gain or earphone profile in the app or another terminal, confirming an older prompt preserves the newer settings."
+          },
+          {
+            "type": "Player windows",
+            "text": "Switching between the main window and Compact Player leaves only the selected window visible. Menu bar playback buttons use Liquid Glass on macOS 26 and later."
+          },
+          {
+            "type": "Updates",
+            "text": "Download names show the version and architecture. One SHA256SUMS file lists the checksums for all DMG and ZIP files."
+          }
+        ],
+        "ja": [
+          {
+            "type": "ターミナルのクイック設定",
+            "text": "quickset ではスペースキーで選択し、Enter で確定します。7:30 と入力すると、開始前に 7 時間 30 分と表示されます。"
+          },
+          {
+            "type": "出力と曲の選択",
+            "text": "アプリとターミナルで同じ DAC の識別番号が異なると再生を開始できない問題を修正しました。同名の曲はフォルダ名で区別できます。"
+          },
+          {
+            "type": "設定の保護",
+            "text": "選択中にアプリや別のターミナルで出力、ゲイン、イヤホンのプロファイルを変更しても、古い選択で上書きされません。"
+          },
+          {
+            "type": "プレーヤーの切り替え",
+            "text": "メインウインドウとコンパクトプレーヤーを切り替えると、選んだウインドウだけが表示されます。macOS 26 以降ではメニューバーの再生ボタンに Liquid Glass を採用しました。"
+          },
+          {
+            "type": "アップデート",
+            "text": "ファイル名にバージョンとアーキテクチャを表示します。すべての DMG と ZIP のチェックサムを SHA256SUMS にまとめました。"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.1.0-beta0",
       "change_count": 6,
       "changes": {

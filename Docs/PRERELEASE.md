@@ -1,54 +1,53 @@
-# 1.1.0-beta0
+# 1.1.0-beta1
 
-Previous commit 1fedf8a3498878aa8ad8fabeec818f2d561f4af8
-- 17f61957580d3c59c193028f63b77bc4ad78cb5a Update compatibility and release links
-- d9776f78d8e7de71292bdb644612772eab5a0e37 Themes, controls and Terminal access
-- 8358f3aad96404ff6a815ae44c37f696b44f7085 CLI selection and session controls
-- 1c30385b912e5dad501bdfd6bfa3a88413b50395 USB audio routing and device checks
-- HEAD Updates and release notes
+Previous commit 8bf2fdb0a5ee9a88f8b729c5eff647d30f498800
+- c8d67b00568e4f3b4a90d587ddb71e7c51d1e046 Terminal menus and quick setup
+- 2f3ab4c7c462947e006486f3c6c95846539aa1fc Update downloads and checksums
+- f699eee30e9e7034a156a458c434b6d41595b14d Player windows and menu bar
+- HEAD DAC selection, settings protection and release notes
 
 ## en
 
-Cinder is an audio burn-in app for Mac. Listen on your speakers while Cinder plays through a USB DAC.
+Cinder runs audio burn-in on your Mac. Play through a USB DAC while listening to other apps on your speakers.
 
-- Unplugging a stereo USB DAC could briefly route burn-in to the speakers. Cinder now stops the plan on disconnect.
-- `quickset` uses the idle app’s output and gain. Closing Terminal after opening the player keeps playback running.
-- System themes use blue in light and dark mode. Playback controls keep the same size across themes.
-- Tap a stage to see its duration or adjust the music player gain in 1 dB steps.
+- In `quickset`, press Space to select and Enter to confirm. Type `7:30` for 7 hours and 30 minutes.
+- Fixed a failure to start burn-in when the app and Terminal used different IDs for the same DAC.
+- Confirming an old prompt preserves newer output, gain and earphone settings.
+- Switching players hides the previous window. Menu bar controls use Liquid Glass on macOS 26 and later.
 
 ### Installation
 
-- Choose **Beta** in **Settings → Updates**, then click **Check for Updates**.
-- To install manually, finish playback, quit with **⌘Q** and copy **Cinder (Beta)** to Applications.
-- These ad hoc packages lack Developer ID signing and notarization. macOS may block first launch.
-- Desktop widgets are excluded. Long sessions and macOS 14, 15 and 26 still need testing.
+- In **Settings → Updates**, choose **Beta** and click **Check for Updates**.
+- For manual installation, finish playback, quit with **⌘Q** and copy **Cinder (Beta)** to Applications.
+- Use the short filenames above. Extra copies support beta0 updates. SHA256SUMS covers all packages.
+- These ad hoc packages omit desktop widgets. macOS may block first launch without notarization.
 
 ## ko
 
-Cinder는 Mac용 오디오 번인 앱입니다. Mac 스피커로 음악을 들으면서 USB DAC에 연결한 이어폰만 번인할 수 있습니다.
+Cinder는 Mac용 오디오 번인 앱입니다. 스피커로 음악을 들으면서 USB DAC에 연결한 이어폰만 번인할 수 있습니다.
 
-- 스테레오 USB DAC를 뽑을 때 소리가 잠시 스피커로 넘어가던 문제를 수정했습니다. 연결이 끊기면 번인이 종료됩니다.
-- `quickset`이 대기 중인 앱의 출력과 게인을 사용합니다. 플레이어를 연 뒤 터미널을 닫아도 재생이 계속됩니다.
-- 시스템 라이트와 다크 모드 모두 파란색을 사용합니다. 테마를 바꿔도 재생 버튼 크기가 유지됩니다.
-- 구간을 눌러 시간을 확인하고 음악 플레이어의 게인을 1 dB씩 조절할 수 있습니다.
+- `quickset`에서 Space로 선택하고 Enter로 확정하세요. `7:30`은 7시간 30분입니다.
+- 앱과 터미널이 같은 DAC를 다른 장치로 인식해 번인을 시작할 수 없던 문제를 수정했습니다.
+- 터미널에서 이전 선택을 확정해도 다른 창에서 바꾼 출력, 게인과 이어폰 설정이 유지됩니다.
+- 플레이어를 전환하면 이전 창이 숨겨집니다. macOS 26 이상에서는 메뉴 막대에 Liquid Glass 재생 버튼이 표시됩니다.
 
 ### Installation
 
-**설정 → 업데이트**에서 **개발판**을 선택하고 **업데이트 확인**을 누르세요. 이전 버전에서는 채널명이 **베타**일 수 있습니다.
+**설정 → 업데이트**에서 **개발판**을 선택하고 **업데이트 확인**을 누르세요.
 
-직접 설치하려면 재생이 끝난 뒤 **⌘Q**로 종료하고 **Cinder (Beta)**를 응용 프로그램 폴더에 복사하세요. 공증을 받지 않아 첫 실행이 차단될 수 있습니다.
+직접 설치할 때는 위의 짧은 파일명을 선택하세요. 중복 파일은 beta0 업데이트용입니다. 재생을 마치고 **⌘Q**로 종료한 뒤 **Cinder (Beta)**를 응용 프로그램 폴더에 복사하세요. 공증을 받지 않아 첫 실행이 차단될 수 있습니다.
 
 ## ja
 
 Cinder は Mac 用のオーディオバーンインアプリです。スピーカーで音楽を聴きながら、USB DAC につないだイヤホンをバーンインできます。
 
-- ステレオ USB DAC を外すと一時的にスピーカーへ切り替わる問題を修正しました。切断時はプランが終了します。
-- `quickset` は待機中のアプリの出力とゲインを使います。プレーヤーを開いた後にターミナルを閉じても再生が続きます。
-- システムのライトとダークの両方で青を使い、テーマ変更時も再生ボタンのサイズを維持します。
-- 区間をタップして時間を確認し、音楽プレーヤーのゲインを 1 dB ずつ調整できます。
+- `quickset` ではスペースキーで選択し、Enter で確定します。`7:30` は 7 時間 30 分です。
+- アプリとターミナルで同じ DAC の識別番号が異なると再生を開始できない問題を修正しました。
+- 古い選択を確定しても、別の画面で変更した出力、ゲイン、イヤホンの設定が保持されます。
+- プレーヤーを切り替えると前のウインドウが隠れます。macOS 26 以降ではメニューバーの再生ボタンに Liquid Glass を採用しました。
 
 ### Installation
 
 **設定 → アップデート** で **ベータ版** を選び、**アップデートを確認** をクリックします。
 
-手動でインストールする場合は再生が終わったら **⌘Q** で終了し、**Cinder (Beta)** を「アプリケーション」にコピーします。未公証のため初回起動がブロックされる場合があります。
+手動でインストールする場合は上の短いファイル名を選びます。重複するファイルは beta0 の更新用です。再生後に **⌘Q** で終了し、**Cinder (Beta)** を「アプリケーション」にコピーします。未公証のため初回起動がブロックされる場合があります。

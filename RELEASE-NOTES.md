@@ -1,4 +1,4 @@
-# Cinder 1.1.0-beta0
+# Cinder 1.1.0-beta1
 
 Cinder is an audio burn-in app for earphones and headphones on Mac. Choose an
 output, check the gain and run a session with noise, frequency sweeps or music.
@@ -7,6 +7,14 @@ Cinder keeps a separate record of signal time for each pair of earphones.
 **Before playback**, take your earphones out and turn down the volume on your
 Mac and DAC. Check the app gain before pressing **Start** or **Reset**. A saved
 default of 0 dB remains 0 dB.
+
+## Changes since 1.1.0-beta0
+
+- **Terminal setup.** At the Cinder prompt, use `quickset` or `cinder quickset`. Press Space to select and Enter to confirm. Type `7:30` for 7 hours and 30 minutes, then review the plan before playback. Matching filenames show their folders.
+- **DAC selection.** The app and Terminal can assign different numbers to the same connected DAC. This could prevent `quickset` or `set-dac` from accepting a valid output while Cinder was open. Both commands now match the device across processes.
+- **Settings.** If another window changes the output, gain or active earphone profile during setup, reopen the prompt to review the new choice. Cinder also preserves unreadable display settings instead of replacing them with defaults.
+- **Player windows.** Switching between the main window and Compact Player hides the previous window and keeps the session running. Menu bar playback buttons use Liquid Glass on macOS 26 and later when contrast and transparency settings allow it.
+- **Downloads.** Choose the DMG or ZIP named for your version and processor. Longer filenames support updates from beta0. The single `SHA256SUMS` file covers both sets of downloads.
 
 ## Independent output selection
 
@@ -18,9 +26,7 @@ Changing the default during playback leaves Cinder on the selected DAC.
 - **Check both outputs.** The **Output** tab shows the Mac’s default and Cinder’s selection side by side. **Output changes** lists the last 30 default switches and device disconnections recorded on this Mac. Clearing it leaves session history intact.
 - **If the DAC disconnects**, Cinder ends the plan and cancels pending split sessions. After reconnecting, select the DAC again and start or resume manually.
 
-In this beta, native stereo burn-in on supported USB DACs
-now goes directly to the selected device. This fixes a brief switch to the
-speaker route observed when unplugging a NICEHCK PureAural. The
+Native stereo burn-in on supported USB DACs goes directly to the selected device. The
 [routing tests](ROADMAP.md#independent-output) also covered 30 seconds of simultaneous
 playback on MacBook Pro speakers at 48 kHz and the PureAural at 384 kHz.
 Long sessions and other devices still need testing.
@@ -33,7 +39,7 @@ Long sessions and other devices still need testing.
 - **Register a command for your account.** In Terminal settings, choose Register Command to create `~/.local/bin/cinder`. If you see `command not found`, copy the PATH command and run it in that Terminal window. Choose Remove Command to undo registration.
 - **Show a running session.** Use `ui` or `compact` to control a foreground run in the app. Closing a window keeps playback going.
 
-- **Manage earphones.** Run `cinder iem` and use ↑/↓ and Space to add, select, edit or delete profiles and link gain presets. Use `cinder set-dac` to choose a connected output without changing the system output.
+- **Manage earphones.** Run `cinder iem` to manage profiles and link gain presets. Move with ↑/↓, select with Space and confirm with Enter. Use `cinder set-dac` to choose a connected output without changing the system output.
 - **Identify matching DACs.** If two outputs have the same name, match the device ID in `cinder devices` to the one in `set-dac`. Cinder rejects ambiguous identifiers and out-of-range menu numbers.
 - **Set up a run interactively.** Use `cinder quickset` to choose an output, gain, signal, music and duration. The prompt uses the idle app’s current output and gain, subject to the gain limits. When the run ends, the previous plan returns with its clock at zero. The session summary keeps the actual time.
 - **Run without a window.** Use `run --minutes 15` with the saved output or pass `--device NAME` to choose a different one. The session shares the app’s history and earphone gain limit. If no saved output is connected, `run` asks for a device in Terminal. In a script it reports the missing output and leaves the next line untouched.

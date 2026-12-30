@@ -1,6 +1,6 @@
 # Cinder roadmap
 
-Source version **1.1.0-beta0** on the `beta` channel for macOS 14.0+.
+Source version **1.1.0-beta1** on the `beta` channel for macOS 14.0+.
 
 The first stable release targets **1.1.0** on Apple Silicon. The public beta
 includes CLI Preview. No stable release date has been set.
@@ -65,7 +65,7 @@ Review the next app build after at least **35 new commits** since the last
 successful app build on the same line of development. Review feedback and
 test results before starting a build. See [when to build](Docs/RELEASING.md#when-to-build).
 
-After `1.1.0-beta0`, the remaining planned betas are `beta1` and `beta2`. Move routine fixes to
+The current candidate is `1.1.0-beta1`. The last planned beta is `beta2`. Move routine fixes to
 `1.1.1` and larger changes to `1.2.0`. Only a critical bug can extend a beta
 series. See the [beta numbering policy](Docs/RELEASING.md#beta-numbering).
 
@@ -76,7 +76,9 @@ With simulated outputs, pending CLI prompts preserved newer choices made
 in the app or a second terminal, including standalone `quickset`. The installed
 beta0 completed a `7:30` Full cycle with the GUI closed. With the app open,
 the CLI and GUI saw different device numbers for the same DAC, blocking
-the first attempt. Repeat the checks below on the installed candidate.
+the first attempt. Simulated outputs with different device numbers for
+the same DAC passed the updated `quickset` and `set-dac` checks. Repeat
+the checks below on the installed candidate.
 
 ### Installed editions
 

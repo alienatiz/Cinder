@@ -60,7 +60,7 @@ Macの内蔵スピーカーで音楽を聴きながら、USB DACに接続した�
 
 </details>
 
-現在のバージョンは **1.1.0-beta0**、対象環境は **macOS 14 Sonoma 以降を搭載した Apple Silicon Mac** です。
+現在のバージョンは **1.1.0-beta1**、対象環境は **macOS 14 Sonoma 以降を搭載した Apple Silicon Mac** です。
 初の正式リリースに向けたベータ版です。機能と変更内容は
 [リリースノート（英語）](../../RELEASE-NOTES.md)をご覧ください。
 macOS 14、15、26での互換性検証は進行中です。

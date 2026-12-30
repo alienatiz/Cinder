@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Identity {
-    public static let version = "1.1.0-beta0"
+    public static let version = "1.1.0-beta1"
     public static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     public static let displayVersion = version
     public static let minimumMacOS = "14.0"
