@@ -29,6 +29,16 @@ public enum ReleaseStatus: Equatable, Sendable {
     case noRelease, current, incompatible, available(ReleaseUpdate)
 }
 
+public struct AppUpdateResult: Equatable, Sendable {
+    public let status: ReleaseStatus
+    public let stableVersion: String?
+
+    public init(status: ReleaseStatus, stableVersion: String? = nil) {
+        self.status = status
+        self.stableVersion = stableVersion
+    }
+}
+
 public struct ReleaseLookup: Sendable {
     private struct Entry: Decodable {
         struct Asset: Decodable {
@@ -77,11 +87,35 @@ public struct ReleaseLookup: Sendable {
     }
 
     func check(_ channel: UpdateChannel, fetch: @Sendable (URL) async throws -> Data) async throws -> ReleaseStatus {
+        let listing = try await fetch(Self.endpoint)
+        return try await verifiedStatus(channel, listing: listing, fetch: fetch)
+    }
+
+    public func checkForApp(_ channel: UpdateChannel) async throws -> AppUpdateResult {
+        try await checkForApp(channel) { try await Self.fetch($0) }
+    }
+
+    func checkForApp(_ channel: UpdateChannel, fetch: @Sendable (URL) async throws -> Data) async throws -> AppUpdateResult {
+        let listing = try await fetch(Self.endpoint)
+        let status = try await verifiedStatus(channel, listing: listing, fetch: fetch)
+        guard channel == .beta, package == "arm64", version.hasPrefix("1.1.0-beta"),
+              Self.bundleVersion(version) != nil else { return AppUpdateResult(status: status) }
+
+        // The invitation is optional. Only the selected channel supplies an installable update.
+        let stable = try? await verifiedStatus(.stable, listing: listing, fetch: fetch)
+        try Task.checkCancellation()
+        guard case .available(let release) = stable, release.version.hasPrefix("1.") else {
+            return AppUpdateResult(status: status)
+        }
+        return AppUpdateResult(status: status, stableVersion: release.version)
+    }
+
+    private func verifiedStatus(_ channel: UpdateChannel, listing: Data,
+                                fetch: @Sendable (URL) async throws -> Data) async throws -> ReleaseStatus {
         struct Comparison: Decodable {
             struct Commit: Decodable { let sha: String }
             let base_commit, merge_base_commit: Commit
         }
-        let listing = try await fetch(Self.endpoint)
         let branch = channel == .stable ? "main" : "beta"
         var excluded = Set<String>()
         while true {

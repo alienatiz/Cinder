@@ -188,6 +188,92 @@ final class ReleaseLookupTests: XCTestCase {
         XCTAssertEqual(try check([stable, preview], .stable, package: "x86_64-experimental"), .incompatible)
     }
 
+    @MainActor func testStableInvitationKeepsBetaResultSeparate() async throws {
+        var stable = entry("1.1.0", sha: nil)
+        stable["tag_name"] = "1.1.0"
+        let next = beta("1.1.0-beta2")
+        let listing = try JSONSerialization.data(withJSONObject: [stable, next])
+        let sha = try XCTUnwrap(next["target_commitish"] as? String)
+        let comparison = try JSONSerialization.data(withJSONObject: [
+            "base_commit": ["sha": sha], "merge_base_commit": ["sha": sha]
+        ])
+        let lookup = ReleaseLookup(version: "1.1.0-beta1", package: "arm64")
+        let result = try await lookup.checkForApp(.beta) { url in
+            if url == ReleaseLookup.endpoint { return listing }
+            XCTAssertTrue(["1.1.0...main", "test-1.1.0-beta2-bbbbbbb...beta"].contains(url.lastPathComponent))
+            return comparison
+        }
+        guard case .available(let update) = result.status else { return XCTFail() }
+        XCTAssertEqual(update.version, "1.1.0-beta2")
+        XCTAssertEqual(result.stableVersion, "1.1.0")
+        let unverified = try await lookup.checkForApp(.beta) { url in
+            if url == ReleaseLookup.endpoint { return listing }
+            if url.lastPathComponent.hasSuffix("...main") { throw URLError(.timedOut) }
+            return comparison
+        }
+        XCTAssertEqual(unverified.status, result.status)
+        XCTAssertNil(unverified.stableVersion)
+    }
+
+    @MainActor func testInvitationRequiresPublishedCompatibleStableOnMainAndLaunchSeries() async throws {
+        var stable = entry("1.1.0", sha: nil)
+        stable["tag_name"] = "1.1.0"
+        let lookup = ReleaseLookup(version: "1.1.0-beta0", package: "arm64")
+        let intel = entry("1.1.0", sha: nil, package: "x86_64")
+        for override in [["draft": true], ["prerelease": true], ["published_at": NSNull()],
+                         ["assets": []], intel, ["tag_name": "1.0.9"]] as [[String: Any]] {
+            let data = try JSONSerialization.data(withJSONObject: [stable.merging(override) { _, new in new }])
+            let result = try await lookup.checkForApp(.beta) { url in
+                XCTAssertEqual(url, ReleaseLookup.endpoint)
+                return data
+            }
+            XCTAssertNil(result.stableVersion)
+        }
+        let listing = try JSONSerialization.data(withJSONObject: [stable])
+        for (installed, arch) in [("1.1.0-beta1", "x86_64-experimental"), ("1.1.0-beta", "x86_64"),
+                                  ("1.1.0", "arm64"), ("2.0.0-beta", "arm64")] {
+            let client = ReleaseLookup(version: installed, package: arch)
+            let result = try await client.checkForApp(.beta) { url in
+                XCTAssertEqual(url, ReleaseLookup.endpoint)
+                return listing
+            }
+            XCTAssertNil(result.stableVersion)
+        }
+        let sha = String(repeating: "a", count: 40)
+        let other = String(repeating: "b", count: 40)
+        for channel in [UpdateChannel.beta, .stable] {
+            let result = try await lookup.checkForApp(channel) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                XCTAssertEqual(url.lastPathComponent, "1.1.0...main")
+                return try JSONSerialization.data(withJSONObject: [
+                    "base_commit": ["sha": sha], "merge_base_commit": ["sha": channel == .beta ? other : sha]
+                ])
+            }
+            XCTAssertNil(result.stableVersion)
+            if channel == .stable {
+                guard case .available(let update) = result.status else { return XCTFail() }
+                XCTAssertEqual(update.version, "1.1.0")
+            }
+        }
+    }
+
+    @MainActor func testLaunchBetasCanJoinStableAfterAPatchButNotAcrossMajorVersions() async throws {
+        let lookup = ReleaseLookup(version: "1.1.0-beta1", package: "arm64")
+        let sha = String(repeating: "a", count: 40)
+        for version in ["1.1.0", "1.1.1", "2.0.0"] {
+            let listing = try JSONSerialization.data(withJSONObject: [entry(version, sha: nil)])
+            let result = try await lookup.checkForApp(.beta) { url in
+                if url == ReleaseLookup.endpoint { return listing }
+                XCTAssertEqual(url.lastPathComponent, "v\(version)...main")
+                return try JSONSerialization.data(withJSONObject: [
+                    "base_commit": ["sha": sha], "merge_base_commit": ["sha": sha]
+                ])
+            }
+            XCTAssertEqual(result.status, .noRelease)
+            XCTAssertEqual(result.stableVersion, version == "2.0.0" ? nil : version)
+        }
+    }
+
     @MainActor func testBranchMembershipAndExactBetaRevision() async throws {
         let lookup = ReleaseLookup(version: "1.1.0-beta", package: "arm64")
         var stable = entry("1.1.0", sha: nil)
