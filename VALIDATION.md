@@ -49,7 +49,7 @@ stage times, adjusted gain in 1 dB steps and switched bands. Window buttons
 and menu controls sent the expected requests. Command-1 through Command-5
 left only the requested player visible in the keyboard tests.
 
-The existing test bundles from `1399d39` passed 138 core and 215 app tests
+The existing test bundles from `c8d67b0` passed 138 core and 215 app tests
 in each Swift language mode and 82 CLI-only checks. Current app sources
 passed type checking in Swift 5 and 6 and in the CLI-only Swift 5 configuration.
 Focused tests used the revised sources with existing modules. The 47 tooling
@@ -112,12 +112,12 @@ eight concurrent processes, the receiver got exactly the expected 18 window
 and status requests. No second session started. The test settings and
 history stayed unchanged.
 
-The existing test bundles from `1399d39` (Xcode 27.3, Swift 6.4.4) passed
+The existing test bundles from `c8d67b0` (Xcode 27.3, Swift 6.4.4) passed
 215 app tests in each language mode (Swift 5 and Swift 6), including 74
 Terminal tests. The CLI-only bundle passed 82 focused tests. These covered
 session ownership, window attachment, busy-state checks and restoration of
 the previous plan after `quickset`. Only release lookup changed under
-`Sources/` between `1399d39` and `0ded95a`. Its 11 tests passed separately
+`Sources/` between `c8d67b0` and `e34ec40`. Its 11 tests passed separately
 in both modes.
 
 ## Release checksums, 2026-12-29
@@ -155,7 +155,7 @@ after release. Intel hardware remains untested.
 
 ## CLI quick setup after 1.1.0-beta0, 2026-12-29
 
-At `1399d39` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4,
+At `c8d67b0` on macOS 27.3 arm64, Xcode and SDK 27.3, Swift 6.4.4,
 the default and Swift 6 checks each passed 138 core and 215 app tests.
 The CLI-only configuration passed 82 terminal and update channel tests.
 
@@ -166,10 +166,10 @@ Both summaries showed `7 h 30 min` for `7:30`. Answering `N` returned to the
 prompt with the library unchanged. No audio played. A separate test verified
 that the app received a 450-minute plan.
 
-The filename change (`1399d39`) uses the review screen in `561964d`.
+The filename change (`c8d67b0`) uses the review screen in `7e5c63c`.
 In an isolated checkout, reverting the filename change first and the review
-screen second restored the tree at `9411e94`. Reverting the menu and prompt
-changes in reverse order then restored `661e7c0`.
+screen second restored the tree at `e2dee7d`. Reverting the menu and prompt
+changes in reverse order then restored `af315eb`.
 
 ## 1.1.0-beta0 published update checks, 2026-12-29
 
