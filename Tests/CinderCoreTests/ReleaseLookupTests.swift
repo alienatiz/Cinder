@@ -231,7 +231,11 @@ final class ReleaseLookupTests: XCTestCase {
                 throw URLError(.notConnectedToInternet)
             }
             XCTFail("An unverified tag must not be offered")
-        } catch let error as URLError { XCTAssertEqual(error.code, .notConnectedToInternet) }
+        } catch {
+            let failure = error as NSError
+            XCTAssertEqual(failure.domain, NSURLErrorDomain)
+            XCTAssertEqual(failure.code, URLError.Code.notConnectedToInternet.rawValue)
+        }
     }
 
     func testOnlyMatchingUploadedFeedAndArchiveOfferInstallation() throws {
