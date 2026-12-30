@@ -241,9 +241,9 @@ hours. Full cycle requires at least one hour. Other signals start at one
 minute. All plans allow up to 1,000 hours.
 
 Review the output, gain, signal, track and duration. Only `y` or `yes` starts
-playback. Enter `q` at any step to cancel. If you change the output, gain
-or earphone profile in the app while the prompt is open, run `quickset`
-again to review the new settings before playback.
+playback. Enter `q` at any step to cancel. If the output, gain or earphone
+profile changes in the app or another terminal while the prompt is open,
+run `quickset` again to review the new settings before playback.
 
 If the app is idle, it runs the confirmed plan and restores the previous
 plan and playlist when playback ends. The restored plan starts at zero.

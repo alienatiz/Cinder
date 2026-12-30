@@ -255,6 +255,57 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertThrowsError(try plan.configure(model))
     }
 
+    @MainActor func testStandaloneQuicksetRechecksSavedChoicesAfterThePrompt() throws {
+        let other = OutputDevice(id: 7, uid: "other", name: "Second DAC", transport: 0)
+        try store.saveUI(UIPreferences(outputUID: dac.uid))
+        try store.saveGainDefault(-38)
+        let plan = try prompt(["", "", "1", "7:30", "y"])
+        try store.saveGainDefault(-55)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac, other]
+        model.selectedUID = dac.uid
+        XCTAssertThrowsError(try plan.configure(model))
+        XCTAssertEqual(model.settings.gainDB, -55)
+
+        let retry = try prompt(["", "", "1", "7:30", "y"])
+        try store.saveUI(UIPreferences(outputUID: other.uid))
+        model.selectedUID = other.uid
+        XCTAssertThrowsError(try retry.configure(model))
+        XCTAssertEqual(model.selectedUID, other.uid)
+        XCTAssertNil(model.sessionRecorder)
+
+        let fresh = try prompt(["1", "-56", "1", "7:30", "y"])
+        try fresh.configure(model)
+        XCTAssertEqual(model.selectedUID, dac.uid)
+        XCTAssertEqual(model.settings.gainDB, -56)
+        XCTAssertEqual(try store.loadUI()?.outputUID, other.uid)
+        XCTAssertEqual(try store.load().gainDB, -55)
+    }
+
+    @MainActor func testStandaloneQuicksetRejectsEditedProfileButAcceptsUnchangedGainCap() throws {
+        var history = SessionHistory()
+        var profile = EarphoneProfile(name: "Pair", targetMinutes: 60, settings: SessionSettings())
+        profile.maximumGainDB = -48
+        history.earphones = EarphoneLibrary()
+        try history.earphones?.save(profile)
+        let file = SessionHistoryStore(directory: store.directory)
+        try file.save(history)
+        let plan = try prompt(["1", "", "1", "15", "y"])
+        profile.maximumGainDB = -40
+        try history.earphones?.save(profile)
+        try file.save(history)
+
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        XCTAssertThrowsError(try plan.configure(model))
+        let fresh = try prompt(["1", "", "1", "15", "y"])
+        try fresh.configure(model)
+        XCTAssertEqual(model.settings.gainDB, -40)
+        XCTAssertEqual(try store.load().gainDB, -30)
+    }
+
     @MainActor func testIdleAppRunsConfirmedPlanOnceAndRestoresUnsavedChanges() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }
