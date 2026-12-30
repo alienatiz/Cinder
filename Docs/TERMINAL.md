@@ -162,7 +162,9 @@ With redirected input or output, `cinder iem` prints the list only.
   maximum app gain from −60 to 0 dB. You can pass the name directly, as in
   `cinder iem add "My IEM"`. Press Return twice to use 40 hours and no profile
   limit. The new profile captures the current setup and becomes the default for
-  `quickset` and `run`. The target tracks progress across sessions.
+  `quickset` and `run`. The target tracks progress across sessions. If the active
+  profile changes while you enter the details, Cinder keeps that selection and
+  cancels the new profile. Check `cinder iem list` before retrying.
 - `cinder iem list` shows the accumulated signal time, target and any gain limit.
   An asterisk marks the selected profile. Enter `q` at a prompt to cancel.
 - `cinder iem edit [NAME]` lets you rename a profile, adjust the target or

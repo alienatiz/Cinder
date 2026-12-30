@@ -5,7 +5,7 @@ import CinderStorage
 
 enum TerminalEarphones: Codable, Equatable, Sendable {
     case list
-    case add(Fields)
+    case add(Fields, selection: Selection? = nil)
     case edit(Choice, Fields)
     case delete(Choice)
     case presets
@@ -28,6 +28,11 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         let name: String
         let minutes: Int
         let limit: Double?
+    }
+
+    // A missing snapshot identifies older clients. An empty snapshot means no profile was selected.
+    struct Selection: Codable, Equatable, Sendable {
+        let profile: Choice?
     }
 
     struct Choice: Codable, Equatable, Sendable {
@@ -143,7 +148,10 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             return try Self.encode(library.profiles.map {
                 Choice($0, selectedID: library.selectedID)
             })
-        case .add(let fields):
+        case .add(let fields, let selection):
+            if let selection, selection.profile != library.selected.map({ Choice($0, selectedID: $0.id) }) {
+                throw CinderError.audio("The selected earphones changed. Review the selection before adding a profile.")
+            }
             let settings = try model?.settings ?? store.load()
             var profile = EarphoneProfile(name: fields.name, targetMinutes: fields.minutes, settings: settings)
             profile.maximumGainDB = fields.limit

@@ -45,7 +45,8 @@ extension CinderEntry {
         let name = args.dropFirst().first
         if action == .add {
             let label = try name ?? input.ask("Earphone name (q to cancel)")
-            input.write(try send(.add(input.profileFields(name: label))) + "\n")
+            let selection = TerminalEarphones.Selection(profile: profiles.first(where: \.selected))
+            input.write(try send(.add(input.profileFields(name: label), selection: selection)) + "\n")
             return
         }
         let profile = try picked ?? input.earphone(profiles, name: name)

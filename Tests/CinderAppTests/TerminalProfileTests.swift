@@ -39,6 +39,59 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(try history.load().earphones?.profiles.count, 2)
     }
 
+    @MainActor func testPendingAddPreservesANewerProfileSelection() throws {
+        for name in ["First", "Second"] {
+            var firstPrompt = true
+            let input = TerminalInput(read: {
+                if firstPrompt {
+                    firstPrompt = false
+                    do { try self.manage(["add", name], ["", "-55"]) }
+                    catch { XCTFail(error.localizedDescription) }
+                }
+                return ""
+            }, write: { _ in })
+            XCTAssertThrowsError(try CinderEntry.manageIEM(["add", "Pending"], input: input, store: store) { [] })
+            let library = try XCTUnwrap(history.load().earphones)
+            XCTAssertEqual(library.selected?.name, name)
+            XCTAssertEqual(library.selected?.maximumGainDB, -55)
+            XCTAssertFalse(library.profiles.contains { $0.name == "Pending" })
+        }
+        try manage(["add", "Pending"], ["", ""])
+        XCTAssertEqual(try history.load().earphones?.selected?.name, "Pending")
+    }
+
+    func testAddRequestsRemainCompatibleWithTheFirstBeta() throws {
+        enum Legacy: Codable, Equatable { case add(TerminalEarphones.Fields) }
+        let fields = TerminalEarphones.Fields(name: "New", minutes: 90, limit: -45)
+        let legacy = Legacy.add(fields)
+        let decoded = try JSONDecoder().decode(TerminalEarphones.self, from: JSONEncoder().encode(legacy))
+        XCTAssertEqual(decoded, .add(fields))
+        let checked = TerminalEarphones.add(fields, selection: .init(profile: nil))
+        let data = try JSONEncoder().encode(checked)
+        XCTAssertEqual(try JSONDecoder().decode(Legacy.self, from: data), legacy)
+        XCTAssertEqual(try JSONDecoder().decode(TerminalEarphones.self, from: data), checked)
+    }
+
+    @MainActor func testAddRejectsAnEditedGainLimitInTheRunningApp() throws {
+        try manage(["add", "Active"], ["", "-38"])
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        let active = try XCTUnwrap(model.activeEarphone)
+        let choice = TerminalEarphones.Choice(active, selectedID: active.id)
+        let fields = TerminalEarphones.Fields(name: "New", minutes: 90, limit: nil)
+        let request = TerminalEarphones.add(fields, selection: .init(profile: choice))
+        let command = try TerminalControl(request.request)
+        try model.changeEarphones(waitForSave: true) { library in
+            var updated = active
+            updated.maximumGainDB = -55
+            try library.save(updated)
+        }
+        XCTAssertThrowsError(try model.controlBurnIn(command))
+        XCTAssertEqual(model.activeEarphone?.id, active.id)
+        XCTAssertEqual(model.settings.gainDB, -55)
+        XCTAssertEqual(try history.load().earphones, model.earphones)
+    }
+
     @MainActor func testRejectedAndCancelledAddsDoNotWrite() throws {
         try manage(["add", "B90"], ["", "-50"])
         let before = try history.load()
