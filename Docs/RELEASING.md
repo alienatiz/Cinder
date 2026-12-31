@@ -244,6 +244,11 @@ Stable releases target Apple Silicon. Intel Beta targets macOS 14–26 and stays
 on the beta channel. Tests run through Rosetta on Apple Silicon. Physical
 Intel Mac compatibility remains unverified.
 
+Before archiving an Intel build, Actions checks the CLI version through the
+[Rosetta test launcher](BUILDING.md#checking-the-intel-app-under-rosetta).
+Use that launcher for local GUI and CLI checks too. Only the original app in
+`dist/intel-experimental/` belongs in the ZIP and DMG.
+
 For eligible drafts after beta1, select both manual options on `beta`.
 Selecting only the Intel option keeps both packages in Actions. Automatic runs, `main` and
 stable tags exclude Intel. A failed Intel build or test blocks the combined draft.

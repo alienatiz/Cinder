@@ -190,6 +190,27 @@ class ReleasePolicyTests(unittest.TestCase):
                                  'Cinder-staging-1.1.0-beta-aaaaaaa-x86_64-experimental')
                 self.assertEqual(intel, standard)
 
+    def test_intel_version_check_requires_the_private_launcher_before_archiving(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        intel = workflow.split('run: bash Build-DMG.command intel-experimental', 1)[1]
+        check, archive = intel.split('      - name: Archive Intel Beta app', 1)
+        self.assertIn("if: needs.source.outputs.intel_artifact != ''", check)
+        self.assertIn('cd dist/intel-experimental', archive)
+        script = check.split('run: |', 1)[1]
+        with tempfile.TemporaryDirectory(prefix='Intel check ') as directory:
+            work = Path(directory)
+            (work / 'VERSION').write_text('1.1.0-beta1\n')
+            (work / 'Tools').mkdir()
+            (work / 'Tools/rosetta_test.py').write_text(
+                'from pathlib import Path\nprint(Path("private launcher").resolve())\n')
+            launcher = work / 'private launcher'
+            for version, code, success in [('1.1.0-beta1', 0, True), ('1.1.0-beta0', 0, False),
+                                           ('1.1.0-beta1', 1, False)]:
+                launcher.write_text(f'#!/bin/sh\ntest "$1" = --version || exit 2\necho {version}\nexit {code}\n')
+                launcher.chmod(0o700)
+                result = subprocess.run(['bash', '-ec', script], cwd=work, capture_output=True)
+                self.assertEqual(result.returncode == 0, success, result.stderr)
+
     def test_intel_rejects_automatic_runs_and_non_beta_refs(self):
         for options in [
             dict(event='push', ref='refs/heads/beta'),
