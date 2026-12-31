@@ -10,10 +10,13 @@ final class InterfaceCopyTests: XCTestCase {
         defer { model.shutdown(); try? FileManager.default.removeItem(at: store.directory) }
         for (language, beta) in [("en", "Intel Beta"), ("ko", "Intel 베타"), ("ja", "Intel ベータ版")] {
             model.language = language
+            XCTAssertEqual(model.localizedAppName("Cinder (Rosetta Test)"), "Cinder (Rosetta Test)")
+            XCTAssertEqual(model.localizedAppName("Cinder"), "Cinder")
+            XCTAssertEqual(model.localizedAppName("Cinder (Beta)"), language == "ko" ? "Cinder (개발판)" : "Cinder (Beta)")
             if language == "ko" {
                 XCTAssertEqual(model.t("Beta"), "개발판")
                 XCTAssertEqual(model.t("Stable"), "정식판")
-                XCTAssertEqual(model.appDisplayName, Identity.releaseChannel == "beta" ? "Cinder (개발판)" : Identity.name)
+                XCTAssertEqual(model.appDisplayName, Identity.name == "Cinder (Beta)" ? "Cinder (개발판)" : Identity.name)
                 for key in ["Development tooltip", "Development help", "CLI preview notice"] {
                     XCTAssertTrue(model.t(key).contains("개발판"))
                 }

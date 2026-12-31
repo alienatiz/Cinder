@@ -328,8 +328,10 @@ import CinderStorage
     }
     func t(_ text: String) -> String { catalog[language]?[text] ?? text }
 
-    var appDisplayName: String {
-        guard Identity.releaseChannel == "beta", language == "ko" else { return Identity.name }
+    var appDisplayName: String { localizedAppName(Identity.name) }
+
+    func localizedAppName(_ name: String) -> String {
+        guard language == "ko", name == "Cinder (Beta)" else { return name }
         return "Cinder (\(t("Beta")))"
     }
     var updateBusy: Bool { isLocked || musicTransport.busy }
