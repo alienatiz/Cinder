@@ -124,6 +124,31 @@ For GitHub builds on `beta`, select **Include Intel Beta build**. The
 
 The default GitHub build and the PKG command remain arm64-only.
 
+### Checking the Intel app under Rosetta
+
+On Apple Silicon, check the original package's signature and checksum without
+opening it. Use the same private launcher for every GUI and CLI command,
+including the first version check. From a native terminal, run the following
+with an existing Intel beta in `dist/intel-experimental/`.
+
+```bash
+test_cinder="$(python3 Tools/rosetta_test.py)"
+printf '%s\n' "$test_cinder"
+"$test_cinder" --version
+"$test_cinder" ui quick
+```
+
+For an extracted Actions archive, pass the path to its Intel `Cinder (Beta).app`
+as the script's argument. To check the GUI session from another terminal,
+run the printed path in quotes followed by `status`.
+Each preparation creates a private home under `.build/`
+and signs a copy named **Cinder (Rosetta Test)** with the bundle identifier
+`local.chu.cinder.rosetta-test`. macOS may still show a Rosetta warning.
+
+The copy uses separate settings, history and CLI session files. Update
+installation is disabled on the copy. Use the untouched original for package
+and update verification. Never distribute the test copy.
+
 ## Project layout
 
 | Path | Contents |
