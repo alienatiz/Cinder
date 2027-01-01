@@ -135,6 +135,12 @@ final class TerminalPickerTests: XCTestCase {
         XCTAssertTrue(text.contains("2 selected"))
         XCTAssertTrue(text.contains("New total  00:03:00"))
         XCTAssertEqual(try file.load().records.map(\.earphoneID), [profile.id, nil, profile.id])
+        let removed = try withKeys("k \r \r \u{1b}[B \r \r") { input in
+            try CinderEntry.manageHistory([], input: input, store: store)
+        }
+        XCTAssertTrue(removed.contains("Signal time −00:03:00"))
+        XCTAssertTrue(removed.contains("New total  00:00:00"))
+        XCTAssertEqual(try file.load(), history)
     }
 
     @MainActor func testDownSpaceEnterSavesTheRightUIDAndStartsAtSavedRowNextTime() throws {

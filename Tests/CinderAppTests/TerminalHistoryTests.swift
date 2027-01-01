@@ -150,5 +150,72 @@ final class TerminalHistoryTests: XCTestCase {
         XCTAssertThrowsError(try model.controlBurnIn(.history(batch)))
         XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 125250)
         XCTAssertEqual(try file.load(), model.sessionHistory)
+        try command(["unlink", "Studio"], replies: ["all", "y"])
+        XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 0)
+        XCTAssertTrue(model.sessionHistory.records.allSatisfy(\.canLinkEarphones))
+        XCTAssertEqual(try file.load(), model.sessionHistory)
+    }
+
+    @MainActor func testUnlinkAndRelinkAcrossGUIAndCLIKeepsOneCreditAfterReload() throws {
+        let target = try prepare()
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        try model.listenForTerminalCommands()
+        let original = model.sessionHistory.records
+        try model.linkSessions(original, to: target)
+        let linked = model.sessionHistory
+        let other = try XCTUnwrap(model.activeEarphone)
+        XCTAssertThrowsError(try command(["unlink", "Studio"], replies: ["1", "n"]))
+        XCTAssertEqual(model.sessionHistory, linked)
+        try command(["unlink", "Studio"], replies: ["1,3", "y"])
+        XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 2)
+        XCTAssertThrowsError(try model.unlinkSessions(linked.records, from: target.id))
+        try model.linkSessions([original[0]], to: other)
+        try command(["link", "Other"], replies: ["all", "y"])
+        XCTAssertEqual(model.activeEarphone?.signalSeconds, 4)
+        XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 2)
+        try model.unlinkSessions([linked.records[1]], from: target.id)
+        XCTAssertThrowsError(try command(["unlink", "Studio"], replies: ["all", "y"]))
+        try command(["unlink", "Other"], replies: ["all", "y"])
+        XCTAssertEqual(model.activeEarphone, other)
+        XCTAssertEqual(model.earphones.profiles.first, target)
+        XCTAssertEqual(model.sessionHistory.records, original)
+        XCTAssertEqual(try file.load(), model.sessionHistory)
+    }
+
+    @MainActor func testUnlinkCannotAffectADeletedProfileReplacement() throws {
+        let old = try prepare()
+        try command(["link", "Studio"], replies: ["1", "y"])
+        var history = try file.load()
+        history.earphones?.remove(old.id)
+        let replacement = EarphoneProfile(name: old.name, targetMinutes: 60, settings: SessionSettings())
+        try history.earphones?.save(replacement)
+        try file.save(history)
+        try command(["link", "Studio"], replies: ["all", "y"])
+        XCTAssertThrowsError(try command(["unlink", "Studio"], replies: ["all", "y"]))
+        let text = try command(["unlink"], replies: ["1", "all", "y"])
+        XCTAssertTrue(text.contains("No totals will change"))
+        let saved = try file.load()
+        XCTAssertEqual(saved.earphones?.selected?.signalSeconds, 5)
+        XCTAssertEqual(saved.records.map(\.earphoneID), [nil, replacement.id, replacement.id])
+    }
+
+    @MainActor func testGUIUnlinkOrPlaybackDuringReviewInvalidatesCLIWrite() throws {
+        let target = try prepare()
+        try command(["link", "Studio"], replies: ["all", "y"])
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        try model.listenForTerminalCommands()
+        let linked = model.sessionHistory
+        let snapshot = try TerminalHistory.Snapshot(linked)
+        let stale = TerminalHistory.unlink(.init(revision: snapshot.revision, profile: target.id, indices: [0, 1]))
+        model.armed = Date()
+        XCTAssertThrowsError(try model.controlBurnIn(.history(stale)))
+        XCTAssertEqual(model.sessionHistory, linked)
+        model.armed = nil
+        try model.unlinkSessions([linked.records[1]], from: target.id)
+        XCTAssertThrowsError(try model.controlBurnIn(.history(stale)))
+        XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 4)
+        XCTAssertEqual(try file.load(), model.sessionHistory)
     }
 }

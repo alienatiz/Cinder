@@ -168,6 +168,7 @@ struct TerminalPlan {
             "history (browse burn-in history and actions)",
             "history list (show recorded signal time and earphone links)",
             "history link [NAME] (assign past sessions to earphones)",
+            "history unlink [NAME] (remove signal credit and keep the sessions)",
             "update [--check] (\(update))",
             "quickset (choose output, gain, signal, music and duration)",
             "run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]",
@@ -187,7 +188,7 @@ struct TerminalPlan {
         if topic.isEmpty || ["run", "quickset", "set-dac", "set-iem", "iem"].contains(topic) {
             lines.append("Menus: ↑↓ move, Space selects, Enter confirms, q cancels.")
         }
-        if topic == "history" || topic == "history link" {
+        if ["history", "history link", "history unlink"].contains(topic) {
             lines.append("↑↓ move, Space toggles a session, a selects or clears all, Enter reviews, q cancels.")
             lines.append("Only recorded signal time counts. Confirm the new total to save.")
         }
