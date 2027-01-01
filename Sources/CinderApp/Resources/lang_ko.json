@@ -569,6 +569,7 @@
   "Scheduled start missed": "예약 시작을 놓침",
   "Unknown output": "알 수 없는 출력",
   "Cinder could not read swift-ui-v1.json. The file was left unchanged.": "화면 설정 파일 swift-ui-v1.json을 읽을 수 없어 원본을 유지했습니다.",
+  "Cannot verify earphone gain limits. Restore session history and reopen Cinder.": "이어폰 게인 상한을 확인할 수 없습니다. 실행 기록을 복구한 뒤 Cinder를 다시 여세요.",
   "Session history could not be loaded. The existing file has been preserved.": "실행 기록을 불러오지 못했습니다. 기존 파일은 보존했습니다.",
   "Session history could not be saved. Recent progress remains available until the app quits.": "실행 기록을 저장하지 못했습니다. 앱을 종료하기 전까지 최근 진행을 확인할 수 있습니다.",
   "Started": "시작",

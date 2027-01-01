@@ -100,7 +100,7 @@ struct MusicMiniPlayer: View {
                 Text(GainPolicy.display(transport.gain)).monospacedDigit().fixedSize()
                     .help(model.t("Player gain"))
             }.font(.callout).foregroundStyle(.secondary)
-            if let issue = transport.issue ?? model.rateProblem {
+            if let issue = transport.issue ?? model.outputProblem {
                 Label(model.t(issue), systemImage: "exclamationmark.triangle")
                     .font(.callout).lineLimit(2).help(model.t(issue))
             }

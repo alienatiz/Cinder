@@ -35,7 +35,7 @@ import UniformTypeIdentifiers
     var active: Bool { phase == .playing || phase == .paused || phase == .advancing }
     var title: String { queue.indices.contains(index) ? queue[index].title : "" }
     var canPlay: Bool {
-        guard let owner, !owner.burnInBusy, owner.device != nil, owner.rateProblem == nil else { return false }
+        guard let owner, !owner.burnInBusy, owner.device != nil, owner.outputProblem == nil else { return false }
         return source != nil && !busy
     }
     var canStop: Bool { active || position > 0 }

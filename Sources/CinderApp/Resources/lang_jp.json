@@ -569,6 +569,7 @@
   "Scheduled start missed": "予約開始時刻を経過",
   "Unknown output": "不明な出力",
   "Cinder could not read swift-ui-v1.json. The file was left unchanged.": "画面設定ファイル swift-ui-v1.json を読み込めなかったため、元のファイルを保持しました。",
+  "Cannot verify earphone gain limits. Restore session history and reopen Cinder.": "イヤホンのゲイン上限を確認できません。実行履歴を復元してから Cinder を開き直してください。",
   "Session history could not be loaded. The existing file has been preserved.": "実行履歴を読み込めませんでした。既存のファイルは保持されています。",
   "Session history could not be saved. Recent progress remains available until the app quits.": "実行履歴を保存できませんでした。最近の進行状況はアプリ終了まで確認できます。",
   "Started": "開始",

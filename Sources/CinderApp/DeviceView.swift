@@ -161,7 +161,7 @@ struct RateStatus: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        if let problem = model.rateProblem {
+        if let problem = model.outputProblem {
             Label(problem, systemImage: "exclamationmark.triangle")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
         } else if let plan = model.outputPlan {

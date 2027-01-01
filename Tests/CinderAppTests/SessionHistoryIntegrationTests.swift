@@ -1,6 +1,7 @@
 import XCTest
 import CinderCore
 import CinderStorage
+@testable import CinderPlatform
 @testable import CinderApp
 
 final class SessionHistoryIntegrationTests: XCTestCase {
@@ -93,6 +94,65 @@ final class SessionHistoryIntegrationTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: historyStore.file), bad)
         XCTAssertEqual(model.sessionHistory.records.count, 1)
     }
+    @MainActor func testUnreadableProfileLimitsBlockPlaybackUntilHistoryIsRestored() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = SettingsStore(directory: root)
+        let history = SessionHistoryStore(directory: root)
+        var settings = SessionSettings()
+        settings.keepAwake = false
+        settings.program = .pink
+        settings.gainDB = -30
+        try store.save(settings)
+        let dac = OutputDevice(id: 0, uid: "mock", name: "Test DAC", transport: 0)
+        let first = AppModel(storage: store, terminal: true)
+        first.devices = [dac]
+        first.selectedUID = dac.uid
+        XCTAssertTrue(first.canStart)
+        try first.saveEarphone(id: nil, name: "IEM", targetMinutes: 60, captureSetup: true, maximumGainDB: -53)
+        first.shutdown()
+        let original = try Data(contentsOf: history.file)
+        let damaged = Data(original.dropLast(3))
+        try damaged.write(to: history.file)
+        let model = AppModel(storage: store, terminal: true)
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        model.scheduleDate = Date().addingTimeInterval(3600)
+        XCTAssertFalse(model.canStart)
+        XCTAssertFalse(model.canPerformPrimaryPlaybackAction)
+        XCTAssertFalse(model.canCheckOutput)
+        let issue = try XCTUnwrap(model.startIssue)
+        model.start()
+        XCTAssertEqual(model.state, .idle)
+        XCTAssertNil(model.sessionRecorder)
+        XCTAssertEqual(model.error, issue)
+        model.error = nil
+        model.checkOutput()
+        XCTAssertFalse(model.checkingOutput)
+        XCTAssertEqual(model.error, issue)
+        model.error = nil
+        model.setSchedule()
+        XCTAssertNil(model.armed)
+        XCTAssertEqual(model.error, issue)
+        model.error = nil
+        XCTAssertThrowsError(try model.checkQuickReadiness())
+        model.settings.musicSource = .preset
+        model.openPlayer()
+        for _ in 0..<100 where model.musicTransport.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNotNil(model.musicTransport.source)
+        XCTAssertFalse(model.musicTransport.canPlay)
+        model.shutdown()
+        XCTAssertEqual(try Data(contentsOf: history.file), damaged)
+        try original.write(to: history.file)
+        let restored = AppModel(storage: store, terminal: true)
+        defer { restored.shutdown() }
+        restored.devices = [dac]
+        restored.selectedUID = dac.uid
+        XCTAssertEqual(restored.settings.gainDB, -53)
+        XCTAssertTrue(restored.canStart)
+        XCTAssertTrue(restored.canCheckOutput)
+    }
+
     @MainActor func testSessionDatesFollowAppLanguageAndKeepSecondsInSummaries() {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let model = AppModel(storage: SettingsStore(directory: root))

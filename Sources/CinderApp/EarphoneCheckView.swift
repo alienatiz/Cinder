@@ -60,7 +60,7 @@ struct EarphoneCheckView: View {
             } else {
                 Text(model.t("Select profile to save checks")).font(.callout).foregroundStyle(.secondary)
             }
-            if let problem = issue ?? model.rateProblem ?? model.error ?? model.historyError {
+            if let problem = issue ?? model.outputProblem ?? model.error ?? model.historyError {
                 Label(problem, systemImage: "exclamationmark.triangle").font(.callout).lineLimit(2).help(problem)
             }
             HStack {

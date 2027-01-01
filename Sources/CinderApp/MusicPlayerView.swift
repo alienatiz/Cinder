@@ -64,7 +64,7 @@ struct MusicPlayerView: View {
                     ContentUnavailableView(model.t("Player files"), systemImage: "music.note.list",
                                            description: Text(model.t("Player support")))
                 }
-                if let problem = transport.issue ?? model.rateProblem {
+                if let problem = transport.issue ?? model.outputProblem {
                     Label(model.t(problem), systemImage: "exclamationmark.triangle")
                         .lineLimit(3).help(model.t(problem))
                 }

@@ -17,7 +17,7 @@ struct OutputCheckButton: View {
                 Label(model.t("Output check"), systemImage: "speaker.wave.2")
             }
             .fixedSize().disabled(!model.canCheckOutput)
-            .help(model.rateProblem ?? model.t("Output check"))
+            .help(model.outputProblem ?? model.t("Output check"))
             .popover(isPresented: $confirming) {
                 OutputCheckOptions(model: model) { confirming = false }
             }

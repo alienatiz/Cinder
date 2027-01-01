@@ -569,6 +569,7 @@
   "Scheduled start missed": "Scheduled start missed",
   "Unknown output": "Unknown output",
   "Cinder could not read swift-ui-v1.json. The file was left unchanged.": "Cinder could not read swift-ui-v1.json. The file was left unchanged.",
+  "Cannot verify earphone gain limits. Restore session history and reopen Cinder.": "Cannot verify earphone gain limits. Restore session history and reopen Cinder.",
   "Session history could not be loaded. The existing file has been preserved.": "Session history could not be loaded. The existing file has been preserved.",
   "Session history could not be saved. Recent progress remains available until the app quits.": "Session history could not be saved. Recent progress remains available until the app quits.",
   "Started": "Started",
