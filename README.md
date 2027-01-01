@@ -219,6 +219,21 @@ window controls. The instructions below cover the app edition.
 | `cinder ui` or `cinder compact` | Show the same session in the main window or Compact Player. |
 | `cinder stop` | End the active burn-in and cancel the rest of its plan. |
 
+**Session history after 1.1.0-beta1**
+
+Run `cinder history` for the menu or `cinder history list` to see recorded
+signal time and earphone links, even during playback. When idle, use
+`cinder history link` or `cinder history unlink`. Choose a profile or add
+its name to the command, for example `cinder history link "Studio"`.
+
+Move with ↑/↓ and press Space to toggle each run. Press `a` to select or
+clear all eligible rows. Enter shows the new total. Select the action and
+press Enter again to save, or press `q` to cancel. In a numbered prompt,
+enter a list such as `1,3,5`. If the app changes the history or profiles
+during review, reopen the menu and select the runs again.
+
+**Quick setup**
+
 At `cinder>`, type `quickset` or `cinder quickset`. Move with ↑/↓, select with
 Space and confirm with Enter. Use `7:30` for 7 hours and 30 minutes or `7h` for
 7 hours. A number alone means minutes. Review the settings, remove your
