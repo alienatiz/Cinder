@@ -116,6 +116,7 @@ struct SessionLinksView: View {
     private let eligible: [SessionRecord]
     private let unlinkFrom: UUID?
     @Environment(\.dismiss) private var dismiss
+    @State private var reviewedHistory: SessionHistory
     @State private var profileID: UUID?
     @State private var selection: Set<UUID>
     @State private var page = 0
@@ -124,6 +125,7 @@ struct SessionLinksView: View {
 
     init(model: AppModel, records: [SessionRecord], selected: SessionRecord?, unlinkFrom: UUID? = nil) {
         self.model = model
+        _reviewedHistory = State(initialValue: model.sessionHistory)
         self.unlinkFrom = unlinkFrom
         eligible = records.filter { record in
             if let unlinkFrom { return record.canUnlinkEarphones && record.earphoneID == unlinkFrom }
@@ -143,7 +145,29 @@ struct SessionLinksView: View {
     private var pageCount: Int { max(1, (eligible.count + pageSize - 1) / pageSize) }
     private var action: String { model.t(unlinkFrom == nil ? "Link sessions" : "Unlink sessions") }
 
+    // A CLI edit can change the profile total while this sheet still holds the previous rows.
+    var isCurrent: Bool { reviewedHistory == model.sessionHistory }
+
     var body: some View {
+        Group {
+            if isCurrent {
+                editor
+            } else {
+                VStack {
+                    ContentUnavailableView {
+                        Label(model.t("Session history"), systemImage: "arrow.triangle.2.circlepath")
+                    } description: {
+                        Text(model.t("Review the selected sessions and profile."))
+                    }
+                    Button(model.t("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+                }
+            }
+        }
+        .padding(24).frame(width: 570, height: 580).monospacedDigit()
+        .onChange(of: model.isLocked) { _, locked in if locked { dismiss() } }
+    }
+
+    private var editor: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(action, systemImage: "headphones").font(.title2.weight(.semibold))
             if unlinkFrom != nil {
@@ -187,6 +211,7 @@ struct SessionLinksView: View {
                 Button(model.t("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(action) {
+                    guard isCurrent else { return }
                     do {
                         if let unlinkFrom {
                             try model.unlinkSessions(chosen, from: unlinkFrom)
@@ -201,8 +226,6 @@ struct SessionLinksView: View {
                           !model.canChangeEarphones || model.musicTransport.busy)
             }
         }
-        .padding(24).frame(width: 570, height: 580).monospacedDigit()
-        .onChange(of: model.isLocked) { _, locked in if locked { dismiss() } }
     }
 
     private var sessionRows: some View {

@@ -4,6 +4,42 @@ import CinderStorage
 @testable import CinderApp
 
 final class SessionLinkIntegrationTests: XCTestCase {
+    @MainActor func testCLIEditInvalidatesBothOpenLinkAndUnlinkPreviews() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = SettingsStore(directory: root)
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.beginSessionRecord()
+        var snapshot = AudioSnapshot()
+        snapshot.elapsed = 17.94
+        snapshot.sound = snapshot.elapsed
+        model.finishSessionRecord(.stopped, snapshot: snapshot)
+        try model.saveEarphone(id: nil, name: "Studio", targetMinutes: 60, captureSetup: true)
+        let profile = try XCTUnwrap(model.activeEarphone)
+        try model.listenForTerminalCommands()
+
+        func edit(_ action: String) throws {
+            var replies = ["all", "y"].makeIterator()
+            let input = TerminalInput(read: { replies.next() }, write: { _ in })
+            try CinderEntry.manageHistory([action, profile.name], input: input, store: store)
+        }
+
+        let records = model.sessionHistory.records
+        let link = SessionLinksView(model: model, records: records, selected: records.first)
+        XCTAssertTrue(link.isCurrent)
+        try edit("link")
+        XCTAssertFalse(link.isCurrent)
+        XCTAssertEqual(model.activeEarphone?.signalSeconds, snapshot.sound)
+
+        let linked = model.sessionHistory.records
+        let unlink = SessionLinksView(model: model, records: linked, selected: linked.first, unlinkFrom: profile.id)
+        XCTAssertTrue(unlink.isCurrent)
+        try edit("unlink")
+        XCTAssertFalse(unlink.isCurrent)
+        XCTAssertEqual(model.activeEarphone?.signalSeconds, 0)
+        XCTAssertEqual(model.sessionHistory.records, records)
+    }
+
     @MainActor func testSaveUpdatesTheResultWithoutChangingPlaybackOrProfileSelection() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let model = AppModel(storage: SettingsStore(directory: root))
