@@ -124,6 +124,8 @@
   "Overwrite": "上書き",
   "Save as new": "新規保存",
   "Overwrite the linked preset?": "リンクしたプリセットを上書きしますか？",
+  "Delete linked gain preset?": "ゲインプリセットを削除しますか？",
+  "Delete linked gain preset help": "上記のプロファイルからプリセットのリンクが解除されます。現在のゲインと累積エージング時間は変わりません。個別に解除するには、対象のプロファイルを編集してください。",
   "Shared gain preset warning": "このプリセットを使う他のプロファイルの保存済みゲインも変わります。",
   "Replace saved output warning": "プリセットの出力先も現在の出力先に変わります。",
   "Review the gain preset again.": "プリセットまたは出力先が変わりました。プロファイルの編集画面を開き直してください。",

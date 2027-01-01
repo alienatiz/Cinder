@@ -125,6 +125,12 @@ public struct EarphoneLibrary: Codable, Equatable, Sendable {
         if selectedID == id { selectedID = nil }
     }
 
+    public mutating func unlinkGainPreset(_ id: String) {
+        for index in profiles.indices where profiles[index].gainPresetID == id {
+            profiles[index].gainPresetID = nil
+        }
+    }
+
     mutating func credit(_ id: UUID, seconds: Double) {
         guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
         profiles[index].addSignal(seconds)

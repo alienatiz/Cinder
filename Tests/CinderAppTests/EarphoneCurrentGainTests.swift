@@ -167,7 +167,7 @@ final class EarphoneCurrentGainTests: XCTestCase {
         model.selectEarphone(id)
         XCTAssertTrue(model.saveGainPreset(name: "Updated", replacing: review.original.id))
         XCTAssertThrowsError(try attempt())
-        model.deleteGainPreset()
+        model.deleteGainPreset(try XCTUnwrap(model.gainPresetDeletion))
         XCTAssertThrowsError(try attempt())
         XCTAssertNil(model.gainOverwrite(for: id))
         XCTAssertEqual(model.activeEarphone?.name, "A")
@@ -237,6 +237,65 @@ final class EarphoneCurrentGainTests: XCTestCase {
         XCTAssertEqual(try GainPresetStore(directory: directory).load(), original)
         XCTAssertEqual(model.gainPresetLibrary, original)
         XCTAssertNil(model.activeEarphone)
+    }
+
+    @MainActor func testSharedPresetDeletionRechecksLinksAndPreservesSessionCredit() throws {
+        let model = fixture()
+        let directory = model.storage.directory
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Shared"))
+        let preset = try XCTUnwrap(model.linkedGainPreset)
+        model.beginSessionRecord()
+        var snapshot = AudioSnapshot()
+        snapshot.elapsed = 180
+        snapshot.sound = 120.25
+        model.finishSessionRecord(.stopped, snapshot: snapshot)
+        try model.saveEarphone(id: nil, name: "B", targetMinutes: 60, captureSetup: true, gain: .link(preset.id))
+        model.gainPresetSelection = preset.id
+        model.setGain(-52)
+        let reset = model.resetGain
+        model.state = .playing
+        XCTAssertNil(model.gainPresetDeletion)
+        model.state = .idle
+        let review = try XCTUnwrap(model.gainPresetDeletion)
+        XCTAssertEqual(review.links.map(\.name), ["A", "B"])
+        let selected = model.activeEarphone?.id
+        let first = try XCTUnwrap(model.earphones.profiles.first)
+        _ = try model.controlBurnIn(.earphones(.link(.init(first, selectedID: selected), nil)))
+        model.deleteGainPreset(review)
+        XCTAssertEqual(model.selectedGainPreset, preset)
+        XCTAssertEqual(model.earphones.profiles.map(\.gainPresetID), [nil, preset.id])
+        let unlinked = try XCTUnwrap(model.earphones.profiles.first)
+        _ = try model.controlBurnIn(.earphones(.link(.init(unlinked, selectedID: selected), preset)))
+        let records = model.sessionHistory.records
+        model.deleteGainPreset(try XCTUnwrap(model.gainPresetDeletion))
+        XCTAssertNil(model.selectedGainPreset)
+        XCTAssertTrue(try GainPresetStore(directory: directory).load().presets.isEmpty)
+        XCTAssertEqual(model.earphones.profiles.map(\.gainPresetID), [nil, nil])
+        XCTAssertEqual(model.earphones.profiles.map(\.signalSeconds), [120.25, 0])
+        XCTAssertEqual(model.activeEarphone?.id, selected)
+        XCTAssertEqual(model.sessionHistory.records, records)
+        XCTAssertEqual(try SessionHistoryStore(directory: directory).load(), model.sessionHistory)
+        XCTAssertEqual(model.settings.gainDB, -52)
+        XCTAssertEqual(model.resetGain, reset)
+    }
+
+    @MainActor func testDeletingLinkedPresetRestoresPresetIfHistoryWriteFails() throws {
+        let model = fixture()
+        let directory = model.storage.directory
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "USB"))
+        let review = try XCTUnwrap(model.gainPresetDeletion)
+        let original = model.sessionHistory
+        model.historyWriter.flush()
+        let file = SessionHistoryStore(directory: directory).file
+        try FileManager.default.moveItem(at: file, to: directory.appendingPathComponent("original.json"))
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
+        model.deleteGainPreset(review)
+        XCTAssertNotNil(model.error)
+        XCTAssertEqual(model.sessionHistory, original)
+        XCTAssertEqual(model.selectedGainPreset, review.preset)
+        XCTAssertEqual(try GainPresetStore(directory: directory).load().presets, [review.preset])
     }
 
     @MainActor func testChangedPresetFileIsPreservedAndProfileIsNotWritten() throws {

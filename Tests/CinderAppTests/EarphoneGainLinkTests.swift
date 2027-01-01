@@ -75,10 +75,11 @@ final class EarphoneGainLinkTests: XCTestCase {
         model.setGain(-24)
         XCTAssertTrue(model.saveGainPreset(name: "Renamed", replacing: presetID))
         XCTAssertEqual(model.linkedGainPreset?.gainDB, -24)
-        model.deleteGainPreset()
+        model.deleteGainPreset(try XCTUnwrap(model.gainPresetDeletion))
+        XCTAssertNil(model.activeEarphone?.gainPresetID)
         XCTAssertTrue(model.saveGainPreset(name: "Renamed"))
         XCTAssertNil(model.linkedGainPreset)
-        XCTAssertEqual(model.activeEarphone?.gainPresetID, presetID)
+        XCTAssertNil(model.activeEarphone?.gainPresetID)
         try model.saveEarphone(id: id, name: "A", targetMinutes: 90, captureSetup: false, gain: .link(nil))
         XCTAssertNil(model.activeEarphone?.gainPresetID)
         XCTAssertThrowsError(try model.saveEarphone(id: id, name: "A", targetMinutes: 120,

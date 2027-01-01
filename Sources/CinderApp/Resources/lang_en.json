@@ -124,6 +124,8 @@
   "Overwrite": "Overwrite",
   "Save as new": "Save as new",
   "Overwrite the linked preset?": "Overwrite the linked preset?",
+  "Delete linked gain preset?": "Delete this gain preset?",
+  "Delete linked gain preset help": "This removes the preset from the listed profiles. Current gain and burn-in totals stay the same. To unlink just one profile, edit it instead.",
   "Shared gain preset warning": "This changes the saved gain for every profile that uses this preset.",
   "Replace saved output warning": "This also replaces the saved output with the current one.",
   "Review the gain preset again.": "The preset or output changed. Reopen the profile editor and review the change.",

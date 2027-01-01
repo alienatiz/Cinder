@@ -124,6 +124,8 @@
   "Overwrite": "덮어쓰기",
   "Save as new": "새로 저장",
   "Overwrite the linked preset?": "연결된 프리셋을 덮어쓸까요?",
+  "Delete linked gain preset?": "게인 프리셋을 삭제할까요?",
+  "Delete linked gain preset help": "위 프로필에서 프리셋 연결이 해제됩니다. 현재 게인과 누적 번인 시간은 유지됩니다. 한쪽만 연결을 해제하려면 해당 프로필을 편집하세요.",
   "Shared gain preset warning": "이 프리셋을 함께 쓰는 다른 프로필의 저장된 게인도 바뀝니다.",
   "Replace saved output warning": "프리셋에 저장된 출력 장치도 현재 장치로 바뀝니다.",
   "Review the gain preset again.": "프리셋이나 출력 장치가 변경됐습니다. 프로필 편집을 다시 열어 확인하세요.",

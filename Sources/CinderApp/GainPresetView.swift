@@ -7,6 +7,7 @@ import CinderCore
     @State private var name = ""
     @State private var pending: GainPresetConfirmation?
     @State private var overwrite: EarphoneGainOverwrite?
+    @State private var deletion: GainPresetDeletion?
     var body: some View {
         Panel(title: model.t("Gain Presets"), compact: true) {
             HStack(spacing: 10) {
@@ -42,7 +43,12 @@ import CinderCore
                         else { model.saveGainPreset(name: preset.name, replacing: preset.id) }
                     }
                     .disabled(!model.historyWritable)
-                    Button(model.t("Delete"), role: .destructive, action: model.deleteGainPreset)
+                    Button(model.t("Delete"), role: .destructive) {
+                        guard let review = model.gainPresetDeletion, review.preset == preset else { return }
+                        if review.links.isEmpty { model.deleteGainPreset(review) }
+                        else { deletion = review }
+                    }
+                    .disabled(model.gainPresetDeletion == nil)
                 }.disabled(model.gainControlsDisabled)
                 if let review = model.gainPresetConfirmation {
                     Label(model.outputWarning(for: review), systemImage: "exclamationmark.triangle")
@@ -63,6 +69,18 @@ import CinderCore
             }
         } message: { review in
             Text(verbatim: model.overwriteMessage(for: review))
+        }
+        .onChange(of: deletion.map { $0 == model.gainPresetDeletion }) { _, valid in
+            if valid == false { deletion = nil }
+        }
+        .alert(model.t("Delete linked gain preset?"), isPresented: Binding(
+            get: { deletion != nil }, set: { if !$0 { deletion = nil } }
+        ), presenting: deletion) { review in
+            Button(model.t("Cancel"), role: .cancel) { }.keyboardShortcut(.defaultAction)
+            Button(model.t("Delete"), role: .destructive) { model.deleteGainPreset(review) }
+        } message: { review in
+            Text(verbatim: [review.preset.name, model.linkedProfileNames(review.links),
+                            model.t("Delete linked gain preset help")].joined(separator: "\n"))
         }
         .modifier(GainPresetPrompt(model: model, pending: $pending))
     }
