@@ -16,6 +16,7 @@ default of 0 dB remains 0 dB.
 - **Player windows.** Switching between the main window and Compact Player hides the previous window and keeps the session running. Menu bar playback buttons use Liquid Glass on macOS 26 and later when contrast and transparency settings allow it.
 - **Start button.** Cinder Dark and Cinder Light now use a deeper orange background behind the white play icon and label. The timer and meter colors stay the same. The new colors apply when you reopen Cinder with either theme selected.
 - **Downloads.** Choose the DMG or ZIP named for your version and processor. Longer filenames support updates from beta0. The single `SHA256SUMS` file covers both sets of downloads.
+- **Update channels.** When 1.1.0 ships, Apple Silicon users can switch to Stable from the launch notice or choose Later to stay on Beta. Switching opens update settings so you can decide when to install. Intel Macs check Beta even if you previously selected Stable.
 
 ## Independent output selection
 

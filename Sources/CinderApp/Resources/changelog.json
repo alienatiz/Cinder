@@ -28,7 +28,7 @@
           },
           {
             "type": "업데이트",
-            "text": "설치 파일명에 버전과 아키텍처를 표시합니다. 모든 다운로드의 체크섬을 SHA256SUMS 파일 하나에서 확인할 수 있습니다."
+            "text": "1.1.0 출시 후 Apple Silicon Mac에서 정식판 전환을 선택할 수 있습니다. Intel Mac은 개발판을 유지합니다. 다운로드 체크섬은 SHA256SUMS에 모았습니다."
           }
         ],
         "en": [
@@ -54,7 +54,7 @@
           },
           {
             "type": "Updates",
-            "text": "Download names show the version and architecture. One SHA256SUMS file lists the checksums for all DMG and ZIP files."
+            "text": "When 1.1.0 ships, you can switch to Stable on Apple Silicon. Intel Macs stay on Beta. SHA256SUMS lists all DMG and ZIP checksums."
           }
         ],
         "ja": [
@@ -80,7 +80,7 @@
           },
           {
             "type": "アップデート",
-            "text": "ファイル名にバージョンとアーキテクチャを表示します。すべての DMG と ZIP のチェックサムを SHA256SUMS にまとめました。"
+            "text": "1.1.0 の公開後、Apple シリコン搭載 Mac では安定版に切り替えられます。Intel Mac はベータ版を継続します。チェックサムは SHA256SUMS にまとめました。"
           }
         ]
       }
