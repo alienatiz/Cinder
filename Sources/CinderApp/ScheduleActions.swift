@@ -37,7 +37,7 @@ extension AppModel {
                 guard planRun?.startNextSession(at: Date()) == true else {
                     finishSessionRecord(.missedSchedule); cancelSchedule(); error = t("The scheduled time was missed. Set the schedule again."); return
                 }
-                scheduleMessage = t("Preparing scheduled session…")
+                scheduleMessage = repeatAnchor == nil ? "" : t("Preparing scheduled session…")
                 startCurrentSession()
             } else {
                 repeatRemaining = max(0, repeatRemaining - 1)
@@ -61,7 +61,11 @@ extension AppModel {
         if !state.locksSettings { awake.end() }
     }
     func rearmRepeat() {
-        guard repeatRemaining > 0, repeatDays > 0, let anchor = repeatAnchor else { return }
+        guard let anchor = repeatAnchor else { return }
+        guard repeatRemaining > 0, repeatDays > 0 else {
+            cancelSchedule()
+            return
+        }
         do {
             armed = try ScheduleRules.next(anchor: anchor, days: repeatDays, after: Date())
             scheduleMessage = t("Waiting for scheduled start — no sound")
