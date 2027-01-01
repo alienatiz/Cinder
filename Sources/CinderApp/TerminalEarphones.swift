@@ -43,6 +43,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         let limit: Double?
         let seconds: Double
         let presetID: String?
+        var presetAvailable: Bool?
 
         init(_ profile: EarphoneProfile, selectedID: UUID?) {
             id = profile.id
@@ -54,10 +55,18 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             presetID = profile.gainPresetID
         }
 
+        // Availability is a display hint. Keep the original ID for unlinking and stale edits.
+        var snapshot: Self {
+            var value = self
+            value.presetAvailable = nil
+            return value
+        }
+
         var description: String {
             let target = Cycle.time(Double(minutes * 60))
             let gain = limit.map { "  Max \(GainPolicy.display($0))" } ?? ""
-            return "\(name)  \(Cycle.time(seconds)) / \(target)\(gain)" + (presetID == nil ? "" : "  [preset]")
+            let marker = presetAvailable.map { $0 ? "  [preset]" : "  [preset unavailable]" } ?? ""
+            return "\(name)  \(Cycle.time(seconds)) / \(target)\(gain)\(marker)"
         }
     }
 
@@ -109,7 +118,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
 
         func current(_ choice: Choice) throws -> EarphoneProfile {
             guard let profile = library.profiles.first(where: { $0.id == choice.id }),
-                  Choice(profile, selectedID: library.selectedID) == choice else {
+                  Choice(profile, selectedID: library.selectedID) == choice.snapshot else {
                 throw CinderError.audio("The profile changed. Review it again.")
             }
             return profile
@@ -145,11 +154,15 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         let name: String
         switch self {
         case .list:
-            return try Self.encode(library.profiles.map {
-                Choice($0, selectedID: library.selectedID)
+            let linked = library.profiles.contains { $0.gainPresetID != nil }
+            let available = linked ? Set((try? presets().presets.map(\.id)) ?? []) : []
+            return try Self.encode(library.profiles.map { profile in
+                var choice = Choice(profile, selectedID: library.selectedID)
+                choice.presetAvailable = profile.gainPresetID.map(available.contains)
+                return choice
             })
         case .add(let fields, let selection):
-            if let selection, selection.profile != library.selected.map({ Choice($0, selectedID: $0.id) }) {
+            if let selection, selection.profile?.snapshot != library.selected.map({ Choice($0, selectedID: $0.id) }) {
                 throw CinderError.audio("The selected earphones changed. Review the selection before adding a profile.")
             }
             let settings = try model?.settings ?? store.load()

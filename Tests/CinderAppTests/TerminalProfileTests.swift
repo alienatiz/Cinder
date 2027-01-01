@@ -211,6 +211,30 @@ final class TerminalProfileTests: XCTestCase {
         XCTAssertEqual(try store.load().gainDB, -54)
     }
 
+    @MainActor func testMissingSharedPresetStaysVisibleForRepairWithoutRelinkingByName() throws {
+        let presets = GainPresetStore(directory: store.directory)
+        let original = GainPreset(name: "USB", gainDB: -45)
+        try presets.save(GainPresetLibrary().adding(original))
+        for name in ["B90", "B80"] {
+            try manage(["add", name], ["", ""])
+            try manage(["gain", name], ["1"])
+        }
+        let shared = try manage(["list"]).split(separator: "\n")
+        XCTAssertEqual(shared.filter { $0.hasSuffix("[preset]") }.count, 2)
+        let before = try history.load()
+        let replacement = GainPreset(name: "USB", gainDB: -54)
+        try presets.save(GainPresetLibrary().adding(replacement))
+        let listed = try manage(["list"]).split(separator: "\n")
+        XCTAssertEqual(listed.filter { $0.hasSuffix("[preset unavailable]") }.count, 2)
+        XCTAssertEqual(try history.load(), before)
+        try manage(["gain", "B90"], ["2"])
+        XCTAssertEqual(try history.load().earphones?.profiles.map(\.gainPresetID), [nil, original.id])
+        try manage(["gain", "B80"], ["1"])
+        XCTAssertEqual(try history.load().earphones?.profiles.map(\.gainPresetID), [nil, replacement.id])
+        XCTAssertFalse(try manage(["list"]).contains("unavailable"))
+        XCTAssertEqual(try presets.load().presets, [replacement])
+    }
+
     @MainActor func testOwnerRejectsChangedPresetAndBusyLink() throws {
         try manage(["add", "B90"], ["", ""])
         let preset = GainPreset(name: "Studio", gainDB: -45)
