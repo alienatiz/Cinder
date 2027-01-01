@@ -254,6 +254,8 @@ run `quickset` again to review the new settings before playback.
 
 If the app is idle, it runs the confirmed plan and restores the previous
 plan and playlist when playback ends. The restored plan starts at zero.
+If the previous output disconnects during the run, select it again before
+starting the next session, even if it has reconnected.
 The completed or interrupted run keeps its own time in the session summary
 and history. A busy app refuses the request.
 If Cinder is closed, the session runs in the foreground. Use `cinder ui`

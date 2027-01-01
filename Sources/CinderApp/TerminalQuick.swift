@@ -227,7 +227,7 @@ struct TerminalQuick: Equatable, Codable, Sendable {
 // Keep the existing app's unsaved plan and playlist separate from this one run.
 struct QuickSessionDefaults {
     let settings: SessionSettings
-    let outputUID: String
+    var outputUID: String
     let goalSelected: Bool
     let music: [String]
     let inspection: [MusicInspection]
@@ -235,6 +235,15 @@ struct QuickSessionDefaults {
 }
 
 extension AppModel {
+    func checkPreviousQuickOutput(in available: [OutputDevice]) {
+        guard let uid = quickSessionDefaults?.outputUID, !uid.isEmpty else { return }
+        let original = devices.first { $0.uid == uid }
+        let current = try? TerminalInput.savedOutput(in: available, uid: uid)
+        guard original?.matches(current) != true else { return }
+        quickSessionDefaults?.outputUID = ""
+        saveUI()
+    }
+
     func checkQuickReadiness() throws {
         if let sessionSettingsIssue { throw CinderError.audio(sessionSettingsIssue) }
         guard !isLocked, !musicTransport.busy, historyWritable, error == nil, sessionRecorder == nil,

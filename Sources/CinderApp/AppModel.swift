@@ -404,6 +404,7 @@ import CinderStorage
     }
     func updateDevices(_ available: [OutputDevice], readFailed: Bool = false) {
         let previous = device
+        checkPreviousQuickOutput(in: available)
         devices = available
         if let previous, !previous.matches(device) {
             if state.locksSettings || armed != nil || checkingOutput { fail(CinderError.deviceChanged) }

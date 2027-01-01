@@ -336,6 +336,35 @@ final class TerminalQuickTests: XCTestCase {
         XCTAssertEqual(model.sessionHistory.records.first?.settings.gainDB, -47)
     }
 
+    @MainActor func testQuicksetDoesNotReselectADisconnectedPreviousOutput() throws {
+        let prior = OutputDevice(id: 0, uid: "prior", name: "Other DAC", transport: 0)
+        let replacement = OutputDevice(id: 98765432, uid: prior.uid, name: prior.name, transport: 0)
+        for change in ["unchanged", "reconnected", "replaced", "unavailable", "ambiguous"] {
+            let model = AppModel(storage: store, terminal: true)
+            defer { model.shutdown() }
+            model.devices = [prior, dac]
+            model.selectedUID = prior.uid
+            let quick = try prompt(["1", "-47", "1", "35", "yes"])
+            try model.startQuickSession(quick)
+            if change == "reconnected" || change == "unavailable" {
+                model.updateDevices([dac])
+            }
+            if change == "ambiguous" {
+                model.updateDevices([dac, prior, replacement])
+            } else if change != "unavailable" {
+                model.updateDevices([dac, change == "replaced" ? replacement : prior])
+            }
+            XCTAssertEqual(model.selectedUID, dac.uid)
+            XCTAssertEqual(model.state, .preparing)
+            let expected = change == "unchanged" ? prior.uid : ""
+            model.persistUI()
+            XCTAssertEqual(try store.loadUI()?.outputUID, expected, change)
+            model.stop()
+            XCTAssertEqual(model.selectedUID, expected, change)
+            XCTAssertEqual(model.state, .idle)
+        }
+    }
+
     @MainActor func testOneOffRunDoesNotLeaveItsClockOnTheRestoredPlan() throws {
         let model = AppModel(storage: store, terminal: true)
         defer { model.shutdown() }
