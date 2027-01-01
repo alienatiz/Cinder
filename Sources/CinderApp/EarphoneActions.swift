@@ -50,6 +50,7 @@ extension AppModel {
                          _ edit: (inout EarphoneLibrary) throws -> Void) throws {
         guard canChangeEarphones else { throw CinderError.audio("Earphone profiles are unavailable right now.") }
         let previousID = earphones.selectedID
+        let previousPresetID = activeEarphone?.gainPresetID
         var library = earphones
         try edit(&library)
         try library.validate()
@@ -59,7 +60,6 @@ extension AppModel {
             try historyWriter.save(history, replacing: gainPresetLibrary, with: presets)
             gainPresetLibrary = presets
             sessionHistory = history
-            gainPresetSelection = library.selected?.gainPresetID ?? ""
             historyError = nil
         } else if waitForSave {
             var history = sessionHistory
@@ -70,6 +70,10 @@ extension AppModel {
         } else {
             sessionHistory.earphones = library
             saveSessionHistory()
+        }
+        // The Output picker also determines which preset Update and Delete act on.
+        if previousID != library.selectedID || previousPresetID != library.selected?.gainPresetID {
+            gainPresetSelection = ""
         }
         if goalSelected {
             if activeEarphone == nil { goalSelected = false }
@@ -132,6 +136,7 @@ extension AppModel {
         }
         if captureSetup { profile.setup = EarphoneSetup(settings) }
         try changeEarphones(saving: updatedPresets) { try $0.save(profile) }
+        if updatedPresets != nil { gainPresetSelection = profile.gainPresetID ?? "" }
         guard previous?.id != profile.id || previous?.gainPresetID != profile.gainPresetID else { return nil }
         return earphoneGainConfirmation
     }

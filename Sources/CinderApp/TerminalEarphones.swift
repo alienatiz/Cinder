@@ -221,6 +221,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
             saved.gainDB = gain
             try store.save(saved)
             model?.setGain(gain)
+            model?.gainPresetSelection = review.preset?.id ?? ""
             return GainPolicy.display(gain)
         }
 

@@ -50,6 +50,39 @@ final class TerminalEarphoneTests: XCTestCase {
         XCTAssertEqual(try store.loadUI()?.outputUID, dac.uid)
     }
 
+    @MainActor func testOutputPresetFollowsConfirmedGainAcrossProfilesOnOneDAC() throws {
+        let model = AppModel(storage: store, terminal: true)
+        defer { model.shutdown() }
+        model.devices = [dac]
+        model.selectedUID = dac.uid
+        model.setGain(-40)
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "First"))
+        let first = try XCTUnwrap(model.activeEarphone)
+        let original = try XCTUnwrap(model.linkedGainPreset)
+        model.setGain(-52)
+        try model.saveEarphone(id: nil, name: "B", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Second"))
+        let second = try XCTUnwrap(model.activeEarphone)
+
+        let offer = try XCTUnwrap(model.selectEarphone(first.id))
+        XCTAssertNil(model.selectedGainPreset)
+        XCTAssertEqual(model.settings.gainDB, -52)
+        model.confirmGainPreset(offer)
+        XCTAssertEqual(model.selectedGainPreset, original)
+
+        let reply = try model.controlBurnIn(.earphones(.select(second.id, second.name)))
+        let review = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(reply.utf8))
+        XCTAssertNil(model.selectedGainPreset)
+        XCTAssertEqual(model.settings.gainDB, -40)
+        _ = try model.controlBurnIn(.earphones(.apply(review)))
+        XCTAssertEqual(model.settings.gainDB, -52)
+        let selected = try XCTUnwrap(model.selectedGainPreset)
+        XCTAssertEqual(selected.id, second.gainPresetID)
+        model.setGain(-55)
+        XCTAssertTrue(model.saveGainPreset(name: selected.name, replacing: selected.id))
+        XCTAssertEqual(model.linkedGainPreset?.gainDB, -55)
+        XCTAssertEqual(try GainPresetStore(directory: store.directory).load().presets.first, original)
+    }
+
     @MainActor func testStaleAndMissingOutputsCannotApplyGain() throws {
         XCTAssertThrowsError(try CinderEntry.setIEM([], store: store))
         let profile = try prepare()
