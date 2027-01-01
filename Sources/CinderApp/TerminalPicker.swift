@@ -48,11 +48,17 @@ struct TerminalPicker {
     }
 
     func choose(_ title: String, labels: [String], selected: Int?, write: (String) -> Void) throws -> Int? {
+        try chooseRows(title, labels: labels, selected: selected, multiple: false, write: write)?.first
+    }
+
+    func chooseRows(_ title: String, labels: [String], selected: Int? = nil, multiple: Bool,
+                    write: (String) -> Void) throws -> Set<Int>? {
         var size = winsize()
         var saved = termios()
         guard !labels.isEmpty, ioctl(descriptor, TIOCGWINSZ, &size) == 0,
-              size.ws_col >= 32, size.ws_row >= 5, tcgetattr(descriptor, &saved) == 0,
-              let visibleLabels = rowLabels(labels, columns: Int(size.ws_col)) else { return nil }
+              size.ws_col >= 32, size.ws_row >= 5, tcgetattr(descriptor, &saved) == 0 else { return nil }
+        // Multi-select keeps the original row numbers and shows a full review before saving.
+        guard let visibleLabels = multiple ? labels : rowLabels(labels, columns: Int(size.ws_col)) else { return nil }
         var mode = saved
         mode.c_lflag &= ~tcflag_t(ICANON | ECHO | ISIG | IEXTEN)
         withUnsafeMutableBytes(of: &mode.c_cc) {
@@ -68,13 +74,17 @@ struct TerminalPicker {
 
         let rows = min(labels.count, Int(size.ws_row) - 3, 10)
         var cursor = selected ?? 0
-        var marked = selected
+        var marked = Set([selected].compactMap { $0 })
         let styled = ProcessInfo.processInfo.environment["NO_COLOR"] == nil
         let digitLimit = String(labels.count).count
-        let hint = [
+        let hints = multiple ? [
+            "↑↓ Move  Space Toggle  a All/Clear  Enter Review  q Cancel",
+            "↑↓ Space Toggle  a All  Enter Review  q Cancel"
+        ] : [
             "↑↓ Move  Space Select  Enter Confirm  Number + Enter  q Cancel",
             "↑↓ Move  Space Select  Enter Confirm  q Cancel"
-        ].first { clipped($0, columns: Int(size.ws_col)) == $0 } ?? "↑↓ Space Select Enter OK q"
+        ]
+        let hint = hints.first { clipped($0, columns: Int(size.ws_col)) == $0 } ?? "↑↓ Space Select Enter OK q"
         var digits = ""
         var needsSelection = false
         var redraw = false
@@ -82,25 +92,27 @@ struct TerminalPicker {
             let label = clipped(text, columns: Int(size.ws_col))
             write("\r\u{1B}[2K" + (styled && emphasis ? "\u{1B}[1m\(label)\u{1B}[0m" : label))
         }
-        func confirm(_ index: Int) -> Int {
+        func confirm(_ summary: String) -> Set<Int> {
             // Leave one line per completed step in the terminal history.
             for _ in 0...rows { write("\r\u{1B}[2K\u{1B}[1A") }
-            line("\(title)  \(visibleLabels[index])")
-            return index
+            line("\(title)  \(summary)")
+            return marked
         }
         while true {
             if redraw { write("\u{1B}[\(rows + 1)A") }
             redraw = true
             let first = min(max(0, cursor - rows / 2), labels.count - rows)
             var selection = ""
-            if let marked, !(first..<(first + rows)).contains(marked) {
-                selection = "  ● \(marked + 1)"
+            if multiple {
+                selection = "  ● \(marked.count)"
+            } else if let index = marked.first, !(first..<(first + rows)).contains(index) {
+                selection = "  ● \(index + 1)"
             }
             line("\(title)  \(cursor + 1)/\(labels.count)\(selection)", emphasis: true)
             for index in first..<(first + rows) {
                 write("\n")
                 let pointer = index == cursor ? "›" : " "
-                let mark = index == marked ? "●" : "○"
+                let mark = marked.contains(index) ? "●" : "○"
                 line("\(pointer) \(mark) \(index + 1)  \(visibleLabels[index])", emphasis: index == cursor)
             }
             write("\n")
@@ -109,7 +121,7 @@ struct TerminalPicker {
             } else if digits.isEmpty {
                 line(hint)
             } else if let number = Int(digits), (1...labels.count).contains(number) {
-                line("\(digits)  Space Select  Enter OK")
+                line(multiple ? "\(digits)  Space Toggle" : "\(digits)  Space Select  Enter OK")
             } else {
                 line("Enter a number from 1 to \(labels.count)")
             }
@@ -128,6 +140,9 @@ struct TerminalPicker {
             }
             switch key {
             case 3, 4, 26, 81, 113: throw CancellationError() // Control-C/D/Z, Q, q
+            case 97 where multiple: // a
+                digits = ""
+                marked = marked.count == labels.count ? [] : Set(labels.indices)
             case 106, 107: // j / k
                 digits = ""
                 cursor = (cursor + (key == 106 ? 1 : labels.count - 1)) % labels.count
@@ -138,20 +153,23 @@ struct TerminalPicker {
             case 8, 127:
                 if !digits.isEmpty { digits.removeLast() }
             case 32, 10, 13:
-                if !digits.isEmpty {
+                let numbered = !digits.isEmpty
+                if numbered {
                     let number = Int(digits)
                     digits = ""
                     guard let number, (1...labels.count).contains(number) else { continue }
                     cursor = number - 1
-                    marked = cursor
                 }
-                if key == 32 {
-                    marked = cursor
-                } else if let marked {
-                    return confirm(marked)
-                } else {
-                    needsSelection = true
+                if key == 32 || numbered {
+                    if multiple {
+                        if !marked.insert(cursor).inserted { marked.remove(cursor) }
+                    } else {
+                        marked = [cursor]
+                    }
                 }
+                guard key != 32 else { continue }
+                guard let first = marked.first else { needsSelection = true; continue }
+                return confirm(multiple ? "\(marked.count) selected" : visibleLabels[first])
             default: continue
             }
         }

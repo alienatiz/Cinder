@@ -76,6 +76,38 @@ final class TerminalPickerTests: XCTestCase {
         }
     }
 
+    @MainActor func testMultipleSelectionKeepsMarksAcrossRowsAndRestoresTerminalOnCancel() throws {
+        let labels = (1...12).map { "Run \($0)" }
+        let text = try withKeys("\r \u{1b}[B \u{1b}[A \u{1b}[A \r") { input in
+            XCTAssertEqual(try input.multipleChoice("Runs", labels: labels), [1, 11])
+        }
+        XCTAssertTrue(text.contains("Press Space to select a row"))
+        XCTAssertTrue(text.contains("Space Toggle"))
+        XCTAssertTrue(text.hasSuffix("Runs  2 selected\n"))
+        _ = try withKeys("aa\r12 \r") { input in
+            XCTAssertEqual(try input.multipleChoice("Runs", labels: labels), [11])
+        }
+        _ = try withKeys("a \r") { input in
+            XCTAssertEqual(try input.multipleChoice("Runs", labels: labels), Set(1..<12))
+        }
+        for key in ["q", "\u{3}", "\u{1B}"] {
+            XCTAssertThrowsError(try withKeys(" j " + key) { input in
+                _ = try input.multipleChoice("Runs", labels: labels)
+            }) { XCTAssertTrue($0 is CancellationError) }
+        }
+    }
+
+    @MainActor func testMultipleChoiceRejectsPartialNumberListsAndDeduplicates() throws {
+        let text = try withKeys("", columns: 20, replies: ["1, 0", "1 bad", "3", "2 2,1"]) { input in
+            XCTAssertEqual(try input.multipleChoice("Runs", labels: ["One", "Two"]), [0, 1])
+        }
+        XCTAssertEqual(text.components(separatedBy: "Enter one or more").count, 4)
+        XCTAssertFalse(text.contains("\u{1b}"))
+        _ = try withKeys("", columns: 20, replies: ["all"]) { input in
+            XCTAssertEqual(try input.multipleChoice("Runs", labels: ["One", "Two"]), [0, 1])
+        }
+    }
+
     @MainActor func testDownSpaceEnterSavesTheRightUIDAndStartsAtSavedRowNextTime() throws {
         let text = try withKeys("\u{1B}[B \r") { input in
             try CinderEntry.setDAC([], input: input, store: store) { [first, second] }

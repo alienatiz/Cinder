@@ -44,6 +44,28 @@ struct TerminalInput {
         }
     }
 
+    func multipleChoice(_ title: String, labels: [String]) throws -> Set<Int> {
+        guard !labels.isEmpty else { throw CancellationError() }
+        let title = TerminalPicker.singleLine(title)
+        let labels = labels.map(TerminalPicker.singleLine)
+        if let result = try picker?.chooseRows(title, labels: labels, multiple: true, write: write) {
+            return result
+        }
+        write(title + "\n")
+        for (index, label) in labels.enumerated() { write("  \(index + 1)  \(label)\n") }
+        while true {
+            let reply = try ask("Choose numbers separated by spaces or commas, all, or q to cancel")
+            if reply.lowercased() == "all" { return Set(labels.indices) }
+            let parts = reply.split { $0 == "," || $0.isWhitespace }
+            let numbers = parts.compactMap { Int($0) }
+            if !numbers.isEmpty, numbers.count == parts.count,
+               numbers.allSatisfy({ (1...labels.count).contains($0) }) {
+                return Set(numbers.map { $0 - 1 })
+            }
+            write("Enter one or more listed numbers.\n")
+        }
+    }
+
     static func savedOutput(in devices: [OutputDevice], uid: String?) throws -> OutputDevice? {
         guard let uid, !uid.isEmpty else { return nil }
         let matches = devices.filter { $0.uid == uid }
