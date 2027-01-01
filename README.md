@@ -170,6 +170,12 @@ profile keeps its signal time beyond that limit, excluding rests, pauses, and
 output checks. Choose **Until goal** in Quick Play to stop at the remaining signal time, even partway through a cycle. Other plans keep their own duration. Records and
 summaries include the chosen profile name but omit music paths and device identifiers.
 
+**Coming after 1.1.0-beta1.** In **Settings → Session history**, choose **Link sessions**
+and select a profile and one or more past runs. Review the signal time and new
+total before saving. A stopped run counts only up to its last recorded signal.
+Each run can count toward one profile. To move it, select the linked run,
+choose **Unlink**, then link it to the other profile. Unlinking keeps the history.
+
 This is a beta. Real-device playback, built-in music quality,
 long sessions, and installation are still being evaluated. See the
 [validation status](ROADMAP.md#compatibility-and-limits) for confirmed checks and remaining limitations.

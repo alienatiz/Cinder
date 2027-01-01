@@ -155,6 +155,10 @@ each reported failure.
 
 ## After 1.1.0-beta1 publication
 
+- [ ] Check **Link sessions** and **Unlink** in the next packaged app.
+  Select completed and stopped runs across pages, then reopen Cinder and
+  verify each run contributes its recorded signal time only once. Isolated
+  tests cover saving, failed writes and preserving totals beyond 500 runs.
 - [ ] Verify that beta0 can defer the update and blocks installation
   during playback. On an idle Mac, choose **Install Now** and check the
   version, channel and saved settings after relaunch.
