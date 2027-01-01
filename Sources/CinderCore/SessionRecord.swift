@@ -28,8 +28,11 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public fileprivate(set) var previousOutput: String?
     public fileprivate(set) var restUntil: Date?
     public fileprivate(set) var diagnostics: PlaybackDiagnostics?
-    public let earphoneID: UUID?
-    public let earphoneName: String?
+    public fileprivate(set) var earphoneID: UUID?
+    public fileprivate(set) var earphoneName: String?
+    public var canLinkEarphones: Bool {
+        earphoneID == nil && endedAt != nil && outcome != .active && outcome != .missedSchedule && signalSeconds > 0
+    }
     public let settings: SessionSettings
     /// Exact stop time of a profile-targeted run, including internal rests.
     public fileprivate(set) var goalDuration: Double?
@@ -171,6 +174,25 @@ public struct SessionHistory: Codable, Equatable, Sendable {
     public var earphones: EarphoneLibrary?
     public private(set) var records: [SessionRecord] = []
     public init() {}
+
+    public mutating func linkSessions(_ ids: Set<UUID>, to profileID: UUID) throws {
+        let indices = records.indices.filter { ids.contains(records[$0].id) }
+        guard !ids.isEmpty, indices.count == ids.count,
+              indices.allSatisfy({ records[$0].canLinkEarphones }),
+              var library = earphones, let profile = library.profiles.first(where: { $0.id == profileID }) else {
+            throw CinderError.audio("Review the selected sessions and profile.")
+        }
+        for index in indices { try records[index].validate() }
+        let seconds = indices.reduce(0.0) { $0 + records[$1].signalSeconds }
+        library.credit(profileID, seconds: seconds)
+        try library.validate()
+        for index in indices {
+            records[index].earphoneID = profileID
+            records[index].earphoneName = profile.name
+        }
+        earphones = library
+    }
+
     public mutating func upsert(_ record: SessionRecord) {
         // A checkpoint can advance a run, but cannot change which profile owns its signal time.
         let previous = records.first { $0.id == record.id }

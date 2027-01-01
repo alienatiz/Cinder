@@ -62,6 +62,27 @@ extension AppModel {
             }
         }
     }
+    func linkSessions(_ records: [SessionRecord], to profile: EarphoneProfile) throws {
+        guard canChangeEarphones, !musicTransport.busy, earphones.profiles.contains(profile) else {
+            throw CinderError.audio("Review the selected sessions and profile.")
+        }
+        let ids = Set(records.map(\.id))
+        guard sessionHistory.records.filter({ ids.contains($0.id) }) == records else {
+            throw CinderError.audio("Review the selected sessions and profile.")
+        }
+        var updated = sessionHistory
+        try updated.linkSessions(ids, to: profile.id)
+        // Commit records and totals together before updating the result or widgets.
+        do { try historyWriter.saveAndWait(updated) }
+        catch { throw CinderError.audio("Could not save the links. No changes were made.") }
+        sessionHistory = updated
+        historyError = nil
+        if let id = finishedSession?.id, ids.contains(id) {
+            finishedSession = updated.records.first { $0.id == id }
+        }
+        widgetPublisher?.changed(self)
+    }
+
     func sessionSummary(_ record: SessionRecord, includeDiagnostics: Bool = true) -> String {
         var fields = [
             t("Session history"),

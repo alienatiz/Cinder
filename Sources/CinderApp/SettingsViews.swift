@@ -70,7 +70,7 @@ struct SettingsView: View {
                 case .terminal: TerminalSettingsView(model: model)
                 case .updates: UpdateSettingsView(model: model, updates: model.updates)
                 case .notifications: NotificationSettingsView(model: model)
-                case .history: SessionHistoryView(model: model)
+                case .history: SessionHistoryView(model: model) { category = .earphones }
                 case .about: AboutView(model: model)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
