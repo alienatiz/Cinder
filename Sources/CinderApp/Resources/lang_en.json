@@ -127,6 +127,7 @@
   "Shared gain preset warning": "This changes the saved gain for every profile that uses this preset.",
   "Replace saved output warning": "This also replaces the saved output with the current one.",
   "Review the gain preset again.": "The preset or output changed. Reopen the profile editor and review the change.",
+  "Earphone profile changed": "The earphone profile changed. Cancel and reopen the editor to review the current profile.",
   "Use earphone name": "Use earphone name",
   "Choose a different preset name.": "That preset name is taken. Choose another name or leave it blank.",
   "Gain preset limit reached.": "You have 100 presets. Choose an existing one or delete one in Output.",

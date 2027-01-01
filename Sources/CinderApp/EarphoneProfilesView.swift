@@ -36,10 +36,13 @@ struct EarphonePicker: View {
 
 struct EarphoneProfilesView: View {
     private enum GainMode { case link, overwrite, create }
+    private enum EditorState: Equatable {
+        case closed, editing(EarphoneProfile?), invalidated
+    }
 
     @ObservedObject var model: AppModel
     var onApply: () -> Void = {}
-    @State private var editing = false
+    @State private var editorState = EditorState.closed
     @State private var editingID: UUID?
     @State private var deleting: EarphoneProfile?
     @State private var name = ""
@@ -63,13 +66,17 @@ struct EarphoneProfilesView: View {
                 Label(model.t("Earphone profiles"), systemImage: "headphones")
                     .font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 Spacer()
-                if !editing {
+                if editorState == .closed {
                     Button { edit(nil) } label: {
                         Label(model.t("Add profile"), systemImage: "plus")
                     }.disabled(!model.canChangeEarphones)
                 }
             }
-            if editing {
+            if editorState == .invalidated {
+                Label(model.t("Earphone profile changed"), systemImage: "arrow.triangle.2.circlepath")
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(model.t("Cancel")) { editorState = .closed }.keyboardShortcut(.cancelAction)
+            } else if editorState != .closed {
                 editor
             } else {
                 if !model.earphones.profiles.isEmpty {
@@ -125,13 +132,24 @@ struct EarphoneProfilesView: View {
             }
         }
         .onChange(of: model.canChangeEarphones) { _, enabled in
-            if !enabled { editing = false; deleting = nil; pendingOverwrite = nil }
+            if !enabled { editorState = .closed; deleting = nil; pendingOverwrite = nil }
+        }
+        .onReceive(model.$sessionHistory) { history in
+            let selected = history.earphones?.selected
+            if let deleting, deleting != selected { self.deleting = nil }
+            // Switching back can leave the other profile's gain in effect.
+            if case .editing(let original) = editorState, original != selected {
+                editorState = .invalidated
+                pendingOverwrite = nil
+            }
         }
         .modifier(GainPresetPrompt(model: model, pending: $pending))
         .alert(model.t("Delete earphone profile?"), isPresented: Binding(
             get: { deleting != nil }, set: { if !$0 { deleting = nil } }
         ), presenting: deleting) { profile in
-            Button(model.t("Delete"), role: .destructive) { model.deleteEarphone(profile.id) }
+            Button(model.t("Delete"), role: .destructive) {
+                if profile == model.activeEarphone { model.deleteEarphone(profile.id) }
+            }
             Button(model.t("Cancel"), role: .cancel) { }
         } message: { profile in
             Text(profile.name + "\n" + model.t("This removes the target and total. Session history stays on this Mac."))
@@ -196,7 +214,7 @@ struct EarphoneProfilesView: View {
         presetName = ""
         capture = profile == nil
         issue = nil
-        editing = true
+        editorState = .editing(model.activeEarphone)
     }
 
     private var overwrite: EarphoneGainOverwrite? {
@@ -279,11 +297,12 @@ struct EarphoneProfilesView: View {
     }
 
     private func save(_ gain: EarphoneGainChoice) {
+        guard editorState == .editing(model.activeEarphone) else { return }
         do {
             pending = try model.saveEarphone(id: editingID, name: name, targetMinutes: minutes,
                                              captureSetup: capture, gain: gain,
                                              maximumGainDB: limitsGain ? Double(gainLimit) : nil)
-            editing = false
+            editorState = .closed
         } catch { issue = model.t(error.localizedDescription) }
     }
 
@@ -326,7 +345,7 @@ struct EarphoneProfilesView: View {
             }
             if let issue { Label(issue, systemImage: "exclamationmark.triangle").fixedSize(horizontal: false, vertical: true) }
             HStack {
-                Button(model.t("Cancel")) { editing = false }.keyboardShortcut(.cancelAction)
+                Button(model.t("Cancel")) { editorState = .closed }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(model.t(gainMode == .overwrite ? "Overwrite" : "Save"), action: saveProfile)
                     .disabled(!model.canChangeEarphones || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

@@ -37,8 +37,7 @@ extension AppModel {
 
     func gainOverwrite(for id: UUID?) -> EarphoneGainOverwrite? {
         guard canChangeEarphones, !gainControlsDisabled, let output = device, let id,
-              let profile = earphones.profiles.first(where: { $0.id == id }),
-              let preset = gainPresetLibrary.presets.first(where: { $0.id == profile.gainPresetID }) else { return nil }
+              id == activeEarphone?.id, let preset = linkedGainPreset else { return nil }
         let updated = GainPreset(id: preset.id, name: preset.name, gainDB: settings.gainDB,
                                  outputUID: output.uid, outputName: output.name)
         let others = earphones.profiles.filter { $0.id != id && $0.gainPresetID == preset.id }
@@ -100,8 +99,8 @@ extension AppModel {
         let previous = activeEarphone
         var profile: EarphoneProfile
         if let id {
-            guard let existing = earphones.profiles.first(where: { $0.id == id }) else {
-                throw CinderError.audio("Earphone profiles are unavailable right now.")
+            guard let existing = previous, existing.id == id else {
+                throw CinderError.audio("Earphone profile changed")
             }
             profile = existing
         } else {

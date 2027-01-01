@@ -127,6 +127,7 @@
   "Shared gain preset warning": "このプリセットを使う他のプロファイルの保存済みゲインも変わります。",
   "Replace saved output warning": "プリセットの出力先も現在の出力先に変わります。",
   "Review the gain preset again.": "プリセットまたは出力先が変わりました。プロファイルの編集画面を開き直してください。",
+  "Earphone profile changed": "イヤホンのプロファイルが変更されました。キャンセルして編集画面を開き直し、現在のプロファイルを確認してください。",
   "Use earphone name": "イヤホン名を使用",
   "Choose a different preset name.": "このプリセット名は使用中です。別の名前を入力するか、空欄にしてください。",
   "Gain preset limit reached.": "プリセットが上限の100件に達しました。既存のプリセットを選ぶか、出力タブで1件削除してください。",

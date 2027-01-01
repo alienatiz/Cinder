@@ -127,6 +127,7 @@
   "Shared gain preset warning": "이 프리셋을 함께 쓰는 다른 프로필의 저장된 게인도 바뀝니다.",
   "Replace saved output warning": "프리셋에 저장된 출력 장치도 현재 장치로 바뀝니다.",
   "Review the gain preset again.": "프리셋이나 출력 장치가 변경됐습니다. 프로필 편집을 다시 열어 확인하세요.",
+  "Earphone profile changed": "이어폰 프로필이 변경됐습니다. 취소한 뒤 편집 창을 다시 열어 현재 프로필을 확인하세요.",
   "Use earphone name": "이어폰 이름 사용",
   "Choose a different preset name.": "이미 있는 프리셋 이름입니다. 다른 이름을 입력하거나 이름을 비워 두세요.",
   "Gain preset limit reached.": "프리셋 100개를 모두 사용 중입니다. 기존 프리셋을 선택하거나 출력 탭에서 하나를 삭제하세요.",

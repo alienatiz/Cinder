@@ -174,6 +174,30 @@ final class EarphoneCurrentGainTests: XCTestCase {
         XCTAssertTrue(model.gainPresetLibrary.presets.isEmpty)
     }
 
+    @MainActor func testOpenEditorCannotReuseAnotherProfilesGainAfterTerminalSwitch() throws {
+        let model = fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: model.storage.directory) }
+        try model.saveEarphone(id: nil, name: "First", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Desk"))
+        let first = try XCTUnwrap(model.activeEarphone)
+        model.setGain(-52)
+        try model.saveEarphone(id: nil, name: "Second", targetMinutes: 60, captureSetup: true, gain: .saveCurrent(name: "Quiet"))
+        let editing = try XCTUnwrap(model.activeEarphone)
+        let review = try XCTUnwrap(model.gainOverwrite(for: editing.id))
+        let presets = model.gainPresetLibrary
+
+        let reply = try model.controlBurnIn(.earphones(.select(first.id, first.name)))
+        let offer = try JSONDecoder().decode(TerminalEarphones.Review.self, from: Data(reply.utf8))
+        _ = try model.controlBurnIn(.earphones(.apply(offer)))
+        XCTAssertNil(model.gainOverwrite(for: editing.id))
+        for choice in [EarphoneGainChoice.overwrite(review), .saveCurrent(name: "New"), .link(nil)] {
+            XCTAssertThrowsError(try model.saveEarphone(id: editing.id, name: editing.name, targetMinutes: 60,
+                                                        captureSetup: false, gain: choice))
+        }
+        XCTAssertEqual(model.activeEarphone, first)
+        XCTAssertEqual(model.gainPresetLibrary, presets)
+        XCTAssertEqual(try GainPresetStore(directory: model.storage.directory).load(), presets)
+    }
+
     @MainActor func testInvalidEditsDoNotChangeEitherLibrary() throws {
         let model = fixture()
         let directory = model.storage.directory
