@@ -365,12 +365,18 @@ struct EarphoneProfilesView: View {
 }
 
 extension AppModel {
+    func linkedProfileNames(_ links: [GainPresetLink]) -> String {
+        let names = links.prefix(3).map(\.name).joined(separator: ", ")
+        return links.count > 3 ? "\(names) … (+\(links.count - 3))" : names
+    }
+
     func overwriteMessage(for review: EarphoneGainOverwrite) -> String {
         let original = review.original
         let updated = review.replacement
         var lines = [original.name + " " + GainPolicy.display(original.gainDB) + " → " + GainPolicy.display(updated.gainDB)]
         if !review.otherProfileIDs.isEmpty {
             lines.append(t("Shared gain preset warning"))
+            lines.append(linkedProfileNames(review.links))
         }
         if review.changesOutput {
             lines.append(t("Replace saved output warning"))

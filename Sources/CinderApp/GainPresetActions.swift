@@ -17,14 +17,27 @@ extension AppModel {
         do { gainPresetLibrary = try GainPresetStore(directory: storage.directory).load() }
         catch { self.error = t(error.localizedDescription) }
     }
-    @discardableResult func saveGainPreset(name: String, replacing id: String? = nil) -> Bool {
+    var outputGainOverwrite: EarphoneGainOverwrite? {
+        selectedGainPreset.flatMap { gainOverwrite(replacing: $0) }
+    }
+    @discardableResult func saveGainPreset(name: String, replacing id: String? = nil,
+                                           confirming review: EarphoneGainOverwrite? = nil) -> Bool {
         guard !gainControlsDisabled else { return false }
+        if let id {
+            guard let original = gainPresetLibrary.presets.first(where: { $0.id == id }),
+                  let current = gainOverwrite(replacing: original) else { return false }
+            if let review {
+                guard outputGainOverwrite == review, review == current, name == original.name else { return false }
+            } else if current.needsConfirmation { return false }
+        }
         do {
             var candidate = gainPresetLibrary
             let preset = GainPreset(id: id ?? UUID().uuidString, name: name, gainDB: settings.gainDB,
                                     outputUID: device?.uid, outputName: device?.name)
             try candidate.upsert(preset)
-            try GainPresetStore(directory: storage.directory).save(candidate)
+            let store = GainPresetStore(directory: storage.directory)
+            guard try store.load() == gainPresetLibrary else { throw CinderError.audio("Gain presets changed on disk.") }
+            try store.save(candidate)
             gainPresetLibrary = candidate; gainPresetSelection = preset.id
             return true
         } catch { self.error = t(error.localizedDescription); return false }

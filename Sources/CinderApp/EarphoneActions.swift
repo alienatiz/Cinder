@@ -7,13 +7,19 @@ enum EarphoneGainChoice {
     case overwrite(EarphoneGainOverwrite)
 }
 
+struct GainPresetLink: Equatable {
+    let id: UUID
+    let name: String
+}
+
 /// The exact preset, output and other links shown before an overwrite.
 struct EarphoneGainOverwrite: Equatable {
-    let profileID: UUID
+    let profileID: UUID?
     let original: GainPreset
     let replacement: GainPreset
-    let otherProfileIDs: [UUID]
+    let links: [GainPresetLink]
 
+    var otherProfileIDs: [UUID] { links.compactMap { $0.id == profileID ? nil : $0.id } }
     var changesOutput: Bool { original.outputUID != replacement.outputUID }
     var needsConfirmation: Bool { changesOutput || !otherProfileIDs.isEmpty }
 }
@@ -36,13 +42,24 @@ extension AppModel {
     }
 
     func gainOverwrite(for id: UUID?) -> EarphoneGainOverwrite? {
-        guard canChangeEarphones, !gainControlsDisabled, let output = device, let id,
+        guard canChangeEarphones, let id,
               id == activeEarphone?.id, let preset = linkedGainPreset else { return nil }
+        return gainOverwrite(replacing: preset)
+    }
+
+    func gainPresetLinks(_ id: String) -> [GainPresetLink] {
+        earphones.profiles.compactMap {
+            $0.gainPresetID == id ? GainPresetLink(id: $0.id, name: $0.name) : nil
+        }
+    }
+
+    func gainOverwrite(replacing preset: GainPreset) -> EarphoneGainOverwrite? {
+        guard historyWritable, !gainControlsDisabled, let output = device else { return nil }
+        let id = activeEarphone?.id
         let updated = GainPreset(id: preset.id, name: preset.name, gainDB: settings.gainDB,
                                  outputUID: output.uid, outputName: output.name)
-        let others = earphones.profiles.filter { $0.id != id && $0.gainPresetID == preset.id }
         return EarphoneGainOverwrite(profileID: id, original: preset, replacement: updated,
-                                      otherProfileIDs: others.map(\.id))
+                                      links: gainPresetLinks(preset.id))
     }
 
     func changeEarphones(saving presets: GainPresetLibrary? = nil, waitForSave: Bool = false,

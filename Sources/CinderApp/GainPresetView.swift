@@ -6,6 +6,7 @@ import CinderCore
     @State private var naming = false
     @State private var name = ""
     @State private var pending: GainPresetConfirmation?
+    @State private var overwrite: EarphoneGainOverwrite?
     var body: some View {
         Panel(title: model.t("Gain Presets"), compact: true) {
             HStack(spacing: 10) {
@@ -36,8 +37,11 @@ import CinderCore
                         .lineLimit(1).truncationMode(.middle).help(savedName)
                     Spacer()
                     Button(model.t("Update")) {
-                        model.saveGainPreset(name: preset.name, replacing: preset.id)
+                        guard let review = model.outputGainOverwrite, review.original == preset else { return }
+                        if review.needsConfirmation { overwrite = review }
+                        else { model.saveGainPreset(name: preset.name, replacing: preset.id) }
                     }
+                    .disabled(!model.historyWritable)
                     Button(model.t("Delete"), role: .destructive, action: model.deleteGainPreset)
                 }.disabled(model.gainControlsDisabled)
                 if let review = model.gainPresetConfirmation {
@@ -47,6 +51,19 @@ import CinderCore
             }
         }
         .onChange(of: model.gainControlsDisabled) { _, disabled in if disabled { naming = false } }
+        .onChange(of: overwrite.map { $0 == model.outputGainOverwrite }) { _, valid in
+            if valid == false { overwrite = nil }
+        }
+        .alert(model.t("Overwrite the linked preset?"), isPresented: Binding(
+            get: { overwrite != nil }, set: { if !$0 { overwrite = nil } }
+        ), presenting: overwrite) { review in
+            Button(model.t("Cancel"), role: .cancel) { }.keyboardShortcut(.defaultAction)
+            Button(model.t("Overwrite"), role: .destructive) {
+                model.saveGainPreset(name: review.original.name, replacing: review.original.id, confirming: review)
+            }
+        } message: { review in
+            Text(verbatim: model.overwriteMessage(for: review))
+        }
         .modifier(GainPresetPrompt(model: model, pending: $pending))
     }
 
