@@ -31,7 +31,9 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public fileprivate(set) var earphoneID: UUID?
     public fileprivate(set) var earphoneName: String?
     private var hasRecordedSignal: Bool {
-        endedAt != nil && outcome != .active && outcome != .missedSchedule && signalSeconds > 0
+        guard endedAt != nil, outcome != .active, signalSeconds > 0 else { return false }
+        // A missed restart can follow completed sessions in the same split plan.
+        return outcome != .missedSchedule || (settings.selectedPlan.mode == .split40 && completedSessions > 0)
     }
     public var canLinkEarphones: Bool { earphoneID == nil && hasRecordedSignal }
     public var canUnlinkEarphones: Bool { earphoneID != nil && hasRecordedSignal }

@@ -52,6 +52,29 @@ final class SessionLinkTests: XCTestCase {
         XCTAssertEqual(reloaded, history)
     }
 
+    func testMissedRestartKeepsCompletedSignalAvailableForProfileChanges() throws {
+        var history = try history()
+        var settings = SessionSettings()
+        settings.playbackPlan = PlaybackPlan(mode: .split40, sessionMinutes: 60, restMinutes: 30)
+        let start = Date()
+        var recorder = SessionRecorder(settings: settings, outputName: "DAC", now: start, uptime: 0, earphone: first)
+        var audio = AudioSnapshot()
+        audio.elapsed = 3600
+        audio.sound = 3000
+        recorder.update(snapshot: audio, phase: .playing, gain: -40, now: start.addingTimeInterval(3600), uptime: 3600)
+        recorder.completeSession()
+        recorder.finish(.missedSchedule, at: start.addingTimeInterval(5500))
+        history.upsert(recorder.record)
+
+        let id = recorder.record.id
+        try history.unlinkSessions([id], from: first.id)
+        XCTAssertEqual(history.earphones?.profiles.first?.signalSeconds, 0)
+        try history.linkSessions([id], to: second.id)
+        XCTAssertThrowsError(try history.linkSessions([id], to: second.id))
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 3000)
+        XCTAssertEqual(history.records.first?.outcome, .missedSchedule)
+    }
+
     func testRejectsEntireBatchOnInvalidSelection() throws {
         var history = try history()
         let valid = session(45)
