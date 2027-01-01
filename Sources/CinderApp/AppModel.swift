@@ -73,7 +73,13 @@ import CinderStorage
     }
     @Published var needle = false
     @Published var menuBarDisplay: MenuBarDisplay = .remaining
-    @Published var error: String?
+    private var needsOutputConfirmation = false
+    @Published var error: String? {
+        didSet {
+            // Dismissing the warning doesn't confirm an output. A new error supersedes it.
+            if error != nil { needsOutputConfirmation = false }
+        }
+    }
     @Published var message = ""
     static var preferredLanguage: String {
         let language = Locale.preferredLanguages.first ?? "en"
@@ -373,9 +379,17 @@ import CinderStorage
 
     /// Selection must refresh validation and persist even when the main window is closed.
     func selectOutput(_ uid: String) {
-        guard !isLocked, uid.isEmpty || devices.contains(where: { $0.uid == uid }) else { return }
+        guard !isLocked, uid.isEmpty || devices.filter({ $0.uid == uid }).count == 1 else { return }
+        applyOutputSelection(uid)
+        saveUI()
+    }
+    func applyOutputSelection(_ uid: String) {
         selectedUID = uid
-        refreshOutputInfo(); saveUI()
+        refreshOutputInfo()
+        guard needsOutputConfirmation, device != nil, outputProblem == nil else { return }
+        needsOutputConfirmation = false
+        error = nil
+        if state == .failed { state = .idle }
     }
     var systemOutputName: String {
         guard let name = systemOutput?.name, !name.isEmpty else { return t("Not reported") }
@@ -792,18 +806,21 @@ import CinderStorage
     func fail(_ failure: Error) {
         runObservation = nil
         restoreRate()
-        if checkingOutput {
-            endOutputCheck()
-            error = t(failure.localizedDescription)
-            return
-        }
-        sessionGeneration += 1
         let outcome: SessionOutcome
         if let error = failure as? CinderError, case .deviceChanged = error { outcome = .deviceChanged }
         else { outcome = .failed }
+        defer {
+            error = t(failure.localizedDescription)
+            needsOutputConfirmation = outcome == .deviceChanged
+        }
+        if checkingOutput {
+            endOutputCheck()
+            return
+        }
+        sessionGeneration += 1
         finishSessionRecord(outcome, snapshot: state == .preparing ? nil : audio.snapshot())
         cancelSchedule()
-        audio.shutdown(); awake.end(); state = .failed; armTimer(); error = t(failure.localizedDescription)
+        audio.shutdown(); awake.end(); state = .failed; armTimer()
     }
     func shutdown() {
         presentWindow = nil

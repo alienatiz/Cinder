@@ -23,8 +23,14 @@ for outstanding installation and playback tests.
 In a 30-second test with a development build, the MacBook Pro speakers
 played media at 48 kHz while Cinder played only through a NICEHCK PureAural
 at 384 kHz. Changing the macOS default to the speakers kept Cinder on the
-DAC. Unplugging the DAC during playback, pause or a split rest ended the
-plan. Reconnecting it did not restart playback.
+DAC.
+
+On the installed `1.1.0-beta1`, unplugging the PureAural during playback,
+pause or a split rest stopped the plan. Cinder stayed silent when macOS
+switched to the speakers and after the DAC reconnected. The main window,
+Compact Player and Terminal could pause and resume the same session.
+After a disconnect, the beta could still block `quickset` after `set-dac`
+succeeded.
 
 The rates are device settings. The test covered routing on one Mac and DAC.
 Long sessions, other devices and audible noise continuity still need testing.
@@ -121,10 +127,12 @@ the checks below on the installed candidate.
 - [ ] Close and reopen both windows, pause and resume from another
   terminal, then stop during a split rest. Verify one stopped record,
   no restart and no change to the output or sample rate.
-- [ ] Repeat the [USB checks](#independent-output)
-  during playback, pause and split rest. Confirm that changing the macOS
-  default keeps playback on the DAC at 384 kHz. Disconnecting must never
-  redirect audio to the speakers. Reconnecting must not resume playback.
+- [ ] Repeat the [USB checks](#independent-output) on the release candidate.
+  With the main window closed, reselect the DAC after each disconnect and
+  confirm that `quickset` opens without restarting the interrupted plan.
+  Changing the macOS default should keep playback on the DAC at 384 kHz.
+  Disconnecting must never redirect audio to the speakers. Reconnecting
+  must not resume playback.
   Compare any audible gaps with the session diagnostics.
 
 ### Appearance and input

@@ -147,6 +147,11 @@ playback, output checks and scheduled sessions to finish before changing
 the output. If the selection changes in another window while the menu is
 open, run `cinder set-dac` again. Selecting a device never starts playback.
 
+After a USB disconnect, reconnect the DAC and select it again in Cinder
+or with `cinder set-dac`. Run `cinder quickset` to review a new plan.
+If the installed beta still shows the disconnect warning, dismiss it in
+the main window first. The interrupted run stays in history.
+
 If Cinder cannot read `swift-ui-v1.json`, it leaves the file unchanged.
 Quit Cinder when idle. In Finder, open `~/Library/Application Support/Swinder/`
 and move that file to a safe location. Restore a known good copy or reopen

@@ -98,8 +98,7 @@ extension AppModel {
             try TerminalOutput.checkSelection(selectedUID, expected: expectedUID)
             try output.validate(in: devices)
             try persistUI(outputUID: output.uid)
-            selectedUID = output.uid
-            refreshOutputInfo()
+            applyOutputSelection(output.uid)
             return output.name
         case .earphones(let request):
             try requireIdleForPreferences()

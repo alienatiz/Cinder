@@ -96,6 +96,75 @@ final class OutputRouteTests: XCTestCase {
         }
     }
 
+    @MainActor func testExplicitOutputSelectionAfterDisconnectAllowsQuicksetWithoutRestarting() throws {
+        for useCLI in [true, false] {
+            try withModel { model in
+                model.language = "ko"
+                model.beginSessionRecord()
+                model.state = .paused
+                model.updateDevices([speaker])
+                model.updateDevices([speaker, dac])
+                XCTAssertThrowsError(try model.controlBurnIn(.quickReady))
+                XCTAssertThrowsError(try model.controlBurnIn(.setOutput(.snapshot(dac), expectedUID: "stale")))
+                XCTAssertNil(model.device)
+                XCTAssertNotNil(model.error)
+
+                model.language = "en"
+                if useCLI {
+                    _ = try model.controlBurnIn(.setOutput(.snapshot(dac), expectedUID: ""))
+                } else {
+                    model.error = nil
+                    model.selectOutput(dac.uid)
+                }
+                XCTAssertNil(model.error)
+                XCTAssertTrue(try model.controlBurnIn(.status).hasPrefix("idle  "))
+                XCTAssertNoThrow(try model.controlBurnIn(.quickReady))
+                XCTAssertEqual(model.device, dac)
+                XCTAssertNil(model.sessionRecorder)
+                XCTAssertNil(model.armed)
+                XCTAssertEqual(model.finishedSession?.outcome, .deviceChanged)
+                XCTAssertEqual(model.sessionHistory.records.map(\.outcome), [.deviceChanged])
+            }
+        }
+    }
+
+    @MainActor func testReselectingOutputPreservesUnrelatedErrors() throws {
+        try withModel { model in
+            model.state = .playing
+            model.updateDevices([])
+            model.updateDevices([dac])
+            model.error = "Could not save preferences"
+            _ = try model.controlBurnIn(.setOutput(.snapshot(dac)))
+            XCTAssertEqual(model.error, "Could not save preferences")
+            XCTAssertThrowsError(try model.controlBurnIn(.quickReady))
+        }
+    }
+
+    @MainActor func testSelectingOutputAfterSplitRestDisconnectLeavesTheNextSessionCancelled() throws {
+        try withModel { model in
+            let plan = PlaybackPlan(mode: .split40, sessionMinutes: 1, restMinutes: 1)
+            model.settings.playbackPlan = plan
+            model.settings.program = .pink
+            model.beginSessionRecord()
+            var run = try PlaybackPlanRun(plan: plan, customMinutes: 1, program: .pink)
+            run.finishSession(at: Date())
+            model.planRun = run
+            model.armed = run.nextStart
+            model.state = .completed
+            model.updateDevices([])
+            model.updateDevices([dac])
+            model.selectOutput("")
+            XCTAssertNotNil(model.error)
+            model.selectOutput(dac.uid)
+            XCTAssertNil(model.error)
+            XCTAssertEqual(model.state, .idle)
+            XCTAssertNil(model.armed)
+            XCTAssertEqual(model.planRun?.phase, .cancelled)
+            XCTAssertNoThrow(try model.controlBurnIn(.quickReady))
+            XCTAssertThrowsError(try model.controlBurnIn(.resume))
+        }
+    }
+
     @MainActor func testDisconnectExplainsHowToRecoverInEachLanguage() {
         for language in ["en", "ko", "ja"] {
             withModel { model in
