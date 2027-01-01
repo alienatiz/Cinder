@@ -2,10 +2,9 @@
 
 Source version **1.1.0-beta1** on the `beta` channel for macOS 14.0+.
 
-The first stable release targets **1.1.0** on Apple Silicon. The public beta
-includes CLI Preview. No stable release date has been set.
-Develop on `dev` and promote reviewed commits to `beta` for test releases.
-The Stable channel stays empty until the first reviewed stable release.
+The next public release is **1.1.0** for Apple Silicon on the Stable channel.
+Focus on fixing bugs in playback, output routing, gain limits, saved data
+and updates. Defer new features to later versions. No release date is set.
 
 [Intel Beta](Docs/BUILDING.md#intel-beta-package) targets 64-bit Intel Macs running
 macOS 14–26. Automated testing uses Rosetta on Apple Silicon. Physical Intel Mac
@@ -61,9 +60,9 @@ Close each item only after verifying the reported behavior on the target setup.
 
 ## Release cadence
 
-The current candidate is `1.1.0-beta1`. Use `1.1.0-beta2` only if the first
-stable release needs another public test. Publishing `1.1.0` closes this
-initial beta series.
+`1.1.0-beta1` is the final public beta for this release. Test fixes
+internally on `dev` and promote the reviewed source to `main` once it meets
+the [release criteria](#implementation-and-release-validation).
 
 After `1.1.0`, reserve public betas for major releases.
 
@@ -79,7 +78,7 @@ sooner. Every release still needs regression tests, package verification
 and review. See [when to build](Docs/RELEASING.md#when-to-build) and
 [beta numbering](Docs/RELEASING.md#beta-numbering).
 
-## Before 1.1.0-beta1
+## Checks before 1.1.0
 
 Keep [CLI Preview](Docs/TERMINAL.md) available throughout beta testing.
 With simulated outputs, pending CLI prompts preserved newer choices made
@@ -141,37 +140,37 @@ Repeat the checks with saved themes from beta0 in the packaged app.
   pointer and direct touch. Verify access to help and stage times without
   hovering, and precise gain and band adjustments without dragging.
 
-### Release draft
+### Distribution and updates
 
-- [ ] Before publication, repeat the [download checks](Docs/RELEASING.md#download-names-and-beta0-updates)
-  against the draft. Verify the short and beta0-compatible DMG and ZIP
-  names for Apple Silicon and Intel Beta, the four signed feeds and the
-  single `SHA256SUMS` file.
+- [x] Verified the published beta1 downloads for Apple Silicon and Intel Beta,
+  including the beta0 compatibility copies, four signed feeds and `SHA256SUMS`.
+- [ ] Verify the [stable downloads](Docs/RELEASING.md#download-names-and-beta0-updates)
+  for Apple Silicon. Check the DMG, ZIP, signed feed and `SHA256SUMS`.
+  Verify Developer ID signing and notarization before publication.
+- [ ] On a separate Mac, verify that beta0 can defer the beta1 update and
+  blocks installation during playback. When idle, choose **Install Now**
+  and check the version, channel and saved settings after relaunch.
+- [ ] Verify the [Stable invitation](Docs/RELEASING.md#channel-selection-in-the-app)
+  in the installed Apple Silicon beta1. Simulated releases cover deferral,
+  channel saving and Intel filtering. Confirm that **Later** keeps Beta
+  selected, switching survives relaunch and installation waits for consent.
+  Check that Intel Beta still offers only Intel updates.
+- [ ] Decide how to maintain Intel Beta between major releases before
+  [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy) takes effect.
 
-Hold promotion for reproducible failures that lose settings or history,
-interrupt playback, change the output or gain unexpectedly, or prevent
-someone from reading or using a core control. Add a regression test for
-each reported failure.
-
-## After 1.1.0-beta1 publication
+### Profiles and saved data
 
 - [ ] Check **Link sessions**, **Unlink** and `cinder history` in the next
   packaged app and CLI. Alternate between the app and Terminal, then reopen
   Cinder and verify each run contributes its recorded signal time only once.
   Isolated tests cover concurrent edits, failed writes, a batch of 500 runs
   and preserving older lifetime totals.
-- [ ] Verify that beta0 can defer the update and blocks installation
-  during playback. On an idle Mac, choose **Install Now** and check the
-  version, channel and saved settings after relaunch.
-- [ ] If beta2 is needed, verify a single set of downloads per architecture, an
-  in-app update from beta1 and a direct DMG installation from beta0.
-- [ ] Verify the [Stable invitation](Docs/RELEASING.md#channel-selection-in-the-app)
-  in a packaged Apple Silicon beta when 1.1.0 ships. Simulated releases cover
-  deferral, channel saving and Intel filtering. Confirm that **Later** keeps
-  Beta selected, switching survives relaunch, and installation waits for
-  consent. Check that Intel Beta still offers only Intel updates.
-- [ ] Decide how to maintain Intel Beta between major releases before
-  [Intel Legacy](Docs/RELEASING.md#intel-beta-and-legacy) takes effect.
+- [ ] Switch between two earphones that share a DAC and a gain preset.
+  Check that editing, unlinking or deleting the preset preserves each
+  profile's gain limit and total signal time.
+- [ ] In an isolated installation, confirm that an unreadable history file
+  blocks playback and scheduling. Restore the file and reopen Cinder.
+  Check the active earphone and its gain limit before starting playback.
 
 ## 1.2.0 theme editor and sharing
 
@@ -202,6 +201,11 @@ and a closed main window. Switching tabs must preserve the active session
 and leave modal confirmations intact.
 
 ## Implementation and release validation
+
+Hold promotion for reproducible failures that lose settings or history,
+interrupt playback, change the output or gain unexpectedly, or prevent
+someone from reading or using a core control. Add a regression test for
+each reported failure.
 
 | Area | Current state | Remaining before stable release |
 |---|---|---|

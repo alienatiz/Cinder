@@ -16,8 +16,8 @@ will keep their settings. The switch does not require a reinstall.
 If you use beta0, select **Beta** in **Settings → Updates** before checking
 for beta1. Starting with beta1, the Intel app and CLI check Beta even when
 an older installation saved Stable.
-If you skipped `1.1.0-beta1`, beta0 cannot find beta2 or later updates.
-Install the latest Intel Beta DMG once to resume in-app updates.
+If beta1 is no longer the latest Intel beta and you still use beta0,
+install the latest Intel Beta DMG once to resume in-app updates.
 
 ## Install and open
 

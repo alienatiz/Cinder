@@ -41,9 +41,9 @@ Intel Macs continue to use [Intel Beta](https://github.com/alienatiz/Cinder/blob
 Choose **Beta** in **Settings → Updates** and click **Check for Updates**.
 If no update appears, download the latest beta DMG for your processor.
 
-If you still use `1.1.0-beta0` when `1.1.0-beta2` or a newer beta is available,
-[install the latest beta DMG](#install-and-open) once. You can skip beta1.
-Future updates will appear in **Settings → Updates**.
+If you use `1.1.0-beta0`, update to `1.1.0-beta1` while it is the latest beta.
+On Apple Silicon, you can then switch to **Stable** when `1.1.0` is available.
+If you miss beta1, [install the latest DMG](#install-and-open) for your Mac.
 
 ### If Finder still shows Cinder (Dev)
 

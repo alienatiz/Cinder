@@ -1,13 +1,13 @@
 # Development and stable releases
 
 The current development branch is `dev`. Stable releases will use `main` and
-version tags. The first stable target is 1.1.0. No stable or LTS release has shipped.
+version tags. The next public release is **1.1.0** for Apple Silicon.
 
 | Stage | Source | Automated result |
 |---|---|---|
 | Development | `dev`, see [source version](../ROADMAP.md) | Lightweight source checks; no app build |
 | Staging validation | Manual run on `dev`, `beta` or `main` | DMG, app ZIP and checksums retained in Actions for 14 days |
-| Public beta | Manual `beta` run with **Prepare a public beta draft** selected for the 1.1.0 launch or a new major version | A prerelease draft with the packages and one `SHA256SUMS` file |
+| Public beta | Manual `beta` run with **Prepare a public beta draft** selected for a new major version | A prerelease draft with the packages and one `SHA256SUMS` file |
 | Stable preparation | `main`, for example `1.1.0` | Lightweight source checks; no app build |
 | Release point | A tag such as `1.1.0` on a commit included in `main` | A GitHub Release **draft** after a successful build |
 | Change review | Pull request targeting `dev`, `beta` or `main` | Lightweight source checks only |
@@ -44,6 +44,11 @@ The exception affects timing only. It never enables a public patch beta.
 Start the [release review](#public-change-history) on `dev`. Keep a beta
 version in `VERSION` on `dev` and `beta`. This identifies a test package.
 Only an eligible manual run on `beta` can prepare a public prerelease.
+
+**First stable release.** Keep `1.1.0-beta1` as the final public beta.
+Use `dev` for bug fixes and regression tests. Leave the public draft option
+off during internal checks. Once the [release criteria](../ROADMAP.md#implementation-and-release-validation)
+are met, follow the [stable steps](#promoting-a-version) for `Prepare 1.1.0`.
 
 **Patch and minor updates.** Test on `dev` with the draft option off.
 For example, `1.1.1-beta` and `1.2.0-beta` may be used internally. Keep
@@ -179,8 +184,8 @@ on an idle test Mac. Check the installed version in Settings and confirm
 that the channel and playback preferences survived.
 
 - On Beta, test both 5.5.1 and `1.1.0-beta` to `1.1.0-beta0`, then `1.1.0-beta0` to `1.1.0-beta1`.
-- If beta2 ships, test the in-app update from beta1 and a manual installation from beta0.
-- On Apple Silicon, switch to Stable from `1.1.0-beta1` or later and check for `1.1.0`.
+- On Apple Silicon, test the switch from `1.1.0-beta1` to Stable and the update to `1.1.0`.
+  Also test a manual installation of the stable DMG over beta0.
 - Keep Intel on Beta. Confirm that Stable offers no Apple Silicon package to Intel users.
 
 Keep signed URLs unchanged. Do not add tag aliases. Internal builds stay
@@ -225,14 +230,13 @@ before removing manifest support from the signing tool.
 
 Only `1.1.0-beta1` includes a second copy of each verified DMG and ZIP
 under the names beta0 expects. Each ZIP URL needs its own signed XML feed.
-From `1.1.0-beta2` onward, including stable releases and new beta series,
+For `1.1.0` and later releases, including future major betas,
 check **Assets** for one DMG, one ZIP and one signed XML per architecture.
 
-Beta0 checks only the newest release on its channel. Once beta2 is public,
-beta0 cannot fall back to beta1 even if beta1 is still available. In the
-beta2 installation notes, direct users who skipped beta1 to the latest
-[DMG for their Mac](INSTALLING.md#updating-a-beta). They can skip installing
-intermediate versions.
+Beta0 checks only the newest release on its channel. While beta1 is the
+latest public beta, beta0 can update to it in the app. When a newer beta
+replaces it, direct users still on beta0 to the latest
+[DMG for their Mac](INSTALLING.md#updating-a-beta).
 
 The workflow depends on the filename and signing tools. If you revert the
 change, revert the workflow and draft links first, then the tools, then the
@@ -433,9 +437,8 @@ Replace the ad hoc packages with reviewed distribution packages.
 
 ## Beta numbering
 
-The first stable launch is the only exception to the major-version rule.
-Keep `1.1.0-beta1` as the current candidate. Use `1.1.0-beta2` only if
-another public test is needed. Publishing `1.1.0` ends that exception.
+The initial public beta series ends at `1.1.0-beta1`. The next version
+eligible for a new public beta series is `2.0.0`.
 
 For major versions starting at `2.0.0`, both minor and patch numbers must
 be zero. Start with `2.0.0-beta`, then use `beta0`, `beta1` and `beta2`
