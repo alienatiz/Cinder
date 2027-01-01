@@ -165,7 +165,9 @@ struct TerminalPlan {
             "iem (browse profiles and actions)",
             "iem list", "iem add [NAME]", "iem edit [NAME]", "iem delete [NAME]",
             "iem gain [NAME] (create, link or unlink a gain preset)",
+            "history (browse burn-in history and actions)",
             "history list (show recorded signal time and earphone links)",
+            "history link [NAME] (assign past sessions to earphones)",
             "update [--check] (\(update))",
             "quickset (choose output, gain, signal, music and duration)",
             "run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]",
@@ -184,6 +186,10 @@ struct TerminalPlan {
         }
         if topic.isEmpty || ["run", "quickset", "set-dac", "set-iem", "iem"].contains(topic) {
             lines.append("Menus: ↑↓ move, Space selects, Enter confirms, q cancels.")
+        }
+        if topic == "history" || topic == "history link" {
+            lines.append("↑↓ move, Space toggles a session, a selects or clears all, Enter reviews, q cancels.")
+            lines.append("Only recorded signal time counts. Confirm the new total to save.")
         }
         if topic.isEmpty || topic == "run" || topic == "quickset" {
             lines.append("""

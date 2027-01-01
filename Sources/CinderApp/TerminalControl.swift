@@ -34,7 +34,8 @@ enum TerminalControl: Equatable, Sendable {
             }
             self = .window(destination)
         case ["_saved-output"]: self = .savedOutput
-        case ["_history"]: self = .history(.list)
+        case let args where args.count == 2 && args[0] == "_history":
+            self = .history(try JSONDecoder().decode(TerminalHistory.self, from: Data(args[1].utf8)))
         case ["_saved-output", "devices"]: self = .outputOptions
         case let args where (4...5).contains(args.count) && args[0] == "_set-output":
             guard let id = UInt32(args[1]), !args[2].isEmpty, !args[3].isEmpty else { throw CinderError.deviceChanged }

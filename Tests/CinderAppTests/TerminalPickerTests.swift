@@ -108,6 +108,35 @@ final class TerminalPickerTests: XCTestCase {
         }
     }
 
+    @MainActor func testHistoryMenuLinksMultipleSessionsOnlyAfterReview() throws {
+        let file = SessionHistoryStore(directory: store.directory)
+        var history = SessionHistory()
+        let profile = EarphoneProfile(name: "Studio", targetMinutes: 60, settings: SessionSettings())
+        history.earphones = EarphoneLibrary()
+        try history.earphones?.save(profile)
+        for index in 1...3 {
+            let start = Date(timeIntervalSince1970: Double(index))
+            var row = SessionRecord(startedAt: start, outputName: "DAC", settings: SessionSettings())
+            row.elapsedSeconds = 120
+            row.signalSeconds = 90
+            row.endedAt = start.addingTimeInterval(120)
+            row.outcome = .stopped
+            history.upsert(row)
+        }
+        try file.save(history)
+        let keys = "\u{1b}[B \r\r \u{1b}[B\u{1b}[B \r"
+        XCTAssertThrowsError(try withKeys(keys + "q") { input in
+            try CinderEntry.manageHistory([], input: input, store: store)
+        })
+        XCTAssertEqual(try file.load(), history)
+        let text = try withKeys(keys + " \r") { input in
+            try CinderEntry.manageHistory([], input: input, store: store)
+        }
+        XCTAssertTrue(text.contains("2 selected"))
+        XCTAssertTrue(text.contains("New total  00:03:00"))
+        XCTAssertEqual(try file.load().records.map(\.earphoneID), [profile.id, nil, profile.id])
+    }
+
     @MainActor func testDownSpaceEnterSavesTheRightUIDAndStartsAtSavedRowNextTime() throws {
         let text = try withKeys("\u{1B}[B \r") { input in
             try CinderEntry.setDAC([], input: input, store: store) { [first, second] }
