@@ -81,7 +81,7 @@ final class TerminalProfileTests: XCTestCase {
         let fields = TerminalEarphones.Fields(name: "New", minutes: 90, limit: nil)
         let request = TerminalEarphones.add(fields, selection: .init(profile: choice))
         let command = try TerminalControl(request.request)
-        try model.changeEarphones(waitForSave: true) { library in
+        try model.changeEarphones { library in
             var updated = active
             updated.maximumGainDB = -55
             try library.save(updated)

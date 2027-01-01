@@ -102,7 +102,7 @@ enum TerminalEarphones: Codable, Equatable, Sendable {
         typealias PresetChange = (original: GainPresetLibrary, updated: GainPresetLibrary)
         func persist(saving changes: PresetChange? = nil, _ edit: (inout EarphoneLibrary) throws -> Void) throws {
             if let model {
-                try model.changeEarphones(saving: changes?.updated, waitForSave: true, edit)
+                try model.changeEarphones(saving: changes?.updated, edit)
             } else {
                 var updated = library
                 try edit(&updated)

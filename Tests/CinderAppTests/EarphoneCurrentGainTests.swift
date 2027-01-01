@@ -224,6 +224,47 @@ final class EarphoneCurrentGainTests: XCTestCase {
         XCTAssertEqual(try SessionHistoryStore(directory: directory).load(), history)
     }
 
+    @MainActor func testFailedProfileWritesKeepTheSavedSelectionGainLimitAndCredit() throws {
+        let model = fixture()
+        let directory = model.storage.directory
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: directory) }
+        let store = SessionHistoryStore(directory: directory)
+        try model.saveEarphone(id: nil, name: "A", targetMinutes: 90, captureSetup: true)
+        let first = try XCTUnwrap(model.activeEarphone)
+        try model.saveEarphone(id: nil, name: "B", targetMinutes: 90, captureSetup: true, maximumGainDB: -53)
+        let second = try XCTUnwrap(model.activeEarphone)
+        model.beginSessionRecord()
+        var snapshot = AudioSnapshot()
+        snapshot.elapsed = 42
+        snapshot.sound = 42
+        model.finishSessionRecord(.stopped, snapshot: snapshot)
+        model.historyWriter.flush()
+        let saved = try store.load()
+        XCTAssertEqual(saved.earphones?.selected?.signalSeconds, 42)
+
+        let backup = directory.appendingPathComponent("before.json")
+        try FileManager.default.moveItem(at: store.file, to: backup)
+        try FileManager.default.createDirectory(at: store.file, withIntermediateDirectories: false)
+        XCTAssertThrowsError(try model.saveEarphone(id: second.id, name: "B", targetMinutes: 90,
+                                                    captureSetup: false, maximumGainDB: -30))
+        XCTAssertThrowsError(try model.saveCheckResult(.init(verdict: .clear, note: ""), for: second.id))
+        model.selectEarphone(first.id)
+        XCTAssertNotNil(model.error)
+        model.error = nil
+        model.deleteEarphone(second.id)
+        XCTAssertNotNil(model.error)
+        model.historyWriter.flush()
+        XCTAssertEqual(model.sessionHistory, saved)
+        model.setGain(-30)
+        XCTAssertEqual(model.settings.gainDB, -53)
+
+        try FileManager.default.removeItem(at: store.file)
+        try FileManager.default.moveItem(at: backup, to: store.file)
+        model.selectEarphone(first.id)
+        XCTAssertEqual(try store.load().earphones?.selectedID, first.id)
+        XCTAssertEqual(model.earphones.profiles.first { $0.id == second.id }?.signalSeconds, 42)
+    }
+
     @MainActor func testFailedHistoryWriteRestoresPreviousGainLibrary() throws {
         let model = fixture()
         let directory = model.storage.directory

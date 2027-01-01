@@ -62,7 +62,20 @@ extension AppModel {
                                       links: gainPresetLinks(preset.id))
     }
 
-    func changeEarphones(saving presets: GainPresetLibrary? = nil, waitForSave: Bool = false,
+    private func saveEarphones(_ library: EarphoneLibrary, presets: GainPresetLibrary? = nil) throws {
+        var history = sessionHistory
+        history.earphones = library
+        if let presets {
+            try historyWriter.save(history, replacing: gainPresetLibrary, with: presets)
+            gainPresetLibrary = presets
+        } else {
+            try historyWriter.saveAndWait(history)
+        }
+        sessionHistory = history
+        historyError = nil
+    }
+
+    func changeEarphones(saving presets: GainPresetLibrary? = nil,
                          _ edit: (inout EarphoneLibrary) throws -> Void) throws {
         guard canChangeEarphones else { throw CinderError.audio("Earphone profiles are unavailable right now.") }
         let previousID = earphones.selectedID
@@ -70,23 +83,7 @@ extension AppModel {
         var library = earphones
         try edit(&library)
         try library.validate()
-        if let presets {
-            var history = sessionHistory
-            history.earphones = library
-            try historyWriter.save(history, replacing: gainPresetLibrary, with: presets)
-            gainPresetLibrary = presets
-            sessionHistory = history
-            historyError = nil
-        } else if waitForSave {
-            var history = sessionHistory
-            history.earphones = library
-            try historyWriter.saveAndWait(history)
-            sessionHistory = history
-            historyError = nil
-        } else {
-            sessionHistory.earphones = library
-            saveSessionHistory()
-        }
+        try saveEarphones(library, presets: presets)
         // The Output picker also determines which preset Update and Delete act on.
         if previousID != library.selectedID || previousPresetID != library.selected?.gainPresetID {
             gainPresetSelection = ""
@@ -164,8 +161,7 @@ extension AppModel {
         profile.lastCheck = result
         var library = earphones
         try library.save(profile)
-        sessionHistory.earphones = library
-        saveSessionHistory()
+        try saveEarphones(library)
     }
 
     func deleteEarphone(_ id: UUID) {
