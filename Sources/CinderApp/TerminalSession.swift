@@ -165,6 +165,7 @@ struct TerminalPlan {
             "iem (browse profiles and actions)",
             "iem list", "iem add [NAME]", "iem edit [NAME]", "iem delete [NAME]",
             "iem gain [NAME] (create, link or unlink a gain preset)",
+            "history list (show recorded signal time and earphone links)",
             "update [--check] (\(update))",
             "quickset (choose output, gain, signal, music and duration)",
             "run [--device NAME] --minutes N [--signal pink|band|sweep|music|fullCycle] [--gain DB]",
@@ -217,7 +218,7 @@ struct TerminalPlan {
         } else {
             return nil
         }
-        guard topic.count <= (topic.first == "iem" ? 2 : 1),
+        guard topic.count <= (topic.first == "iem" || topic.first == "history" ? 2 : 1),
               topic.allSatisfy({ !$0.isEmpty && !$0.contains(where: \.isWhitespace) }) else {
             throw CinderError.audio("Use cinder help followed by a command.")
         }
@@ -310,6 +311,8 @@ struct TerminalPlan {
             try setIEM(Array(args.dropFirst()))
         case let args where args.first == "iem":
             try manageIEM(Array(args.dropFirst()))
+        case let args where args.first == "history":
+            try manageHistory(Array(args.dropFirst()))
         case ["update"], ["update", "--check"]:
             try TerminalUpdate.run(checkOnly: args.count == 2)
         case ["devices"]:

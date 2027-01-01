@@ -28,7 +28,7 @@ final class TerminalPromptTests: XCTestCase {
     @MainActor func testHelpIsHandledBeforeNamedActionsInBothEditions() throws {
         let common = ["cli", "devices", "set-dac", "set-iem", "iem", "iem list", "iem add",
                       "iem edit", "iem delete", "iem gain", "update", "quickset", "run",
-                      "status", "start", "pause", "resume", "stop"]
+                      "history", "history list", "status", "start", "pause", "resume", "stop"]
         #if CINDER_CLI_ONLY
         let topics = common
         XCTAssertThrowsError(try CinderEntry.help(["ui", "--help"], interactive: false))

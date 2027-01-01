@@ -20,6 +20,7 @@ enum TerminalControl: Equatable, Sendable {
     case quickReady, quick(TerminalQuick)
     case savedOutput, outputOptions, setOutput(TerminalOutput, expectedUID: String? = nil)
     case earphones(TerminalEarphones)
+    case history(TerminalHistory)
     case update(TerminalUpdate.Action, TerminalUpdate.Selection)
 
     init(_ args: [String]) throws {
@@ -33,6 +34,7 @@ enum TerminalControl: Equatable, Sendable {
             }
             self = .window(destination)
         case ["_saved-output"]: self = .savedOutput
+        case ["_history"]: self = .history(.list)
         case ["_saved-output", "devices"]: self = .outputOptions
         case let args where (4...5).contains(args.count) && args[0] == "_set-output":
             guard let id = UInt32(args[1]), !args[2].isEmpty, !args[3].isEmpty else { throw CinderError.deviceChanged }
@@ -101,6 +103,8 @@ extension AppModel {
         case .earphones(let request):
             try requireIdleForPreferences()
             guard canChangeEarphones else { throw CinderError.audio(historyError ?? "Earphones unavailable.") }
+            return try request.perform(store: storage, model: self)
+        case .history(let request):
             return try request.perform(store: storage, model: self)
         case .update(let action, let selection):
             return try handleTerminalUpdate(action, selection: selection)
