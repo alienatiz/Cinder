@@ -5,6 +5,37 @@ import CinderStorage
 @testable import CinderPlatform
 
 final class TerminalControlTests: XCTestCase {
+    @MainActor func testConcurrentClientsReceiveTheirOwnRepliesWithoutWaitingForTimeout() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var handled = 0
+        let server = try TerminalPort(directory: dir) { command in
+            guard case .start(let name) = command else { throw CinderError.deviceChanged }
+            handled += 1
+            return name
+        }
+        defer { withExtendedLifetime(server) {} }
+
+        let requests = 100
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for client in 0..<4 {
+                group.addTask {
+                    for index in 0..<requests {
+                        let token = "Mock \(client)-\(index)"
+                        let start = ContinuousClock.now
+                        let reply = try TerminalPort.send(["start", "--device", token], directory: dir)
+                        guard reply == token, start.duration(to: .now) < .seconds(2) else {
+                            XCTFail("Missing, misdirected or delayed reply for \(token)")
+                            return
+                        }
+                    }
+                }
+            }
+            try await group.waitForAll()
+        }
+        XCTAssertEqual(handled, 4 * requests)
+    }
+
     @MainActor func testLocalRequestsControlOnlyTheOwningModel() async throws {
         let store = SettingsStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         let dir = store.directory.appendingPathComponent("Terminal")

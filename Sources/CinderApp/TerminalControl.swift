@@ -156,6 +156,9 @@ extension AppModel {
 /// A fresh local port is published only to this user's session owner directory.
 /// Messages run on the main run loop, independently of audio rendering.
 @MainActor final class TerminalPort {
+    // Remote ports can be shared by callers in this process. Overlapping
+    // sends can lose a reply even after the owner has handled the command.
+    private nonisolated static let sendLock = NSLock()
     private let file: URL
     private var port: CFMessagePort?
     private let handler: (TerminalControl) throws -> String
@@ -217,6 +220,8 @@ extension AppModel {
 
     nonisolated static func sendIfRunning(_ args: [String], directory: URL) throws -> String? {
         _ = try TerminalControl(args)
+        sendLock.lock()
+        defer { sendLock.unlock() }
         let file = directory.appendingPathComponent("control")
         guard let name = try? String(contentsOf: file, encoding: .utf8),
               name.hasPrefix("local.chu.cinder."),
