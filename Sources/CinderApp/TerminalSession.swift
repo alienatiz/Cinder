@@ -17,6 +17,7 @@ final class SessionOwner {
             throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
         }
         descriptor = fd
+        try SessionHistoryWriter.recoverGainEdit(in: directory)
     }
 
     deinit { close(descriptor) }

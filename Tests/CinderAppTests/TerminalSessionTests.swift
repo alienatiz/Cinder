@@ -1,6 +1,7 @@
+import CryptoKit
 import XCTest
 import CinderCore
-import CinderStorage
+@testable import CinderStorage
 @testable import CinderPlatform
 @testable import CinderApp
 
@@ -16,6 +17,67 @@ final class TerminalSessionTests: XCTestCase {
             XCTAssertThrowsError(try SessionOwner(directory: dir))
         }
         XCTAssertNoThrow(try SessionOwner(directory: dir))
+    }
+
+    func testInterruptedProfileSaveRecoversPresetsUnderExclusiveOwnership() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let presets = GainPresetStore(directory: directory)
+        let history = SessionHistoryStore(directory: directory)
+        var original = GainPresetLibrary()
+        try original.upsert(GainPreset(name: "Shared", gainDB: -58))
+        var changed = original
+        changed.presets[0].gainDB = -45
+        var profile = EarphoneProfile(name: "A", targetMinutes: 60, settings: SessionSettings())
+        profile.gainPresetID = original.presets[0].id
+        var library = EarphoneLibrary()
+        try library.save(profile)
+        var before = SessionHistory()
+        before.earphones = library
+        var after = before
+        profile.maximumGainDB = -50
+        try after.earphones?.save(profile)
+
+        let marker = PendingGainEdit.file(in: directory)
+        try history.save(after)
+        let digest = try Data(SHA256.hash(data: Data(contentsOf: history.file)))
+        let edit = PendingGainEdit(original: original, updated: changed, historyDigest: digest)
+        for committed in [false, true] {
+            try history.save(committed ? after : before)
+            try presets.save(changed)
+            try edit.stage(in: directory)
+            XCTAssertThrowsError(try history.save(before))
+            XCTAssertThrowsError(try presets.save(original))
+            for _ in 0..<2 {
+                let owner = try SessionOwner(directory: directory)
+                defer { withExtendedLifetime(owner) {} }
+                XCTAssertEqual(try presets.load(), committed ? changed : original)
+                XCTAssertEqual(try history.load(), committed ? after : before)
+                XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
+            }
+        }
+    }
+
+    func testRecoveryPreservesNewerPresetsAndReleasesLockOnInvalidJournal() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = GainPresetStore(directory: directory)
+        var newer = GainPresetLibrary()
+        try newer.upsert(GainPreset(name: "Newer", gainDB: -60))
+        try store.save(newer)
+        let marker = PendingGainEdit.file(in: directory)
+        let invalid = Data("{".utf8)
+        try invalid.write(to: marker)
+        XCTAssertThrowsError(try SessionOwner(directory: directory))
+        XCTAssertEqual(try Data(contentsOf: marker), invalid)
+        try FileManager.default.removeItem(at: marker)
+        let edit = PendingGainEdit(original: GainPresetLibrary(), updated: GainPresetLibrary(),
+                                   historyDigest: Data(repeating: 0, count: 32))
+        try edit.stage(in: directory)
+        let owner = try SessionOwner(directory: directory)
+        defer { withExtendedLifetime(owner) {} }
+        XCTAssertEqual(try store.load(), newer)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path))
     }
 
     @MainActor func testWindowReplyProtectsForegroundRunBeforeTheGUIOpens() throws {

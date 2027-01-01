@@ -13,6 +13,10 @@ public struct GainPresetStore {
         try value.validate(); return value
     }
     public func save(_ value: GainPresetLibrary) throws {
+        try PendingGainEdit.requireClear(in: file.deletingLastPathComponent())
+        try replace(value)
+    }
+    func replace(_ value: GainPresetLibrary) throws {
         try value.validate()
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data = try encoder.encode(value)
