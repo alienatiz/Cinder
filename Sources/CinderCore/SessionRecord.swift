@@ -172,9 +172,10 @@ public struct SessionHistory: Codable, Equatable, Sendable {
     public private(set) var records: [SessionRecord] = []
     public init() {}
     public mutating func upsert(_ record: SessionRecord) {
+        // A checkpoint can advance a run, but cannot change which profile owns its signal time.
+        let previous = records.first { $0.id == record.id }
+        if let previous, previous.earphoneID != record.earphoneID || previous.signalSeconds > record.signalSeconds { return }
         if let id = record.earphoneID {
-            let previous = records.first { $0.id == record.id }
-            if let previous, previous.earphoneID != id || previous.signalSeconds > record.signalSeconds { return }
             earphones?.credit(id, seconds: record.signalSeconds - (previous?.signalSeconds ?? 0))
         }
         records.removeAll { $0.id == record.id }

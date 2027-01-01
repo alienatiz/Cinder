@@ -50,6 +50,32 @@ final class EarphoneProfileTests: XCTestCase {
         XCTAssertEqual(restored.records.first?.outcome, .interrupted)
     }
 
+    func testStaleCheckpointCannotDropAnExistingLinkOrRollBackSignalTime() throws {
+        var history = SessionHistory()
+        let profile = EarphoneProfile(name: "Studio", targetMinutes: 60, settings: settings)
+        history.earphones = EarphoneLibrary()
+        try history.earphones?.save(profile)
+        var run = SessionRecord(startedAt: Date(), outputName: "DAC", settings: settings, earphone: profile)
+        run.elapsedSeconds = 80
+        run.signalSeconds = 60
+        history.upsert(run)
+        var stale = SessionRecord(id: run.id, startedAt: run.startedAt, outputName: "DAC", settings: settings)
+        stale.elapsedSeconds = 80
+        stale.signalSeconds = 60
+        history.upsert(stale)
+        XCTAssertEqual(history.records, [run])
+        history.upsert(run)
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 60)
+
+        var unlinked = SessionHistory()
+        unlinked.upsert(stale)
+        unlinked.upsert(run)
+        stale.signalSeconds = 10
+        unlinked.upsert(stale)
+        XCTAssertNil(unlinked.records.first?.earphoneID)
+        XCTAssertEqual(unlinked.records.first?.signalSeconds, 60)
+    }
+
     func testTotalsSurviveHistoryLimitAndClockRollback() throws {
         let profile = EarphoneProfile(name: "A", targetMinutes: 120, settings: settings)
         var history = SessionHistory()
