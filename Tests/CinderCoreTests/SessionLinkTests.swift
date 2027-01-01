@@ -15,8 +15,8 @@ final class SessionLinkTests: XCTestCase {
         return result
     }
 
-    private func session(_ seconds: Double, outcome: SessionOutcome = .completed) -> SessionRecord {
-        var run = SessionRecord(startedAt: Date(), outputName: "DAC", settings: SessionSettings())
+    private func session(_ seconds: Double, outcome: SessionOutcome = .completed, startedAt: Date = Date()) -> SessionRecord {
+        var run = SessionRecord(startedAt: startedAt, outputName: "DAC", settings: SessionSettings())
         run.elapsedSeconds = seconds + 300
         run.pausedSeconds = 120
         run.betweenRestSeconds = 900
@@ -86,5 +86,89 @@ final class SessionLinkTests: XCTestCase {
         history.upsert(recorder.record)
         XCTAssertEqual(history.earphones?.selected?.signalSeconds, 975)
         XCTAssertEqual(history.records.count, 1)
+    }
+
+    func testUnlinkIsAtomicAndAStaleCheckpointCannotCreditAgain() throws {
+        var history = try history()
+        let a = session(22.5)
+        let b = session(120, outcome: .stopped)
+        let c = session(42)
+        for record in [a, b, c] { history.upsert(record) }
+        try history.linkSessions([a.id, b.id], to: first.id)
+        try history.linkSessions([c.id], to: second.id)
+        let linked = history
+        for ids: Set<UUID> in [[], [a.id, c.id], [a.id, UUID()]] {
+            XCTAssertThrowsError(try history.unlinkSessions(ids, from: first.id))
+            XCTAssertEqual(history, linked)
+        }
+        try history.unlinkSessions([a.id], from: first.id)
+        let detached = history
+        XCTAssertEqual(history.earphones?.profiles.first?.signalSeconds, 120)
+        XCTAssertEqual(history.records.first { $0.id == a.id }, a)
+        XCTAssertThrowsError(try history.unlinkSessions([a.id], from: first.id))
+        history.upsert(try XCTUnwrap(linked.records.first { $0.id == a.id }))
+        XCTAssertEqual(history, detached)
+        try history.linkSessions([a.id], to: second.id)
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 64.5)
+        try history.unlinkSessions([a.id, c.id], from: second.id)
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 0)
+        XCTAssertEqual(history.earphones?.profiles.first?.signalSeconds, 120)
+    }
+
+    func testUnlinkPreservesLifetimeCreditOutsideHistoryLimit() throws {
+        var history = try history()
+        let earlier = session(3600, startedAt: Date(timeIntervalSince1970: 0))
+        history.upsert(earlier)
+        try history.linkSessions([earlier.id], to: first.id)
+        for _ in 1..<SessionHistory.limit { history.upsert(session(10)) }
+        let latest = session(22)
+        history.upsert(latest)
+        XCTAssertFalse(history.records.contains { $0.id == earlier.id })
+        try history.linkSessions([latest.id], to: first.id)
+        try history.unlinkSessions([latest.id], from: first.id)
+        XCTAssertEqual(history.earphones?.profiles.first?.signalSeconds, 3600)
+    }
+
+    func testUnlinkDeletedProfileDoesNotDebitReplacementWithSameName() throws {
+        var history = try history()
+        let a = session(75)
+        let b = session(150)
+        history.upsert(a)
+        history.upsert(b)
+        try history.linkSessions([a.id], to: first.id)
+        history.earphones?.remove(first.id)
+        let replacement = EarphoneProfile(name: first.name, targetMinutes: 60, settings: SessionSettings())
+        try history.earphones?.save(replacement)
+        try history.linkSessions([b.id], to: replacement.id)
+        try history.unlinkSessions([a.id], from: first.id)
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 150)
+        try history.linkSessions([a.id], to: replacement.id)
+        XCTAssertEqual(history.earphones?.selected?.signalSeconds, 225)
+    }
+
+    func testGoalSessionKeepsExactDurationAcrossUnlinkAndRelink() throws {
+        var history = try history()
+        let start = Date()
+        var recorder = SessionRecorder(settings: SessionSettings(), outputName: "DAC", now: start, uptime: 0,
+                                       earphone: first, goalDuration: 1260.25)
+        var sample = AudioSnapshot()
+        sample.elapsed = 100
+        sample.sound = 95
+        recorder.update(snapshot: sample, phase: .playing, gain: -40, now: start, uptime: 100)
+        history.upsert(recorder.record)
+        let id = recorder.record.id
+        XCTAssertThrowsError(try history.unlinkSessions([id], from: first.id))
+        recorder.finish(.stopped, at: start.addingTimeInterval(100))
+        history.upsert(recorder.record)
+        let linked = history
+        try history.unlinkSessions([id], from: first.id)
+        let data = try JSONEncoder().encode(history)
+        var restored = try JSONDecoder().decode(SessionHistory.self, from: data)
+        try restored.validate()
+        XCTAssertNil(SessionResume(restored.records[0], now: start))
+        XCTAssertEqual(restored.earphones?.profiles.first?.signalSeconds, 0)
+        try restored.linkSessions([id], to: first.id)
+        XCTAssertEqual(restored, linked)
+        XCTAssertEqual(SessionResume(restored.records[0], now: start)?.remainingSeconds, 1160.25)
     }
 }

@@ -6,6 +6,7 @@ struct SessionHistoryView: View {
     let openProfiles: () -> Void
     @Environment(\.colorScheme) private var scheme
     @State private var showingLinks = false
+    @State private var unlinking: SessionRecord?
     @State private var page = 0
     @State private var query = ""
     @State private var selectedID: UUID?
@@ -36,6 +37,12 @@ struct SessionHistoryView: View {
                 HStack {
                     TextField(model.t("Search output or result"), text: $query)
                         .onChange(of: query) { _, _ in page = 0; selectedID = nil }
+                    if let selected, selected.canUnlinkEarphones {
+                        Button { unlinking = selected } label: {
+                            Label(model.t("Unlink…"), systemImage: "minus.circle")
+                        }
+                        .disabled(!model.canChangeEarphones || model.musicTransport.busy)
+                    }
                     if model.earphones.profiles.isEmpty {
                         Button(action: openProfiles) {
                             Label(model.t("Earphone profiles"), systemImage: "headphones")
@@ -45,10 +52,13 @@ struct SessionHistoryView: View {
                             Label(model.t("Link sessions…"), systemImage: "link")
                         }
                         .disabled(!model.canChangeEarphones || model.musicTransport.busy)
-                        .sheet(isPresented: $showingLinks) {
-                            SessionLinksView(model: model, records: records, selected: selected)
-                        }
                     }
+                }
+                .sheet(isPresented: $showingLinks) {
+                    SessionLinksView(model: model, records: records, selected: selected)
+                }
+                .sheet(item: $unlinking) { record in
+                    SessionLinksView(model: model, records: records, selected: record, unlinkFrom: record.earphoneID)
                 }
             }
             if records.isEmpty {
@@ -104,6 +114,7 @@ struct SessionHistoryView: View {
 struct SessionLinksView: View {
     @ObservedObject var model: AppModel
     private let eligible: [SessionRecord]
+    private let unlinkFrom: UUID?
     @Environment(\.dismiss) private var dismiss
     @State private var profileID: UUID?
     @State private var selection: Set<UUID>
@@ -111,10 +122,14 @@ struct SessionLinksView: View {
     @State private var issue: String?
     private let pageSize = 5
 
-    init(model: AppModel, records: [SessionRecord], selected: SessionRecord?) {
+    init(model: AppModel, records: [SessionRecord], selected: SessionRecord?, unlinkFrom: UUID? = nil) {
         self.model = model
-        eligible = records.filter(\.canLinkEarphones)
-        _profileID = State(initialValue: model.activeEarphone?.id ?? model.earphones.profiles.first?.id)
+        self.unlinkFrom = unlinkFrom
+        eligible = records.filter { record in
+            if let unlinkFrom { return record.canUnlinkEarphones && record.earphoneID == unlinkFrom }
+            return record.canLinkEarphones
+        }
+        _profileID = State(initialValue: unlinkFrom ?? model.activeEarphone?.id ?? model.earphones.profiles.first?.id)
         if let selected, let index = eligible.firstIndex(where: { $0.id == selected.id }) {
             _selection = State(initialValue: [selected.id])
             _page = State(initialValue: index / pageSize)
@@ -126,16 +141,23 @@ struct SessionLinksView: View {
     private var profile: EarphoneProfile? { model.earphones.profiles.first { $0.id == profileID } }
     private var chosen: [SessionRecord] { eligible.filter { selection.contains($0.id) } }
     private var pageCount: Int { max(1, (eligible.count + pageSize - 1) / pageSize) }
+    private var action: String { model.t(unlinkFrom == nil ? "Link sessions" : "Unlink sessions") }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label(model.t("Link sessions"), systemImage: "headphones").font(.title2.weight(.semibold))
-            Picker(model.t("Earphone profile"), selection: $profileID) {
-                ForEach(model.earphones.profiles) { profile in
-                    Text(profile.name).lineLimit(1).tag(Optional(profile.id))
+        VStack(alignment: .leading, spacing: 12) {
+            Label(action, systemImage: "headphones").font(.title2.weight(.semibold))
+            if unlinkFrom != nil {
+                LabeledContent(model.t("Earphone profile"), value: profile?.name ?? eligible.first?.earphoneName ?? "")
+                    .lineLimit(1)
+            } else {
+                Picker(model.t("Earphone profile"), selection: $profileID) {
+                    ForEach(model.earphones.profiles) { profile in
+                        Text(profile.name).lineLimit(1).tag(Optional(profile.id))
+                    }
                 }
             }
-            Text(model.t("Link sessions help")).font(.callout).foregroundStyle(.secondary)
+            Text(model.t(unlinkFrom == nil ? "Link sessions help" : "Unlink sessions help"))
+                .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if eligible.isEmpty {
                 ContentUnavailableView(model.t("No sessions to link."), systemImage: "link")
@@ -153,23 +175,30 @@ struct SessionLinksView: View {
             Divider()
             if let profile {
                 let seconds = chosen.reduce(0.0) { $0 + $1.signalSeconds }
-                LabeledContent(model.t("Signal time"), value: "+" + Cycle.time(seconds))
-                LabeledContent(model.t("New profile total"), value: Cycle.time(profile.signalSeconds + seconds))
+                let total = profile.signalSeconds + (unlinkFrom == nil ? seconds : -seconds)
+                LabeledContent(model.t("Signal time"), value: (unlinkFrom == nil ? "+" : "−") + Cycle.time(seconds))
+                LabeledContent(model.t("New profile total"), value: Cycle.time(max(0, total)))
                     .font(.headline)
+            } else if unlinkFrom != nil {
+                Text(model.t("Profile deleted. No totals will change.")).foregroundStyle(.secondary)
             }
             if let issue { Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
             HStack {
                 Button(model.t("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(model.t("Link sessions")) {
-                    guard let profile else { return }
+                Button(action) {
                     do {
-                        try model.linkSessions(chosen, to: profile)
+                        if let unlinkFrom {
+                            try model.unlinkSessions(chosen, from: unlinkFrom)
+                        } else if let profile {
+                            try model.linkSessions(chosen, to: profile)
+                        } else { return }
                         dismiss()
                     } catch { issue = model.t(error.localizedDescription) }
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(chosen.isEmpty || profile == nil || !model.canChangeEarphones || model.musicTransport.busy)
+                .disabled(chosen.isEmpty || (unlinkFrom == nil && profile == nil) ||
+                          !model.canChangeEarphones || model.musicTransport.busy)
             }
         }
         .padding(24).frame(width: 570, height: 580).monospacedDigit()

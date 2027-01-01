@@ -63,15 +63,25 @@ extension AppModel {
         }
     }
     func linkSessions(_ records: [SessionRecord], to profile: EarphoneProfile) throws {
-        guard canChangeEarphones, !musicTransport.busy, earphones.profiles.contains(profile) else {
+        guard earphones.profiles.contains(profile) else {
             throw CinderError.audio("Review the selected sessions and profile.")
         }
+        try editSessionLinks(records) { try $0.linkSessions($1, to: profile.id) }
+    }
+
+    func unlinkSessions(_ records: [SessionRecord], from profileID: UUID) throws {
+        try editSessionLinks(records) { try $0.unlinkSessions($1, from: profileID) }
+    }
+
+    private func editSessionLinks(_ records: [SessionRecord],
+                                  edit: (inout SessionHistory, Set<UUID>) throws -> Void) throws {
         let ids = Set(records.map(\.id))
-        guard sessionHistory.records.filter({ ids.contains($0.id) }) == records else {
+        guard canChangeEarphones, !musicTransport.busy,
+              sessionHistory.records.filter({ ids.contains($0.id) }) == records else {
             throw CinderError.audio("Review the selected sessions and profile.")
         }
         var updated = sessionHistory
-        try updated.linkSessions(ids, to: profile.id)
+        try edit(&updated, ids)
         // Commit records and totals together before updating the result or widgets.
         do { try historyWriter.saveAndWait(updated) }
         catch { throw CinderError.audio("Could not save the links. No changes were made.") }

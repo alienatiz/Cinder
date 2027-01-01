@@ -9,6 +9,7 @@ public struct SessionResume: Sendable {
 
     public init?(_ record: SessionRecord, now: Date) {
         guard record.outcome != .active, record.outcome != .completed, record.elapsedSeconds > 0,
+              record.detachedGoalDuration == nil,
               (try? record.validate()) != nil, (try? record.settings.validatePlayback()) != nil else { return nil }
         let sessions = record.settings.plannedSessions
         var completed = record.completedSessions

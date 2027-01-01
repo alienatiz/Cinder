@@ -88,6 +88,13 @@ public struct EarphoneProfile: Identifiable, Codable, Equatable, Sendable {
     }
 
     mutating func addSignal(_ seconds: Double) { signalSeconds += max(0, seconds) }
+
+    mutating func removeSignal(_ seconds: Double) throws {
+        let remaining = signalSeconds - seconds
+        // Checkpoints accumulate fractional frames. Ignore rounding at the zero boundary only.
+        guard remaining >= -0.000001 else { throw CinderError.audio("Invalid session record.") }
+        signalSeconds = max(0, remaining)
+    }
 }
 
 public struct EarphoneLibrary: Codable, Equatable, Sendable {
@@ -121,6 +128,12 @@ public struct EarphoneLibrary: Codable, Equatable, Sendable {
     mutating func credit(_ id: UUID, seconds: Double) {
         guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
         profiles[index].addSignal(seconds)
+    }
+
+    mutating func removeCredit(_ id: UUID, seconds: Double) throws {
+        // Deleting a profile already removed its total. A reused name is a different profile.
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+        try profiles[index].removeSignal(seconds)
     }
 
     public func validate() throws {

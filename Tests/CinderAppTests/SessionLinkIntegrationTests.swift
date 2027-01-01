@@ -29,6 +29,12 @@ final class SessionLinkIntegrationTests: XCTestCase {
         XCTAssertEqual(model.finishedSession?.earphoneID, target.id)
         XCTAssertEqual(model.earphones.profiles.first?.signalSeconds, 900)
         XCTAssertThrowsError(try model.linkSessions([original], to: target))
+        let linked = try XCTUnwrap(model.finishedSession)
+        try model.unlinkSessions([linked], from: target.id)
+        XCTAssertEqual(model.finishedSession, original)
+        XCTAssertEqual(model.sessionHistory, before)
+        XCTAssertEqual(try SessionHistoryStore(directory: root).load(), before)
+        XCTAssertThrowsError(try model.unlinkSessions([linked], from: target.id))
         XCTAssertNil(model.activeEarphone)
         XCTAssertEqual(model.settings, settings)
         XCTAssertEqual(model.selectedUID, uid)
@@ -54,5 +60,35 @@ final class SessionLinkIntegrationTests: XCTestCase {
         XCTAssertThrowsError(try model.linkSessions(before.records, to: profile))
         XCTAssertEqual(model.sessionHistory, before)
         XCTAssertNil(model.finishedSession?.earphoneID)
+    }
+
+    @MainActor func testUnlinkUpdatesRemainingGoalOnlyAfterSuccessfulSave() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let model = AppModel(storage: SettingsStore(directory: root))
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.beginSessionRecord()
+        var snapshot = AudioSnapshot()
+        snapshot.elapsed = 1200
+        snapshot.sound = 900
+        model.finishSessionRecord(.stopped, snapshot: snapshot)
+        try model.saveEarphone(id: nil, name: "Studio", targetMinutes: 60, captureSetup: true)
+        let profile = try XCTUnwrap(model.activeEarphone)
+        model.selectGoal()
+        XCTAssertEqual(model.goalTiming?.signalSeconds, 3600)
+        try model.linkSessions(model.sessionHistory.records, to: profile)
+        XCTAssertEqual(model.goalTiming?.signalSeconds, 2700)
+        let linked = model.sessionHistory
+        let file = SessionHistoryStore(directory: root).file
+        let saved = root.appendingPathComponent("previous.json")
+        try FileManager.default.moveItem(at: file, to: saved)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
+        XCTAssertThrowsError(try model.unlinkSessions(linked.records, from: profile.id))
+        XCTAssertEqual(model.sessionHistory, linked)
+        XCTAssertEqual(model.goalTiming?.signalSeconds, 2700)
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.moveItem(at: saved, to: file)
+        try model.unlinkSessions(linked.records, from: profile.id)
+        XCTAssertEqual(model.goalTiming?.signalSeconds, 3600)
+        XCTAssertEqual(model.activeEarphone, profile)
     }
 }

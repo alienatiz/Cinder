@@ -30,12 +30,16 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public fileprivate(set) var diagnostics: PlaybackDiagnostics?
     public fileprivate(set) var earphoneID: UUID?
     public fileprivate(set) var earphoneName: String?
-    public var canLinkEarphones: Bool {
-        earphoneID == nil && endedAt != nil && outcome != .active && outcome != .missedSchedule && signalSeconds > 0
+    private var hasRecordedSignal: Bool {
+        endedAt != nil && outcome != .active && outcome != .missedSchedule && signalSeconds > 0
     }
+    public var canLinkEarphones: Bool { earphoneID == nil && hasRecordedSignal }
+    public var canUnlinkEarphones: Bool { earphoneID != nil && hasRecordedSignal }
     public let settings: SessionSettings
     /// Exact stop time of a profile-targeted run, including internal rests.
     public fileprivate(set) var goalDuration: Double?
+    // A detached goal must not resume using the rounded preparation duration.
+    fileprivate(set) var detachedGoalDuration: Double?
     public var outcome: SessionOutcome = .active
     public var completedSessions = 0
     public var elapsedSeconds: Double = 0
@@ -57,9 +61,11 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     }
     public func validate() throws {
         try settings.validate()
-        if let goalDuration {
-            guard earphoneID != nil, settings.selectedPlan.mode == .custom, goalDuration > 0,
-                  goalDuration <= Double(PlaybackDuration.maximumMinutes * 72) else {
+        if let duration = goalDuration ?? detachedGoalDuration {
+            let linked = goalDuration != nil && detachedGoalDuration == nil && earphoneID != nil
+            let detached = goalDuration == nil && detachedGoalDuration != nil && canLinkEarphones
+            guard linked || detached, settings.selectedPlan.mode == .custom, duration > 0,
+                  duration <= Double(PlaybackDuration.maximumMinutes * 72) else {
                 throw CinderError.audio("Invalid session record.")
             }
         }
@@ -175,22 +181,41 @@ public struct SessionHistory: Codable, Equatable, Sendable {
     public private(set) var records: [SessionRecord] = []
     public init() {}
 
-    public mutating func linkSessions(_ ids: Set<UUID>, to profileID: UUID) throws {
+    private func selectedSessions(_ ids: Set<UUID>, matching accepts: (SessionRecord) -> Bool) throws
+        -> (indices: [Int], seconds: Double) {
         let indices = records.indices.filter { ids.contains(records[$0].id) }
-        guard !ids.isEmpty, indices.count == ids.count,
-              indices.allSatisfy({ records[$0].canLinkEarphones }),
-              var library = earphones, let profile = library.profiles.first(where: { $0.id == profileID }) else {
+        guard !ids.isEmpty, indices.count == ids.count, indices.allSatisfy({ accepts(records[$0]) }) else {
             throw CinderError.audio("Review the selected sessions and profile.")
         }
         for index in indices { try records[index].validate() }
-        let seconds = indices.reduce(0.0) { $0 + records[$1].signalSeconds }
+        return (indices, indices.reduce(0.0) { $0 + records[$1].signalSeconds })
+    }
+
+    public mutating func linkSessions(_ ids: Set<UUID>, to profileID: UUID) throws {
+        guard var library = earphones, let profile = library.profiles.first(where: { $0.id == profileID }) else {
+            throw CinderError.audio("Review the selected sessions and profile.")
+        }
+        let (indices, seconds) = try selectedSessions(ids, matching: \.canLinkEarphones)
         library.credit(profileID, seconds: seconds)
         try library.validate()
         for index in indices {
             records[index].earphoneID = profileID
             records[index].earphoneName = profile.name
+            records[index].goalDuration = records[index].detachedGoalDuration
+            records[index].detachedGoalDuration = nil
         }
         earphones = library
+    }
+
+    public mutating func unlinkSessions(_ ids: Set<UUID>, from profileID: UUID) throws {
+        let (indices, seconds) = try selectedSessions(ids) { $0.earphoneID == profileID && $0.canUnlinkEarphones }
+        try earphones?.removeCredit(profileID, seconds: seconds)
+        for index in indices {
+            records[index].earphoneID = nil
+            records[index].earphoneName = nil
+            records[index].detachedGoalDuration = records[index].goalDuration
+            records[index].goalDuration = nil
+        }
     }
 
     public mutating func upsert(_ record: SessionRecord) {
