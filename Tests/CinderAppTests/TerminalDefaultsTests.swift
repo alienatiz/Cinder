@@ -15,6 +15,58 @@ final class TerminalDefaultsTests: XCTestCase {
         super.tearDown()
     }
 
+    @MainActor func testUnreadableSessionCannotStartOrOverwriteSavedGain() throws {
+        var saved = SessionSettings()
+        saved.gainDB = -58
+        saved.keepAwake = false
+        saved.program = .pink
+        try store.save(saved)
+        let file = store.directory.appendingPathComponent("swift-session-v1.json")
+        let original = try Data(contentsOf: file)
+        let plan = try TerminalPlan(options + ["--device", dac.name])
+        for broken in [Data(original.dropLast()), Data(repeating: 32, count: 65536)] {
+            try broken.write(to: file)
+            let model = AppModel(storage: store, terminal: true)
+            defer { model.shutdown() }
+            model.devices = [dac]
+            model.selectedUID = dac.uid
+            model.error = nil
+            XCTAssertFalse(model.canStart)
+            XCTAssertFalse(model.canCheckOutput)
+            XCTAssertThrowsError(try model.checkQuickReadiness())
+            XCTAssertThrowsError(try plan.configure(model))
+            let issue = try XCTUnwrap(model.startIssue)
+            model.scheduleDate = Date().addingTimeInterval(3600)
+            model.setSchedule()
+            XCTAssertNil(model.armed)
+            XCTAssertEqual(model.error, issue)
+            model.error = nil
+            model.save()
+            XCTAssertEqual(model.error, issue)
+            XCTAssertEqual(try Data(contentsOf: file), broken)
+            try original.write(to: file)
+            model.saveGainDefault()
+            model.savePlanPreference()
+            model.saveMusicPreference()
+            model.save()
+            XCTAssertEqual(try Data(contentsOf: file), original)
+        }
+        let restored = AppModel(storage: store, terminal: true)
+        defer { restored.shutdown() }
+        restored.devices = [dac]
+        restored.selectedUID = dac.uid
+        XCTAssertTrue(restored.canStart)
+        XCTAssertEqual(restored.settings.gainDB, -58)
+        restored.setGain(-56)
+        restored.save()
+        XCTAssertEqual(try store.load().gainDB, -56)
+        let damaged = Data(original.dropLast())
+        try damaged.write(to: file)
+        restored.save()
+        XCTAssertFalse(restored.canStart)
+        XCTAssertEqual(try Data(contentsOf: file), damaged)
+    }
+
     @MainActor func testCommandsShareSavedDeviceProfileAndConfirmedGain() throws {
         let preset = GainPreset(name: "Low", gainDB: -48, outputUID: dac.uid, outputName: dac.name)
         try GainPresetStore(directory: store.directory).save(GainPresetLibrary().adding(preset))

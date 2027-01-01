@@ -267,6 +267,7 @@
   "Language": "言語",
   "Save settings": "設定を保存",
   "Settings saved.": "設定を保存しました。",
+  "Cannot read the saved gain. Restore swift-session-v1.json and reopen Cinder.": "保存したゲインを読み込めません。swift-session-v1.json を復元してから Cinder を開き直してください。",
   "Next in 0.4.x": "今後の0.4.xで実装予定",
   "Music files, named presets, calendar scheduling and repeat sessions are not migrated yet.": "音楽ファイル、名前付きプリセット、カレンダー予約、繰り返し再生は未移行です。",
   "The default cycle currently uses noise in the optional music segment.": "現在、任意の音楽区間ではノイズを再生します。",

@@ -236,6 +236,7 @@ struct QuickSessionDefaults {
 
 extension AppModel {
     func checkQuickReadiness() throws {
+        if let sessionSettingsIssue { throw CinderError.audio(sessionSettingsIssue) }
         guard !isLocked, !musicTransport.busy, historyWritable, error == nil, sessionRecorder == nil,
               quickSessionDefaults == nil else {
             throw CinderError.audio(error ?? historyError ?? "Finish playback or the pending schedule before quick setup.")

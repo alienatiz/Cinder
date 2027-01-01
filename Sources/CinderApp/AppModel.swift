@@ -248,6 +248,7 @@ import CinderStorage
     private let catalog: [String: [String: String]]
     private let resourceFiles: ResourceFiles
     let releases: [Release]
+    private var sessionSettingsUnavailable = false
     var device: OutputDevice? { devices.first { $0.uid == selectedUID } }
     var renderSampleRate: Double? { audio.renderSampleRate }
     var sessionDurationSeconds: Double {
@@ -296,7 +297,8 @@ import CinderStorage
         loadRouteHistory()
         do { outputLog = try OutputPlaybackLog.load(from: storage.directory) }
         catch { outputLogUnavailable = true }
-        do { settings = try storage.load() } catch { self.error = error.localizedDescription }
+        do { settings = try storage.load() }
+        catch { sessionSettingsUnavailable = true }
         refreshDevices()
         do {
             if let ui = try storage.loadUI() {
@@ -320,6 +322,7 @@ import CinderStorage
         refreshOutputInfo()
         loadSessionHistory()
         enforceEarphoneGain()
+        if let sessionSettingsIssue { self.error = sessionSettingsIssue }
         guard !terminal else { return }
         widgetPublisher = WidgetPublisher()
         widgetPublisher?.changed(self)
@@ -436,7 +439,12 @@ import CinderStorage
                             temporary: automatic ? nil : temporaryRate)
     }
     var outputPlan: PlaybackRate? { playbackRate() }
+    var sessionSettingsIssue: String? {
+        guard sessionSettingsUnavailable else { return nil }
+        return t("Cannot read the saved gain. Restore swift-session-v1.json and reopen Cinder.")
+    }
     var outputProblem: String? {
+        if let sessionSettingsIssue { return sessionSettingsIssue }
         // The active earphone and its gain limit live in the session history file.
         guard historyWritable else { return t("Cannot verify earphone gain limits. Restore session history and reopen Cinder.") }
         // Some drivers omit their nominal rate. The selected output node is authoritative at start.
@@ -650,6 +658,7 @@ import CinderStorage
     }
     func saveGainDefault() {
         guard !gainControlsDisabled else { return }
+        if let sessionSettingsIssue { error = sessionSettingsIssue; return }
         do {
             let gain = settings.gainDB
             try storage.saveGainDefault(gain)
@@ -674,6 +683,13 @@ import CinderStorage
         } catch { self.error = error.localizedDescription }
     }
     func save() {
+        if let sessionSettingsIssue { error = sessionSettingsIssue; return }
+        do { _ = try storage.load() }
+        catch {
+            sessionSettingsUnavailable = true
+            self.error = sessionSettingsIssue
+            return
+        }
         do { try storage.save(settings); message = t("Settings saved.") }
         catch { self.error = error.localizedDescription }
     }

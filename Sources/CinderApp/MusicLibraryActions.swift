@@ -18,6 +18,7 @@ extension AppModel {
         settings.program = .music; resetProgressForConfiguration(); tab = 0
     }
     func saveMusicPreference() {
+        if let sessionSettingsIssue { error = sessionSettingsIssue; return }
         do { try storage.saveMusicPreference(source: settings.selectedMusicSource, preset: settings.selectedMusicPreset) }
         catch { self.error = t(error.localizedDescription) }
     }

@@ -74,6 +74,7 @@ extension AppModel {
         resetProgressForConfiguration(); savePlanPreference()
     }
     func savePlanPreference() {
+        if let sessionSettingsIssue { error = sessionSettingsIssue; return }
         do { try storage.savePlaybackPlan(settings.selectedPlan, customHours: settings.hours) }
         catch { self.error = t(error.localizedDescription) }
     }

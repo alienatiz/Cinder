@@ -98,6 +98,7 @@ struct TerminalPlan {
     }
 
     @MainActor func configure(_ model: AppModel) throws {
+        if let issue = model.sessionSettingsIssue { throw CinderError.audio(issue) }
         guard !model.isLocked, model.historyWritable, model.error == nil else {
             throw CinderError.audio(model.error ?? model.historyError ?? "Cinder is busy.")
         }
